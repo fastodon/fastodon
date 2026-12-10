@@ -1,0 +1,7 @@
+attribute	setter	defined
+for_not_following	filter_not_following=	true
+for_not_followers	filter_not_followers=	true
+for_new_accounts	filter_new_accounts=	true
+for_private_mentions	filter_private_mentions=	true
+for_limited_accounts	filter_limited_accounts=	false
+for_bots	filter_bots=	true

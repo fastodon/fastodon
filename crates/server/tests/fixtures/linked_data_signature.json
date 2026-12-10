@@ -1,0 +1,2177 @@
+{
+  "context": "https://w3id.org/identity/v1",
+  "now": 1700000000,
+  "private_key_pem": "-----BEGIN RSA PRIVATE KEY-----\nMIIEowIBAAKCAQEA5fnWnvkNK0iu7HiDEtLvFb/2QL7EzkIU6JYInM3vjHL/5xW9\nH4QZeAFUKvxg2MKMpUsppCB/UzVyvEn9xbrKbYNRIKFeeFt0SO2fmZXzAktzchsG\nllRozEZ5cggfvFFnnaVF4v2nOPdZLAMebKWciEWjAk7EattOCIQ+jCw0Wl3dePT0\nnd2E6ymmmKxNmvFzcsYKE99qbiTTCbjQeIpYcimlNyHW37qa2YUkLOcTu8vXqQSF\nmMGFNVppsEelxOadNEs/VrKMQR7yZgdp+gFY6/XJ/Vhd9TJB/CPEoLvshKX5WSF4\nOhigIzOQCi7hrKePCZk1VeJdLwGGtbR1+CSncQIDAQABAoIBAFxvWo3kMaBbov9m\nAtz+jl1yHkLwyn7Svb+sikKoXWfY0zWpHa58tJXxBskOTsjhDZHkj5SqATNLMNYw\ncUFX7kQtO17/rU54B9nGNNeRFy8tb3YGGdQzkjnE+8xTKppRJ/ILu3bcmCmD9cIE\ncOaffDajsrzbNwRyKD+xE8jYfaRyAeBfqpTNP4jQdInkdUfqwubsj6w8DWIsj7a0\nhaogs1RxD3C30lh35/C26fXDNg7rRpKN7bGBVuMkf6yVEnU78G7bSuL+u54v5rmc\nIvvrmhg+oc7lpR1QfceoNj1/MTtdmOTBuF8veZbQxj8Oj0dYIZrYrVrLH5mZcYX5\nBYafv/8CgYEA9eEudjf2ZRpXM2Py2SR9wXbVE3M6KyfKSPXbieD8LGKR1zhUImsp\n3gJmfkYHRt4rBBET5xWNR4THXvvr6dAuHAnRTw9s/AsYShIlh9NG+ekin9QFfNfi\npomHGTd+8WlWZ3eEPsdw0aclt3wbYcmbiSGf1G0i+jBDAzL+L7Z+8ZMCgYEA73EU\nqjvSx7oAzIt3jBWxr74CrKb5lA6OL0FtYgzZbEPMCHbJIHqCurS3tnrbMgd8yRlj\n8QD7CzPI93sESqPaomLBBbC535A7pMfB51we4ncL164gqKt44/h5icX3zWZlzGSa\nmqEE5II9we6T9JtpqU72l51rcHU6F9DX7zsM9WsCgYEA0ttbRtJTIPznzxBlkEW0\n+pX3wIhOV/f1h4Af1yvz1fRp8VFDBYk1DEiusJdJYkLgTMqAcOmQkMaTWydbdtWq\n1SyuLMijw7mYCN1rBgHvmh2OLdZbJmbU3dCO5Ncsq8aT7IMYC+ZpH8HhnGp36PJF\nyeHl+PvmxPtiXHn8ddphHrUCgYBUaUkfundUcf5WHdTHTd6WViYbN8JEr9zwS+CD\n8IO15zDGyxmcmZP8vjkF28nqmTkkrA7Pp8jY6iivFm8s4RbyqF3j46mjZvWf4cw6\nA//fVpiWMIzS6aB0veQa7e+uOaspo03dtWZEKKYc+D6wvRlC1tOYH6cAvlL8kmON\nswOegQKBgCl+foAIG5Vq3mUtqvyKOBUr4ZNNuuq83LmbyeFQey22TGSp5Odz09am\nJYEZvIDy8WzEuNsqRi0PLqsB9m4epJStkEQqaTYuDwi+TlY5sZqomo98zo2kx+Km\n+6NfVKeiGE/Gd2kOrXQiry0sC6AnLxKk62fQcJUkvCB+A6lKDYwc\n-----END RSA PRIVATE KEY-----\n",
+  "public_key_pem": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA5fnWnvkNK0iu7HiDEtLv\nFb/2QL7EzkIU6JYInM3vjHL/5xW9H4QZeAFUKvxg2MKMpUsppCB/UzVyvEn9xbrK\nbYNRIKFeeFt0SO2fmZXzAktzchsGllRozEZ5cggfvFFnnaVF4v2nOPdZLAMebKWc\niEWjAk7EattOCIQ+jCw0Wl3dePT0nd2E6ymmmKxNmvFzcsYKE99qbiTTCbjQeIpY\ncimlNyHW37qa2YUkLOcTu8vXqQSFmMGFNVppsEelxOadNEs/VrKMQR7yZgdp+gFY\n6/XJ/Vhd9TJB/CPEoLvshKX5WSF4OhigIzOQCi7hrKePCZk1VeJdLwGGtbR1+CSn\ncQIDAQAB\n-----END PUBLIC KEY-----\n",
+  "other_public_key_pem": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA1dhyop3WwFTAkdiEEgs+\nDFDXrYpY/2wSoDETMpt4zM1KyfeRZgrayrVXCNQUQ994o7du3vVYzIg6cWa/MvpW\nH8K35TKNsMRf+QUYF7sBEt2Jau8/jvmsYvRqhkrLNG9MaPc5JDCHDvikeVealZLm\neGpq+InitR45d0ywAPlkNGMVzOrUJK6mewiUKP9L5GG+HFQq/AQ6ZCbjbEShq/wT\nngCYu/ksq7JPMUFw4LsH9hJcKnkM6LpOlVKjZ6GJSrDpn5MMpGHj4EYFdCgxwZMi\nMelDEaEFfVc2b4BDLdxoSOUzqnvYrmJuctuR14wPm/uRtEHR1/pL5oVl+Jnhjf1a\nLQIDAQAB\n-----END PUBLIC KEY-----\n",
+  "accounts": {
+    "local": {
+      "id": 117725734537794417,
+      "key_uri": "https://cb6e6126.ngrok.io/ap/users/117725734537794417#rsa-8bddaa37ae10493d",
+      "public_key": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAphYmF1flCotLA4a1NAYF\n76NTOeMylgHZ7X6Wpn4edVnZ2752y14YeLmVqSQe3wAB4Xdd9W18a2XK6GKAmygC\nWKDYS9Iza97EPcwsNl5CP1fDMKHDB2c+fLVpnYSr3eXss5A/Ybn3V6+wjt7y5d4j\nwUaA07ikLGKo2CwklDFnThZ9ewyEhm3u6YrQ7q8+ORpXiJRGiSQ8zC5jW2pZVVeO\nWsAWWDAw5dCr4SfCb3E/62Sf4A/D3GHd7FiVfPhZ+6x9z+gmU2y5O2lcXsDcMuu2\n/fprt7TfKq0A4+19i+D9vH6TLTpqi5EuiHDgjksaLFTFgddOZnTj8QMcf8/Lqltp\nJwIDAQAB\n-----END PUBLIC KEY-----\n"
+    },
+    "remote": {
+      "id": 117725734537794418,
+      "uri": "https://remote.example/users/remote",
+      "key_uri": "https://remote.example/users/remote#main-key",
+      "public_key": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA5fnWnvkNK0iu7HiDEtLv\nFb/2QL7EzkIU6JYInM3vjHL/5xW9H4QZeAFUKvxg2MKMpUsppCB/UzVyvEn9xbrK\nbYNRIKFeeFt0SO2fmZXzAktzchsGllRozEZ5cggfvFFnnaVF4v2nOPdZLAMebKWc\niEWjAk7EattOCIQ+jCw0Wl3dePT0nd2E6ymmmKxNmvFzcsYKE99qbiTTCbjQeIpY\ncimlNyHW37qa2YUkLOcTu8vXqQSFmMGFNVppsEelxOadNEs/VrKMQR7yZgdp+gFY\n6/XJ/Vhd9TJB/CPEoLvshKX5WSF4OhigIzOQCi7hrKePCZk1VeJdLwGGtbR1+CSn\ncQIDAQAB\n-----END PUBLIC KEY-----\n"
+    },
+    "nokey": {
+      "id": 117725734537794419,
+      "uri": "https://remote.example/users/nokey",
+      "key_uri": "https://remote.example/users/nokey#main-key",
+      "public_key": ""
+    }
+  },
+  "stored_key_uri": "https://remote.example/users/remote#main-key",
+  "signed": {
+    "@context": [
+      "https://www.w3.org/ns/activitystreams",
+      "https://w3id.org/security/v1"
+    ],
+    "id": "https://remote.example/activities/1",
+    "type": "Create",
+    "actor": "https://remote.example/users/remote",
+    "object": {
+      "id": "https://remote.example/statuses/1",
+      "type": "Note",
+      "content": "hello &amp; <b>world</b>",
+      "attributedTo": "https://remote.example/users/remote",
+      "to": [
+        "https://www.w3.org/ns/activitystreams#Public"
+      ]
+    },
+    "signature": {
+      "type": "RsaSignature2017",
+      "creator": "https://remote.example/users/remote#main-key",
+      "created": "2023-11-14T22:13:20Z",
+      "expires": "2023-11-16T22:13:20Z",
+      "signatureValue": "XgWNrZo7gpCt7C5WAS3Lyc5ZlQmc4rU6sZKNqywAddpdeNYzAg5F5+vUVA+DpZwrzIpujxNioFm3zZHvzq8VpAhW3BvJUAqTbs7y/FboWZb4auQ8Nq4p1AY1E/j4T9IVhmJMQPB8CDaWzEiPhLcrHqVd5GVkasbrvBi4cdhnKEMsNPucqIS4/Hu3oJy1C4z0CKwN0QjeO38dFh6DfBbf3jKHalp+sfUc/xjEJ29nvM30teuGFoaQdfWK3s5hqytwnxqaU1YIZIik4XfdlfdO25mnT/boqcTE60K23xREhy9UG/OPt6sCcDrklvaeLYM9so/H++Sk//CccDHUuuTRiA=="
+    }
+  },
+  "nokey_signed": {
+    "@context": [
+      "https://www.w3.org/ns/activitystreams",
+      "https://w3id.org/security/v1"
+    ],
+    "id": "https://remote.example/activities/1",
+    "type": "Create",
+    "actor": "https://remote.example/users/nokey",
+    "object": {
+      "id": "https://remote.example/statuses/1",
+      "type": "Note",
+      "content": "hello &amp; <b>world</b>",
+      "attributedTo": "https://remote.example/users/remote",
+      "to": [
+        "https://www.w3.org/ns/activitystreams#Public"
+      ]
+    },
+    "signature": {
+      "type": "RsaSignature2017",
+      "creator": "https://remote.example/users/nokey#main-key",
+      "created": "2023-11-14T22:13:20Z",
+      "expires": "2023-11-16T22:13:20Z",
+      "signatureValue": "pPGdDA5TaQGU0L4uoLP0LBVn0C86pqFc4up732RUtt0yWDPA4d1Uk3xQgMKcXf6sz/KHmwTPUY4kEOTmlu1FpWceMPBN3REG2G6Rx5Xlprbw5f/zYUooP14OGHan8rvl1ses+hWbct4S3WYmN8aoSDgahZJM4rT7nraLlL4MfnQB2CHSEA+Oji2lv76WjTAY6Z2s7TOOHh+VccfuVCsEjzLUiRH8xMHEDPJXOunsoVJYssAtw6AS+8Ub1Rxswsul4MzomZW6TFBhxKeSnLuzh+zYP8fs3wa6LkxusrfhE/h1iyVmoo5vdm6TXo0uaCUwH6H8O7M16MVK7xHOeH/fJA=="
+    }
+  },
+  "key_states": [
+    {
+      "name": "no_keypair_row_legacy_account",
+      "value": {
+        "actor_id": 117725734537794418
+      }
+    },
+    {
+      "name": "stored_usable",
+      "value": {
+        "actor_id": 117725734537794418
+      }
+    },
+    {
+      "name": "stored_revoked",
+      "value": {
+        "nil": true
+      }
+    },
+    {
+      "name": "stored_expired",
+      "value": {
+        "nil": true
+      }
+    },
+    {
+      "name": "stored_unexpired",
+      "value": {
+        "actor_id": 117725734537794418
+      }
+    },
+    {
+      "name": "stored_blank_public_key",
+      "value": {
+        "nil": true
+      },
+      "fetched": [
+        "https://remote.example/users/remote#main-key"
+      ]
+    },
+    {
+      "name": "stored_wrong_public_key",
+      "value": {
+        "nil": true
+      }
+    },
+    {
+      "name": "stored_not_rsa",
+      "value": {
+        "nil": true
+      }
+    },
+    {
+      "name": "account_without_public_key",
+      "value": {
+        "nil": true
+      },
+      "fetched": [
+        "https://remote.example/users/nokey#main-key"
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "name": "valid",
+      "json": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "signature": {
+          "type": "RsaSignature2017",
+          "creator": "https://remote.example/users/remote#main-key",
+          "created": "2023-11-14T22:13:20Z",
+          "expires": "2023-11-16T22:13:20Z",
+          "signatureValue": "XgWNrZo7gpCt7C5WAS3Lyc5ZlQmc4rU6sZKNqywAddpdeNYzAg5F5+vUVA+DpZwrzIpujxNioFm3zZHvzq8VpAhW3BvJUAqTbs7y/FboWZb4auQ8Nq4p1AY1E/j4T9IVhmJMQPB8CDaWzEiPhLcrHqVd5GVkasbrvBi4cdhnKEMsNPucqIS4/Hu3oJy1C4z0CKwN0QjeO38dFh6DfBbf3jKHalp+sfUc/xjEJ29nvM30teuGFoaQdfWK3s5hqytwnxqaU1YIZIik4XfdlfdO25mnT/boqcTE60K23xREhy9UG/OPt6sCcDrklvaeLYM9so/H++Sk//CccDHUuuTRiA=="
+        }
+      },
+      "value": {
+        "actor_id": 117725734537794418
+      },
+      "fetched": []
+    },
+    {
+      "name": "no_signature",
+      "json": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        }
+      },
+      "value": {
+        "nil": true
+      },
+      "fetched": []
+    },
+    {
+      "name": "signature_not_a_hash",
+      "json": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "signature": "nope"
+      },
+      "value": {
+        "nil": true
+      },
+      "fetched": []
+    },
+    {
+      "name": "signature_array",
+      "json": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "signature": [
+          {
+            "type": "RsaSignature2017",
+            "creator": "https://remote.example/users/remote#main-key",
+            "created": "2023-11-14T22:13:20Z",
+            "expires": "2023-11-16T22:13:20Z",
+            "signatureValue": "XgWNrZo7gpCt7C5WAS3Lyc5ZlQmc4rU6sZKNqywAddpdeNYzAg5F5+vUVA+DpZwrzIpujxNioFm3zZHvzq8VpAhW3BvJUAqTbs7y/FboWZb4auQ8Nq4p1AY1E/j4T9IVhmJMQPB8CDaWzEiPhLcrHqVd5GVkasbrvBi4cdhnKEMsNPucqIS4/Hu3oJy1C4z0CKwN0QjeO38dFh6DfBbf3jKHalp+sfUc/xjEJ29nvM30teuGFoaQdfWK3s5hqytwnxqaU1YIZIik4XfdlfdO25mnT/boqcTE60K23xREhy9UG/OPt6sCcDrklvaeLYM9so/H++Sk//CccDHUuuTRiA=="
+          }
+        ]
+      },
+      "value": {
+        "nil": true
+      },
+      "fetched": []
+    },
+    {
+      "name": "tampered_body",
+      "json": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/2",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "signature": {
+          "type": "RsaSignature2017",
+          "creator": "https://remote.example/users/remote#main-key",
+          "created": "2023-11-14T22:13:20Z",
+          "expires": "2023-11-16T22:13:20Z",
+          "signatureValue": "XgWNrZo7gpCt7C5WAS3Lyc5ZlQmc4rU6sZKNqywAddpdeNYzAg5F5+vUVA+DpZwrzIpujxNioFm3zZHvzq8VpAhW3BvJUAqTbs7y/FboWZb4auQ8Nq4p1AY1E/j4T9IVhmJMQPB8CDaWzEiPhLcrHqVd5GVkasbrvBi4cdhnKEMsNPucqIS4/Hu3oJy1C4z0CKwN0QjeO38dFh6DfBbf3jKHalp+sfUc/xjEJ29nvM30teuGFoaQdfWK3s5hqytwnxqaU1YIZIik4XfdlfdO25mnT/boqcTE60K23xREhy9UG/OPt6sCcDrklvaeLYM9so/H++Sk//CccDHUuuTRiA=="
+        }
+      },
+      "value": {
+        "nil": true
+      },
+      "fetched": []
+    },
+    {
+      "name": "tampered_object",
+      "json": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "goodbye",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "signature": {
+          "type": "RsaSignature2017",
+          "creator": "https://remote.example/users/remote#main-key",
+          "created": "2023-11-14T22:13:20Z",
+          "expires": "2023-11-16T22:13:20Z",
+          "signatureValue": "XgWNrZo7gpCt7C5WAS3Lyc5ZlQmc4rU6sZKNqywAddpdeNYzAg5F5+vUVA+DpZwrzIpujxNioFm3zZHvzq8VpAhW3BvJUAqTbs7y/FboWZb4auQ8Nq4p1AY1E/j4T9IVhmJMQPB8CDaWzEiPhLcrHqVd5GVkasbrvBi4cdhnKEMsNPucqIS4/Hu3oJy1C4z0CKwN0QjeO38dFh6DfBbf3jKHalp+sfUc/xjEJ29nvM30teuGFoaQdfWK3s5hqytwnxqaU1YIZIik4XfdlfdO25mnT/boqcTE60K23xREhy9UG/OPt6sCcDrklvaeLYM9so/H++Sk//CccDHUuuTRiA=="
+        }
+      },
+      "value": {
+        "nil": true
+      },
+      "fetched": []
+    },
+    {
+      "name": "extra_body_key",
+      "json": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "signature": {
+          "type": "RsaSignature2017",
+          "creator": "https://remote.example/users/remote#main-key",
+          "created": "2023-11-14T22:13:20Z",
+          "expires": "2023-11-16T22:13:20Z",
+          "signatureValue": "XgWNrZo7gpCt7C5WAS3Lyc5ZlQmc4rU6sZKNqywAddpdeNYzAg5F5+vUVA+DpZwrzIpujxNioFm3zZHvzq8VpAhW3BvJUAqTbs7y/FboWZb4auQ8Nq4p1AY1E/j4T9IVhmJMQPB8CDaWzEiPhLcrHqVd5GVkasbrvBi4cdhnKEMsNPucqIS4/Hu3oJy1C4z0CKwN0QjeO38dFh6DfBbf3jKHalp+sfUc/xjEJ29nvM30teuGFoaQdfWK3s5hqytwnxqaU1YIZIik4XfdlfdO25mnT/boqcTE60K23xREhy9UG/OPt6sCcDrklvaeLYM9so/H++Sk//CccDHUuuTRiA=="
+        },
+        "summary": "added"
+      },
+      "value": {
+        "nil": true
+      },
+      "fetched": []
+    },
+    {
+      "name": "signature_id_ignored",
+      "json": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "signature": {
+          "type": "RsaSignature2017",
+          "creator": "https://remote.example/users/remote#main-key",
+          "created": "2023-11-14T22:13:20Z",
+          "expires": "2023-11-16T22:13:20Z",
+          "signatureValue": "XgWNrZo7gpCt7C5WAS3Lyc5ZlQmc4rU6sZKNqywAddpdeNYzAg5F5+vUVA+DpZwrzIpujxNioFm3zZHvzq8VpAhW3BvJUAqTbs7y/FboWZb4auQ8Nq4p1AY1E/j4T9IVhmJMQPB8CDaWzEiPhLcrHqVd5GVkasbrvBi4cdhnKEMsNPucqIS4/Hu3oJy1C4z0CKwN0QjeO38dFh6DfBbf3jKHalp+sfUc/xjEJ29nvM30teuGFoaQdfWK3s5hqytwnxqaU1YIZIik4XfdlfdO25mnT/boqcTE60K23xREhy9UG/OPt6sCcDrklvaeLYM9so/H++Sk//CccDHUuuTRiA==",
+          "id": "https://remote.example/sig/1"
+        }
+      },
+      "value": {
+        "actor_id": 117725734537794418
+      },
+      "fetched": []
+    },
+    {
+      "name": "signature_nonce_counted",
+      "json": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "signature": {
+          "type": "RsaSignature2017",
+          "creator": "https://remote.example/users/remote#main-key",
+          "created": "2023-11-14T22:13:20Z",
+          "expires": "2023-11-16T22:13:20Z",
+          "signatureValue": "XgWNrZo7gpCt7C5WAS3Lyc5ZlQmc4rU6sZKNqywAddpdeNYzAg5F5+vUVA+DpZwrzIpujxNioFm3zZHvzq8VpAhW3BvJUAqTbs7y/FboWZb4auQ8Nq4p1AY1E/j4T9IVhmJMQPB8CDaWzEiPhLcrHqVd5GVkasbrvBi4cdhnKEMsNPucqIS4/Hu3oJy1C4z0CKwN0QjeO38dFh6DfBbf3jKHalp+sfUc/xjEJ29nvM30teuGFoaQdfWK3s5hqytwnxqaU1YIZIik4XfdlfdO25mnT/boqcTE60K23xREhy9UG/OPt6sCcDrklvaeLYM9so/H++Sk//CccDHUuuTRiA==",
+          "nonce": "abc"
+        }
+      },
+      "value": {
+        "nil": true
+      },
+      "fetched": []
+    },
+    {
+      "name": "signature_type_removed",
+      "json": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "signature": {
+          "creator": "https://remote.example/users/remote#main-key",
+          "created": "2023-11-14T22:13:20Z",
+          "expires": "2023-11-16T22:13:20Z",
+          "signatureValue": "XgWNrZo7gpCt7C5WAS3Lyc5ZlQmc4rU6sZKNqywAddpdeNYzAg5F5+vUVA+DpZwrzIpujxNioFm3zZHvzq8VpAhW3BvJUAqTbs7y/FboWZb4auQ8Nq4p1AY1E/j4T9IVhmJMQPB8CDaWzEiPhLcrHqVd5GVkasbrvBi4cdhnKEMsNPucqIS4/Hu3oJy1C4z0CKwN0QjeO38dFh6DfBbf3jKHalp+sfUc/xjEJ29nvM30teuGFoaQdfWK3s5hqytwnxqaU1YIZIik4XfdlfdO25mnT/boqcTE60K23xREhy9UG/OPt6sCcDrklvaeLYM9so/H++Sk//CccDHUuuTRiA=="
+        }
+      },
+      "value": {
+        "nil": true
+      },
+      "fetched": []
+    },
+    {
+      "name": "signature_type_other",
+      "json": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "signature": {
+          "type": "Ed25519Signature2018",
+          "creator": "https://remote.example/users/remote#main-key",
+          "created": "2023-11-14T22:13:20Z",
+          "expires": "2023-11-16T22:13:20Z",
+          "signatureValue": "XgWNrZo7gpCt7C5WAS3Lyc5ZlQmc4rU6sZKNqywAddpdeNYzAg5F5+vUVA+DpZwrzIpujxNioFm3zZHvzq8VpAhW3BvJUAqTbs7y/FboWZb4auQ8Nq4p1AY1E/j4T9IVhmJMQPB8CDaWzEiPhLcrHqVd5GVkasbrvBi4cdhnKEMsNPucqIS4/Hu3oJy1C4z0CKwN0QjeO38dFh6DfBbf3jKHalp+sfUc/xjEJ29nvM30teuGFoaQdfWK3s5hqytwnxqaU1YIZIik4XfdlfdO25mnT/boqcTE60K23xREhy9UG/OPt6sCcDrklvaeLYM9so/H++Sk//CccDHUuuTRiA=="
+        }
+      },
+      "value": {
+        "nil": true
+      },
+      "fetched": []
+    },
+    {
+      "name": "signature_type_array",
+      "json": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "signature": {
+          "type": [
+            "RsaSignature2017"
+          ],
+          "creator": "https://remote.example/users/remote#main-key",
+          "created": "2023-11-14T22:13:20Z",
+          "expires": "2023-11-16T22:13:20Z",
+          "signatureValue": "XgWNrZo7gpCt7C5WAS3Lyc5ZlQmc4rU6sZKNqywAddpdeNYzAg5F5+vUVA+DpZwrzIpujxNioFm3zZHvzq8VpAhW3BvJUAqTbs7y/FboWZb4auQ8Nq4p1AY1E/j4T9IVhmJMQPB8CDaWzEiPhLcrHqVd5GVkasbrvBi4cdhnKEMsNPucqIS4/Hu3oJy1C4z0CKwN0QjeO38dFh6DfBbf3jKHalp+sfUc/xjEJ29nvM30teuGFoaQdfWK3s5hqytwnxqaU1YIZIik4XfdlfdO25mnT/boqcTE60K23xREhy9UG/OPt6sCcDrklvaeLYM9so/H++Sk//CccDHUuuTRiA=="
+        }
+      },
+      "value": {
+        "actor_id": 117725734537794418
+      },
+      "fetched": []
+    },
+    {
+      "name": "signature_type_integer",
+      "json": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "signature": {
+          "type": 1,
+          "creator": "https://remote.example/users/remote#main-key",
+          "created": "2023-11-14T22:13:20Z",
+          "expires": "2023-11-16T22:13:20Z",
+          "signatureValue": "XgWNrZo7gpCt7C5WAS3Lyc5ZlQmc4rU6sZKNqywAddpdeNYzAg5F5+vUVA+DpZwrzIpujxNioFm3zZHvzq8VpAhW3BvJUAqTbs7y/FboWZb4auQ8Nq4p1AY1E/j4T9IVhmJMQPB8CDaWzEiPhLcrHqVd5GVkasbrvBi4cdhnKEMsNPucqIS4/Hu3oJy1C4z0CKwN0QjeO38dFh6DfBbf3jKHalp+sfUc/xjEJ29nvM30teuGFoaQdfWK3s5hqytwnxqaU1YIZIik4XfdlfdO25mnT/boqcTE60K23xREhy9UG/OPt6sCcDrklvaeLYM9so/H++Sk//CccDHUuuTRiA=="
+        }
+      },
+      "raise": "JSON::LD::JsonLdError::InvalidTypeValue",
+      "message": "invalid type value: @type value must be a string or array of strings: 1",
+      "fetched": []
+    },
+    {
+      "name": "signature_creator_missing",
+      "json": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "signature": {
+          "type": "RsaSignature2017",
+          "created": "2023-11-14T22:13:20Z",
+          "expires": "2023-11-16T22:13:20Z",
+          "signatureValue": "XgWNrZo7gpCt7C5WAS3Lyc5ZlQmc4rU6sZKNqywAddpdeNYzAg5F5+vUVA+DpZwrzIpujxNioFm3zZHvzq8VpAhW3BvJUAqTbs7y/FboWZb4auQ8Nq4p1AY1E/j4T9IVhmJMQPB8CDaWzEiPhLcrHqVd5GVkasbrvBi4cdhnKEMsNPucqIS4/Hu3oJy1C4z0CKwN0QjeO38dFh6DfBbf3jKHalp+sfUc/xjEJ29nvM30teuGFoaQdfWK3s5hqytwnxqaU1YIZIik4XfdlfdO25mnT/boqcTE60K23xREhy9UG/OPt6sCcDrklvaeLYM9so/H++Sk//CccDHUuuTRiA=="
+        }
+      },
+      "value": {
+        "nil": true
+      },
+      "fetched": [
+        ""
+      ]
+    },
+    {
+      "name": "signature_creator_nil",
+      "json": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "signature": {
+          "type": "RsaSignature2017",
+          "creator": null,
+          "created": "2023-11-14T22:13:20Z",
+          "expires": "2023-11-16T22:13:20Z",
+          "signatureValue": "XgWNrZo7gpCt7C5WAS3Lyc5ZlQmc4rU6sZKNqywAddpdeNYzAg5F5+vUVA+DpZwrzIpujxNioFm3zZHvzq8VpAhW3BvJUAqTbs7y/FboWZb4auQ8Nq4p1AY1E/j4T9IVhmJMQPB8CDaWzEiPhLcrHqVd5GVkasbrvBi4cdhnKEMsNPucqIS4/Hu3oJy1C4z0CKwN0QjeO38dFh6DfBbf3jKHalp+sfUc/xjEJ29nvM30teuGFoaQdfWK3s5hqytwnxqaU1YIZIik4XfdlfdO25mnT/boqcTE60K23xREhy9UG/OPt6sCcDrklvaeLYM9so/H++Sk//CccDHUuuTRiA=="
+        }
+      },
+      "value": {
+        "nil": true
+      },
+      "fetched": [
+        ""
+      ]
+    },
+    {
+      "name": "signature_creator_empty",
+      "json": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "signature": {
+          "type": "RsaSignature2017",
+          "creator": "",
+          "created": "2023-11-14T22:13:20Z",
+          "expires": "2023-11-16T22:13:20Z",
+          "signatureValue": "XgWNrZo7gpCt7C5WAS3Lyc5ZlQmc4rU6sZKNqywAddpdeNYzAg5F5+vUVA+DpZwrzIpujxNioFm3zZHvzq8VpAhW3BvJUAqTbs7y/FboWZb4auQ8Nq4p1AY1E/j4T9IVhmJMQPB8CDaWzEiPhLcrHqVd5GVkasbrvBi4cdhnKEMsNPucqIS4/Hu3oJy1C4z0CKwN0QjeO38dFh6DfBbf3jKHalp+sfUc/xjEJ29nvM30teuGFoaQdfWK3s5hqytwnxqaU1YIZIik4XfdlfdO25mnT/boqcTE60K23xREhy9UG/OPt6sCcDrklvaeLYM9so/H++Sk//CccDHUuuTRiA=="
+        }
+      },
+      "value": {
+        "nil": true
+      },
+      "fetched": [
+        ""
+      ]
+    },
+    {
+      "name": "signature_creator_unknown",
+      "json": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "signature": {
+          "type": "RsaSignature2017",
+          "creator": "https://elsewhere.example/users/x#main-key",
+          "created": "2023-11-14T22:13:20Z",
+          "expires": "2023-11-16T22:13:20Z",
+          "signatureValue": "XgWNrZo7gpCt7C5WAS3Lyc5ZlQmc4rU6sZKNqywAddpdeNYzAg5F5+vUVA+DpZwrzIpujxNioFm3zZHvzq8VpAhW3BvJUAqTbs7y/FboWZb4auQ8Nq4p1AY1E/j4T9IVhmJMQPB8CDaWzEiPhLcrHqVd5GVkasbrvBi4cdhnKEMsNPucqIS4/Hu3oJy1C4z0CKwN0QjeO38dFh6DfBbf3jKHalp+sfUc/xjEJ29nvM30teuGFoaQdfWK3s5hqytwnxqaU1YIZIik4XfdlfdO25mnT/boqcTE60K23xREhy9UG/OPt6sCcDrklvaeLYM9so/H++Sk//CccDHUuuTRiA=="
+        }
+      },
+      "value": {
+        "nil": true
+      },
+      "fetched": [
+        "https://elsewhere.example/users/x#main-key"
+      ]
+    },
+    {
+      "name": "signature_creator_hash",
+      "json": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "signature": {
+          "type": "RsaSignature2017",
+          "creator": {
+            "id": "https://remote.example/users/remote#main-key"
+          },
+          "created": "2023-11-14T22:13:20Z",
+          "expires": "2023-11-16T22:13:20Z",
+          "signatureValue": "XgWNrZo7gpCt7C5WAS3Lyc5ZlQmc4rU6sZKNqywAddpdeNYzAg5F5+vUVA+DpZwrzIpujxNioFm3zZHvzq8VpAhW3BvJUAqTbs7y/FboWZb4auQ8Nq4p1AY1E/j4T9IVhmJMQPB8CDaWzEiPhLcrHqVd5GVkasbrvBi4cdhnKEMsNPucqIS4/Hu3oJy1C4z0CKwN0QjeO38dFh6DfBbf3jKHalp+sfUc/xjEJ29nvM30teuGFoaQdfWK3s5hqytwnxqaU1YIZIik4XfdlfdO25mnT/boqcTE60K23xREhy9UG/OPt6sCcDrklvaeLYM9so/H++Sk//CccDHUuuTRiA=="
+        }
+      },
+      "value": {
+        "actor_id": 117725734537794418
+      },
+      "fetched": []
+    },
+    {
+      "name": "signature_creator_array",
+      "json": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "signature": {
+          "type": "RsaSignature2017",
+          "creator": [
+            "https://remote.example/users/remote#main-key"
+          ],
+          "created": "2023-11-14T22:13:20Z",
+          "expires": "2023-11-16T22:13:20Z",
+          "signatureValue": "XgWNrZo7gpCt7C5WAS3Lyc5ZlQmc4rU6sZKNqywAddpdeNYzAg5F5+vUVA+DpZwrzIpujxNioFm3zZHvzq8VpAhW3BvJUAqTbs7y/FboWZb4auQ8Nq4p1AY1E/j4T9IVhmJMQPB8CDaWzEiPhLcrHqVd5GVkasbrvBi4cdhnKEMsNPucqIS4/Hu3oJy1C4z0CKwN0QjeO38dFh6DfBbf3jKHalp+sfUc/xjEJ29nvM30teuGFoaQdfWK3s5hqytwnxqaU1YIZIik4XfdlfdO25mnT/boqcTE60K23xREhy9UG/OPt6sCcDrklvaeLYM9so/H++Sk//CccDHUuuTRiA=="
+        }
+      },
+      "value": {
+        "actor_id": 117725734537794418
+      },
+      "fetched": []
+    },
+    {
+      "name": "signature_creator_integer",
+      "json": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "signature": {
+          "type": "RsaSignature2017",
+          "creator": 1,
+          "created": "2023-11-14T22:13:20Z",
+          "expires": "2023-11-16T22:13:20Z",
+          "signatureValue": "XgWNrZo7gpCt7C5WAS3Lyc5ZlQmc4rU6sZKNqywAddpdeNYzAg5F5+vUVA+DpZwrzIpujxNioFm3zZHvzq8VpAhW3BvJUAqTbs7y/FboWZb4auQ8Nq4p1AY1E/j4T9IVhmJMQPB8CDaWzEiPhLcrHqVd5GVkasbrvBi4cdhnKEMsNPucqIS4/Hu3oJy1C4z0CKwN0QjeO38dFh6DfBbf3jKHalp+sfUc/xjEJ29nvM30teuGFoaQdfWK3s5hqytwnxqaU1YIZIik4XfdlfdO25mnT/boqcTE60K23xREhy9UG/OPt6sCcDrklvaeLYM9so/H++Sk//CccDHUuuTRiA=="
+        }
+      },
+      "value": {
+        "nil": true
+      },
+      "fetched": [
+        ""
+      ]
+    },
+    {
+      "name": "signature_creator_true",
+      "json": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "signature": {
+          "type": "RsaSignature2017",
+          "creator": true,
+          "created": "2023-11-14T22:13:20Z",
+          "expires": "2023-11-16T22:13:20Z",
+          "signatureValue": "XgWNrZo7gpCt7C5WAS3Lyc5ZlQmc4rU6sZKNqywAddpdeNYzAg5F5+vUVA+DpZwrzIpujxNioFm3zZHvzq8VpAhW3BvJUAqTbs7y/FboWZb4auQ8Nq4p1AY1E/j4T9IVhmJMQPB8CDaWzEiPhLcrHqVd5GVkasbrvBi4cdhnKEMsNPucqIS4/Hu3oJy1C4z0CKwN0QjeO38dFh6DfBbf3jKHalp+sfUc/xjEJ29nvM30teuGFoaQdfWK3s5hqytwnxqaU1YIZIik4XfdlfdO25mnT/boqcTE60K23xREhy9UG/OPt6sCcDrklvaeLYM9so/H++Sk//CccDHUuuTRiA=="
+        }
+      },
+      "value": {
+        "nil": true
+      },
+      "fetched": [
+        ""
+      ]
+    },
+    {
+      "name": "signature_value_missing",
+      "json": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "signature": {
+          "type": "RsaSignature2017",
+          "creator": "https://remote.example/users/remote#main-key",
+          "created": "2023-11-14T22:13:20Z",
+          "expires": "2023-11-16T22:13:20Z"
+        }
+      },
+      "raise": "NoMethodError",
+      "message": "undefined method 'unpack1' for nil",
+      "fetched": []
+    },
+    {
+      "name": "signature_value_nil",
+      "json": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "signature": {
+          "type": "RsaSignature2017",
+          "creator": "https://remote.example/users/remote#main-key",
+          "created": "2023-11-14T22:13:20Z",
+          "expires": "2023-11-16T22:13:20Z",
+          "signatureValue": null
+        }
+      },
+      "raise": "NoMethodError",
+      "message": "undefined method 'unpack1' for nil",
+      "fetched": []
+    },
+    {
+      "name": "signature_value_garbage",
+      "json": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "signature": {
+          "type": "RsaSignature2017",
+          "creator": "https://remote.example/users/remote#main-key",
+          "created": "2023-11-14T22:13:20Z",
+          "expires": "2023-11-16T22:13:20Z",
+          "signatureValue": "not base64 !!!"
+        }
+      },
+      "value": {
+        "nil": true
+      },
+      "fetched": []
+    },
+    {
+      "name": "signature_value_empty",
+      "json": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "signature": {
+          "type": "RsaSignature2017",
+          "creator": "https://remote.example/users/remote#main-key",
+          "created": "2023-11-14T22:13:20Z",
+          "expires": "2023-11-16T22:13:20Z",
+          "signatureValue": ""
+        }
+      },
+      "value": {
+        "nil": true
+      },
+      "fetched": []
+    },
+    {
+      "name": "signature_value_short",
+      "json": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "signature": {
+          "type": "RsaSignature2017",
+          "creator": "https://remote.example/users/remote#main-key",
+          "created": "2023-11-14T22:13:20Z",
+          "expires": "2023-11-16T22:13:20Z",
+          "signatureValue": "AAAA"
+        }
+      },
+      "value": {
+        "nil": true
+      },
+      "fetched": []
+    },
+    {
+      "name": "signature_value_integer",
+      "json": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "signature": {
+          "type": "RsaSignature2017",
+          "creator": "https://remote.example/users/remote#main-key",
+          "created": "2023-11-14T22:13:20Z",
+          "expires": "2023-11-16T22:13:20Z",
+          "signatureValue": 1
+        }
+      },
+      "raise": "NoMethodError",
+      "message": "undefined method 'unpack1' for an instance of Integer",
+      "fetched": []
+    },
+    {
+      "name": "signature_value_hash",
+      "json": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "signature": {
+          "type": "RsaSignature2017",
+          "creator": "https://remote.example/users/remote#main-key",
+          "created": "2023-11-14T22:13:20Z",
+          "expires": "2023-11-16T22:13:20Z",
+          "signatureValue": {
+            "a": 1
+          }
+        }
+      },
+      "raise": "NoMethodError",
+      "message": "undefined method 'unpack1' for an instance of Hash",
+      "fetched": []
+    },
+    {
+      "name": "signature_value_array",
+      "json": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "signature": {
+          "type": "RsaSignature2017",
+          "creator": "https://remote.example/users/remote#main-key",
+          "created": "2023-11-14T22:13:20Z",
+          "expires": "2023-11-16T22:13:20Z",
+          "signatureValue": [
+            "AAAA"
+          ]
+        }
+      },
+      "value": {
+        "nil": true
+      },
+      "fetched": []
+    },
+    {
+      "name": "signature_created_changed",
+      "json": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "signature": {
+          "type": "RsaSignature2017",
+          "creator": "https://remote.example/users/remote#main-key",
+          "created": "2001-01-01T00:00:00Z",
+          "expires": "2023-11-16T22:13:20Z",
+          "signatureValue": "XgWNrZo7gpCt7C5WAS3Lyc5ZlQmc4rU6sZKNqywAddpdeNYzAg5F5+vUVA+DpZwrzIpujxNioFm3zZHvzq8VpAhW3BvJUAqTbs7y/FboWZb4auQ8Nq4p1AY1E/j4T9IVhmJMQPB8CDaWzEiPhLcrHqVd5GVkasbrvBi4cdhnKEMsNPucqIS4/Hu3oJy1C4z0CKwN0QjeO38dFh6DfBbf3jKHalp+sfUc/xjEJ29nvM30teuGFoaQdfWK3s5hqytwnxqaU1YIZIik4XfdlfdO25mnT/boqcTE60K23xREhy9UG/OPt6sCcDrklvaeLYM9so/H++Sk//CccDHUuuTRiA=="
+        }
+      },
+      "value": {
+        "nil": true
+      },
+      "fetched": []
+    },
+    {
+      "name": "unsupported_jsonld_graph",
+      "json": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "signature": {
+          "type": "RsaSignature2017",
+          "creator": "https://remote.example/users/remote#main-key",
+          "created": "2023-11-14T22:13:20Z",
+          "expires": "2023-11-16T22:13:20Z",
+          "signatureValue": "XgWNrZo7gpCt7C5WAS3Lyc5ZlQmc4rU6sZKNqywAddpdeNYzAg5F5+vUVA+DpZwrzIpujxNioFm3zZHvzq8VpAhW3BvJUAqTbs7y/FboWZb4auQ8Nq4p1AY1E/j4T9IVhmJMQPB8CDaWzEiPhLcrHqVd5GVkasbrvBi4cdhnKEMsNPucqIS4/Hu3oJy1C4z0CKwN0QjeO38dFh6DfBbf3jKHalp+sfUc/xjEJ29nvM30teuGFoaQdfWK3s5hqytwnxqaU1YIZIik4XfdlfdO25mnT/boqcTE60K23xREhy9UG/OPt6sCcDrklvaeLYM9so/H++Sk//CccDHUuuTRiA=="
+        },
+        "@graph": []
+      },
+      "value": {
+        "nil": true
+      },
+      "fetched": []
+    },
+    {
+      "name": "unsupported_jsonld_nested",
+      "json": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ],
+          "@included": []
+        },
+        "signature": {
+          "type": "RsaSignature2017",
+          "creator": "https://remote.example/users/remote#main-key",
+          "created": "2023-11-14T22:13:20Z",
+          "expires": "2023-11-16T22:13:20Z",
+          "signatureValue": "XgWNrZo7gpCt7C5WAS3Lyc5ZlQmc4rU6sZKNqywAddpdeNYzAg5F5+vUVA+DpZwrzIpujxNioFm3zZHvzq8VpAhW3BvJUAqTbs7y/FboWZb4auQ8Nq4p1AY1E/j4T9IVhmJMQPB8CDaWzEiPhLcrHqVd5GVkasbrvBi4cdhnKEMsNPucqIS4/Hu3oJy1C4z0CKwN0QjeO38dFh6DfBbf3jKHalp+sfUc/xjEJ29nvM30teuGFoaQdfWK3s5hqytwnxqaU1YIZIik4XfdlfdO25mnT/boqcTE60K23xREhy9UG/OPt6sCcDrklvaeLYM9so/H++Sk//CccDHUuuTRiA=="
+        }
+      },
+      "value": {
+        "nil": true
+      },
+      "fetched": []
+    },
+    {
+      "name": "unloadable_context",
+      "json": {
+        "@context": "https://unreachable.invalid/ctx.jsonld",
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "signature": {
+          "type": "RsaSignature2017",
+          "creator": "https://remote.example/users/remote#main-key",
+          "created": "2023-11-14T22:13:20Z",
+          "expires": "2023-11-16T22:13:20Z",
+          "signatureValue": "XgWNrZo7gpCt7C5WAS3Lyc5ZlQmc4rU6sZKNqywAddpdeNYzAg5F5+vUVA+DpZwrzIpujxNioFm3zZHvzq8VpAhW3BvJUAqTbs7y/FboWZb4auQ8Nq4p1AY1E/j4T9IVhmJMQPB8CDaWzEiPhLcrHqVd5GVkasbrvBi4cdhnKEMsNPucqIS4/Hu3oJy1C4z0CKwN0QjeO38dFh6DfBbf3jKHalp+sfUc/xjEJ29nvM30teuGFoaQdfWK3s5hqytwnxqaU1YIZIik4XfdlfdO25mnT/boqcTE60K23xREhy9UG/OPt6sCcDrklvaeLYM9so/H++Sk//CccDHUuuTRiA=="
+        }
+      },
+      "raise": "JSON::LD::JsonLdError::LoadingRemoteContextFailed",
+      "message": "loading remote context failed: https://unreachable.invalid/ctx.jsonld: Mastodon::PrivateNetworkAddressError",
+      "fetched": []
+    },
+    {
+      "name": "signature_expired",
+      "json": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "signature": {
+          "type": "RsaSignature2017",
+          "creator": "https://remote.example/users/remote#main-key",
+          "created": "2023-11-14T22:13:20Z",
+          "expires": "2001-01-01T00:00:00Z",
+          "signatureValue": "XgWNrZo7gpCt7C5WAS3Lyc5ZlQmc4rU6sZKNqywAddpdeNYzAg5F5+vUVA+DpZwrzIpujxNioFm3zZHvzq8VpAhW3BvJUAqTbs7y/FboWZb4auQ8Nq4p1AY1E/j4T9IVhmJMQPB8CDaWzEiPhLcrHqVd5GVkasbrvBi4cdhnKEMsNPucqIS4/Hu3oJy1C4z0CKwN0QjeO38dFh6DfBbf3jKHalp+sfUc/xjEJ29nvM30teuGFoaQdfWK3s5hqytwnxqaU1YIZIik4XfdlfdO25mnT/boqcTE60K23xREhy9UG/OPt6sCcDrklvaeLYM9so/H++Sk//CccDHUuuTRiA=="
+        }
+      },
+      "value": {
+        "nil": true
+      },
+      "fetched": []
+    },
+    {
+      "name": "signature_expires_later",
+      "json": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "signature": {
+          "type": "RsaSignature2017",
+          "creator": "https://remote.example/users/remote#main-key",
+          "created": "2023-11-14T22:13:20Z",
+          "expires": "2999-01-01T00:00:00Z",
+          "signatureValue": "XgWNrZo7gpCt7C5WAS3Lyc5ZlQmc4rU6sZKNqywAddpdeNYzAg5F5+vUVA+DpZwrzIpujxNioFm3zZHvzq8VpAhW3BvJUAqTbs7y/FboWZb4auQ8Nq4p1AY1E/j4T9IVhmJMQPB8CDaWzEiPhLcrHqVd5GVkasbrvBi4cdhnKEMsNPucqIS4/Hu3oJy1C4z0CKwN0QjeO38dFh6DfBbf3jKHalp+sfUc/xjEJ29nvM30teuGFoaQdfWK3s5hqytwnxqaU1YIZIik4XfdlfdO25mnT/boqcTE60K23xREhy9UG/OPt6sCcDrklvaeLYM9so/H++Sk//CccDHUuuTRiA=="
+        }
+      },
+      "value": {
+        "nil": true
+      },
+      "fetched": []
+    },
+    {
+      "name": "signature_expires_removed",
+      "json": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "signature": {
+          "type": "RsaSignature2017",
+          "creator": "https://remote.example/users/remote#main-key",
+          "created": "2023-11-14T22:13:20Z",
+          "signatureValue": "XgWNrZo7gpCt7C5WAS3Lyc5ZlQmc4rU6sZKNqywAddpdeNYzAg5F5+vUVA+DpZwrzIpujxNioFm3zZHvzq8VpAhW3BvJUAqTbs7y/FboWZb4auQ8Nq4p1AY1E/j4T9IVhmJMQPB8CDaWzEiPhLcrHqVd5GVkasbrvBi4cdhnKEMsNPucqIS4/Hu3oJy1C4z0CKwN0QjeO38dFh6DfBbf3jKHalp+sfUc/xjEJ29nvM30teuGFoaQdfWK3s5hqytwnxqaU1YIZIik4XfdlfdO25mnT/boqcTE60K23xREhy9UG/OPt6sCcDrklvaeLYM9so/H++Sk//CccDHUuuTRiA=="
+        }
+      },
+      "value": {
+        "nil": true
+      },
+      "fetched": []
+    },
+    {
+      "name": "signature_expires_garbage",
+      "json": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "signature": {
+          "type": "RsaSignature2017",
+          "creator": "https://remote.example/users/remote#main-key",
+          "created": "2023-11-14T22:13:20Z",
+          "expires": "not a date",
+          "signatureValue": "XgWNrZo7gpCt7C5WAS3Lyc5ZlQmc4rU6sZKNqywAddpdeNYzAg5F5+vUVA+DpZwrzIpujxNioFm3zZHvzq8VpAhW3BvJUAqTbs7y/FboWZb4auQ8Nq4p1AY1E/j4T9IVhmJMQPB8CDaWzEiPhLcrHqVd5GVkasbrvBi4cdhnKEMsNPucqIS4/Hu3oJy1C4z0CKwN0QjeO38dFh6DfBbf3jKHalp+sfUc/xjEJ29nvM30teuGFoaQdfWK3s5hqytwnxqaU1YIZIik4XfdlfdO25mnT/boqcTE60K23xREhy9UG/OPt6sCcDrklvaeLYM9so/H++Sk//CccDHUuuTRiA=="
+        }
+      },
+      "raise": "Date::Error",
+      "message": "invalid date",
+      "fetched": []
+    },
+    {
+      "name": "signature_expires_integer",
+      "json": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "signature": {
+          "type": "RsaSignature2017",
+          "creator": "https://remote.example/users/remote#main-key",
+          "created": "2023-11-14T22:13:20Z",
+          "expires": 1,
+          "signatureValue": "XgWNrZo7gpCt7C5WAS3Lyc5ZlQmc4rU6sZKNqywAddpdeNYzAg5F5+vUVA+DpZwrzIpujxNioFm3zZHvzq8VpAhW3BvJUAqTbs7y/FboWZb4auQ8Nq4p1AY1E/j4T9IVhmJMQPB8CDaWzEiPhLcrHqVd5GVkasbrvBi4cdhnKEMsNPucqIS4/Hu3oJy1C4z0CKwN0QjeO38dFh6DfBbf3jKHalp+sfUc/xjEJ29nvM30teuGFoaQdfWK3s5hqytwnxqaU1YIZIik4XfdlfdO25mnT/boqcTE60K23xREhy9UG/OPt6sCcDrklvaeLYM9so/H++Sk//CccDHUuuTRiA=="
+        }
+      },
+      "raise": "NoMethodError",
+      "message": "undefined method 'to_datetime' for an instance of Integer",
+      "fetched": []
+    },
+    {
+      "name": "signature_expires_blank",
+      "json": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "signature": {
+          "type": "RsaSignature2017",
+          "creator": "https://remote.example/users/remote#main-key",
+          "created": "2023-11-14T22:13:20Z",
+          "expires": "",
+          "signatureValue": "XgWNrZo7gpCt7C5WAS3Lyc5ZlQmc4rU6sZKNqywAddpdeNYzAg5F5+vUVA+DpZwrzIpujxNioFm3zZHvzq8VpAhW3BvJUAqTbs7y/FboWZb4auQ8Nq4p1AY1E/j4T9IVhmJMQPB8CDaWzEiPhLcrHqVd5GVkasbrvBi4cdhnKEMsNPucqIS4/Hu3oJy1C4z0CKwN0QjeO38dFh6DfBbf3jKHalp+sfUc/xjEJ29nvM30teuGFoaQdfWK3s5hqytwnxqaU1YIZIik4XfdlfdO25mnT/boqcTE60K23xREhy9UG/OPt6sCcDrklvaeLYM9so/H++Sk//CccDHUuuTRiA=="
+        }
+      },
+      "raise": "RDF::WriterError",
+      "message": "Errors found during processing",
+      "fetched": []
+    },
+    {
+      "name": "signature_type_compact_iri",
+      "json": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "signature": {
+          "type": "sec:RsaSignature2017",
+          "creator": "https://remote.example/users/remote#main-key",
+          "created": "2023-11-14T22:13:20Z",
+          "expires": "2023-11-16T22:13:20Z",
+          "signatureValue": "XgWNrZo7gpCt7C5WAS3Lyc5ZlQmc4rU6sZKNqywAddpdeNYzAg5F5+vUVA+DpZwrzIpujxNioFm3zZHvzq8VpAhW3BvJUAqTbs7y/FboWZb4auQ8Nq4p1AY1E/j4T9IVhmJMQPB8CDaWzEiPhLcrHqVd5GVkasbrvBi4cdhnKEMsNPucqIS4/Hu3oJy1C4z0CKwN0QjeO38dFh6DfBbf3jKHalp+sfUc/xjEJ29nvM30teuGFoaQdfWK3s5hqytwnxqaU1YIZIik4XfdlfdO25mnT/boqcTE60K23xREhy9UG/OPt6sCcDrklvaeLYM9so/H++Sk//CccDHUuuTRiA=="
+        }
+      },
+      "value": {
+        "nil": true
+      },
+      "fetched": []
+    },
+    {
+      "name": "signature_creator_expanded_key",
+      "json": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "signature": {
+          "type": "RsaSignature2017",
+          "created": "2023-11-14T22:13:20Z",
+          "expires": "2023-11-16T22:13:20Z",
+          "signatureValue": "XgWNrZo7gpCt7C5WAS3Lyc5ZlQmc4rU6sZKNqywAddpdeNYzAg5F5+vUVA+DpZwrzIpujxNioFm3zZHvzq8VpAhW3BvJUAqTbs7y/FboWZb4auQ8Nq4p1AY1E/j4T9IVhmJMQPB8CDaWzEiPhLcrHqVd5GVkasbrvBi4cdhnKEMsNPucqIS4/Hu3oJy1C4z0CKwN0QjeO38dFh6DfBbf3jKHalp+sfUc/xjEJ29nvM30teuGFoaQdfWK3s5hqytwnxqaU1YIZIik4XfdlfdO25mnT/boqcTE60K23xREhy9UG/OPt6sCcDrklvaeLYM9so/H++Sk//CccDHUuuTRiA==",
+          "http://purl.org/dc/terms/creator": {
+            "@id": "https://remote.example/users/remote#main-key"
+          }
+        }
+      },
+      "value": {
+        "actor_id": 117725734537794418
+      },
+      "fetched": []
+    },
+    {
+      "name": "ambiguous_object_described_twice",
+      "json": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "signature": {
+          "type": "RsaSignature2017",
+          "creator": "https://remote.example/users/remote#main-key",
+          "created": "2023-11-14T22:13:20Z",
+          "expires": "2023-11-16T22:13:20Z",
+          "signatureValue": "XgWNrZo7gpCt7C5WAS3Lyc5ZlQmc4rU6sZKNqywAddpdeNYzAg5F5+vUVA+DpZwrzIpujxNioFm3zZHvzq8VpAhW3BvJUAqTbs7y/FboWZb4auQ8Nq4p1AY1E/j4T9IVhmJMQPB8CDaWzEiPhLcrHqVd5GVkasbrvBi4cdhnKEMsNPucqIS4/Hu3oJy1C4z0CKwN0QjeO38dFh6DfBbf3jKHalp+sfUc/xjEJ29nvM30teuGFoaQdfWK3s5hqytwnxqaU1YIZIik4XfdlfdO25mnT/boqcTE60K23xREhy9UG/OPt6sCcDrklvaeLYM9so/H++Sk//CccDHUuuTRiA=="
+        },
+        "target": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "other",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        }
+      },
+      "value": {
+        "nil": true
+      },
+      "fetched": []
+    },
+    {
+      "name": "ambiguous_typed_value",
+      "json": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": {
+            "@value": "hello",
+            "@type": "http://www.w3.org/2001/XMLSchema#string"
+          },
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "signature": {
+          "type": "RsaSignature2017",
+          "creator": "https://remote.example/users/remote#main-key",
+          "created": "2023-11-14T22:13:20Z",
+          "expires": "2023-11-16T22:13:20Z",
+          "signatureValue": "XgWNrZo7gpCt7C5WAS3Lyc5ZlQmc4rU6sZKNqywAddpdeNYzAg5F5+vUVA+DpZwrzIpujxNioFm3zZHvzq8VpAhW3BvJUAqTbs7y/FboWZb4auQ8Nq4p1AY1E/j4T9IVhmJMQPB8CDaWzEiPhLcrHqVd5GVkasbrvBi4cdhnKEMsNPucqIS4/Hu3oJy1C4z0CKwN0QjeO38dFh6DfBbf3jKHalp+sfUc/xjEJ29nvM30teuGFoaQdfWK3s5hqytwnxqaU1YIZIik4XfdlfdO25mnT/boqcTE60K23xREhy9UG/OPt6sCcDrklvaeLYM9so/H++Sk//CccDHUuuTRiA=="
+        }
+      },
+      "value": {
+        "nil": true
+      },
+      "fetched": []
+    },
+    {
+      "name": "unknown_term",
+      "json": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "signature": {
+          "type": "RsaSignature2017",
+          "creator": "https://remote.example/users/remote#main-key",
+          "created": "2023-11-14T22:13:20Z",
+          "expires": "2023-11-16T22:13:20Z",
+          "signatureValue": "XgWNrZo7gpCt7C5WAS3Lyc5ZlQmc4rU6sZKNqywAddpdeNYzAg5F5+vUVA+DpZwrzIpujxNioFm3zZHvzq8VpAhW3BvJUAqTbs7y/FboWZb4auQ8Nq4p1AY1E/j4T9IVhmJMQPB8CDaWzEiPhLcrHqVd5GVkasbrvBi4cdhnKEMsNPucqIS4/Hu3oJy1C4z0CKwN0QjeO38dFh6DfBbf3jKHalp+sfUc/xjEJ29nvM30teuGFoaQdfWK3s5hqytwnxqaU1YIZIik4XfdlfdO25mnT/boqcTE60K23xREhy9UG/OPt6sCcDrklvaeLYM9so/H++Sk//CccDHUuuTRiA=="
+        },
+        "unknownTerm": "value"
+      },
+      "raise": "JSON::LD::JsonLdError",
+      "message": ": blank node: <https://remote.example/activities/1> _:b0 \"value\" .",
+      "fetched": []
+    },
+    {
+      "name": "relative_type",
+      "json": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "NotAType",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "signature": {
+          "type": "RsaSignature2017",
+          "creator": "https://remote.example/users/remote#main-key",
+          "created": "2023-11-14T22:13:20Z",
+          "expires": "2023-11-16T22:13:20Z",
+          "signatureValue": "XgWNrZo7gpCt7C5WAS3Lyc5ZlQmc4rU6sZKNqywAddpdeNYzAg5F5+vUVA+DpZwrzIpujxNioFm3zZHvzq8VpAhW3BvJUAqTbs7y/FboWZb4auQ8Nq4p1AY1E/j4T9IVhmJMQPB8CDaWzEiPhLcrHqVd5GVkasbrvBi4cdhnKEMsNPucqIS4/Hu3oJy1C4z0CKwN0QjeO38dFh6DfBbf3jKHalp+sfUc/xjEJ29nvM30teuGFoaQdfWK3s5hqytwnxqaU1YIZIik4XfdlfdO25mnT/boqcTE60K23xREhy9UG/OPt6sCcDrklvaeLYM9so/H++Sk//CccDHUuuTRiA=="
+        }
+      },
+      "value": {
+        "nil": true
+      },
+      "fetched": []
+    }
+  ],
+  "hashes": [
+    {
+      "json": {
+        "@context": "https://w3id.org/identity/v1",
+        "creator": "https://remote.example/users/remote#main-key",
+        "created": "2023-11-14T22:13:20Z",
+        "expires": "2023-11-16T22:13:20Z"
+      },
+      "value": "637373f379e9269c0a20da3b9098f31858f440d2481d64e93715435f47392d9d"
+    },
+    {
+      "json": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        }
+      },
+      "value": "a6bf37b4e10eb5d4d309df5b63f6abd8675e3a1464c74614faea4436adc6c8e9"
+    },
+    {
+      "json": {
+        "@context": "https://www.w3.org/ns/activitystreams",
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        }
+      },
+      "value": "a6bf37b4e10eb5d4d309df5b63f6abd8675e3a1464c74614faea4436adc6c8e9"
+    },
+    {
+      "json": {
+        "@context": "https://www.w3.org/ns/activitystreams",
+        "type": "Note",
+        "content": "x"
+      },
+      "value": "0562f615ee4a7d0334f8ecdc686489ff69049de7c4f7142d7c752f052ff32bf4"
+    },
+    {
+      "json": {
+        "@context": "https://www.w3.org/ns/activitystreams"
+      },
+      "value": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "json": {},
+      "value": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "json": {
+        "type": "Note"
+      },
+      "value": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "signs": [
+    {
+      "name": "string_context",
+      "json": {
+        "@context": "https://www.w3.org/ns/activitystreams",
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        }
+      },
+      "key_uri": "https://remote.example/users/remote#main-key",
+      "public_key": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA5fnWnvkNK0iu7HiDEtLv\nFb/2QL7EzkIU6JYInM3vjHL/5xW9H4QZeAFUKvxg2MKMpUsppCB/UzVyvEn9xbrK\nbYNRIKFeeFt0SO2fmZXzAktzchsGllRozEZ5cggfvFFnnaVF4v2nOPdZLAMebKWc\niEWjAk7EattOCIQ+jCw0Wl3dePT0nd2E6ymmmKxNmvFzcsYKE99qbiTTCbjQeIpY\ncimlNyHW37qa2YUkLOcTu8vXqQSFmMGFNVppsEelxOadNEs/VrKMQR7yZgdp+gFY\n6/XJ/Vhd9TJB/CPEoLvshKX5WSF4OhigIzOQCi7hrKePCZk1VeJdLwGGtbR1+CSn\ncQIDAQAB\n-----END PUBLIC KEY-----\n",
+      "private_key": "-----BEGIN RSA PRIVATE KEY-----\nMIIEowIBAAKCAQEA5fnWnvkNK0iu7HiDEtLvFb/2QL7EzkIU6JYInM3vjHL/5xW9\nH4QZeAFUKvxg2MKMpUsppCB/UzVyvEn9xbrKbYNRIKFeeFt0SO2fmZXzAktzchsG\nllRozEZ5cggfvFFnnaVF4v2nOPdZLAMebKWciEWjAk7EattOCIQ+jCw0Wl3dePT0\nnd2E6ymmmKxNmvFzcsYKE99qbiTTCbjQeIpYcimlNyHW37qa2YUkLOcTu8vXqQSF\nmMGFNVppsEelxOadNEs/VrKMQR7yZgdp+gFY6/XJ/Vhd9TJB/CPEoLvshKX5WSF4\nOhigIzOQCi7hrKePCZk1VeJdLwGGtbR1+CSncQIDAQABAoIBAFxvWo3kMaBbov9m\nAtz+jl1yHkLwyn7Svb+sikKoXWfY0zWpHa58tJXxBskOTsjhDZHkj5SqATNLMNYw\ncUFX7kQtO17/rU54B9nGNNeRFy8tb3YGGdQzkjnE+8xTKppRJ/ILu3bcmCmD9cIE\ncOaffDajsrzbNwRyKD+xE8jYfaRyAeBfqpTNP4jQdInkdUfqwubsj6w8DWIsj7a0\nhaogs1RxD3C30lh35/C26fXDNg7rRpKN7bGBVuMkf6yVEnU78G7bSuL+u54v5rmc\nIvvrmhg+oc7lpR1QfceoNj1/MTtdmOTBuF8veZbQxj8Oj0dYIZrYrVrLH5mZcYX5\nBYafv/8CgYEA9eEudjf2ZRpXM2Py2SR9wXbVE3M6KyfKSPXbieD8LGKR1zhUImsp\n3gJmfkYHRt4rBBET5xWNR4THXvvr6dAuHAnRTw9s/AsYShIlh9NG+ekin9QFfNfi\npomHGTd+8WlWZ3eEPsdw0aclt3wbYcmbiSGf1G0i+jBDAzL+L7Z+8ZMCgYEA73EU\nqjvSx7oAzIt3jBWxr74CrKb5lA6OL0FtYgzZbEPMCHbJIHqCurS3tnrbMgd8yRlj\n8QD7CzPI93sESqPaomLBBbC535A7pMfB51we4ncL164gqKt44/h5icX3zWZlzGSa\nmqEE5II9we6T9JtpqU72l51rcHU6F9DX7zsM9WsCgYEA0ttbRtJTIPznzxBlkEW0\n+pX3wIhOV/f1h4Af1yvz1fRp8VFDBYk1DEiusJdJYkLgTMqAcOmQkMaTWydbdtWq\n1SyuLMijw7mYCN1rBgHvmh2OLdZbJmbU3dCO5Ncsq8aT7IMYC+ZpH8HhnGp36PJF\nyeHl+PvmxPtiXHn8ddphHrUCgYBUaUkfundUcf5WHdTHTd6WViYbN8JEr9zwS+CD\n8IO15zDGyxmcmZP8vjkF28nqmTkkrA7Pp8jY6iivFm8s4RbyqF3j46mjZvWf4cw6\nA//fVpiWMIzS6aB0veQa7e+uOaspo03dtWZEKKYc+D6wvRlC1tOYH6cAvlL8kmON\nswOegQKBgCl+foAIG5Vq3mUtqvyKOBUr4ZNNuuq83LmbyeFQey22TGSp5Odz09am\nJYEZvIDy8WzEuNsqRi0PLqsB9m4epJStkEQqaTYuDwi+TlY5sZqomo98zo2kx+Km\n+6NfVKeiGE/Gd2kOrXQiry0sC6AnLxKk62fQcJUkvCB+A6lKDYwc\n-----END RSA PRIVATE KEY-----\n",
+      "value": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "signature": {
+          "type": "RsaSignature2017",
+          "creator": "https://remote.example/users/remote#main-key",
+          "created": "2023-11-14T22:13:20Z",
+          "expires": "2023-11-16T22:13:20Z",
+          "signatureValue": "XgWNrZo7gpCt7C5WAS3Lyc5ZlQmc4rU6sZKNqywAddpdeNYzAg5F5+vUVA+DpZwrzIpujxNioFm3zZHvzq8VpAhW3BvJUAqTbs7y/FboWZb4auQ8Nq4p1AY1E/j4T9IVhmJMQPB8CDaWzEiPhLcrHqVd5GVkasbrvBi4cdhnKEMsNPucqIS4/Hu3oJy1C4z0CKwN0QjeO38dFh6DfBbf3jKHalp+sfUc/xjEJ29nvM30teuGFoaQdfWK3s5hqytwnxqaU1YIZIik4XfdlfdO25mnT/boqcTE60K23xREhy9UG/OPt6sCcDrklvaeLYM9so/H++Sk//CccDHUuuTRiA=="
+        }
+      }
+    },
+    {
+      "name": "no_context",
+      "json": {
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        }
+      },
+      "key_uri": "https://remote.example/users/remote#main-key",
+      "public_key": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA5fnWnvkNK0iu7HiDEtLv\nFb/2QL7EzkIU6JYInM3vjHL/5xW9H4QZeAFUKvxg2MKMpUsppCB/UzVyvEn9xbrK\nbYNRIKFeeFt0SO2fmZXzAktzchsGllRozEZ5cggfvFFnnaVF4v2nOPdZLAMebKWc\niEWjAk7EattOCIQ+jCw0Wl3dePT0nd2E6ymmmKxNmvFzcsYKE99qbiTTCbjQeIpY\ncimlNyHW37qa2YUkLOcTu8vXqQSFmMGFNVppsEelxOadNEs/VrKMQR7yZgdp+gFY\n6/XJ/Vhd9TJB/CPEoLvshKX5WSF4OhigIzOQCi7hrKePCZk1VeJdLwGGtbR1+CSn\ncQIDAQAB\n-----END PUBLIC KEY-----\n",
+      "private_key": "-----BEGIN RSA PRIVATE KEY-----\nMIIEowIBAAKCAQEA5fnWnvkNK0iu7HiDEtLvFb/2QL7EzkIU6JYInM3vjHL/5xW9\nH4QZeAFUKvxg2MKMpUsppCB/UzVyvEn9xbrKbYNRIKFeeFt0SO2fmZXzAktzchsG\nllRozEZ5cggfvFFnnaVF4v2nOPdZLAMebKWciEWjAk7EattOCIQ+jCw0Wl3dePT0\nnd2E6ymmmKxNmvFzcsYKE99qbiTTCbjQeIpYcimlNyHW37qa2YUkLOcTu8vXqQSF\nmMGFNVppsEelxOadNEs/VrKMQR7yZgdp+gFY6/XJ/Vhd9TJB/CPEoLvshKX5WSF4\nOhigIzOQCi7hrKePCZk1VeJdLwGGtbR1+CSncQIDAQABAoIBAFxvWo3kMaBbov9m\nAtz+jl1yHkLwyn7Svb+sikKoXWfY0zWpHa58tJXxBskOTsjhDZHkj5SqATNLMNYw\ncUFX7kQtO17/rU54B9nGNNeRFy8tb3YGGdQzkjnE+8xTKppRJ/ILu3bcmCmD9cIE\ncOaffDajsrzbNwRyKD+xE8jYfaRyAeBfqpTNP4jQdInkdUfqwubsj6w8DWIsj7a0\nhaogs1RxD3C30lh35/C26fXDNg7rRpKN7bGBVuMkf6yVEnU78G7bSuL+u54v5rmc\nIvvrmhg+oc7lpR1QfceoNj1/MTtdmOTBuF8veZbQxj8Oj0dYIZrYrVrLH5mZcYX5\nBYafv/8CgYEA9eEudjf2ZRpXM2Py2SR9wXbVE3M6KyfKSPXbieD8LGKR1zhUImsp\n3gJmfkYHRt4rBBET5xWNR4THXvvr6dAuHAnRTw9s/AsYShIlh9NG+ekin9QFfNfi\npomHGTd+8WlWZ3eEPsdw0aclt3wbYcmbiSGf1G0i+jBDAzL+L7Z+8ZMCgYEA73EU\nqjvSx7oAzIt3jBWxr74CrKb5lA6OL0FtYgzZbEPMCHbJIHqCurS3tnrbMgd8yRlj\n8QD7CzPI93sESqPaomLBBbC535A7pMfB51we4ncL164gqKt44/h5icX3zWZlzGSa\nmqEE5II9we6T9JtpqU72l51rcHU6F9DX7zsM9WsCgYEA0ttbRtJTIPznzxBlkEW0\n+pX3wIhOV/f1h4Af1yvz1fRp8VFDBYk1DEiusJdJYkLgTMqAcOmQkMaTWydbdtWq\n1SyuLMijw7mYCN1rBgHvmh2OLdZbJmbU3dCO5Ncsq8aT7IMYC+ZpH8HhnGp36PJF\nyeHl+PvmxPtiXHn8ddphHrUCgYBUaUkfundUcf5WHdTHTd6WViYbN8JEr9zwS+CD\n8IO15zDGyxmcmZP8vjkF28nqmTkkrA7Pp8jY6iivFm8s4RbyqF3j46mjZvWf4cw6\nA//fVpiWMIzS6aB0veQa7e+uOaspo03dtWZEKKYc+D6wvRlC1tOYH6cAvlL8kmON\nswOegQKBgCl+foAIG5Vq3mUtqvyKOBUr4ZNNuuq83LmbyeFQey22TGSp5Odz09am\nJYEZvIDy8WzEuNsqRi0PLqsB9m4epJStkEQqaTYuDwi+TlY5sZqomo98zo2kx+Km\n+6NfVKeiGE/Gd2kOrXQiry0sC6AnLxKk62fQcJUkvCB+A6lKDYwc\n-----END RSA PRIVATE KEY-----\n",
+      "value": {
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "signature": {
+          "type": "RsaSignature2017",
+          "creator": "https://remote.example/users/remote#main-key",
+          "created": "2023-11-14T22:13:20Z",
+          "expires": "2023-11-16T22:13:20Z",
+          "signatureValue": "03XoOTMZhROVndjlC4RfIqQNDgdaleqG/4G7zp92NfViFcEEMqDlBA4dqj+bWUqmO4WpKESgfjfK+/Jy5mJIcRl/cVugteXVw6tBXyThDjC75gUZlnzwMSAdFgSxT2G084a7eTlc4/vWBcBNJiYE+YUrcW/gEkZ2muontHSWUAWFrRIGlFi+KRDF0Tzb68lxZz5yaNTlUb3eEUsDVCD15e6XerWLIl4UYrFfUmDZ6ghU5Ps+u8ShEiW1M1fSJB7dDjZU09J22ZIpn+nGDQ6A/qSQ2Kb2QIxgC+Q+5bb11lvJHdvw9A/RZGQaB2WMJ9Il1epJpgmv2KegqDERxMYJQQ=="
+        },
+        "@context": "https://w3id.org/security/v1"
+      }
+    },
+    {
+      "name": "array_context",
+      "json": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          {
+            "sensitive": "as:sensitive"
+          }
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        }
+      },
+      "key_uri": "https://remote.example/users/remote#main-key",
+      "public_key": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA5fnWnvkNK0iu7HiDEtLv\nFb/2QL7EzkIU6JYInM3vjHL/5xW9H4QZeAFUKvxg2MKMpUsppCB/UzVyvEn9xbrK\nbYNRIKFeeFt0SO2fmZXzAktzchsGllRozEZ5cggfvFFnnaVF4v2nOPdZLAMebKWc\niEWjAk7EattOCIQ+jCw0Wl3dePT0nd2E6ymmmKxNmvFzcsYKE99qbiTTCbjQeIpY\ncimlNyHW37qa2YUkLOcTu8vXqQSFmMGFNVppsEelxOadNEs/VrKMQR7yZgdp+gFY\n6/XJ/Vhd9TJB/CPEoLvshKX5WSF4OhigIzOQCi7hrKePCZk1VeJdLwGGtbR1+CSn\ncQIDAQAB\n-----END PUBLIC KEY-----\n",
+      "private_key": "-----BEGIN RSA PRIVATE KEY-----\nMIIEowIBAAKCAQEA5fnWnvkNK0iu7HiDEtLvFb/2QL7EzkIU6JYInM3vjHL/5xW9\nH4QZeAFUKvxg2MKMpUsppCB/UzVyvEn9xbrKbYNRIKFeeFt0SO2fmZXzAktzchsG\nllRozEZ5cggfvFFnnaVF4v2nOPdZLAMebKWciEWjAk7EattOCIQ+jCw0Wl3dePT0\nnd2E6ymmmKxNmvFzcsYKE99qbiTTCbjQeIpYcimlNyHW37qa2YUkLOcTu8vXqQSF\nmMGFNVppsEelxOadNEs/VrKMQR7yZgdp+gFY6/XJ/Vhd9TJB/CPEoLvshKX5WSF4\nOhigIzOQCi7hrKePCZk1VeJdLwGGtbR1+CSncQIDAQABAoIBAFxvWo3kMaBbov9m\nAtz+jl1yHkLwyn7Svb+sikKoXWfY0zWpHa58tJXxBskOTsjhDZHkj5SqATNLMNYw\ncUFX7kQtO17/rU54B9nGNNeRFy8tb3YGGdQzkjnE+8xTKppRJ/ILu3bcmCmD9cIE\ncOaffDajsrzbNwRyKD+xE8jYfaRyAeBfqpTNP4jQdInkdUfqwubsj6w8DWIsj7a0\nhaogs1RxD3C30lh35/C26fXDNg7rRpKN7bGBVuMkf6yVEnU78G7bSuL+u54v5rmc\nIvvrmhg+oc7lpR1QfceoNj1/MTtdmOTBuF8veZbQxj8Oj0dYIZrYrVrLH5mZcYX5\nBYafv/8CgYEA9eEudjf2ZRpXM2Py2SR9wXbVE3M6KyfKSPXbieD8LGKR1zhUImsp\n3gJmfkYHRt4rBBET5xWNR4THXvvr6dAuHAnRTw9s/AsYShIlh9NG+ekin9QFfNfi\npomHGTd+8WlWZ3eEPsdw0aclt3wbYcmbiSGf1G0i+jBDAzL+L7Z+8ZMCgYEA73EU\nqjvSx7oAzIt3jBWxr74CrKb5lA6OL0FtYgzZbEPMCHbJIHqCurS3tnrbMgd8yRlj\n8QD7CzPI93sESqPaomLBBbC535A7pMfB51we4ncL164gqKt44/h5icX3zWZlzGSa\nmqEE5II9we6T9JtpqU72l51rcHU6F9DX7zsM9WsCgYEA0ttbRtJTIPznzxBlkEW0\n+pX3wIhOV/f1h4Af1yvz1fRp8VFDBYk1DEiusJdJYkLgTMqAcOmQkMaTWydbdtWq\n1SyuLMijw7mYCN1rBgHvmh2OLdZbJmbU3dCO5Ncsq8aT7IMYC+ZpH8HhnGp36PJF\nyeHl+PvmxPtiXHn8ddphHrUCgYBUaUkfundUcf5WHdTHTd6WViYbN8JEr9zwS+CD\n8IO15zDGyxmcmZP8vjkF28nqmTkkrA7Pp8jY6iivFm8s4RbyqF3j46mjZvWf4cw6\nA//fVpiWMIzS6aB0veQa7e+uOaspo03dtWZEKKYc+D6wvRlC1tOYH6cAvlL8kmON\nswOegQKBgCl+foAIG5Vq3mUtqvyKOBUr4ZNNuuq83LmbyeFQey22TGSp5Odz09am\nJYEZvIDy8WzEuNsqRi0PLqsB9m4epJStkEQqaTYuDwi+TlY5sZqomo98zo2kx+Km\n+6NfVKeiGE/Gd2kOrXQiry0sC6AnLxKk62fQcJUkvCB+A6lKDYwc\n-----END RSA PRIVATE KEY-----\n",
+      "value": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          {
+            "sensitive": "as:sensitive"
+          },
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "signature": {
+          "type": "RsaSignature2017",
+          "creator": "https://remote.example/users/remote#main-key",
+          "created": "2023-11-14T22:13:20Z",
+          "expires": "2023-11-16T22:13:20Z",
+          "signatureValue": "XgWNrZo7gpCt7C5WAS3Lyc5ZlQmc4rU6sZKNqywAddpdeNYzAg5F5+vUVA+DpZwrzIpujxNioFm3zZHvzq8VpAhW3BvJUAqTbs7y/FboWZb4auQ8Nq4p1AY1E/j4T9IVhmJMQPB8CDaWzEiPhLcrHqVd5GVkasbrvBi4cdhnKEMsNPucqIS4/Hu3oJy1C4z0CKwN0QjeO38dFh6DfBbf3jKHalp+sfUc/xjEJ29nvM30teuGFoaQdfWK3s5hqytwnxqaU1YIZIik4XfdlfdO25mnT/boqcTE60K23xREhy9UG/OPt6sCcDrklvaeLYM9so/H++Sk//CccDHUuuTRiA=="
+        }
+      }
+    },
+    {
+      "name": "security_already_present",
+      "json": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        }
+      },
+      "key_uri": "https://remote.example/users/remote#main-key",
+      "public_key": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA5fnWnvkNK0iu7HiDEtLv\nFb/2QL7EzkIU6JYInM3vjHL/5xW9H4QZeAFUKvxg2MKMpUsppCB/UzVyvEn9xbrK\nbYNRIKFeeFt0SO2fmZXzAktzchsGllRozEZ5cggfvFFnnaVF4v2nOPdZLAMebKWc\niEWjAk7EattOCIQ+jCw0Wl3dePT0nd2E6ymmmKxNmvFzcsYKE99qbiTTCbjQeIpY\ncimlNyHW37qa2YUkLOcTu8vXqQSFmMGFNVppsEelxOadNEs/VrKMQR7yZgdp+gFY\n6/XJ/Vhd9TJB/CPEoLvshKX5WSF4OhigIzOQCi7hrKePCZk1VeJdLwGGtbR1+CSn\ncQIDAQAB\n-----END PUBLIC KEY-----\n",
+      "private_key": "-----BEGIN RSA PRIVATE KEY-----\nMIIEowIBAAKCAQEA5fnWnvkNK0iu7HiDEtLvFb/2QL7EzkIU6JYInM3vjHL/5xW9\nH4QZeAFUKvxg2MKMpUsppCB/UzVyvEn9xbrKbYNRIKFeeFt0SO2fmZXzAktzchsG\nllRozEZ5cggfvFFnnaVF4v2nOPdZLAMebKWciEWjAk7EattOCIQ+jCw0Wl3dePT0\nnd2E6ymmmKxNmvFzcsYKE99qbiTTCbjQeIpYcimlNyHW37qa2YUkLOcTu8vXqQSF\nmMGFNVppsEelxOadNEs/VrKMQR7yZgdp+gFY6/XJ/Vhd9TJB/CPEoLvshKX5WSF4\nOhigIzOQCi7hrKePCZk1VeJdLwGGtbR1+CSncQIDAQABAoIBAFxvWo3kMaBbov9m\nAtz+jl1yHkLwyn7Svb+sikKoXWfY0zWpHa58tJXxBskOTsjhDZHkj5SqATNLMNYw\ncUFX7kQtO17/rU54B9nGNNeRFy8tb3YGGdQzkjnE+8xTKppRJ/ILu3bcmCmD9cIE\ncOaffDajsrzbNwRyKD+xE8jYfaRyAeBfqpTNP4jQdInkdUfqwubsj6w8DWIsj7a0\nhaogs1RxD3C30lh35/C26fXDNg7rRpKN7bGBVuMkf6yVEnU78G7bSuL+u54v5rmc\nIvvrmhg+oc7lpR1QfceoNj1/MTtdmOTBuF8veZbQxj8Oj0dYIZrYrVrLH5mZcYX5\nBYafv/8CgYEA9eEudjf2ZRpXM2Py2SR9wXbVE3M6KyfKSPXbieD8LGKR1zhUImsp\n3gJmfkYHRt4rBBET5xWNR4THXvvr6dAuHAnRTw9s/AsYShIlh9NG+ekin9QFfNfi\npomHGTd+8WlWZ3eEPsdw0aclt3wbYcmbiSGf1G0i+jBDAzL+L7Z+8ZMCgYEA73EU\nqjvSx7oAzIt3jBWxr74CrKb5lA6OL0FtYgzZbEPMCHbJIHqCurS3tnrbMgd8yRlj\n8QD7CzPI93sESqPaomLBBbC535A7pMfB51we4ncL164gqKt44/h5icX3zWZlzGSa\nmqEE5II9we6T9JtpqU72l51rcHU6F9DX7zsM9WsCgYEA0ttbRtJTIPznzxBlkEW0\n+pX3wIhOV/f1h4Af1yvz1fRp8VFDBYk1DEiusJdJYkLgTMqAcOmQkMaTWydbdtWq\n1SyuLMijw7mYCN1rBgHvmh2OLdZbJmbU3dCO5Ncsq8aT7IMYC+ZpH8HhnGp36PJF\nyeHl+PvmxPtiXHn8ddphHrUCgYBUaUkfundUcf5WHdTHTd6WViYbN8JEr9zwS+CD\n8IO15zDGyxmcmZP8vjkF28nqmTkkrA7Pp8jY6iivFm8s4RbyqF3j46mjZvWf4cw6\nA//fVpiWMIzS6aB0veQa7e+uOaspo03dtWZEKKYc+D6wvRlC1tOYH6cAvlL8kmON\nswOegQKBgCl+foAIG5Vq3mUtqvyKOBUr4ZNNuuq83LmbyeFQey22TGSp5Odz09am\nJYEZvIDy8WzEuNsqRi0PLqsB9m4epJStkEQqaTYuDwi+TlY5sZqomo98zo2kx+Km\n+6NfVKeiGE/Gd2kOrXQiry0sC6AnLxKk62fQcJUkvCB+A6lKDYwc\n-----END RSA PRIVATE KEY-----\n",
+      "value": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "signature": {
+          "type": "RsaSignature2017",
+          "creator": "https://remote.example/users/remote#main-key",
+          "created": "2023-11-14T22:13:20Z",
+          "expires": "2023-11-16T22:13:20Z",
+          "signatureValue": "XgWNrZo7gpCt7C5WAS3Lyc5ZlQmc4rU6sZKNqywAddpdeNYzAg5F5+vUVA+DpZwrzIpujxNioFm3zZHvzq8VpAhW3BvJUAqTbs7y/FboWZb4auQ8Nq4p1AY1E/j4T9IVhmJMQPB8CDaWzEiPhLcrHqVd5GVkasbrvBi4cdhnKEMsNPucqIS4/Hu3oJy1C4z0CKwN0QjeO38dFh6DfBbf3jKHalp+sfUc/xjEJ29nvM30teuGFoaQdfWK3s5hqytwnxqaU1YIZIik4XfdlfdO25mnT/boqcTE60K23xREhy9UG/OPt6sCcDrklvaeLYM9so/H++Sk//CccDHUuuTRiA=="
+        }
+      }
+    },
+    {
+      "name": "security_only",
+      "json": {
+        "@context": "https://w3id.org/security/v1",
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        }
+      },
+      "key_uri": "https://remote.example/users/remote#main-key",
+      "public_key": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA5fnWnvkNK0iu7HiDEtLv\nFb/2QL7EzkIU6JYInM3vjHL/5xW9H4QZeAFUKvxg2MKMpUsppCB/UzVyvEn9xbrK\nbYNRIKFeeFt0SO2fmZXzAktzchsGllRozEZ5cggfvFFnnaVF4v2nOPdZLAMebKWc\niEWjAk7EattOCIQ+jCw0Wl3dePT0nd2E6ymmmKxNmvFzcsYKE99qbiTTCbjQeIpY\ncimlNyHW37qa2YUkLOcTu8vXqQSFmMGFNVppsEelxOadNEs/VrKMQR7yZgdp+gFY\n6/XJ/Vhd9TJB/CPEoLvshKX5WSF4OhigIzOQCi7hrKePCZk1VeJdLwGGtbR1+CSn\ncQIDAQAB\n-----END PUBLIC KEY-----\n",
+      "private_key": "-----BEGIN RSA PRIVATE KEY-----\nMIIEowIBAAKCAQEA5fnWnvkNK0iu7HiDEtLvFb/2QL7EzkIU6JYInM3vjHL/5xW9\nH4QZeAFUKvxg2MKMpUsppCB/UzVyvEn9xbrKbYNRIKFeeFt0SO2fmZXzAktzchsG\nllRozEZ5cggfvFFnnaVF4v2nOPdZLAMebKWciEWjAk7EattOCIQ+jCw0Wl3dePT0\nnd2E6ymmmKxNmvFzcsYKE99qbiTTCbjQeIpYcimlNyHW37qa2YUkLOcTu8vXqQSF\nmMGFNVppsEelxOadNEs/VrKMQR7yZgdp+gFY6/XJ/Vhd9TJB/CPEoLvshKX5WSF4\nOhigIzOQCi7hrKePCZk1VeJdLwGGtbR1+CSncQIDAQABAoIBAFxvWo3kMaBbov9m\nAtz+jl1yHkLwyn7Svb+sikKoXWfY0zWpHa58tJXxBskOTsjhDZHkj5SqATNLMNYw\ncUFX7kQtO17/rU54B9nGNNeRFy8tb3YGGdQzkjnE+8xTKppRJ/ILu3bcmCmD9cIE\ncOaffDajsrzbNwRyKD+xE8jYfaRyAeBfqpTNP4jQdInkdUfqwubsj6w8DWIsj7a0\nhaogs1RxD3C30lh35/C26fXDNg7rRpKN7bGBVuMkf6yVEnU78G7bSuL+u54v5rmc\nIvvrmhg+oc7lpR1QfceoNj1/MTtdmOTBuF8veZbQxj8Oj0dYIZrYrVrLH5mZcYX5\nBYafv/8CgYEA9eEudjf2ZRpXM2Py2SR9wXbVE3M6KyfKSPXbieD8LGKR1zhUImsp\n3gJmfkYHRt4rBBET5xWNR4THXvvr6dAuHAnRTw9s/AsYShIlh9NG+ekin9QFfNfi\npomHGTd+8WlWZ3eEPsdw0aclt3wbYcmbiSGf1G0i+jBDAzL+L7Z+8ZMCgYEA73EU\nqjvSx7oAzIt3jBWxr74CrKb5lA6OL0FtYgzZbEPMCHbJIHqCurS3tnrbMgd8yRlj\n8QD7CzPI93sESqPaomLBBbC535A7pMfB51we4ncL164gqKt44/h5icX3zWZlzGSa\nmqEE5II9we6T9JtpqU72l51rcHU6F9DX7zsM9WsCgYEA0ttbRtJTIPznzxBlkEW0\n+pX3wIhOV/f1h4Af1yvz1fRp8VFDBYk1DEiusJdJYkLgTMqAcOmQkMaTWydbdtWq\n1SyuLMijw7mYCN1rBgHvmh2OLdZbJmbU3dCO5Ncsq8aT7IMYC+ZpH8HhnGp36PJF\nyeHl+PvmxPtiXHn8ddphHrUCgYBUaUkfundUcf5WHdTHTd6WViYbN8JEr9zwS+CD\n8IO15zDGyxmcmZP8vjkF28nqmTkkrA7Pp8jY6iivFm8s4RbyqF3j46mjZvWf4cw6\nA//fVpiWMIzS6aB0veQa7e+uOaspo03dtWZEKKYc+D6wvRlC1tOYH6cAvlL8kmON\nswOegQKBgCl+foAIG5Vq3mUtqvyKOBUr4ZNNuuq83LmbyeFQey22TGSp5Odz09am\nJYEZvIDy8WzEuNsqRi0PLqsB9m4epJStkEQqaTYuDwi+TlY5sZqomo98zo2kx+Km\n+6NfVKeiGE/Gd2kOrXQiry0sC6AnLxKk62fQcJUkvCB+A6lKDYwc\n-----END RSA PRIVATE KEY-----\n",
+      "raise": "JSON::LD::JsonLdError",
+      "message": ": invalid statement: <https://remote.example/activities/1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <Create> ."
+    },
+    {
+      "name": "duplicate_context",
+      "json": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://www.w3.org/ns/activitystreams"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        }
+      },
+      "key_uri": "https://remote.example/users/remote#main-key",
+      "public_key": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA5fnWnvkNK0iu7HiDEtLv\nFb/2QL7EzkIU6JYInM3vjHL/5xW9H4QZeAFUKvxg2MKMpUsppCB/UzVyvEn9xbrK\nbYNRIKFeeFt0SO2fmZXzAktzchsGllRozEZ5cggfvFFnnaVF4v2nOPdZLAMebKWc\niEWjAk7EattOCIQ+jCw0Wl3dePT0nd2E6ymmmKxNmvFzcsYKE99qbiTTCbjQeIpY\ncimlNyHW37qa2YUkLOcTu8vXqQSFmMGFNVppsEelxOadNEs/VrKMQR7yZgdp+gFY\n6/XJ/Vhd9TJB/CPEoLvshKX5WSF4OhigIzOQCi7hrKePCZk1VeJdLwGGtbR1+CSn\ncQIDAQAB\n-----END PUBLIC KEY-----\n",
+      "private_key": "-----BEGIN RSA PRIVATE KEY-----\nMIIEowIBAAKCAQEA5fnWnvkNK0iu7HiDEtLvFb/2QL7EzkIU6JYInM3vjHL/5xW9\nH4QZeAFUKvxg2MKMpUsppCB/UzVyvEn9xbrKbYNRIKFeeFt0SO2fmZXzAktzchsG\nllRozEZ5cggfvFFnnaVF4v2nOPdZLAMebKWciEWjAk7EattOCIQ+jCw0Wl3dePT0\nnd2E6ymmmKxNmvFzcsYKE99qbiTTCbjQeIpYcimlNyHW37qa2YUkLOcTu8vXqQSF\nmMGFNVppsEelxOadNEs/VrKMQR7yZgdp+gFY6/XJ/Vhd9TJB/CPEoLvshKX5WSF4\nOhigIzOQCi7hrKePCZk1VeJdLwGGtbR1+CSncQIDAQABAoIBAFxvWo3kMaBbov9m\nAtz+jl1yHkLwyn7Svb+sikKoXWfY0zWpHa58tJXxBskOTsjhDZHkj5SqATNLMNYw\ncUFX7kQtO17/rU54B9nGNNeRFy8tb3YGGdQzkjnE+8xTKppRJ/ILu3bcmCmD9cIE\ncOaffDajsrzbNwRyKD+xE8jYfaRyAeBfqpTNP4jQdInkdUfqwubsj6w8DWIsj7a0\nhaogs1RxD3C30lh35/C26fXDNg7rRpKN7bGBVuMkf6yVEnU78G7bSuL+u54v5rmc\nIvvrmhg+oc7lpR1QfceoNj1/MTtdmOTBuF8veZbQxj8Oj0dYIZrYrVrLH5mZcYX5\nBYafv/8CgYEA9eEudjf2ZRpXM2Py2SR9wXbVE3M6KyfKSPXbieD8LGKR1zhUImsp\n3gJmfkYHRt4rBBET5xWNR4THXvvr6dAuHAnRTw9s/AsYShIlh9NG+ekin9QFfNfi\npomHGTd+8WlWZ3eEPsdw0aclt3wbYcmbiSGf1G0i+jBDAzL+L7Z+8ZMCgYEA73EU\nqjvSx7oAzIt3jBWxr74CrKb5lA6OL0FtYgzZbEPMCHbJIHqCurS3tnrbMgd8yRlj\n8QD7CzPI93sESqPaomLBBbC535A7pMfB51we4ncL164gqKt44/h5icX3zWZlzGSa\nmqEE5II9we6T9JtpqU72l51rcHU6F9DX7zsM9WsCgYEA0ttbRtJTIPznzxBlkEW0\n+pX3wIhOV/f1h4Af1yvz1fRp8VFDBYk1DEiusJdJYkLgTMqAcOmQkMaTWydbdtWq\n1SyuLMijw7mYCN1rBgHvmh2OLdZbJmbU3dCO5Ncsq8aT7IMYC+ZpH8HhnGp36PJF\nyeHl+PvmxPtiXHn8ddphHrUCgYBUaUkfundUcf5WHdTHTd6WViYbN8JEr9zwS+CD\n8IO15zDGyxmcmZP8vjkF28nqmTkkrA7Pp8jY6iivFm8s4RbyqF3j46mjZvWf4cw6\nA//fVpiWMIzS6aB0veQa7e+uOaspo03dtWZEKKYc+D6wvRlC1tOYH6cAvlL8kmON\nswOegQKBgCl+foAIG5Vq3mUtqvyKOBUr4ZNNuuq83LmbyeFQey22TGSp5Odz09am\nJYEZvIDy8WzEuNsqRi0PLqsB9m4epJStkEQqaTYuDwi+TlY5sZqomo98zo2kx+Km\n+6NfVKeiGE/Gd2kOrXQiry0sC6AnLxKk62fQcJUkvCB+A6lKDYwc\n-----END RSA PRIVATE KEY-----\n",
+      "value": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "signature": {
+          "type": "RsaSignature2017",
+          "creator": "https://remote.example/users/remote#main-key",
+          "created": "2023-11-14T22:13:20Z",
+          "expires": "2023-11-16T22:13:20Z",
+          "signatureValue": "XgWNrZo7gpCt7C5WAS3Lyc5ZlQmc4rU6sZKNqywAddpdeNYzAg5F5+vUVA+DpZwrzIpujxNioFm3zZHvzq8VpAhW3BvJUAqTbs7y/FboWZb4auQ8Nq4p1AY1E/j4T9IVhmJMQPB8CDaWzEiPhLcrHqVd5GVkasbrvBi4cdhnKEMsNPucqIS4/Hu3oJy1C4z0CKwN0QjeO38dFh6DfBbf3jKHalp+sfUc/xjEJ29nvM30teuGFoaQdfWK3s5hqytwnxqaU1YIZIik4XfdlfdO25mnT/boqcTE60K23xREhy9UG/OPt6sCcDrklvaeLYM9so/H++Sk//CccDHUuuTRiA=="
+        }
+      }
+    },
+    {
+      "name": "nil_context",
+      "json": {
+        "@context": null,
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        }
+      },
+      "key_uri": "https://remote.example/users/remote#main-key",
+      "public_key": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA5fnWnvkNK0iu7HiDEtLv\nFb/2QL7EzkIU6JYInM3vjHL/5xW9H4QZeAFUKvxg2MKMpUsppCB/UzVyvEn9xbrK\nbYNRIKFeeFt0SO2fmZXzAktzchsGllRozEZ5cggfvFFnnaVF4v2nOPdZLAMebKWc\niEWjAk7EattOCIQ+jCw0Wl3dePT0nd2E6ymmmKxNmvFzcsYKE99qbiTTCbjQeIpY\ncimlNyHW37qa2YUkLOcTu8vXqQSFmMGFNVppsEelxOadNEs/VrKMQR7yZgdp+gFY\n6/XJ/Vhd9TJB/CPEoLvshKX5WSF4OhigIzOQCi7hrKePCZk1VeJdLwGGtbR1+CSn\ncQIDAQAB\n-----END PUBLIC KEY-----\n",
+      "private_key": "-----BEGIN RSA PRIVATE KEY-----\nMIIEowIBAAKCAQEA5fnWnvkNK0iu7HiDEtLvFb/2QL7EzkIU6JYInM3vjHL/5xW9\nH4QZeAFUKvxg2MKMpUsppCB/UzVyvEn9xbrKbYNRIKFeeFt0SO2fmZXzAktzchsG\nllRozEZ5cggfvFFnnaVF4v2nOPdZLAMebKWciEWjAk7EattOCIQ+jCw0Wl3dePT0\nnd2E6ymmmKxNmvFzcsYKE99qbiTTCbjQeIpYcimlNyHW37qa2YUkLOcTu8vXqQSF\nmMGFNVppsEelxOadNEs/VrKMQR7yZgdp+gFY6/XJ/Vhd9TJB/CPEoLvshKX5WSF4\nOhigIzOQCi7hrKePCZk1VeJdLwGGtbR1+CSncQIDAQABAoIBAFxvWo3kMaBbov9m\nAtz+jl1yHkLwyn7Svb+sikKoXWfY0zWpHa58tJXxBskOTsjhDZHkj5SqATNLMNYw\ncUFX7kQtO17/rU54B9nGNNeRFy8tb3YGGdQzkjnE+8xTKppRJ/ILu3bcmCmD9cIE\ncOaffDajsrzbNwRyKD+xE8jYfaRyAeBfqpTNP4jQdInkdUfqwubsj6w8DWIsj7a0\nhaogs1RxD3C30lh35/C26fXDNg7rRpKN7bGBVuMkf6yVEnU78G7bSuL+u54v5rmc\nIvvrmhg+oc7lpR1QfceoNj1/MTtdmOTBuF8veZbQxj8Oj0dYIZrYrVrLH5mZcYX5\nBYafv/8CgYEA9eEudjf2ZRpXM2Py2SR9wXbVE3M6KyfKSPXbieD8LGKR1zhUImsp\n3gJmfkYHRt4rBBET5xWNR4THXvvr6dAuHAnRTw9s/AsYShIlh9NG+ekin9QFfNfi\npomHGTd+8WlWZ3eEPsdw0aclt3wbYcmbiSGf1G0i+jBDAzL+L7Z+8ZMCgYEA73EU\nqjvSx7oAzIt3jBWxr74CrKb5lA6OL0FtYgzZbEPMCHbJIHqCurS3tnrbMgd8yRlj\n8QD7CzPI93sESqPaomLBBbC535A7pMfB51we4ncL164gqKt44/h5icX3zWZlzGSa\nmqEE5II9we6T9JtpqU72l51rcHU6F9DX7zsM9WsCgYEA0ttbRtJTIPznzxBlkEW0\n+pX3wIhOV/f1h4Af1yvz1fRp8VFDBYk1DEiusJdJYkLgTMqAcOmQkMaTWydbdtWq\n1SyuLMijw7mYCN1rBgHvmh2OLdZbJmbU3dCO5Ncsq8aT7IMYC+ZpH8HhnGp36PJF\nyeHl+PvmxPtiXHn8ddphHrUCgYBUaUkfundUcf5WHdTHTd6WViYbN8JEr9zwS+CD\n8IO15zDGyxmcmZP8vjkF28nqmTkkrA7Pp8jY6iivFm8s4RbyqF3j46mjZvWf4cw6\nA//fVpiWMIzS6aB0veQa7e+uOaspo03dtWZEKKYc+D6wvRlC1tOYH6cAvlL8kmON\nswOegQKBgCl+foAIG5Vq3mUtqvyKOBUr4ZNNuuq83LmbyeFQey22TGSp5Odz09am\nJYEZvIDy8WzEuNsqRi0PLqsB9m4epJStkEQqaTYuDwi+TlY5sZqomo98zo2kx+Km\n+6NfVKeiGE/Gd2kOrXQiry0sC6AnLxKk62fQcJUkvCB+A6lKDYwc\n-----END RSA PRIVATE KEY-----\n",
+      "value": {
+        "@context": "https://w3id.org/security/v1",
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "signature": {
+          "type": "RsaSignature2017",
+          "creator": "https://remote.example/users/remote#main-key",
+          "created": "2023-11-14T22:13:20Z",
+          "expires": "2023-11-16T22:13:20Z",
+          "signatureValue": "03XoOTMZhROVndjlC4RfIqQNDgdaleqG/4G7zp92NfViFcEEMqDlBA4dqj+bWUqmO4WpKESgfjfK+/Jy5mJIcRl/cVugteXVw6tBXyThDjC75gUZlnzwMSAdFgSxT2G084a7eTlc4/vWBcBNJiYE+YUrcW/gEkZ2muontHSWUAWFrRIGlFi+KRDF0Tzb68lxZz5yaNTlUb3eEUsDVCD15e6XerWLIl4UYrFfUmDZ6ghU5Ps+u8ShEiW1M1fSJB7dDjZU09J22ZIpn+nGDQ6A/qSQ2Kb2QIxgC+Q+5bb11lvJHdvw9A/RZGQaB2WMJ9Il1epJpgmv2KegqDERxMYJQQ=="
+        }
+      }
+    },
+    {
+      "name": "hash_context",
+      "json": {
+        "@context": {
+          "sensitive": "as:sensitive"
+        },
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        }
+      },
+      "key_uri": "https://remote.example/users/remote#main-key",
+      "public_key": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA5fnWnvkNK0iu7HiDEtLv\nFb/2QL7EzkIU6JYInM3vjHL/5xW9H4QZeAFUKvxg2MKMpUsppCB/UzVyvEn9xbrK\nbYNRIKFeeFt0SO2fmZXzAktzchsGllRozEZ5cggfvFFnnaVF4v2nOPdZLAMebKWc\niEWjAk7EattOCIQ+jCw0Wl3dePT0nd2E6ymmmKxNmvFzcsYKE99qbiTTCbjQeIpY\ncimlNyHW37qa2YUkLOcTu8vXqQSFmMGFNVppsEelxOadNEs/VrKMQR7yZgdp+gFY\n6/XJ/Vhd9TJB/CPEoLvshKX5WSF4OhigIzOQCi7hrKePCZk1VeJdLwGGtbR1+CSn\ncQIDAQAB\n-----END PUBLIC KEY-----\n",
+      "private_key": "-----BEGIN RSA PRIVATE KEY-----\nMIIEowIBAAKCAQEA5fnWnvkNK0iu7HiDEtLvFb/2QL7EzkIU6JYInM3vjHL/5xW9\nH4QZeAFUKvxg2MKMpUsppCB/UzVyvEn9xbrKbYNRIKFeeFt0SO2fmZXzAktzchsG\nllRozEZ5cggfvFFnnaVF4v2nOPdZLAMebKWciEWjAk7EattOCIQ+jCw0Wl3dePT0\nnd2E6ymmmKxNmvFzcsYKE99qbiTTCbjQeIpYcimlNyHW37qa2YUkLOcTu8vXqQSF\nmMGFNVppsEelxOadNEs/VrKMQR7yZgdp+gFY6/XJ/Vhd9TJB/CPEoLvshKX5WSF4\nOhigIzOQCi7hrKePCZk1VeJdLwGGtbR1+CSncQIDAQABAoIBAFxvWo3kMaBbov9m\nAtz+jl1yHkLwyn7Svb+sikKoXWfY0zWpHa58tJXxBskOTsjhDZHkj5SqATNLMNYw\ncUFX7kQtO17/rU54B9nGNNeRFy8tb3YGGdQzkjnE+8xTKppRJ/ILu3bcmCmD9cIE\ncOaffDajsrzbNwRyKD+xE8jYfaRyAeBfqpTNP4jQdInkdUfqwubsj6w8DWIsj7a0\nhaogs1RxD3C30lh35/C26fXDNg7rRpKN7bGBVuMkf6yVEnU78G7bSuL+u54v5rmc\nIvvrmhg+oc7lpR1QfceoNj1/MTtdmOTBuF8veZbQxj8Oj0dYIZrYrVrLH5mZcYX5\nBYafv/8CgYEA9eEudjf2ZRpXM2Py2SR9wXbVE3M6KyfKSPXbieD8LGKR1zhUImsp\n3gJmfkYHRt4rBBET5xWNR4THXvvr6dAuHAnRTw9s/AsYShIlh9NG+ekin9QFfNfi\npomHGTd+8WlWZ3eEPsdw0aclt3wbYcmbiSGf1G0i+jBDAzL+L7Z+8ZMCgYEA73EU\nqjvSx7oAzIt3jBWxr74CrKb5lA6OL0FtYgzZbEPMCHbJIHqCurS3tnrbMgd8yRlj\n8QD7CzPI93sESqPaomLBBbC535A7pMfB51we4ncL164gqKt44/h5icX3zWZlzGSa\nmqEE5II9we6T9JtpqU72l51rcHU6F9DX7zsM9WsCgYEA0ttbRtJTIPznzxBlkEW0\n+pX3wIhOV/f1h4Af1yvz1fRp8VFDBYk1DEiusJdJYkLgTMqAcOmQkMaTWydbdtWq\n1SyuLMijw7mYCN1rBgHvmh2OLdZbJmbU3dCO5Ncsq8aT7IMYC+ZpH8HhnGp36PJF\nyeHl+PvmxPtiXHn8ddphHrUCgYBUaUkfundUcf5WHdTHTd6WViYbN8JEr9zwS+CD\n8IO15zDGyxmcmZP8vjkF28nqmTkkrA7Pp8jY6iivFm8s4RbyqF3j46mjZvWf4cw6\nA//fVpiWMIzS6aB0veQa7e+uOaspo03dtWZEKKYc+D6wvRlC1tOYH6cAvlL8kmON\nswOegQKBgCl+foAIG5Vq3mUtqvyKOBUr4ZNNuuq83LmbyeFQey22TGSp5Odz09am\nJYEZvIDy8WzEuNsqRi0PLqsB9m4epJStkEQqaTYuDwi+TlY5sZqomo98zo2kx+Km\n+6NfVKeiGE/Gd2kOrXQiry0sC6AnLxKk62fQcJUkvCB+A6lKDYwc\n-----END RSA PRIVATE KEY-----\n",
+      "value": {
+        "@context": [
+          [
+            "sensitive",
+            "as:sensitive"
+          ],
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "signature": {
+          "type": "RsaSignature2017",
+          "creator": "https://remote.example/users/remote#main-key",
+          "created": "2023-11-14T22:13:20Z",
+          "expires": "2023-11-16T22:13:20Z",
+          "signatureValue": "03XoOTMZhROVndjlC4RfIqQNDgdaleqG/4G7zp92NfViFcEEMqDlBA4dqj+bWUqmO4WpKESgfjfK+/Jy5mJIcRl/cVugteXVw6tBXyThDjC75gUZlnzwMSAdFgSxT2G084a7eTlc4/vWBcBNJiYE+YUrcW/gEkZ2muontHSWUAWFrRIGlFi+KRDF0Tzb68lxZz5yaNTlUb3eEUsDVCD15e6XerWLIl4UYrFfUmDZ6ghU5Ps+u8ShEiW1M1fSJB7dDjZU09J22ZIpn+nGDQ6A/qSQ2Kb2QIxgC+Q+5bb11lvJHdvw9A/RZGQaB2WMJ9Il1epJpgmv2KegqDERxMYJQQ=="
+        }
+      }
+    },
+    {
+      "name": "already_signed",
+      "json": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "signature": {
+          "type": "RsaSignature2017",
+          "creator": "https://remote.example/users/remote#main-key",
+          "created": "2023-11-14T22:13:20Z",
+          "expires": "2023-11-16T22:13:20Z",
+          "signatureValue": "XgWNrZo7gpCt7C5WAS3Lyc5ZlQmc4rU6sZKNqywAddpdeNYzAg5F5+vUVA+DpZwrzIpujxNioFm3zZHvzq8VpAhW3BvJUAqTbs7y/FboWZb4auQ8Nq4p1AY1E/j4T9IVhmJMQPB8CDaWzEiPhLcrHqVd5GVkasbrvBi4cdhnKEMsNPucqIS4/Hu3oJy1C4z0CKwN0QjeO38dFh6DfBbf3jKHalp+sfUc/xjEJ29nvM30teuGFoaQdfWK3s5hqytwnxqaU1YIZIik4XfdlfdO25mnT/boqcTE60K23xREhy9UG/OPt6sCcDrklvaeLYM9so/H++Sk//CccDHUuuTRiA=="
+        }
+      },
+      "key_uri": "https://remote.example/users/remote#main-key",
+      "public_key": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA5fnWnvkNK0iu7HiDEtLv\nFb/2QL7EzkIU6JYInM3vjHL/5xW9H4QZeAFUKvxg2MKMpUsppCB/UzVyvEn9xbrK\nbYNRIKFeeFt0SO2fmZXzAktzchsGllRozEZ5cggfvFFnnaVF4v2nOPdZLAMebKWc\niEWjAk7EattOCIQ+jCw0Wl3dePT0nd2E6ymmmKxNmvFzcsYKE99qbiTTCbjQeIpY\ncimlNyHW37qa2YUkLOcTu8vXqQSFmMGFNVppsEelxOadNEs/VrKMQR7yZgdp+gFY\n6/XJ/Vhd9TJB/CPEoLvshKX5WSF4OhigIzOQCi7hrKePCZk1VeJdLwGGtbR1+CSn\ncQIDAQAB\n-----END PUBLIC KEY-----\n",
+      "private_key": "-----BEGIN RSA PRIVATE KEY-----\nMIIEowIBAAKCAQEA5fnWnvkNK0iu7HiDEtLvFb/2QL7EzkIU6JYInM3vjHL/5xW9\nH4QZeAFUKvxg2MKMpUsppCB/UzVyvEn9xbrKbYNRIKFeeFt0SO2fmZXzAktzchsG\nllRozEZ5cggfvFFnnaVF4v2nOPdZLAMebKWciEWjAk7EattOCIQ+jCw0Wl3dePT0\nnd2E6ymmmKxNmvFzcsYKE99qbiTTCbjQeIpYcimlNyHW37qa2YUkLOcTu8vXqQSF\nmMGFNVppsEelxOadNEs/VrKMQR7yZgdp+gFY6/XJ/Vhd9TJB/CPEoLvshKX5WSF4\nOhigIzOQCi7hrKePCZk1VeJdLwGGtbR1+CSncQIDAQABAoIBAFxvWo3kMaBbov9m\nAtz+jl1yHkLwyn7Svb+sikKoXWfY0zWpHa58tJXxBskOTsjhDZHkj5SqATNLMNYw\ncUFX7kQtO17/rU54B9nGNNeRFy8tb3YGGdQzkjnE+8xTKppRJ/ILu3bcmCmD9cIE\ncOaffDajsrzbNwRyKD+xE8jYfaRyAeBfqpTNP4jQdInkdUfqwubsj6w8DWIsj7a0\nhaogs1RxD3C30lh35/C26fXDNg7rRpKN7bGBVuMkf6yVEnU78G7bSuL+u54v5rmc\nIvvrmhg+oc7lpR1QfceoNj1/MTtdmOTBuF8veZbQxj8Oj0dYIZrYrVrLH5mZcYX5\nBYafv/8CgYEA9eEudjf2ZRpXM2Py2SR9wXbVE3M6KyfKSPXbieD8LGKR1zhUImsp\n3gJmfkYHRt4rBBET5xWNR4THXvvr6dAuHAnRTw9s/AsYShIlh9NG+ekin9QFfNfi\npomHGTd+8WlWZ3eEPsdw0aclt3wbYcmbiSGf1G0i+jBDAzL+L7Z+8ZMCgYEA73EU\nqjvSx7oAzIt3jBWxr74CrKb5lA6OL0FtYgzZbEPMCHbJIHqCurS3tnrbMgd8yRlj\n8QD7CzPI93sESqPaomLBBbC535A7pMfB51we4ncL164gqKt44/h5icX3zWZlzGSa\nmqEE5II9we6T9JtpqU72l51rcHU6F9DX7zsM9WsCgYEA0ttbRtJTIPznzxBlkEW0\n+pX3wIhOV/f1h4Af1yvz1fRp8VFDBYk1DEiusJdJYkLgTMqAcOmQkMaTWydbdtWq\n1SyuLMijw7mYCN1rBgHvmh2OLdZbJmbU3dCO5Ncsq8aT7IMYC+ZpH8HhnGp36PJF\nyeHl+PvmxPtiXHn8ddphHrUCgYBUaUkfundUcf5WHdTHTd6WViYbN8JEr9zwS+CD\n8IO15zDGyxmcmZP8vjkF28nqmTkkrA7Pp8jY6iivFm8s4RbyqF3j46mjZvWf4cw6\nA//fVpiWMIzS6aB0veQa7e+uOaspo03dtWZEKKYc+D6wvRlC1tOYH6cAvlL8kmON\nswOegQKBgCl+foAIG5Vq3mUtqvyKOBUr4ZNNuuq83LmbyeFQey22TGSp5Odz09am\nJYEZvIDy8WzEuNsqRi0PLqsB9m4epJStkEQqaTYuDwi+TlY5sZqomo98zo2kx+Km\n+6NfVKeiGE/Gd2kOrXQiry0sC6AnLxKk62fQcJUkvCB+A6lKDYwc\n-----END RSA PRIVATE KEY-----\n",
+      "value": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "signature": {
+          "type": "RsaSignature2017",
+          "creator": "https://remote.example/users/remote#main-key",
+          "created": "2023-11-14T22:13:20Z",
+          "expires": "2023-11-16T22:13:20Z",
+          "signatureValue": "XgWNrZo7gpCt7C5WAS3Lyc5ZlQmc4rU6sZKNqywAddpdeNYzAg5F5+vUVA+DpZwrzIpujxNioFm3zZHvzq8VpAhW3BvJUAqTbs7y/FboWZb4auQ8Nq4p1AY1E/j4T9IVhmJMQPB8CDaWzEiPhLcrHqVd5GVkasbrvBi4cdhnKEMsNPucqIS4/Hu3oJy1C4z0CKwN0QjeO38dFh6DfBbf3jKHalp+sfUc/xjEJ29nvM30teuGFoaQdfWK3s5hqytwnxqaU1YIZIik4XfdlfdO25mnT/boqcTE60K23xREhy9UG/OPt6sCcDrklvaeLYM9so/H++Sk//CccDHUuuTRiA=="
+        }
+      }
+    },
+    {
+      "name": "unknown_term",
+      "json": {
+        "@context": "https://www.w3.org/ns/activitystreams",
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "unknownTerm": "value"
+      },
+      "key_uri": "https://remote.example/users/remote#main-key",
+      "public_key": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA5fnWnvkNK0iu7HiDEtLv\nFb/2QL7EzkIU6JYInM3vjHL/5xW9H4QZeAFUKvxg2MKMpUsppCB/UzVyvEn9xbrK\nbYNRIKFeeFt0SO2fmZXzAktzchsGllRozEZ5cggfvFFnnaVF4v2nOPdZLAMebKWc\niEWjAk7EattOCIQ+jCw0Wl3dePT0nd2E6ymmmKxNmvFzcsYKE99qbiTTCbjQeIpY\ncimlNyHW37qa2YUkLOcTu8vXqQSFmMGFNVppsEelxOadNEs/VrKMQR7yZgdp+gFY\n6/XJ/Vhd9TJB/CPEoLvshKX5WSF4OhigIzOQCi7hrKePCZk1VeJdLwGGtbR1+CSn\ncQIDAQAB\n-----END PUBLIC KEY-----\n",
+      "private_key": "-----BEGIN RSA PRIVATE KEY-----\nMIIEowIBAAKCAQEA5fnWnvkNK0iu7HiDEtLvFb/2QL7EzkIU6JYInM3vjHL/5xW9\nH4QZeAFUKvxg2MKMpUsppCB/UzVyvEn9xbrKbYNRIKFeeFt0SO2fmZXzAktzchsG\nllRozEZ5cggfvFFnnaVF4v2nOPdZLAMebKWciEWjAk7EattOCIQ+jCw0Wl3dePT0\nnd2E6ymmmKxNmvFzcsYKE99qbiTTCbjQeIpYcimlNyHW37qa2YUkLOcTu8vXqQSF\nmMGFNVppsEelxOadNEs/VrKMQR7yZgdp+gFY6/XJ/Vhd9TJB/CPEoLvshKX5WSF4\nOhigIzOQCi7hrKePCZk1VeJdLwGGtbR1+CSncQIDAQABAoIBAFxvWo3kMaBbov9m\nAtz+jl1yHkLwyn7Svb+sikKoXWfY0zWpHa58tJXxBskOTsjhDZHkj5SqATNLMNYw\ncUFX7kQtO17/rU54B9nGNNeRFy8tb3YGGdQzkjnE+8xTKppRJ/ILu3bcmCmD9cIE\ncOaffDajsrzbNwRyKD+xE8jYfaRyAeBfqpTNP4jQdInkdUfqwubsj6w8DWIsj7a0\nhaogs1RxD3C30lh35/C26fXDNg7rRpKN7bGBVuMkf6yVEnU78G7bSuL+u54v5rmc\nIvvrmhg+oc7lpR1QfceoNj1/MTtdmOTBuF8veZbQxj8Oj0dYIZrYrVrLH5mZcYX5\nBYafv/8CgYEA9eEudjf2ZRpXM2Py2SR9wXbVE3M6KyfKSPXbieD8LGKR1zhUImsp\n3gJmfkYHRt4rBBET5xWNR4THXvvr6dAuHAnRTw9s/AsYShIlh9NG+ekin9QFfNfi\npomHGTd+8WlWZ3eEPsdw0aclt3wbYcmbiSGf1G0i+jBDAzL+L7Z+8ZMCgYEA73EU\nqjvSx7oAzIt3jBWxr74CrKb5lA6OL0FtYgzZbEPMCHbJIHqCurS3tnrbMgd8yRlj\n8QD7CzPI93sESqPaomLBBbC535A7pMfB51we4ncL164gqKt44/h5icX3zWZlzGSa\nmqEE5II9we6T9JtpqU72l51rcHU6F9DX7zsM9WsCgYEA0ttbRtJTIPznzxBlkEW0\n+pX3wIhOV/f1h4Af1yvz1fRp8VFDBYk1DEiusJdJYkLgTMqAcOmQkMaTWydbdtWq\n1SyuLMijw7mYCN1rBgHvmh2OLdZbJmbU3dCO5Ncsq8aT7IMYC+ZpH8HhnGp36PJF\nyeHl+PvmxPtiXHn8ddphHrUCgYBUaUkfundUcf5WHdTHTd6WViYbN8JEr9zwS+CD\n8IO15zDGyxmcmZP8vjkF28nqmTkkrA7Pp8jY6iivFm8s4RbyqF3j46mjZvWf4cw6\nA//fVpiWMIzS6aB0veQa7e+uOaspo03dtWZEKKYc+D6wvRlC1tOYH6cAvlL8kmON\nswOegQKBgCl+foAIG5Vq3mUtqvyKOBUr4ZNNuuq83LmbyeFQey22TGSp5Odz09am\nJYEZvIDy8WzEuNsqRi0PLqsB9m4epJStkEQqaTYuDwi+TlY5sZqomo98zo2kx+Km\n+6NfVKeiGE/Gd2kOrXQiry0sC6AnLxKk62fQcJUkvCB+A6lKDYwc\n-----END RSA PRIVATE KEY-----\n",
+      "raise": "JSON::LD::JsonLdError",
+      "message": ": blank node: <https://remote.example/activities/1> _:b0 \"value\" ."
+    },
+    {
+      "name": "public_key_only",
+      "json": {
+        "@context": "https://www.w3.org/ns/activitystreams",
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        }
+      },
+      "key_uri": "https://remote.example/users/remote#main-key",
+      "public_key": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA5fnWnvkNK0iu7HiDEtLv\nFb/2QL7EzkIU6JYInM3vjHL/5xW9H4QZeAFUKvxg2MKMpUsppCB/UzVyvEn9xbrK\nbYNRIKFeeFt0SO2fmZXzAktzchsGllRozEZ5cggfvFFnnaVF4v2nOPdZLAMebKWc\niEWjAk7EattOCIQ+jCw0Wl3dePT0nd2E6ymmmKxNmvFzcsYKE99qbiTTCbjQeIpY\ncimlNyHW37qa2YUkLOcTu8vXqQSFmMGFNVppsEelxOadNEs/VrKMQR7yZgdp+gFY\n6/XJ/Vhd9TJB/CPEoLvshKX5WSF4OhigIzOQCi7hrKePCZk1VeJdLwGGtbR1+CSn\ncQIDAQAB\n-----END PUBLIC KEY-----\n",
+      "private_key": null,
+      "raise": "ArgumentError",
+      "message": "private key is needed"
+    },
+    {
+      "name": "local_creator_keypair",
+      "json": {
+        "@context": "https://www.w3.org/ns/activitystreams",
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        }
+      },
+      "key_uri": "https://cb6e6126.ngrok.io/ap/users/117725734537794417#rsa-8bddaa37ae10493d",
+      "public_key": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAphYmF1flCotLA4a1NAYF\n76NTOeMylgHZ7X6Wpn4edVnZ2752y14YeLmVqSQe3wAB4Xdd9W18a2XK6GKAmygC\nWKDYS9Iza97EPcwsNl5CP1fDMKHDB2c+fLVpnYSr3eXss5A/Ybn3V6+wjt7y5d4j\nwUaA07ikLGKo2CwklDFnThZ9ewyEhm3u6YrQ7q8+ORpXiJRGiSQ8zC5jW2pZVVeO\nWsAWWDAw5dCr4SfCb3E/62Sf4A/D3GHd7FiVfPhZ+6x9z+gmU2y5O2lcXsDcMuu2\n/fprt7TfKq0A4+19i+D9vH6TLTpqi5EuiHDgjksaLFTFgddOZnTj8QMcf8/Lqltp\nJwIDAQAB\n-----END PUBLIC KEY-----\n",
+      "private_key": "-----BEGIN RSA PRIVATE KEY-----\nMIIEowIBAAKCAQEAphYmF1flCotLA4a1NAYF76NTOeMylgHZ7X6Wpn4edVnZ2752\ny14YeLmVqSQe3wAB4Xdd9W18a2XK6GKAmygCWKDYS9Iza97EPcwsNl5CP1fDMKHD\nB2c+fLVpnYSr3eXss5A/Ybn3V6+wjt7y5d4jwUaA07ikLGKo2CwklDFnThZ9ewyE\nhm3u6YrQ7q8+ORpXiJRGiSQ8zC5jW2pZVVeOWsAWWDAw5dCr4SfCb3E/62Sf4A/D\n3GHd7FiVfPhZ+6x9z+gmU2y5O2lcXsDcMuu2/fprt7TfKq0A4+19i+D9vH6TLTpq\ni5EuiHDgjksaLFTFgddOZnTj8QMcf8/LqltpJwIDAQABAoIBADNjqwmSAqaOjvla\nVvrv2ipZyMiiieZsUDfx8T82ysnYsVYSysMGLGA+XBZnvL2XTP2sZ4AnDlZUusHI\nqK5ZZNBzhDmBorN/zAyq/gscgzcCOrzzcFr8EROZNkKs6FjSabjtqw7b8bJKBEFQ\nrqt9XmbRH89i1Dl/lWq9zdukpag9QKCdS3MQydnuL0lPs6VQLMTeuDOr1M7g9FuZ\nTO6fPZvRPwMhrzDAIJN7t1AxhO9VEDr0urXsuagIhll3++EHb0m+ny2eFeBSn5GU\nP/08BPKGTp29ZFxu5QMJSfwNY0KMrLG8Xr6BDAstGHm461P/xiLvx6y//HZyPqIP\nj/wmMQECgYEA6aEJD8zrcwjEYO7y0QAHj4HVCUDVIulsFjsn4Q2OaBPHTg9+bvHT\ntQZdx+N+2mzcCH7lR1a28Rrv49feVCYWUf9we32RAK7SEfJq/0+cAsbwPnpWUOZo\ns8cyasL543JQX9BpNBzYiynMAOKWklwzXGn8Ff6vGcfr5TDimaN3NEECgYEAtf1w\nWrA3Da6hTlkuUB+MgYSRxw/AL31wBjhAI+YruAbNnwwp43P78ARe1kPTOZNQRCiS\nHNhkAXzFmwWZaZSar80pNPhIMni9KmekMNj1iZAAZBR9tjZ9f07llHJoT4pwqmgX\nEhaN4nbX7oG/ulMiRGwwbZkwc5nx6NsOZbcgo2cCgYEAtWS26HGujY5NCwX7uZJQ\nTHf9tEWGNqkNpuUfPXmNC/nvUQhuni1ctrzOq5hSsby7ykzcL9uABwtnHnxIvwUj\nZ17xMrB3mRQjPpP9x2VEOFPFzHyn8AA1YwBSgNoJszLafMoQJMoQx1wYbMeBKPo1\nVpdjhqBLy7SRz015YtisgQECgYA1NgcV3RQbwgWT/OtXrgHNFM/y3h4ZRJnul5/Z\nX0FFK2gPquTMhmsRgJWiHG60FOiRJTOjj3meHbdBXl++yR55bIkx3a5uY3Mb5PXS\n+nzAXgRfPsaK8l+7S3xA7TqmlxneGVU1iratkoYMTI+ckRYh32hBg1rxUf+zT+lj\nwCmg3QKBgHmgoXgwha8QFthOKxcUulS/bOzSpEvHYLiRcMoouMzMMr0Swte5zZOf\nKSRrLHBa6FHBGE6B7YykTuyq2rjx1t6NO0GwRLmkdi9nxANBztIetPPVx14vGVTo\nUA66oUQ2z5VBw6uZg97860wQrYrji+rRw+1FcS4VnP77eTNkbpS+\n-----END RSA PRIVATE KEY-----\n",
+      "value": {
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://w3id.org/security/v1"
+        ],
+        "id": "https://remote.example/activities/1",
+        "type": "Create",
+        "actor": "https://remote.example/users/remote",
+        "object": {
+          "id": "https://remote.example/statuses/1",
+          "type": "Note",
+          "content": "hello &amp; <b>world</b>",
+          "attributedTo": "https://remote.example/users/remote",
+          "to": [
+            "https://www.w3.org/ns/activitystreams#Public"
+          ]
+        },
+        "signature": {
+          "type": "RsaSignature2017",
+          "creator": "https://cb6e6126.ngrok.io/ap/users/117725734537794417#rsa-8bddaa37ae10493d",
+          "created": "2023-11-14T22:13:20Z",
+          "expires": "2023-11-16T22:13:20Z",
+          "signatureValue": "OxEzCwcNcuaBV19V9nhYGsyiXZoWzZN6fZ+VY4onYqMuMS5W86aKushr4haCCzCRqGvqGQtyXS20JoaEKSBqrm26eBaJAonjvBF4mYyBkCV0+La+87WdR98Ws/GVT65MwmLfvEqSnu7ZbeWJhE5jQu5lvx0APtBTiApZOOpBqQGVbG7YGKTTgmrsPvXQ898iZQD9cIx3OVDaJr9UfCIgy967webH2lIZCCoAaVGSkNUaEGZVFVdMfAGbyLzkJH2U4bEVjxnZFIrM358J/FuYqztb+QcFi0/kzF6Q10RJ16w/A2xpkk5D6eVJT82uN6gpC36Q5BUiVjk09V3shqTAfA=="
+        }
+      }
+    }
+  ]
+}

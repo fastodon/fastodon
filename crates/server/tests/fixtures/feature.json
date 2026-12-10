@@ -1,0 +1,107 @@
+{
+  "cases": [
+    {
+      "config": null,
+      "enabled_features": []
+    },
+    {
+      "config": "",
+      "enabled_features": []
+    },
+    {
+      "config": " ",
+      "enabled_features": [
+        ""
+      ]
+    },
+    {
+      "config": "fasp",
+      "enabled_features": [
+        "fasp"
+      ]
+    },
+    {
+      "config": "fasp,quotes",
+      "enabled_features": [
+        "fasp",
+        "quotes"
+      ]
+    },
+    {
+      "config": " a , b ,c ",
+      "enabled_features": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
+      "config": "a,",
+      "enabled_features": [
+        "a"
+      ]
+    },
+    {
+      "config": ",a",
+      "enabled_features": [
+        "",
+        "a"
+      ]
+    },
+    {
+      "config": "a,,b",
+      "enabled_features": [
+        "a",
+        "",
+        "b"
+      ]
+    },
+    {
+      "config": "a, ,b",
+      "enabled_features": [
+        "a",
+        "",
+        "b"
+      ]
+    },
+    {
+      "config": "a,\tb\n",
+      "enabled_features": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "config": "trailing_spaces   ",
+      "enabled_features": [
+        "trailing_spaces"
+      ]
+    },
+    {
+      "config": "  leading",
+      "enabled_features": [
+        "leading"
+      ]
+    },
+    {
+      "config": "has space in name",
+      "enabled_features": [
+        "has space in name"
+      ]
+    },
+    {
+      "config": ",",
+      "enabled_features": []
+    },
+    {
+      "config": ",,",
+      "enabled_features": []
+    },
+    {
+      "config": "one",
+      "enabled_features": [
+        "one"
+      ]
+    }
+  ]
+}

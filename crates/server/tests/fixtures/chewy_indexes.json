@@ -1,0 +1,1588 @@
+{
+  "cases": [
+    {
+      "preset": null,
+      "indexes": {
+        "accounts": {
+          "class_name": "AccountsIndex",
+          "index_name": "accounts",
+          "settings": {
+            "settings": {
+              "index": {
+                "number_of_replicas": 0,
+                "refresh_interval": "30s"
+              },
+              "analysis": {
+                "tokenizer": {
+                  "edge_ngram": {
+                    "type": "edge_ngram",
+                    "min_gram": 1,
+                    "max_gram": 15
+                  }
+                },
+                "filter": {
+                  "english_stop": {
+                    "type": "stop",
+                    "stopwords": "_english_"
+                  },
+                  "english_stemmer": {
+                    "type": "stemmer",
+                    "language": "english"
+                  },
+                  "english_possessive_stemmer": {
+                    "type": "stemmer",
+                    "language": "possessive_english"
+                  },
+                  "word_joiner": {
+                    "type": "shingle",
+                    "output_unigrams": true,
+                    "token_separator": ""
+                  }
+                },
+                "analyzer": {
+                  "natural": {
+                    "tokenizer": "standard",
+                    "filter": [
+                      "lowercase",
+                      "asciifolding",
+                      "cjk_width",
+                      "elision",
+                      "english_possessive_stemmer",
+                      "english_stop",
+                      "english_stemmer"
+                    ]
+                  },
+                  "verbatim": {
+                    "tokenizer": "standard",
+                    "filter": [
+                      "lowercase",
+                      "asciifolding",
+                      "cjk_width"
+                    ]
+                  },
+                  "word_join_analyzer": {
+                    "type": "custom",
+                    "tokenizer": "standard",
+                    "filter": [
+                      "lowercase",
+                      "asciifolding",
+                      "cjk_width",
+                      "word_joiner"
+                    ]
+                  },
+                  "edge_ngram": {
+                    "tokenizer": "edge_ngram",
+                    "filter": [
+                      "lowercase",
+                      "asciifolding",
+                      "cjk_width"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "mappings": {
+            "date_detection": false,
+            "properties": {
+              "id": {
+                "type": "long"
+              },
+              "following_count": {
+                "type": "long"
+              },
+              "followers_count": {
+                "type": "long"
+              },
+              "properties": {
+                "type": "keyword"
+              },
+              "last_status_at": {
+                "type": "date"
+              },
+              "display_name": {
+                "type": "text",
+                "analyzer": "verbatim",
+                "fields": {
+                  "edge_ngram": {
+                    "type": "text",
+                    "analyzer": "edge_ngram",
+                    "search_analyzer": "verbatim"
+                  }
+                }
+              },
+              "username": {
+                "type": "text",
+                "analyzer": "verbatim",
+                "fields": {
+                  "edge_ngram": {
+                    "type": "text",
+                    "analyzer": "edge_ngram",
+                    "search_analyzer": "verbatim"
+                  }
+                }
+              },
+              "text": {
+                "type": "text",
+                "analyzer": "verbatim",
+                "fields": {
+                  "stemmed": {
+                    "type": "text",
+                    "analyzer": "natural"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "instances": {
+          "class_name": "InstancesIndex",
+          "index_name": "instances",
+          "settings": {
+            "settings": {
+              "index": {
+                "number_of_replicas": 0,
+                "refresh_interval": "30s"
+              }
+            }
+          },
+          "mappings": {
+            "date_detection": false,
+            "properties": {
+              "domain": {
+                "type": "text",
+                "index_prefixes": {
+                  "min_chars": 1,
+                  "max_chars": 5
+                }
+              },
+              "accounts_count": {
+                "type": "long"
+              }
+            }
+          }
+        },
+        "public_statuses": {
+          "class_name": "PublicStatusesIndex",
+          "index_name": "public_statuses",
+          "settings": {
+            "settings": {
+              "index": {
+                "number_of_replicas": 0,
+                "refresh_interval": "30s",
+                "number_of_shards": 5
+              },
+              "analysis": {
+                "filter": {
+                  "english_stop": {
+                    "type": "stop",
+                    "stopwords": "_english_"
+                  },
+                  "english_stemmer": {
+                    "type": "stemmer",
+                    "language": "english"
+                  },
+                  "english_possessive_stemmer": {
+                    "type": "stemmer",
+                    "language": "possessive_english"
+                  }
+                },
+                "analyzer": {
+                  "verbatim": {
+                    "tokenizer": "uax_url_email",
+                    "filter": [
+                      "lowercase"
+                    ]
+                  },
+                  "content": {
+                    "tokenizer": "standard",
+                    "filter": [
+                      "lowercase",
+                      "asciifolding",
+                      "cjk_width",
+                      "elision",
+                      "english_possessive_stemmer",
+                      "english_stop",
+                      "english_stemmer"
+                    ]
+                  },
+                  "hashtag": {
+                    "tokenizer": "keyword",
+                    "filter": [
+                      "word_delimiter_graph",
+                      "lowercase",
+                      "asciifolding",
+                      "cjk_width"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "mappings": {
+            "date_detection": false,
+            "properties": {
+              "id": {
+                "type": "long"
+              },
+              "account_id": {
+                "type": "long"
+              },
+              "text": {
+                "type": "text",
+                "analyzer": "verbatim",
+                "fields": {
+                  "stemmed": {
+                    "type": "text",
+                    "analyzer": "content"
+                  }
+                }
+              },
+              "tags": {
+                "type": "text",
+                "analyzer": "hashtag"
+              },
+              "language": {
+                "type": "keyword"
+              },
+              "properties": {
+                "type": "keyword"
+              },
+              "created_at": {
+                "type": "date"
+              }
+            }
+          }
+        },
+        "statuses": {
+          "class_name": "StatusesIndex",
+          "index_name": "statuses",
+          "settings": {
+            "settings": {
+              "index": {
+                "number_of_replicas": 0,
+                "refresh_interval": "30s",
+                "number_of_shards": 5
+              },
+              "analysis": {
+                "filter": {
+                  "english_stop": {
+                    "type": "stop",
+                    "stopwords": "_english_"
+                  },
+                  "english_stemmer": {
+                    "type": "stemmer",
+                    "language": "english"
+                  },
+                  "english_possessive_stemmer": {
+                    "type": "stemmer",
+                    "language": "possessive_english"
+                  }
+                },
+                "analyzer": {
+                  "verbatim": {
+                    "tokenizer": "uax_url_email",
+                    "filter": [
+                      "lowercase"
+                    ]
+                  },
+                  "content": {
+                    "tokenizer": "standard",
+                    "filter": [
+                      "lowercase",
+                      "asciifolding",
+                      "cjk_width",
+                      "elision",
+                      "english_possessive_stemmer",
+                      "english_stop",
+                      "english_stemmer"
+                    ]
+                  },
+                  "hashtag": {
+                    "tokenizer": "keyword",
+                    "filter": [
+                      "word_delimiter_graph",
+                      "lowercase",
+                      "asciifolding",
+                      "cjk_width"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "mappings": {
+            "date_detection": false,
+            "properties": {
+              "id": {
+                "type": "long"
+              },
+              "account_id": {
+                "type": "long"
+              },
+              "text": {
+                "type": "text",
+                "analyzer": "verbatim",
+                "fields": {
+                  "stemmed": {
+                    "type": "text",
+                    "analyzer": "content"
+                  }
+                }
+              },
+              "tags": {
+                "type": "text",
+                "analyzer": "hashtag"
+              },
+              "searchable_by": {
+                "type": "long"
+              },
+              "language": {
+                "type": "keyword"
+              },
+              "properties": {
+                "type": "keyword"
+              },
+              "created_at": {
+                "type": "date"
+              }
+            }
+          }
+        },
+        "tags": {
+          "class_name": "TagsIndex",
+          "index_name": "tags",
+          "settings": {
+            "settings": {
+              "index": {
+                "number_of_replicas": 0,
+                "refresh_interval": "30s"
+              },
+              "analysis": {
+                "tokenizer": {
+                  "edge_ngram": {
+                    "type": "edge_ngram",
+                    "min_gram": 2,
+                    "max_gram": 15
+                  }
+                },
+                "analyzer": {
+                  "content": {
+                    "tokenizer": "keyword",
+                    "filter": [
+                      "word_delimiter_graph",
+                      "lowercase",
+                      "asciifolding",
+                      "cjk_width"
+                    ]
+                  },
+                  "edge_ngram": {
+                    "tokenizer": "edge_ngram",
+                    "filter": [
+                      "lowercase",
+                      "asciifolding",
+                      "cjk_width"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "mappings": {
+            "date_detection": false,
+            "properties": {
+              "name": {
+                "type": "text",
+                "analyzer": "content",
+                "fields": {
+                  "edge_ngram": {
+                    "type": "text",
+                    "analyzer": "edge_ngram",
+                    "search_analyzer": "content"
+                  }
+                }
+              },
+              "reviewed": {
+                "type": "boolean"
+              },
+              "usage": {
+                "type": "long"
+              },
+              "last_status_at": {
+                "type": "date"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "preset": "small_cluster",
+      "indexes": {
+        "accounts": {
+          "class_name": "AccountsIndex",
+          "index_name": "accounts",
+          "settings": {
+            "settings": {
+              "index": {
+                "number_of_replicas": 1,
+                "refresh_interval": "30s"
+              },
+              "analysis": {
+                "tokenizer": {
+                  "edge_ngram": {
+                    "type": "edge_ngram",
+                    "min_gram": 1,
+                    "max_gram": 15
+                  }
+                },
+                "filter": {
+                  "english_stop": {
+                    "type": "stop",
+                    "stopwords": "_english_"
+                  },
+                  "english_stemmer": {
+                    "type": "stemmer",
+                    "language": "english"
+                  },
+                  "english_possessive_stemmer": {
+                    "type": "stemmer",
+                    "language": "possessive_english"
+                  },
+                  "word_joiner": {
+                    "type": "shingle",
+                    "output_unigrams": true,
+                    "token_separator": ""
+                  }
+                },
+                "analyzer": {
+                  "natural": {
+                    "tokenizer": "standard",
+                    "filter": [
+                      "lowercase",
+                      "asciifolding",
+                      "cjk_width",
+                      "elision",
+                      "english_possessive_stemmer",
+                      "english_stop",
+                      "english_stemmer"
+                    ]
+                  },
+                  "verbatim": {
+                    "tokenizer": "standard",
+                    "filter": [
+                      "lowercase",
+                      "asciifolding",
+                      "cjk_width"
+                    ]
+                  },
+                  "word_join_analyzer": {
+                    "type": "custom",
+                    "tokenizer": "standard",
+                    "filter": [
+                      "lowercase",
+                      "asciifolding",
+                      "cjk_width",
+                      "word_joiner"
+                    ]
+                  },
+                  "edge_ngram": {
+                    "tokenizer": "edge_ngram",
+                    "filter": [
+                      "lowercase",
+                      "asciifolding",
+                      "cjk_width"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "mappings": {
+            "date_detection": false,
+            "properties": {
+              "id": {
+                "type": "long"
+              },
+              "following_count": {
+                "type": "long"
+              },
+              "followers_count": {
+                "type": "long"
+              },
+              "properties": {
+                "type": "keyword"
+              },
+              "last_status_at": {
+                "type": "date"
+              },
+              "display_name": {
+                "type": "text",
+                "analyzer": "verbatim",
+                "fields": {
+                  "edge_ngram": {
+                    "type": "text",
+                    "analyzer": "edge_ngram",
+                    "search_analyzer": "verbatim"
+                  }
+                }
+              },
+              "username": {
+                "type": "text",
+                "analyzer": "verbatim",
+                "fields": {
+                  "edge_ngram": {
+                    "type": "text",
+                    "analyzer": "edge_ngram",
+                    "search_analyzer": "verbatim"
+                  }
+                }
+              },
+              "text": {
+                "type": "text",
+                "analyzer": "verbatim",
+                "fields": {
+                  "stemmed": {
+                    "type": "text",
+                    "analyzer": "natural"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "instances": {
+          "class_name": "InstancesIndex",
+          "index_name": "instances",
+          "settings": {
+            "settings": {
+              "index": {
+                "number_of_replicas": 1,
+                "refresh_interval": "30s"
+              }
+            }
+          },
+          "mappings": {
+            "date_detection": false,
+            "properties": {
+              "domain": {
+                "type": "text",
+                "index_prefixes": {
+                  "min_chars": 1,
+                  "max_chars": 5
+                }
+              },
+              "accounts_count": {
+                "type": "long"
+              }
+            }
+          }
+        },
+        "public_statuses": {
+          "class_name": "PublicStatusesIndex",
+          "index_name": "public_statuses",
+          "settings": {
+            "settings": {
+              "index": {
+                "number_of_replicas": 1,
+                "refresh_interval": "30s",
+                "number_of_shards": 5
+              },
+              "analysis": {
+                "filter": {
+                  "english_stop": {
+                    "type": "stop",
+                    "stopwords": "_english_"
+                  },
+                  "english_stemmer": {
+                    "type": "stemmer",
+                    "language": "english"
+                  },
+                  "english_possessive_stemmer": {
+                    "type": "stemmer",
+                    "language": "possessive_english"
+                  }
+                },
+                "analyzer": {
+                  "verbatim": {
+                    "tokenizer": "uax_url_email",
+                    "filter": [
+                      "lowercase"
+                    ]
+                  },
+                  "content": {
+                    "tokenizer": "standard",
+                    "filter": [
+                      "lowercase",
+                      "asciifolding",
+                      "cjk_width",
+                      "elision",
+                      "english_possessive_stemmer",
+                      "english_stop",
+                      "english_stemmer"
+                    ]
+                  },
+                  "hashtag": {
+                    "tokenizer": "keyword",
+                    "filter": [
+                      "word_delimiter_graph",
+                      "lowercase",
+                      "asciifolding",
+                      "cjk_width"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "mappings": {
+            "date_detection": false,
+            "properties": {
+              "id": {
+                "type": "long"
+              },
+              "account_id": {
+                "type": "long"
+              },
+              "text": {
+                "type": "text",
+                "analyzer": "verbatim",
+                "fields": {
+                  "stemmed": {
+                    "type": "text",
+                    "analyzer": "content"
+                  }
+                }
+              },
+              "tags": {
+                "type": "text",
+                "analyzer": "hashtag"
+              },
+              "language": {
+                "type": "keyword"
+              },
+              "properties": {
+                "type": "keyword"
+              },
+              "created_at": {
+                "type": "date"
+              }
+            }
+          }
+        },
+        "statuses": {
+          "class_name": "StatusesIndex",
+          "index_name": "statuses",
+          "settings": {
+            "settings": {
+              "index": {
+                "number_of_replicas": 1,
+                "refresh_interval": "30s",
+                "number_of_shards": 5
+              },
+              "analysis": {
+                "filter": {
+                  "english_stop": {
+                    "type": "stop",
+                    "stopwords": "_english_"
+                  },
+                  "english_stemmer": {
+                    "type": "stemmer",
+                    "language": "english"
+                  },
+                  "english_possessive_stemmer": {
+                    "type": "stemmer",
+                    "language": "possessive_english"
+                  }
+                },
+                "analyzer": {
+                  "verbatim": {
+                    "tokenizer": "uax_url_email",
+                    "filter": [
+                      "lowercase"
+                    ]
+                  },
+                  "content": {
+                    "tokenizer": "standard",
+                    "filter": [
+                      "lowercase",
+                      "asciifolding",
+                      "cjk_width",
+                      "elision",
+                      "english_possessive_stemmer",
+                      "english_stop",
+                      "english_stemmer"
+                    ]
+                  },
+                  "hashtag": {
+                    "tokenizer": "keyword",
+                    "filter": [
+                      "word_delimiter_graph",
+                      "lowercase",
+                      "asciifolding",
+                      "cjk_width"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "mappings": {
+            "date_detection": false,
+            "properties": {
+              "id": {
+                "type": "long"
+              },
+              "account_id": {
+                "type": "long"
+              },
+              "text": {
+                "type": "text",
+                "analyzer": "verbatim",
+                "fields": {
+                  "stemmed": {
+                    "type": "text",
+                    "analyzer": "content"
+                  }
+                }
+              },
+              "tags": {
+                "type": "text",
+                "analyzer": "hashtag"
+              },
+              "searchable_by": {
+                "type": "long"
+              },
+              "language": {
+                "type": "keyword"
+              },
+              "properties": {
+                "type": "keyword"
+              },
+              "created_at": {
+                "type": "date"
+              }
+            }
+          }
+        },
+        "tags": {
+          "class_name": "TagsIndex",
+          "index_name": "tags",
+          "settings": {
+            "settings": {
+              "index": {
+                "number_of_replicas": 1,
+                "refresh_interval": "30s"
+              },
+              "analysis": {
+                "tokenizer": {
+                  "edge_ngram": {
+                    "type": "edge_ngram",
+                    "min_gram": 2,
+                    "max_gram": 15
+                  }
+                },
+                "analyzer": {
+                  "content": {
+                    "tokenizer": "keyword",
+                    "filter": [
+                      "word_delimiter_graph",
+                      "lowercase",
+                      "asciifolding",
+                      "cjk_width"
+                    ]
+                  },
+                  "edge_ngram": {
+                    "tokenizer": "edge_ngram",
+                    "filter": [
+                      "lowercase",
+                      "asciifolding",
+                      "cjk_width"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "mappings": {
+            "date_detection": false,
+            "properties": {
+              "name": {
+                "type": "text",
+                "analyzer": "content",
+                "fields": {
+                  "edge_ngram": {
+                    "type": "text",
+                    "analyzer": "edge_ngram",
+                    "search_analyzer": "content"
+                  }
+                }
+              },
+              "reviewed": {
+                "type": "boolean"
+              },
+              "usage": {
+                "type": "long"
+              },
+              "last_status_at": {
+                "type": "date"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "preset": "large_cluster",
+      "indexes": {
+        "accounts": {
+          "class_name": "AccountsIndex",
+          "index_name": "accounts",
+          "settings": {
+            "settings": {
+              "index": {
+                "number_of_replicas": 1,
+                "refresh_interval": "30s",
+                "number_of_shards": 2
+              },
+              "analysis": {
+                "tokenizer": {
+                  "edge_ngram": {
+                    "type": "edge_ngram",
+                    "min_gram": 1,
+                    "max_gram": 15
+                  }
+                },
+                "filter": {
+                  "english_stop": {
+                    "type": "stop",
+                    "stopwords": "_english_"
+                  },
+                  "english_stemmer": {
+                    "type": "stemmer",
+                    "language": "english"
+                  },
+                  "english_possessive_stemmer": {
+                    "type": "stemmer",
+                    "language": "possessive_english"
+                  },
+                  "word_joiner": {
+                    "type": "shingle",
+                    "output_unigrams": true,
+                    "token_separator": ""
+                  }
+                },
+                "analyzer": {
+                  "natural": {
+                    "tokenizer": "standard",
+                    "filter": [
+                      "lowercase",
+                      "asciifolding",
+                      "cjk_width",
+                      "elision",
+                      "english_possessive_stemmer",
+                      "english_stop",
+                      "english_stemmer"
+                    ]
+                  },
+                  "verbatim": {
+                    "tokenizer": "standard",
+                    "filter": [
+                      "lowercase",
+                      "asciifolding",
+                      "cjk_width"
+                    ]
+                  },
+                  "word_join_analyzer": {
+                    "type": "custom",
+                    "tokenizer": "standard",
+                    "filter": [
+                      "lowercase",
+                      "asciifolding",
+                      "cjk_width",
+                      "word_joiner"
+                    ]
+                  },
+                  "edge_ngram": {
+                    "tokenizer": "edge_ngram",
+                    "filter": [
+                      "lowercase",
+                      "asciifolding",
+                      "cjk_width"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "mappings": {
+            "date_detection": false,
+            "properties": {
+              "id": {
+                "type": "long"
+              },
+              "following_count": {
+                "type": "long"
+              },
+              "followers_count": {
+                "type": "long"
+              },
+              "properties": {
+                "type": "keyword"
+              },
+              "last_status_at": {
+                "type": "date"
+              },
+              "display_name": {
+                "type": "text",
+                "analyzer": "verbatim",
+                "fields": {
+                  "edge_ngram": {
+                    "type": "text",
+                    "analyzer": "edge_ngram",
+                    "search_analyzer": "verbatim"
+                  }
+                }
+              },
+              "username": {
+                "type": "text",
+                "analyzer": "verbatim",
+                "fields": {
+                  "edge_ngram": {
+                    "type": "text",
+                    "analyzer": "edge_ngram",
+                    "search_analyzer": "verbatim"
+                  }
+                }
+              },
+              "text": {
+                "type": "text",
+                "analyzer": "verbatim",
+                "fields": {
+                  "stemmed": {
+                    "type": "text",
+                    "analyzer": "natural"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "instances": {
+          "class_name": "InstancesIndex",
+          "index_name": "instances",
+          "settings": {
+            "settings": {
+              "index": {
+                "number_of_replicas": 1,
+                "refresh_interval": "30s",
+                "number_of_shards": 2
+              }
+            }
+          },
+          "mappings": {
+            "date_detection": false,
+            "properties": {
+              "domain": {
+                "type": "text",
+                "index_prefixes": {
+                  "min_chars": 1,
+                  "max_chars": 5
+                }
+              },
+              "accounts_count": {
+                "type": "long"
+              }
+            }
+          }
+        },
+        "public_statuses": {
+          "class_name": "PublicStatusesIndex",
+          "index_name": "public_statuses",
+          "settings": {
+            "settings": {
+              "index": {
+                "number_of_replicas": 1,
+                "refresh_interval": "30s",
+                "number_of_shards": 10
+              },
+              "analysis": {
+                "filter": {
+                  "english_stop": {
+                    "type": "stop",
+                    "stopwords": "_english_"
+                  },
+                  "english_stemmer": {
+                    "type": "stemmer",
+                    "language": "english"
+                  },
+                  "english_possessive_stemmer": {
+                    "type": "stemmer",
+                    "language": "possessive_english"
+                  }
+                },
+                "analyzer": {
+                  "verbatim": {
+                    "tokenizer": "uax_url_email",
+                    "filter": [
+                      "lowercase"
+                    ]
+                  },
+                  "content": {
+                    "tokenizer": "standard",
+                    "filter": [
+                      "lowercase",
+                      "asciifolding",
+                      "cjk_width",
+                      "elision",
+                      "english_possessive_stemmer",
+                      "english_stop",
+                      "english_stemmer"
+                    ]
+                  },
+                  "hashtag": {
+                    "tokenizer": "keyword",
+                    "filter": [
+                      "word_delimiter_graph",
+                      "lowercase",
+                      "asciifolding",
+                      "cjk_width"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "mappings": {
+            "date_detection": false,
+            "properties": {
+              "id": {
+                "type": "long"
+              },
+              "account_id": {
+                "type": "long"
+              },
+              "text": {
+                "type": "text",
+                "analyzer": "verbatim",
+                "fields": {
+                  "stemmed": {
+                    "type": "text",
+                    "analyzer": "content"
+                  }
+                }
+              },
+              "tags": {
+                "type": "text",
+                "analyzer": "hashtag"
+              },
+              "language": {
+                "type": "keyword"
+              },
+              "properties": {
+                "type": "keyword"
+              },
+              "created_at": {
+                "type": "date"
+              }
+            }
+          }
+        },
+        "statuses": {
+          "class_name": "StatusesIndex",
+          "index_name": "statuses",
+          "settings": {
+            "settings": {
+              "index": {
+                "number_of_replicas": 1,
+                "refresh_interval": "30s",
+                "number_of_shards": 10
+              },
+              "analysis": {
+                "filter": {
+                  "english_stop": {
+                    "type": "stop",
+                    "stopwords": "_english_"
+                  },
+                  "english_stemmer": {
+                    "type": "stemmer",
+                    "language": "english"
+                  },
+                  "english_possessive_stemmer": {
+                    "type": "stemmer",
+                    "language": "possessive_english"
+                  }
+                },
+                "analyzer": {
+                  "verbatim": {
+                    "tokenizer": "uax_url_email",
+                    "filter": [
+                      "lowercase"
+                    ]
+                  },
+                  "content": {
+                    "tokenizer": "standard",
+                    "filter": [
+                      "lowercase",
+                      "asciifolding",
+                      "cjk_width",
+                      "elision",
+                      "english_possessive_stemmer",
+                      "english_stop",
+                      "english_stemmer"
+                    ]
+                  },
+                  "hashtag": {
+                    "tokenizer": "keyword",
+                    "filter": [
+                      "word_delimiter_graph",
+                      "lowercase",
+                      "asciifolding",
+                      "cjk_width"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "mappings": {
+            "date_detection": false,
+            "properties": {
+              "id": {
+                "type": "long"
+              },
+              "account_id": {
+                "type": "long"
+              },
+              "text": {
+                "type": "text",
+                "analyzer": "verbatim",
+                "fields": {
+                  "stemmed": {
+                    "type": "text",
+                    "analyzer": "content"
+                  }
+                }
+              },
+              "tags": {
+                "type": "text",
+                "analyzer": "hashtag"
+              },
+              "searchable_by": {
+                "type": "long"
+              },
+              "language": {
+                "type": "keyword"
+              },
+              "properties": {
+                "type": "keyword"
+              },
+              "created_at": {
+                "type": "date"
+              }
+            }
+          }
+        },
+        "tags": {
+          "class_name": "TagsIndex",
+          "index_name": "tags",
+          "settings": {
+            "settings": {
+              "index": {
+                "number_of_replicas": 1,
+                "refresh_interval": "30s",
+                "number_of_shards": 2
+              },
+              "analysis": {
+                "tokenizer": {
+                  "edge_ngram": {
+                    "type": "edge_ngram",
+                    "min_gram": 2,
+                    "max_gram": 15
+                  }
+                },
+                "analyzer": {
+                  "content": {
+                    "tokenizer": "keyword",
+                    "filter": [
+                      "word_delimiter_graph",
+                      "lowercase",
+                      "asciifolding",
+                      "cjk_width"
+                    ]
+                  },
+                  "edge_ngram": {
+                    "tokenizer": "edge_ngram",
+                    "filter": [
+                      "lowercase",
+                      "asciifolding",
+                      "cjk_width"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "mappings": {
+            "date_detection": false,
+            "properties": {
+              "name": {
+                "type": "text",
+                "analyzer": "content",
+                "fields": {
+                  "edge_ngram": {
+                    "type": "text",
+                    "analyzer": "edge_ngram",
+                    "search_analyzer": "content"
+                  }
+                }
+              },
+              "reviewed": {
+                "type": "boolean"
+              },
+              "usage": {
+                "type": "long"
+              },
+              "last_status_at": {
+                "type": "date"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "datetime": {
+    "minimum": "0000-01-01T00:00:00+00:00",
+    "maximum": "9999-12-31T23:59:59+00:00",
+    "below": "0000-01-01T00:00:00+00:00",
+    "inside": "2025-04-03T02:01:00+00:00",
+    "above": "9999-12-31T23:59:59+00:00"
+  },
+  "scheduled": [
+    "AccountsIndex",
+    "TagsIndex",
+    "PublicStatusesIndex",
+    "StatusesIndex"
+  ],
+  "seed": {
+    "account_ids": [
+      9699100001,
+      9699100002,
+      9699100003,
+      9699100004,
+      9699100005
+    ],
+    "user_ids": [
+      9699200001,
+      9699200002
+    ],
+    "tag_ids": [
+      9699300001,
+      9699300002
+    ],
+    "domain_block_id": 9699400001,
+    "status_ids": [
+      9699500001,
+      9699500002,
+      9699500003,
+      9699500004,
+      9699500005,
+      9699500006
+    ],
+    "media_ids": [
+      9699600001,
+      9699600002,
+      9699600003,
+      9699600004
+    ],
+    "poll_id": 9699700001,
+    "poll_vote_id": 9699700002,
+    "preview_card_id": 9699800001,
+    "quote_id": 9699900001,
+    "domains": [
+      "chewy-doc.example",
+      "chewy-blocked.example",
+      "chewy-moved.example"
+    ]
+  },
+  "documents": {
+    "accounts": {
+      "id": 9699100001,
+      "following_count": 3,
+      "followers_count": 12,
+      "properties": [
+        "bot",
+        "verified",
+        "discoverable"
+      ],
+      "last_status_at": "2025-02-03T04:05:06.000Z",
+      "display_name": "Chewy Doc",
+      "username": "chewy-doc@chewy-doc.example",
+      "text": "Hello search"
+    },
+    "instances": {
+      "domain": "chewy-doc.example",
+      "accounts_count": 1
+    },
+    "tags": {
+      "name": "ChewyDoc",
+      "reviewed": true,
+      "usage": 2,
+      "last_status_at": "2025-02-03T04:05:06.000Z"
+    },
+    "public_status": {
+      "id": 9699500001,
+      "account_id": 9699100001,
+      "text": "Chewy warning\n\nHello status\n\nFirst choice\n\nSecond choice\n\nAudio description\n\nVideo description\n\nAnimated description\n\n",
+      "tags": [
+        "ChewyDoc"
+      ],
+      "language": "en",
+      "properties": [
+        "image",
+        "video",
+        "audio",
+        "media",
+        "poll",
+        "link",
+        "embed",
+        "sensitive",
+        "reply",
+        "quote"
+      ],
+      "created_at": "2025-03-04T05:06:07.000Z"
+    },
+    "private_status": {
+      "id": 9699500001,
+      "account_id": 9699100001,
+      "text": "Chewy warning\n\nHello status\n\nFirst choice\n\nSecond choice\n\nAudio description\n\nVideo description\n\nAnimated description\n\n",
+      "tags": [
+        "ChewyDoc"
+      ],
+      "searchable_by": [
+        9699100004,
+        9699100005
+      ],
+      "language": "en",
+      "properties": [
+        "image",
+        "video",
+        "audio",
+        "media",
+        "poll",
+        "link",
+        "embed",
+        "sensitive",
+        "reply",
+        "quote"
+      ],
+      "created_at": "2025-03-04T05:06:07.000Z"
+    }
+  },
+  "scopes": {
+    "accounts": [
+      9699100001,
+      9699100004
+    ],
+    "instances": [
+      "chewy-doc.example",
+      "chewy-moved.example"
+    ],
+    "tags": [
+      9699300001
+    ],
+    "public_statuses": [
+      9699500001,
+      9699500002
+    ],
+    "statuses": [
+      9699500001,
+      9699500002,
+      9699500003,
+      9699500006
+    ]
+  },
+  "search_requests": {
+    "account_autocomplete": {
+      "size": 5,
+      "from": 2,
+      "query": {
+        "bool": {
+          "must": {
+            "function_score": {
+              "query": {
+                "bool": {
+                  "must": [
+                    {
+                      "dis_max": {
+                        "queries": [
+                          {
+                            "multi_match": {
+                              "query": "alice",
+                              "type": "most_fields",
+                              "fields": [
+                                "username",
+                                "username.*"
+                              ]
+                            }
+                          },
+                          {
+                            "multi_match": {
+                              "query": "alice",
+                              "type": "most_fields",
+                              "fields": [
+                                "display_name",
+                                "display_name.*"
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ],
+                  "must_not": []
+                }
+              },
+              "functions": [
+                {
+                  "script_score": {
+                    "script": {
+                      "source": "Math.log10((Math.max(doc['followers_count'].value, 0) + 1))"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "should": []
+        }
+      }
+    },
+    "account_full": {
+      "size": 5,
+      "from": 2,
+      "query": {
+        "bool": {
+          "must": {
+            "function_score": {
+              "query": {
+                "bool": {
+                  "must": [
+                    {
+                      "dis_max": {
+                        "queries": [
+                          {
+                            "match": {
+                              "username": {
+                                "query": "alice",
+                                "analyzer": "word_join_analyzer"
+                              }
+                            }
+                          },
+                          {
+                            "match": {
+                              "display_name": {
+                                "query": "alice",
+                                "analyzer": "word_join_analyzer"
+                              }
+                            }
+                          },
+                          {
+                            "multi_match": {
+                              "query": "alice",
+                              "type": "best_fields",
+                              "fields": [
+                                "text",
+                                "text.*"
+                              ],
+                              "operator": "and"
+                            }
+                          }
+                        ],
+                        "tie_breaker": 0.5
+                      }
+                    }
+                  ],
+                  "must_not": []
+                }
+              },
+              "functions": [
+                {
+                  "script_score": {
+                    "script": {
+                      "source": "Math.log10((Math.max(doc['followers_count'].value, 0) + 1))"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "should": []
+        }
+      }
+    },
+    "tag_reviewed": {
+      "size": 5,
+      "from": 2,
+      "query": {
+        "bool": {
+          "must": {
+            "function_score": {
+              "query": {
+                "multi_match": {
+                  "query": "rust",
+                  "fields": [
+                    "name.edge_ngram",
+                    "name"
+                  ],
+                  "type": "most_fields",
+                  "operator": "and"
+                }
+              },
+              "functions": [
+                {
+                  "field_value_factor": {
+                    "field": "usage",
+                    "modifier": "log2p",
+                    "missing": 0
+                  }
+                },
+                {
+                  "gauss": {
+                    "last_status_at": {
+                      "scale": "7d",
+                      "offset": "14d",
+                      "decay": 0.5
+                    }
+                  }
+                }
+              ],
+              "boost_mode": "multiply"
+            }
+          },
+          "filter": {
+            "bool": {
+              "should": [
+                {
+                  "term": {
+                    "reviewed": {
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "match": {
+                    "name": {
+                      "query": "rust"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

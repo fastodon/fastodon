@@ -1,0 +1,650 @@
+{
+  "cases": [
+    {
+      "input": null,
+      "cast": null
+    },
+    {
+      "input": "",
+      "cast": null
+    },
+    {
+      "input": "0",
+      "cast": false
+    },
+    {
+      "input": "f",
+      "cast": false
+    },
+    {
+      "input": "F",
+      "cast": false
+    },
+    {
+      "input": "false",
+      "cast": false
+    },
+    {
+      "input": "FALSE",
+      "cast": false
+    },
+    {
+      "input": "off",
+      "cast": false
+    },
+    {
+      "input": "OFF",
+      "cast": false
+    },
+    {
+      "input": "1",
+      "cast": true
+    },
+    {
+      "input": "t",
+      "cast": true
+    },
+    {
+      "input": "T",
+      "cast": true
+    },
+    {
+      "input": "true",
+      "cast": true
+    },
+    {
+      "input": "TRUE",
+      "cast": true
+    },
+    {
+      "input": "on",
+      "cast": true
+    },
+    {
+      "input": "ON",
+      "cast": true
+    },
+    {
+      "input": "no",
+      "cast": true
+    },
+    {
+      "input": "NO",
+      "cast": true
+    },
+    {
+      "input": "n",
+      "cast": true
+    },
+    {
+      "input": "N",
+      "cast": true
+    },
+    {
+      "input": "yes",
+      "cast": true
+    },
+    {
+      "input": "y",
+      "cast": true
+    },
+    {
+      "input": "False",
+      "cast": true
+    },
+    {
+      "input": "Off",
+      "cast": true
+    },
+    {
+      "input": "No",
+      "cast": true
+    },
+    {
+      "input": "00",
+      "cast": true
+    },
+    {
+      "input": " ",
+      "cast": true
+    },
+    {
+      "input": " false ",
+      "cast": true
+    },
+    {
+      "input": "false ",
+      "cast": true
+    },
+    {
+      "input": " 0",
+      "cast": true
+    },
+    {
+      "input": "foo",
+      "cast": true
+    },
+    {
+      "input": "nil",
+      "cast": true
+    },
+    {
+      "input": "null",
+      "cast": true
+    }
+  ],
+  "typed_cases": [
+    {
+      "type": "nil",
+      "input": null,
+      "cast": null
+    },
+    {
+      "type": "boolean",
+      "input": false,
+      "cast": false
+    },
+    {
+      "type": "boolean",
+      "input": true,
+      "cast": true
+    },
+    {
+      "type": "integer",
+      "input": 0,
+      "cast": false
+    },
+    {
+      "type": "integer",
+      "input": 1,
+      "cast": true
+    },
+    {
+      "type": "integer",
+      "input": -1,
+      "cast": true
+    },
+    {
+      "type": "float",
+      "input": 0.0,
+      "cast": true
+    },
+    {
+      "type": "float",
+      "input": 1.0,
+      "cast": true
+    },
+    {
+      "type": "symbol",
+      "input": "off",
+      "cast": false
+    },
+    {
+      "type": "symbol",
+      "input": "false",
+      "cast": false
+    },
+    {
+      "type": "symbol",
+      "input": "False",
+      "cast": true
+    },
+    {
+      "type": "symbol",
+      "input": "",
+      "cast": true
+    },
+    {
+      "type": "array",
+      "input": [],
+      "cast": true
+    },
+    {
+      "type": "hash",
+      "input": {},
+      "cast": true
+    }
+  ],
+  "integer_cases": [
+    {
+      "input": "123",
+      "cast": {
+        "value": 123,
+        "raised": null
+      },
+      "serialize": {
+        "value": 123,
+        "raised": null
+      }
+    },
+    {
+      "input": "123abc",
+      "cast": {
+        "value": 123,
+        "raised": null
+      },
+      "serialize": {
+        "value": 123,
+        "raised": null
+      }
+    },
+    {
+      "input": "abc",
+      "cast": {
+        "value": 0,
+        "raised": null
+      },
+      "serialize": {
+        "value": null,
+        "raised": null
+      }
+    },
+    {
+      "input": "  12",
+      "cast": {
+        "value": 12,
+        "raised": null
+      },
+      "serialize": {
+        "value": 12,
+        "raised": null
+      }
+    },
+    {
+      "input": "1_0",
+      "cast": {
+        "value": 10,
+        "raised": null
+      },
+      "serialize": {
+        "value": 10,
+        "raised": null
+      }
+    },
+    {
+      "input": "1__0",
+      "cast": {
+        "value": 1,
+        "raised": null
+      },
+      "serialize": {
+        "value": 1,
+        "raised": null
+      }
+    },
+    {
+      "input": "_1",
+      "cast": {
+        "value": 0,
+        "raised": null
+      },
+      "serialize": {
+        "value": null,
+        "raised": null
+      }
+    },
+    {
+      "input": "1_",
+      "cast": {
+        "value": 1,
+        "raised": null
+      },
+      "serialize": {
+        "value": 1,
+        "raised": null
+      }
+    },
+    {
+      "input": "-5",
+      "cast": {
+        "value": -5,
+        "raised": null
+      },
+      "serialize": {
+        "value": -5,
+        "raised": null
+      }
+    },
+    {
+      "input": "+7",
+      "cast": {
+        "value": 7,
+        "raised": null
+      },
+      "serialize": {
+        "value": 7,
+        "raised": null
+      }
+    },
+    {
+      "input": "0",
+      "cast": {
+        "value": 0,
+        "raised": null
+      },
+      "serialize": {
+        "value": 0,
+        "raised": null
+      }
+    },
+    {
+      "input": "1.9",
+      "cast": {
+        "value": 1,
+        "raised": null
+      },
+      "serialize": {
+        "value": 1,
+        "raised": null
+      }
+    },
+    {
+      "input": ".5",
+      "cast": {
+        "value": 0,
+        "raised": null
+      },
+      "serialize": {
+        "value": null,
+        "raised": null
+      }
+    },
+    {
+      "input": "",
+      "cast": {
+        "value": null,
+        "raised": null
+      },
+      "serialize": {
+        "value": null,
+        "raised": null
+      }
+    },
+    {
+      "input": "   ",
+      "cast": {
+        "value": null,
+        "raised": null
+      },
+      "serialize": {
+        "value": null,
+        "raised": null
+      }
+    },
+    {
+      "input": "\t7",
+      "cast": {
+        "value": 7,
+        "raised": null
+      },
+      "serialize": {
+        "value": 7,
+        "raised": null
+      }
+    },
+    {
+      "input": "\n7",
+      "cast": {
+        "value": 7,
+        "raised": null
+      },
+      "serialize": {
+        "value": 7,
+        "raised": null
+      }
+    },
+    {
+      "input": "\u000b7",
+      "cast": {
+        "value": 7,
+        "raised": null
+      },
+      "serialize": {
+        "value": 7,
+        "raised": null
+      }
+    },
+    {
+      "input": "\f7",
+      "cast": {
+        "value": 7,
+        "raised": null
+      },
+      "serialize": {
+        "value": 7,
+        "raised": null
+      }
+    },
+    {
+      "input": "\r7",
+      "cast": {
+        "value": 7,
+        "raised": null
+      },
+      "serialize": {
+        "value": 7,
+        "raised": null
+      }
+    },
+    {
+      "input": " 5",
+      "cast": {
+        "value": 0,
+        "raised": null
+      },
+      "serialize": {
+        "value": null,
+        "raised": null
+      }
+    },
+    {
+      "input": "　5",
+      "cast": {
+        "value": 0,
+        "raised": null
+      },
+      "serialize": {
+        "value": null,
+        "raised": null
+      }
+    },
+    {
+      "input": "0x10",
+      "cast": {
+        "value": 0,
+        "raised": null
+      },
+      "serialize": {
+        "value": 0,
+        "raised": null
+      }
+    },
+    {
+      "input": "0b11",
+      "cast": {
+        "value": 0,
+        "raised": null
+      },
+      "serialize": {
+        "value": 0,
+        "raised": null
+      }
+    },
+    {
+      "input": "007",
+      "cast": {
+        "value": 7,
+        "raised": null
+      },
+      "serialize": {
+        "value": 7,
+        "raised": null
+      }
+    },
+    {
+      "input": "٣3",
+      "cast": {
+        "value": 0,
+        "raised": null
+      },
+      "serialize": {
+        "value": null,
+        "raised": null
+      }
+    },
+    {
+      "input": "12 34",
+      "cast": {
+        "value": 12,
+        "raised": null
+      },
+      "serialize": {
+        "value": 12,
+        "raised": null
+      }
+    },
+    {
+      "input": "-abc",
+      "cast": {
+        "value": 0,
+        "raised": null
+      },
+      "serialize": {
+        "value": null,
+        "raised": null
+      }
+    },
+    {
+      "input": "+abc",
+      "cast": {
+        "value": 0,
+        "raised": null
+      },
+      "serialize": {
+        "value": null,
+        "raised": null
+      }
+    },
+    {
+      "input": "1e3",
+      "cast": {
+        "value": 1,
+        "raised": null
+      },
+      "serialize": {
+        "value": 1,
+        "raised": null
+      }
+    },
+    {
+      "input": "-0",
+      "cast": {
+        "value": 0,
+        "raised": null
+      },
+      "serialize": {
+        "value": 0,
+        "raised": null
+      }
+    },
+    {
+      "input": "9223372036854775807",
+      "cast": {
+        "value": 9223372036854775807,
+        "raised": null
+      },
+      "serialize": {
+        "value": 9223372036854775807,
+        "raised": null
+      }
+    },
+    {
+      "input": "9223372036854775808",
+      "cast": {
+        "value": 9223372036854775808,
+        "raised": null
+      },
+      "serialize": {
+        "value": null,
+        "raised": "ActiveModel::RangeError"
+      }
+    },
+    {
+      "input": "-9223372036854775808",
+      "cast": {
+        "value": -9223372036854775808,
+        "raised": null
+      },
+      "serialize": {
+        "value": -9223372036854775808,
+        "raised": null
+      }
+    },
+    {
+      "input": "-9223372036854775809",
+      "cast": {
+        "value": -9223372036854775809,
+        "raised": null
+      },
+      "serialize": {
+        "value": null,
+        "raised": "ActiveModel::RangeError"
+      }
+    },
+    {
+      "input": "99999999999999999999",
+      "cast": {
+        "value": 99999999999999999999,
+        "raised": null
+      },
+      "serialize": {
+        "value": null,
+        "raised": "ActiveModel::RangeError"
+      }
+    },
+    {
+      "input": "  -  5",
+      "cast": {
+        "value": 0,
+        "raised": null
+      },
+      "serialize": {
+        "value": null,
+        "raised": null
+      }
+    },
+    {
+      "input": "- 5",
+      "cast": {
+        "value": 0,
+        "raised": null
+      },
+      "serialize": {
+        "value": null,
+        "raised": null
+      }
+    },
+    {
+      "input": "--5",
+      "cast": {
+        "value": 0,
+        "raised": null
+      },
+      "serialize": {
+        "value": null,
+        "raised": null
+      }
+    },
+    {
+      "input": "+-5",
+      "cast": {
+        "value": 0,
+        "raised": null
+      },
+      "serialize": {
+        "value": null,
+        "raised": null
+      }
+    }
+  ]
+}

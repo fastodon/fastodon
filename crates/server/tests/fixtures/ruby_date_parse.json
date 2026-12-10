@@ -1,0 +1,649 @@
+{
+  "cases": [
+    {
+      "input": "2019-05-01",
+      "to_date": {
+        "kind": "date",
+        "value": "2019-05-01"
+      },
+      "to_datetime": {
+        "kind": "datetime",
+        "value": "2019-05-01T00:00:00.000000000+00:00"
+      }
+    },
+    {
+      "input": "2019-05-01T00:00:00",
+      "to_date": {
+        "kind": "date",
+        "value": "2019-05-01"
+      },
+      "to_datetime": {
+        "kind": "datetime",
+        "value": "2019-05-01T00:00:00.000000000+00:00"
+      }
+    },
+    {
+      "input": "2019-05-01T00:00:00Z",
+      "to_date": {
+        "kind": "date",
+        "value": "2019-05-01"
+      },
+      "to_datetime": {
+        "kind": "datetime",
+        "value": "2019-05-01T00:00:00.000000000+00:00"
+      }
+    },
+    {
+      "input": "2019-05-01T12:34:56Z",
+      "to_date": {
+        "kind": "date",
+        "value": "2019-05-01"
+      },
+      "to_datetime": {
+        "kind": "datetime",
+        "value": "2019-05-01T12:34:56.000000000+00:00"
+      }
+    },
+    {
+      "input": "2019-05-01T12:34:56+02:00",
+      "to_date": {
+        "kind": "date",
+        "value": "2019-05-01"
+      },
+      "to_datetime": {
+        "kind": "datetime",
+        "value": "2019-05-01T12:34:56.000000000+02:00"
+      }
+    },
+    {
+      "input": "2019-05-01T12:34:56-05:30",
+      "to_date": {
+        "kind": "date",
+        "value": "2019-05-01"
+      },
+      "to_datetime": {
+        "kind": "datetime",
+        "value": "2019-05-01T12:34:56.000000000-05:30"
+      }
+    },
+    {
+      "input": "2019-05-01T12:34:56.789Z",
+      "to_date": {
+        "kind": "date",
+        "value": "2019-05-01"
+      },
+      "to_datetime": {
+        "kind": "datetime",
+        "value": "2019-05-01T12:34:56.789000000+00:00"
+      }
+    },
+    {
+      "input": "2019-05-01T12:34:56.789012Z",
+      "to_date": {
+        "kind": "date",
+        "value": "2019-05-01"
+      },
+      "to_datetime": {
+        "kind": "datetime",
+        "value": "2019-05-01T12:34:56.789012000+00:00"
+      }
+    },
+    {
+      "input": "2019-05-01 12:34:56",
+      "to_date": {
+        "kind": "date",
+        "value": "2019-05-01"
+      },
+      "to_datetime": {
+        "kind": "datetime",
+        "value": "2019-05-01T12:34:56.000000000+00:00"
+      }
+    },
+    {
+      "input": "2019-05-01 12:34:56 UTC",
+      "to_date": {
+        "kind": "date",
+        "value": "2019-05-01"
+      },
+      "to_datetime": {
+        "kind": "datetime",
+        "value": "2019-05-01T12:34:56.000000000+00:00"
+      }
+    },
+    {
+      "input": "2019-05-01 12:34:56 +0200",
+      "to_date": {
+        "kind": "date",
+        "value": "2019-05-01"
+      },
+      "to_datetime": {
+        "kind": "datetime",
+        "value": "2019-05-01T12:34:56.000000000+02:00"
+      }
+    },
+    {
+      "input": "2019-05-01T12:34",
+      "to_date": {
+        "kind": "date",
+        "value": "2019-05-01"
+      },
+      "to_datetime": {
+        "kind": "datetime",
+        "value": "2019-05-01T12:34:00.000000000+00:00"
+      }
+    },
+    {
+      "input": "2019-05-01T12",
+      "to_date": {
+        "kind": "date",
+        "value": "2019-05-01"
+      },
+      "to_datetime": {
+        "kind": "datetime",
+        "value": "2019-05-01T00:00:00.000000000+00:00"
+      }
+    },
+    {
+      "input": "20190501",
+      "to_date": {
+        "kind": "date",
+        "value": "2019-05-01"
+      },
+      "to_datetime": {
+        "kind": "datetime",
+        "value": "2019-05-01T00:00:00.000000000+00:00"
+      }
+    },
+    {
+      "input": "20190501T123456Z",
+      "to_date": {
+        "kind": "date",
+        "value": "2019-05-01"
+      },
+      "to_datetime": {
+        "kind": "datetime",
+        "value": "2019-05-01T12:34:56.000000000+00:00"
+      }
+    },
+    {
+      "input": "2019-05-01T12:34:56+00:00",
+      "to_date": {
+        "kind": "date",
+        "value": "2019-05-01"
+      },
+      "to_datetime": {
+        "kind": "datetime",
+        "value": "2019-05-01T12:34:56.000000000+00:00"
+      }
+    },
+    {
+      "input": "2019-12-31T23:59:59Z",
+      "to_date": {
+        "kind": "date",
+        "value": "2019-12-31"
+      },
+      "to_datetime": {
+        "kind": "datetime",
+        "value": "2019-12-31T23:59:59.000000000+00:00"
+      }
+    },
+    {
+      "input": "2020-02-29",
+      "to_date": {
+        "kind": "date",
+        "value": "2020-02-29"
+      },
+      "to_datetime": {
+        "kind": "datetime",
+        "value": "2020-02-29T00:00:00.000000000+00:00"
+      }
+    },
+    {
+      "input": "2019-02-29",
+      "to_date": {
+        "kind": "error",
+        "error": "Date::Error"
+      },
+      "to_datetime": {
+        "kind": "error",
+        "error": "Date::Error"
+      }
+    },
+    {
+      "input": "2019-13-01",
+      "to_date": {
+        "kind": "error",
+        "error": "Date::Error"
+      },
+      "to_datetime": {
+        "kind": "error",
+        "error": "Date::Error"
+      }
+    },
+    {
+      "input": "2019-00-01",
+      "to_date": {
+        "kind": "error",
+        "error": "Date::Error"
+      },
+      "to_datetime": {
+        "kind": "error",
+        "error": "Date::Error"
+      }
+    },
+    {
+      "input": "2019-05-00",
+      "to_date": {
+        "kind": "error",
+        "error": "Date::Error"
+      },
+      "to_datetime": {
+        "kind": "error",
+        "error": "Date::Error"
+      }
+    },
+    {
+      "input": "2019-05-32",
+      "to_date": {
+        "kind": "error",
+        "error": "Date::Error"
+      },
+      "to_datetime": {
+        "kind": "error",
+        "error": "Date::Error"
+      }
+    },
+    {
+      "input": "2019/05/01",
+      "to_date": {
+        "kind": "date",
+        "value": "2019-05-01"
+      },
+      "to_datetime": {
+        "kind": "datetime",
+        "value": "2019-05-01T00:00:00.000000000+00:00"
+      }
+    },
+    {
+      "input": "2019/5/1",
+      "to_date": {
+        "kind": "date",
+        "value": "2019-05-01"
+      },
+      "to_datetime": {
+        "kind": "datetime",
+        "value": "2019-05-01T00:00:00.000000000+00:00"
+      }
+    },
+    {
+      "input": "01-05-2019",
+      "to_date": {
+        "kind": "date",
+        "value": "2019-05-01"
+      },
+      "to_datetime": {
+        "kind": "datetime",
+        "value": "2019-05-01T00:00:00.000000000+00:00"
+      }
+    },
+    {
+      "input": "1 May 2019",
+      "to_date": {
+        "kind": "date",
+        "value": "2019-05-01"
+      },
+      "to_datetime": {
+        "kind": "datetime",
+        "value": "2019-05-01T00:00:00.000000000+00:00"
+      }
+    },
+    {
+      "input": "May 1 2019",
+      "to_date": {
+        "kind": "date",
+        "value": "2019-05-01"
+      },
+      "to_datetime": {
+        "kind": "datetime",
+        "value": "2019-05-01T00:00:00.000000000+00:00"
+      }
+    },
+    {
+      "input": "May 1, 2019",
+      "to_date": {
+        "kind": "date",
+        "value": "2019-05-01"
+      },
+      "to_datetime": {
+        "kind": "datetime",
+        "value": "2019-05-01T00:00:00.000000000+00:00"
+      }
+    },
+    {
+      "input": "1st May 2019",
+      "to_date": {
+        "kind": "date",
+        "value": "2019-05-01"
+      },
+      "to_datetime": {
+        "kind": "datetime",
+        "value": "2019-05-01T00:00:00.000000000+00:00"
+      }
+    },
+    {
+      "input": "Wed, 01 May 2019 12:34:56 GMT",
+      "to_date": {
+        "kind": "date",
+        "value": "2019-05-01"
+      },
+      "to_datetime": {
+        "kind": "datetime",
+        "value": "2019-05-01T12:34:56.000000000+00:00"
+      }
+    },
+    {
+      "input": "Wed, 01 May 2019 12:34:56 +0200",
+      "to_date": {
+        "kind": "date",
+        "value": "2019-05-01"
+      },
+      "to_datetime": {
+        "kind": "datetime",
+        "value": "2019-05-01T12:34:56.000000000+02:00"
+      }
+    },
+    {
+      "input": "2019-W18-3",
+      "to_date": {
+        "kind": "date",
+        "value": "2019-05-01"
+      },
+      "to_datetime": {
+        "kind": "datetime",
+        "value": "2019-05-01T00:00:00.000000000+00:00"
+      }
+    },
+    {
+      "input": "2019-121",
+      "to_date": {
+        "kind": "date",
+        "value": "2019-05-01"
+      },
+      "to_datetime": {
+        "kind": "datetime",
+        "value": "2019-05-01T00:00:00.000000000+00:00"
+      }
+    },
+    {
+      "input": "2019",
+      "to_date": {
+        "kind": "error",
+        "error": "Date::Error"
+      },
+      "to_datetime": {
+        "kind": "error",
+        "error": "Date::Error"
+      }
+    },
+    {
+      "input": "2019-05",
+      "to_date": {
+        "kind": "error",
+        "error": "Date::Error"
+      },
+      "to_datetime": {
+        "kind": "error",
+        "error": "Date::Error"
+      }
+    },
+    {
+      "input": "today",
+      "to_date": {
+        "kind": "error",
+        "error": "Date::Error"
+      },
+      "to_datetime": {
+        "kind": "error",
+        "error": "Date::Error"
+      }
+    },
+    {
+      "input": "tomorrow",
+      "to_date": {
+        "kind": "error",
+        "error": "Date::Error"
+      },
+      "to_datetime": {
+        "kind": "error",
+        "error": "Date::Error"
+      }
+    },
+    {
+      "input": "",
+      "to_date": {
+        "kind": "nil"
+      },
+      "to_datetime": {
+        "kind": "nil"
+      }
+    },
+    {
+      "input": "   ",
+      "to_date": {
+        "kind": "nil"
+      },
+      "to_datetime": {
+        "kind": "nil"
+      }
+    },
+    {
+      "input": "nonsense",
+      "to_date": {
+        "kind": "error",
+        "error": "Date::Error"
+      },
+      "to_datetime": {
+        "kind": "error",
+        "error": "Date::Error"
+      }
+    },
+    {
+      "input": "not-a-date",
+      "to_date": {
+        "kind": "error",
+        "error": "Date::Error"
+      },
+      "to_datetime": {
+        "kind": "error",
+        "error": "Date::Error"
+      }
+    },
+    {
+      "input": "12345678901234",
+      "to_date": {
+        "kind": "error",
+        "error": "Date::Error"
+      },
+      "to_datetime": {
+        "kind": "error",
+        "error": "Date::Error"
+      }
+    },
+    {
+      "input": "0000-01-01",
+      "to_date": {
+        "kind": "date",
+        "value": "0000-01-01"
+      },
+      "to_datetime": {
+        "kind": "datetime",
+        "value": "0000-01-01T00:00:00.000000000+00:00"
+      }
+    },
+    {
+      "input": "9999-12-31",
+      "to_date": {
+        "kind": "date",
+        "value": "9999-12-31"
+      },
+      "to_datetime": {
+        "kind": "datetime",
+        "value": "9999-12-31T00:00:00.000000000+00:00"
+      }
+    },
+    {
+      "input": "-2019-05-01",
+      "to_date": {
+        "kind": "date",
+        "value": "-2019-05-01"
+      },
+      "to_datetime": {
+        "kind": "datetime",
+        "value": "-2019-05-01T00:00:00.000000000+00:00"
+      }
+    },
+    {
+      "input": "2019-05-01T25:00:00Z",
+      "to_date": {
+        "kind": "date",
+        "value": "2019-05-01"
+      },
+      "to_datetime": {
+        "kind": "error",
+        "error": "Date::Error"
+      }
+    },
+    {
+      "input": "2019-05-01T12:60:00Z",
+      "to_date": {
+        "kind": "date",
+        "value": "2019-05-01"
+      },
+      "to_datetime": {
+        "kind": "error",
+        "error": "Date::Error"
+      }
+    },
+    {
+      "input": "2019-05-01T12:34:60Z",
+      "to_date": {
+        "kind": "date",
+        "value": "2019-05-01"
+      },
+      "to_datetime": {
+        "kind": "datetime",
+        "value": "2019-05-01T12:34:59.000000000+00:00"
+      }
+    },
+    {
+      "input": "2019-05-01T12:34:56+99:00",
+      "to_date": {
+        "kind": "date",
+        "value": "2019-05-01"
+      },
+      "to_datetime": {
+        "kind": "datetime",
+        "value": "2019-05-01T12:34:56.000000000+00:00"
+      }
+    },
+    {
+      "input": "2019-05-01\n",
+      "to_date": {
+        "kind": "date",
+        "value": "2019-05-01"
+      },
+      "to_datetime": {
+        "kind": "datetime",
+        "value": "2019-05-01T00:00:00.000000000+00:00"
+      }
+    },
+    {
+      "input": " 2019-05-01 ",
+      "to_date": {
+        "kind": "date",
+        "value": "2019-05-01"
+      },
+      "to_datetime": {
+        "kind": "datetime",
+        "value": "2019-05-01T00:00:00.000000000+00:00"
+      }
+    },
+    {
+      "input": "2019-05-01T12:34:56.1Z",
+      "to_date": {
+        "kind": "date",
+        "value": "2019-05-01"
+      },
+      "to_datetime": {
+        "kind": "datetime",
+        "value": "2019-05-01T12:34:56.100000000+00:00"
+      }
+    },
+    {
+      "input": "2019-05-01T12:34:56,5Z",
+      "to_date": {
+        "kind": "date",
+        "value": "2019-05-01"
+      },
+      "to_datetime": {
+        "kind": "datetime",
+        "value": "2019-05-01T12:34:56.500000000+00:00"
+      }
+    },
+    {
+      "input": "2019-05-01t12:34:56z",
+      "to_date": {
+        "kind": "date",
+        "value": "2019-05-01"
+      },
+      "to_datetime": {
+        "kind": "datetime",
+        "value": "2019-05-01T12:34:56.000000000+00:00"
+      }
+    },
+    {
+      "input": "99-05-01",
+      "to_date": {
+        "kind": "date",
+        "value": "0099-05-01"
+      },
+      "to_datetime": {
+        "kind": "datetime",
+        "value": "0099-05-01T00:00:00.000000000+00:00"
+      }
+    },
+    {
+      "input": "19-05-01",
+      "to_date": {
+        "kind": "date",
+        "value": "0019-05-01"
+      },
+      "to_datetime": {
+        "kind": "datetime",
+        "value": "0019-05-01T00:00:00.000000000+00:00"
+      }
+    },
+    {
+      "input": "2019-05-01T00:00:00+00",
+      "to_date": {
+        "kind": "date",
+        "value": "2019-05-01"
+      },
+      "to_datetime": {
+        "kind": "datetime",
+        "value": "2019-05-01T00:00:00.000000000+00:00"
+      }
+    },
+    {
+      "input": "2019-05-01T00:00:00-00:00",
+      "to_date": {
+        "kind": "date",
+        "value": "2019-05-01"
+      },
+      "to_datetime": {
+        "kind": "datetime",
+        "value": "2019-05-01T00:00:00.000000000+00:00"
+      }
+    }
+  ]
+}

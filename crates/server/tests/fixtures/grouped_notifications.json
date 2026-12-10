@@ -1,0 +1,273 @@
+{
+  "scenarios": [
+    {
+      "name": "empty",
+      "options": {
+        "expand_accounts": "partial_avatars"
+      },
+      "groups": [],
+      "expected": {
+        "statuses": [],
+        "accounts": [],
+        "partial_accounts": []
+      }
+    },
+    {
+      "name": "empty_full",
+      "options": {},
+      "groups": [],
+      "expected": {
+        "statuses": [],
+        "accounts": [],
+        "partial_accounts": []
+      }
+    },
+    {
+      "name": "full_basic",
+      "options": {},
+      "groups": [
+        {
+          "target_status": 1,
+          "sample_accounts": [
+            10,
+            11
+          ]
+        },
+        {
+          "target_status": 2,
+          "sample_accounts": [
+            11,
+            12
+          ]
+        }
+      ],
+      "expected": {
+        "statuses": [
+          1,
+          2
+        ],
+        "accounts": [
+          10,
+          11,
+          12
+        ],
+        "partial_accounts": []
+      }
+    },
+    {
+      "name": "full_nil_status",
+      "options": {
+        "expand_accounts": "full"
+      },
+      "groups": [
+        {
+          "target_status": 1,
+          "sample_accounts": [
+            10
+          ]
+        },
+        {
+          "target_status": null,
+          "sample_accounts": [
+            11
+          ]
+        },
+        {
+          "target_status": 1,
+          "sample_accounts": [
+            12
+          ]
+        }
+      ],
+      "expected": {
+        "statuses": [
+          1
+        ],
+        "accounts": [
+          10,
+          11,
+          12
+        ],
+        "partial_accounts": []
+      }
+    },
+    {
+      "name": "partial_basic",
+      "options": {
+        "expand_accounts": "partial_avatars"
+      },
+      "groups": [
+        {
+          "target_status": 1,
+          "sample_accounts": [
+            10,
+            20,
+            21
+          ]
+        },
+        {
+          "target_status": 2,
+          "sample_accounts": [
+            11,
+            22
+          ]
+        }
+      ],
+      "expected": {
+        "statuses": [
+          1,
+          2
+        ],
+        "accounts": [
+          10,
+          11
+        ],
+        "partial_accounts": [
+          20,
+          21,
+          22
+        ]
+      }
+    },
+    {
+      "name": "partial_single",
+      "options": {
+        "expand_accounts": "partial_avatars"
+      },
+      "groups": [
+        {
+          "target_status": 1,
+          "sample_accounts": [
+            10
+          ]
+        },
+        {
+          "target_status": 2,
+          "sample_accounts": [
+            11,
+            30
+          ]
+        }
+      ],
+      "expected": {
+        "statuses": [
+          1,
+          2
+        ],
+        "accounts": [
+          10,
+          11
+        ],
+        "partial_accounts": [
+          30
+        ]
+      }
+    },
+    {
+      "name": "partial_exclusion",
+      "options": {
+        "expand_accounts": "partial_avatars"
+      },
+      "groups": [
+        {
+          "target_status": 1,
+          "sample_accounts": [
+            10,
+            40
+          ]
+        },
+        {
+          "target_status": 2,
+          "sample_accounts": [
+            40,
+            41
+          ]
+        }
+      ],
+      "expected": {
+        "statuses": [
+          1,
+          2
+        ],
+        "accounts": [
+          10,
+          40
+        ],
+        "partial_accounts": [
+          41
+        ]
+      }
+    },
+    {
+      "name": "partial_dup_nonfirst",
+      "options": {
+        "expand_accounts": "partial_avatars"
+      },
+      "groups": [
+        {
+          "target_status": 1,
+          "sample_accounts": [
+            10,
+            50,
+            51
+          ]
+        },
+        {
+          "target_status": 2,
+          "sample_accounts": [
+            11,
+            50,
+            52
+          ]
+        }
+      ],
+      "expected": {
+        "statuses": [
+          1,
+          2
+        ],
+        "accounts": [
+          10,
+          11
+        ],
+        "partial_accounts": [
+          50,
+          51,
+          52
+        ]
+      }
+    },
+    {
+      "name": "partial_empty_group_FIXED",
+      "options": {
+        "expand_accounts": "partial_avatars"
+      },
+      "groups": [
+        {
+          "target_status": 1,
+          "sample_accounts": [
+            10,
+            60
+          ]
+        },
+        {
+          "target_status": 2,
+          "sample_accounts": []
+        }
+      ],
+      "upstream_raises": true,
+      "expected": {
+        "statuses": [
+          1,
+          2
+        ],
+        "accounts": [
+          10
+        ],
+        "partial_accounts": [
+          60
+        ]
+      }
+    }
+  ]
+}

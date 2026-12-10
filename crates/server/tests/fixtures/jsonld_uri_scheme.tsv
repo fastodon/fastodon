@@ -1,0 +1,13 @@
+uri	unsupported
+<nil>	true
+	true
+https://example.com	false
+http://example.com	false
+HTTPS://example.com	true
+ftp://example.com	true
+javascript:alert(1)	true
+example.com	true
+//example.com	true
+https://EXAMPLE.com/x	false
+https://sub.example.com	false
+bear:?t=1&u=https://example.com/a	true

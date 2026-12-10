@@ -1,0 +1,437 @@
+{
+  "typed": [
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+      "value": "true",
+      "valid": true
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+      "value": "false",
+      "valid": true
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+      "value": "1",
+      "valid": true
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+      "value": "0",
+      "valid": true
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+      "value": "TRUE",
+      "valid": false
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+      "value": "yes",
+      "valid": false
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+      "value": "",
+      "valid": false
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+      "value": " true",
+      "valid": false
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "value": "0",
+      "valid": true
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "value": "-1",
+      "valid": true
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "value": "+1",
+      "valid": true
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "value": "007",
+      "valid": true
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "value": "1.0",
+      "valid": false
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "value": "1e3",
+      "valid": false
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "value": "",
+      "valid": false
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "value": "x",
+      "valid": false
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "value": " 1",
+      "valid": false
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "value": "1\n",
+      "valid": true
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#decimal",
+      "value": "1",
+      "valid": true
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#decimal",
+      "value": "1.5",
+      "valid": true
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#decimal",
+      "value": ".5",
+      "valid": true
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#decimal",
+      "value": "1.",
+      "valid": true
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#decimal",
+      "value": "-1.5",
+      "valid": true
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#decimal",
+      "value": "+.5",
+      "valid": true
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#decimal",
+      "value": "1e3",
+      "valid": false
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#decimal",
+      "value": "",
+      "valid": false
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#decimal",
+      "value": ".",
+      "valid": false
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#double",
+      "value": "1.0E0",
+      "valid": true
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#double",
+      "value": "-2.5E-1",
+      "valid": true
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#double",
+      "value": "NaN",
+      "valid": true
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#double",
+      "value": "INF",
+      "valid": true
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#double",
+      "value": "-INF",
+      "valid": true
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#double",
+      "value": "nan",
+      "valid": false
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#double",
+      "value": "1",
+      "valid": true
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#double",
+      "value": "1.5",
+      "valid": true
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#double",
+      "value": "1e3",
+      "valid": true
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#double",
+      "value": "",
+      "valid": false
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#double",
+      "value": "E1",
+      "valid": false
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "value": "2026-01-01T00:00:00Z",
+      "valid": true
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "value": "2026-01-01T00:00:00",
+      "valid": true
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "value": "2026-01-01T24:00:00",
+      "valid": true
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "value": "2026-01-01T00:00:00.5+01:00",
+      "valid": true
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "value": "2026-13-01T00:00:00Z",
+      "valid": false
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "value": "2026-01-01",
+      "valid": false
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "value": "",
+      "valid": false
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#date",
+      "value": "2026-01-01",
+      "valid": true
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#date",
+      "value": "2026-01-01Z",
+      "valid": true
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#date",
+      "value": "2026-1-1",
+      "valid": false
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#date",
+      "value": "0001-01-01",
+      "valid": true
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#date",
+      "value": "",
+      "valid": false
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#time",
+      "value": "00:00:00",
+      "valid": true
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#time",
+      "value": "24:00:00",
+      "valid": true
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#time",
+      "value": "23:59:60",
+      "valid": false
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#time",
+      "value": "00:00:00.25Z",
+      "valid": true
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#time",
+      "value": "",
+      "valid": false
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#token",
+      "value": "x",
+      "valid": true
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#token",
+      "value": "a b",
+      "valid": true
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#token",
+      "value": "a\tb",
+      "valid": false
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#token",
+      "value": "a\nb",
+      "valid": false
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#token",
+      "value": "",
+      "valid": false
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#string",
+      "value": "anything",
+      "valid": true
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#string",
+      "value": "with\nnewline",
+      "valid": true
+    },
+    {
+      "datatype": "http://www.w3.org/2001/XMLSchema#string",
+      "value": "",
+      "valid": true
+    },
+    {
+      "datatype": "http://example.com/unknown",
+      "value": "anything at all",
+      "valid": true
+    },
+    {
+      "datatype": "http://example.com/unknown",
+      "value": "",
+      "valid": true
+    }
+  ],
+  "languages": [
+    {
+      "language": "en",
+      "valid": true
+    },
+    {
+      "language": "EN",
+      "valid": true
+    },
+    {
+      "language": "en-US",
+      "valid": true
+    },
+    {
+      "language": "en-us",
+      "valid": true
+    },
+    {
+      "language": "en-GB-oed",
+      "valid": false
+    },
+    {
+      "language": "x-private",
+      "valid": false
+    },
+    {
+      "language": "i-klingon",
+      "valid": false
+    },
+    {
+      "language": "zh-Hant-CN",
+      "valid": true
+    },
+    {
+      "language": "e",
+      "valid": false
+    },
+    {
+      "language": "eng",
+      "valid": true
+    },
+    {
+      "language": "engl",
+      "valid": true
+    },
+    {
+      "language": "e1",
+      "valid": false
+    },
+    {
+      "language": "en-",
+      "valid": false
+    },
+    {
+      "language": "-en",
+      "valid": false
+    },
+    {
+      "language": "en--us",
+      "valid": false
+    },
+    {
+      "language": "en-verylongsubtag",
+      "valid": false
+    },
+    {
+      "language": "verylongprimary",
+      "valid": false
+    },
+    {
+      "language": "art-lojban",
+      "valid": true
+    },
+    {
+      "language": "de-CH-1901",
+      "valid": true
+    },
+    {
+      "language": "sl-rozaj-biske",
+      "valid": true
+    },
+    {
+      "language": "en-a-bbb-x-a-ccc",
+      "valid": true
+    },
+    {
+      "language": "123",
+      "valid": false
+    },
+    {
+      "language": "en_US",
+      "valid": false
+    }
+  ],
+  "dump": {
+    "valid": {
+      "ok": "<https://a.example/1> <https://a.example/p> \"1\"^^<http://www.w3.org/2001/XMLSchema#integer> .\n"
+    },
+    "lexically_invalid": {
+      "error": "WriterError"
+    },
+    "bad_language": {
+      "error": "WriterError"
+    },
+    "unknown_datatype": {
+      "ok": "<https://a.example/1> <https://a.example/p> \"x\"^^<http://example.com/unknown> .\n"
+    }
+  }
+}

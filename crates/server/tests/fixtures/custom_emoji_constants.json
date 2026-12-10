@@ -1,0 +1,5 @@
+{
+  "minimum": 2,
+  "max_local": 128,
+  "max_federated": 2048
+}

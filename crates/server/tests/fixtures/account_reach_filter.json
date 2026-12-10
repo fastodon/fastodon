@@ -1,0 +1,184 @@
+{
+  "sizes": [
+    {
+      "capacity": 50,
+      "m": 959,
+      "k": 14,
+      "bytes": 121
+    },
+    {
+      "capacity": 100,
+      "m": 1918,
+      "k": 14,
+      "bytes": 241
+    },
+    {
+      "capacity": 350,
+      "m": 6710,
+      "k": 14,
+      "bytes": 840
+    },
+    {
+      "capacity": 1000,
+      "m": 19171,
+      "k": 14,
+      "bytes": 2398
+    },
+    {
+      "capacity": 1500,
+      "m": 28756,
+      "k": 14,
+      "bytes": 3596
+    },
+    {
+      "capacity": 5000,
+      "m": 95851,
+      "k": 14,
+      "bytes": 11983
+    }
+  ],
+  "bloom": {
+    "keys": [
+      "abcd:remote.example",
+      "abcd:other.example",
+      "abcd:ÿ.example"
+    ],
+    "bitmap": "000000000000000000000000000202000a00000008004002000000000000004a0000000100025204000000000002004000000001800000001004000c40000000100000000101000000084000000000000040008040000000020000000000001200000000800000004010000000000000421000000000000000",
+    "set_bits": 42,
+    "probes": {
+      "abcd:remote.example": true,
+      "abcd:missing.example": false,
+      "abcd:ÿ.example": true,
+      "x": false
+    },
+    "msgpack": "93cd03bf0ec479000000000000000000000000000202000a00000008004002000000000000004a0000000100025204000000000002004000000001800000001004000c40000000100000000101000000084000000000000040008040000000020000000000001200000000800000004010000000000000421000000000000000"
+  },
+  "reach": [
+    {
+      "hosts": 1,
+      "saturated": false,
+      "filters": [
+        [
+          959,
+          14,
+          14
+        ]
+      ],
+      "dump_sha256": "c8efe26afca1cc88138d3dc5f48e774e1f03bbd61165d5361a1f1f6bc1003c93",
+      "probes": {
+        "host0.example": true,
+        "missing.example": false
+      }
+    },
+    {
+      "hosts": 60,
+      "saturated": false,
+      "filters": [
+        [
+          959,
+          14,
+          502
+        ],
+        [
+          1918,
+          14,
+          135
+        ]
+      ],
+      "dump_sha256": "3b46eaa1abd3f6ed4a83c9f8d1d185aa992c33e0834c1411c2a958cc849802e9",
+      "probes": {
+        "host0.example": true,
+        "host59.example": true,
+        "missing.example": false
+      }
+    },
+    {
+      "hosts": 600,
+      "saturated": false,
+      "filters": [
+        [
+          959,
+          14,
+          502
+        ],
+        [
+          1918,
+          14,
+          995
+        ],
+        [
+          6710,
+          14,
+          3480
+        ],
+        [
+          19171,
+          14,
+          1233
+        ]
+      ],
+      "dump_sha256": "8f14a3daa6ed19febb6917dc6111ee08cb80c4552fe0c2e5d961cb70e48b5c73",
+      "probes": {
+        "host0.example": true,
+        "host599.example": true,
+        "missing.example": false
+      }
+    },
+    {
+      "hosts": 3000,
+      "saturated": false,
+      "filters": [
+        [
+          959,
+          14,
+          502
+        ],
+        [
+          1918,
+          14,
+          995
+        ],
+        [
+          6710,
+          14,
+          3480
+        ],
+        [
+          19171,
+          14,
+          9931
+        ],
+        [
+          28756,
+          14,
+          14818
+        ]
+      ],
+      "dump_sha256": "93c1f0b7295011a443ab482598da27f02fa3e78b609eb8d186bc867d40cc37ae",
+      "probes": {
+        "host0.example": true,
+        "host2999.example": true,
+        "missing.example": false
+      }
+    },
+    {
+      "hosts": 40000,
+      "saturated": true,
+      "filters": [],
+      "dump_sha256": null,
+      "probes": {
+        "host0.example": true,
+        "host39999.example": true,
+        "missing.example": true
+      }
+    }
+  ],
+  "small_dump": "9193cd03bf0ec47901009120002000000000000000000020000000000000000000000002480000200000040000000040200000000800000080000004020800000008000000000100000000000000000000000000000008000000000000044000000001080081200000008000000000001401000000004200200040410000201000",
+  "legacy_filters": [
+    [
+      959,
+      14,
+      42
+    ]
+  ]
+}

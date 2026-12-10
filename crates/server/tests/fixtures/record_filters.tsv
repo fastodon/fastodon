@@ -1,0 +1,163 @@
+kind	index	a	b	c	d
+AccountFilter	0	{}		0	
+AccountFilter	1	{"origin" => "local"}		1	
+AccountFilter.call	1	0	origin	local	
+AccountFilter	2	{"origin" => "remote"}		1	
+AccountFilter.call	2	0	origin	remote	
+AccountFilter	3	{"origin" => "bogus"}	InvalidParameterError: Unknown origin: bogus	1	
+AccountFilter.call	3	0	origin	bogus	
+AccountFilter	4	{"origin" => ""}		0	
+AccountFilter	5	{"status" => "active"}		1	
+AccountFilter.call	5	0	status	active	
+AccountFilter	6	{"status" => "pending"}		1	
+AccountFilter.call	6	0	status	pending	
+AccountFilter	7	{"status" => "suspended"}		1	
+AccountFilter.call	7	0	status	suspended	
+AccountFilter	8	{"status" => "disabled"}		1	
+AccountFilter.call	8	0	status	disabled	
+AccountFilter	9	{"status" => "silenced"}		1	
+AccountFilter.call	9	0	status	silenced	
+AccountFilter	10	{"status" => "sensitized"}		1	
+AccountFilter.call	10	0	status	sensitized	
+AccountFilter	11	{"status" => "bogus"}	InvalidParameterError: Unknown status: bogus	1	
+AccountFilter.call	11	0	status	bogus	
+AccountFilter	12	{"by_domain" => "  example.com  "}		1	
+AccountFilter.call	12	0	by_domain	  example.com  	
+AccountFilter	13	{"username" => " @alice "}		1	
+AccountFilter.call	13	0	username	 @alice 	
+AccountFilter	14	{"username" => "alice"}		1	
+AccountFilter.call	14	0	username	alice	
+AccountFilter	15	{"display_name" => " Alice "}		1	
+AccountFilter.call	15	0	display_name	 Alice 	
+AccountFilter	16	{"email" => " a@b.test "}		1	
+AccountFilter.call	16	0	email	 a@b.test 	
+AccountFilter	17	{"ip" => "192.0.2.1"}		1	
+AccountFilter.call	17	0	ip	192.0.2.1	
+AccountFilter	18	{"ip" => "2001:db8::1"}		1	
+AccountFilter.call	18	0	ip	2001:db8::1	
+AccountFilter	19	{"ip" => "not-an-ip"}		1	
+AccountFilter.call	19	0	ip	not-an-ip	
+AccountFilter	20	{"ip" => "192.0.2.0/24"}		1	
+AccountFilter.call	20	0	ip	192.0.2.0/24	
+AccountFilter	21	{"invited_by" => "7"}		1	
+AccountFilter.call	21	0	invited_by	7	
+AccountFilter	22	{"order" => "active"}		1	
+AccountFilter.call	22	0	order	active	
+AccountFilter	23	{"order" => "recent"}		1	
+AccountFilter.call	23	0	order	recent	
+AccountFilter	24	{"order" => "bogus"}	InvalidParameterError: Unknown order: bogus	1	
+AccountFilter.call	24	0	order	bogus	
+AccountFilter	25	{"role_ids" => "3"}		1	
+AccountFilter.call	25	0	role_ids	3	
+AccountFilter	26	{"page" => "2"}		0	
+AccountFilter	27	{"unknown_key" => "x"}	InvalidParameterError: Unknown filter: unknown_key	1	
+AccountFilter.call	27	0	unknown_key	x	
+AccountFilter	28	{"origin" => "remote", "by_domain" => "example.com"}		1	
+AccountFilter.call	28	0	by_domain	example.com	
+AccountFilter	29	{"origin" => "local", "by_domain" => "example.com"}		2	
+AccountFilter.call	29	0	origin	local	
+AccountFilter.call	29	1	by_domain	example.com	
+AccountFilter	30	{"origin" => "remote", "by_domain" => ""}		1	
+AccountFilter.call	30	0	origin	remote	
+AccountFilter	31	{"status" => "active", "origin" => "local"}		2	
+AccountFilter.call	31	0	status	active	
+AccountFilter.call	31	1	origin	local	
+AccountFilter	32	{"origin" => "local", "status" => "active"}		2	
+AccountFilter.call	32	0	origin	local	
+AccountFilter.call	32	1	status	active	
+AccountFilter	33	{"unknown_key" => ""}		0	
+AccountFilter	34	{"status" => ""}		0	
+RelationshipFilter	0	{}		2	
+RelationshipFilter.call	0	0	relationship	following	
+RelationshipFilter.call	0	1	order	recent	
+RelationshipFilter	1	{"relationship" => "following"}		2	
+RelationshipFilter.call	1	0	relationship	following	
+RelationshipFilter.call	1	1	order	recent	
+RelationshipFilter	2	{"relationship" => "followed_by"}		2	
+RelationshipFilter.call	2	0	relationship	followed_by	
+RelationshipFilter.call	2	1	order	recent	
+RelationshipFilter	3	{"relationship" => "mutual"}		2	
+RelationshipFilter.call	3	0	relationship	mutual	
+RelationshipFilter.call	3	1	order	recent	
+RelationshipFilter	4	{"relationship" => "invited"}		2	
+RelationshipFilter.call	4	0	relationship	invited	
+RelationshipFilter.call	4	1	order	recent	
+RelationshipFilter	5	{"relationship" => "bogus"}	InvalidParameterError: Unknown relationship: bogus	1	
+RelationshipFilter.call	5	0	relationship	bogus	
+RelationshipFilter	6	{"status" => "moved"}		3	
+RelationshipFilter.call	6	0	relationship	following	
+RelationshipFilter.call	6	1	status	moved	
+RelationshipFilter.call	6	2	order	recent	
+RelationshipFilter	7	{"status" => "primary"}		3	
+RelationshipFilter.call	7	0	relationship	following	
+RelationshipFilter.call	7	1	status	primary	
+RelationshipFilter.call	7	2	order	recent	
+RelationshipFilter	8	{"status" => "bogus"}	InvalidParameterError: Unknown status: bogus	2	
+RelationshipFilter.call	8	0	relationship	following	
+RelationshipFilter.call	8	1	status	bogus	
+RelationshipFilter	9	{"by_domain" => " example.com "}		3	
+RelationshipFilter.call	9	0	relationship	following	
+RelationshipFilter.call	9	1	by_domain	example.com	
+RelationshipFilter.call	9	2	order	recent	
+RelationshipFilter	10	{"location" => "local"}		3	
+RelationshipFilter.call	10	0	relationship	following	
+RelationshipFilter.call	10	1	location	local	
+RelationshipFilter.call	10	2	order	recent	
+RelationshipFilter	11	{"location" => "remote"}		3	
+RelationshipFilter.call	11	0	relationship	following	
+RelationshipFilter.call	11	1	location	remote	
+RelationshipFilter.call	11	2	order	recent	
+RelationshipFilter	12	{"location" => "bogus"}	InvalidParameterError: Unknown location: bogus	2	
+RelationshipFilter.call	12	0	relationship	following	
+RelationshipFilter.call	12	1	location	bogus	
+RelationshipFilter	13	{"activity" => "dormant"}		3	
+RelationshipFilter.call	13	0	relationship	following	
+RelationshipFilter.call	13	1	activity	dormant	
+RelationshipFilter.call	13	2	order	recent	
+RelationshipFilter	14	{"activity" => "bogus"}	InvalidParameterError: Unknown activity: bogus	2	
+RelationshipFilter.call	14	0	relationship	following	
+RelationshipFilter.call	14	1	activity	bogus	
+RelationshipFilter	15	{"order" => "active"}		2	
+RelationshipFilter.call	15	0	relationship	following	
+RelationshipFilter.call	15	1	order	active	
+RelationshipFilter	16	{"order" => "recent"}		2	
+RelationshipFilter.call	16	0	relationship	following	
+RelationshipFilter.call	16	1	order	recent	
+RelationshipFilter	17	{"order" => "bogus"}	InvalidParameterError: Unknown order: bogus	2	
+RelationshipFilter.call	17	0	relationship	following	
+RelationshipFilter.call	17	1	order	bogus	
+RelationshipFilter	18	{"page" => "2"}		2	
+RelationshipFilter.call	18	0	relationship	following	
+RelationshipFilter.call	18	1	order	recent	
+RelationshipFilter	19	{"unknown_key" => "x"}	InvalidParameterError: Unknown filter: unknown_key	2	
+RelationshipFilter.call	19	0	relationship	following	
+RelationshipFilter.call	19	1	unknown_key	x	
+RelationshipFilter	20	{"relationship" => "invited", "order" => "recent"}		2	
+RelationshipFilter.call	20	0	relationship	invited	
+RelationshipFilter.call	20	1	order	recent	
+RelationshipFilter	21	{"relationship" => "following", "order" => "recent"}		2	
+RelationshipFilter.call	21	0	relationship	following	
+RelationshipFilter.call	21	1	order	recent	
+AnnouncementFilter	0	{}		0	
+AnnouncementFilter	1	{"published" => "1"}		1	
+AnnouncementFilter.call	1	0	published	1	
+AnnouncementFilter	2	{"unpublished" => "1"}		1	
+AnnouncementFilter.call	2	0	unpublished	1	
+AnnouncementFilter	3	{"published" => ""}		0	
+AnnouncementFilter	4	{"page" => "2"}		0	
+AnnouncementFilter	5	{"unknown_key" => "x"}	InvalidParameterError: Unknown filter: unknown_key	1	
+AnnouncementFilter.call	5	0	unknown_key	x	
+AnnouncementFilter	6	{"unknown_key" => ""}		0	
+AnnouncementFilter	7	{"published" => "1", "unpublished" => "1"}		2	
+AnnouncementFilter.call	7	0	published	1	
+AnnouncementFilter.call	7	1	unpublished	1	
+InviteFilter	0	{}		0	
+InviteFilter	1	{"available" => "1"}		1	
+InviteFilter.call	1	0	available	1	
+InviteFilter	2	{"expired" => "1"}		1	
+InviteFilter.call	2	0	expired	1	
+InviteFilter	3	{"available" => ""}		0	
+InviteFilter	4	{"page" => "2"}	InvalidParameterError: Unknown filter: page	1	
+InviteFilter.call	4	0	page	2	
+InviteFilter	5	{"unknown_key" => "x"}	InvalidParameterError: Unknown filter: unknown_key	1	
+InviteFilter.call	5	0	unknown_key	x	

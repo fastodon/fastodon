@@ -1,0 +1,37 @@
+{
+  "providers_empty": {
+    "body": "",
+    "page_title": "Fediverse Auxiliary Service Providers\n",
+    "heading": "<h1>Fediverse Auxiliary Service Providers</h1>\n<div class=\"content__heading__tabs\">\n<div id=\"fasp-links\">LINKS</div></div>\n\n"
+  },
+  "providers": {
+    "body": "<hr class=\"spacer\">\n<div class=\"table-wrapper\">\n<table class=\"table\" id=\"providers\">\n<thead>\n<tr>\n<th>Name</th>\n<th>Base URL</th>\n<th>Status</th>\n<th></th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Active Provider</td>\n<td>https://fasp.example</td>\n<td>\nActive\n</td>\n<td>\n<a class=\"table-action-link\" href=\"/admin/fasp/providers/1/edit\"><svg role=\"img\" class=\"icon material-edit\"></svg> Edit Provider</a>\n<a target=\"_blank\" class=\"table-action-link\" href=\"https://fasp.example/login\"><svg role=\"img\" class=\"icon material-open_in_new\"></svg> Sign In</a>\n<a data-method=\"post\" class=\"table-action-link\" href=\"/admin/fasp/providers/1/debug_calls\"><svg role=\"img\" class=\"icon material-repeat\"></svg> Callback</a>\n<a data-confirm=\"Are you sure?\" class=\"table-action-link\" rel=\"nofollow\" data-method=\"delete\" href=\"/admin/fasp/providers/1\"><svg role=\"img\" class=\"icon material-close\"></svg> Delete</a>\n</td>\n</tr>\n<tr>\n<td>Pending Provider</td>\n<td>https://other.example</td>\n<td>\nRegistration requested\n</td>\n<td>\n<a class=\"table-action-link\" href=\"/admin/fasp/providers/2/registration/new\"><svg role=\"img\" class=\"icon material-check\"></svg> Finish registration</a>\n<a data-confirm=\"Are you sure?\" class=\"table-action-link\" rel=\"nofollow\" data-method=\"delete\" href=\"/admin/fasp/providers/2\"><svg role=\"img\" class=\"icon material-close\"></svg> Delete</a>\n</td>\n</tr>\n\n</tbody>\n</table>\n</div>\n",
+    "page_title": "Fediverse Auxiliary Service Providers\n",
+    "heading": "<h1>Fediverse Auxiliary Service Providers</h1>\n<div class=\"content__heading__tabs\">\n<div id=\"fasp-links\">LINKS</div></div>\n\n"
+  },
+  "provider_edit": {
+    "body": "<h2>Capabilities</h2>\n<div class=\"announcements-list\">\n<div class=\"announcements-list__item\" id=\"fasp_capability_11\">\n<span class=\"announcements-list__item__title\">\n<svg role=\"img\" class=\"icon material-check\"></svg> \ncallback\n</span>\n<div class=\"announcements-list__item__action-bar\">\n<div class=\"announcements-list__item__actions\">\n<a data-confirm=\"Are you sure?\" class=\"table-action-link\" rel=\"nofollow\" data-method=\"delete\" href=\"/admin/fasp/capabilities/11/activation\"><svg role=\"img\" class=\"icon material-power_off\"></svg> Disable</a>\n</div>\n</div>\n</div>\n<div class=\"announcements-list__item\" id=\"fasp_capability_12\">\n<span class=\"announcements-list__item__title\">\n<svg role=\"img\" class=\"icon material-power_off\"></svg> \ndata_sharing\n</span>\n<div class=\"announcements-list__item__action-bar\">\n<div class=\"announcements-list__item__actions\">\n<a class=\"table-action-link\" rel=\"nofollow\" data-method=\"post\" href=\"/admin/fasp/capabilities/12/activation\"><svg role=\"img\" class=\"icon material-check\"></svg> Enable</a>\n</div>\n</div>\n</div>\n</div>\n",
+    "page_title": "Edit Provider\n",
+    "heading": ""
+  },
+  "provider_edit_empty": {
+    "body": "<h2>Capabilities</h2>\n<div class=\"announcements-list\">\n</div>\n",
+    "page_title": "Edit Provider\n",
+    "heading": ""
+  },
+  "registration_new": {
+    "body": "<p>You received a registration from a FASP. Reject it if you did not initiate this. If you initiated this, carefully compare name and key fingerprint before confirming the registration.</p>\n<table class=\"table inline-table\">\n<tbody>\n<tr>\n<th>Name</th>\n<td>Pending Provider</td>\n</tr>\n<tr>\n<th>Public key fingerprint</th>\n<td>\n<code>Hn0YlC/IwXQmjxjTzkLm4kzhD1DHsX2SIEDQV8dkk0A=</code>\n</td>\n</tr>\n</tbody>\n</table>\n<form class=\"simple_form\" action=\"/admin/fasp/providers/2/registration\" accept-charset=\"UTF-8\" method=\"post\"><div class=\"actions\">\n<a data-method=\"delete\" class=\"btn negative\" href=\"/admin/fasp/providers/2\">Reject</a>\n<button name=\"button\" type=\"submit\" class=\"btn\">Confirm</button>\n</div>\n</form>",
+    "page_title": "Confirm FASP Registration\n",
+    "heading": ""
+  },
+  "callbacks_empty": {
+    "body": "",
+    "page_title": "Debug Callbacks\n",
+    "heading": "<h1>Debug Callbacks</h1>\n<div class=\"content__heading__tabs\">\n<div id=\"fasp-links\">LINKS</div></div>\n\n"
+  },
+  "callbacks": {
+    "body": "<hr class=\"spacer\">\n<div class=\"table-wrapper\">\n<table class=\"table\">\n<thead>\n<tr>\n<th>Name</th>\n<th>Base URL</th>\n<th>IP address</th>\n<th>Created at</th>\n<th>Request body</th>\n<th></th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Active Provider</td>\n<td>https://fasp.example</td>\n<td>203.0.113.5</td>\n<td>\n<time class=\"relative-formatted\" datetime=\"2023-11-14T22:13:20Z\"></time>\n</td>\n<td>\n<code>{&quot;ok&quot;:true}</code>\n</td>\n<td>\n<a data-confirm=\"Are you sure?\" class=\"table-action-link\" rel=\"nofollow\" data-method=\"delete\" href=\"/admin/fasp/debug/callbacks/7\"><svg role=\"img\" class=\"icon material-close\"></svg> Delete</a>\n</td>\n</tr>\n\n</tbody>\n</table>\n</div>\n",
+    "page_title": "Debug Callbacks\n",
+    "heading": "<h1>Debug Callbacks</h1>\n<div class=\"content__heading__tabs\">\n<div id=\"fasp-links\">LINKS</div></div>\n\n"
+  }
+}

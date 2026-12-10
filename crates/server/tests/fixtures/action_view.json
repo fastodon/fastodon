@@ -1,0 +1,346 @@
+{
+  "tag": [
+    {
+      "name": "span",
+      "content": "hello",
+      "void": false,
+      "options": {},
+      "value": "<span>hello</span>"
+    },
+    {
+      "name": "span",
+      "content": null,
+      "void": false,
+      "options": {},
+      "value": "<span></span>"
+    },
+    {
+      "name": "span",
+      "content": "<b>x</b>",
+      "void": false,
+      "options": {},
+      "value": "<span>&lt;b&gt;x&lt;/b&gt;</span>"
+    },
+    {
+      "name": "span",
+      "content": "\"quoted\" & <angled>",
+      "void": false,
+      "options": {},
+      "value": "<span>&quot;quoted&quot; &amp; &lt;angled&gt;</span>"
+    },
+    {
+      "name": "samp",
+      "content": "read",
+      "void": false,
+      "options": {
+        "class": "scope-danger"
+      },
+      "value": "<samp class=\"scope-danger\">read</samp>"
+    },
+    {
+      "name": "samp",
+      "content": "read",
+      "void": false,
+      "options": {
+        "class": {
+          "scope-danger": true,
+          "other": false
+        }
+      },
+      "value": "<samp class=\"scope-danger\">read</samp>"
+    },
+    {
+      "name": "span",
+      "content": "x",
+      "void": false,
+      "options": {
+        "class": [
+          "a",
+          "b"
+        ]
+      },
+      "value": "<span class=\"a b\">x</span>"
+    },
+    {
+      "name": "span",
+      "content": "x",
+      "void": false,
+      "options": {
+        "class": null
+      },
+      "value": "<span>x</span>"
+    },
+    {
+      "name": "span",
+      "content": "x",
+      "void": false,
+      "options": {
+        "data": {
+          "original": "a\"b",
+          "static": null
+        }
+      },
+      "value": "<span data-original=\"a&quot;b\">x</span>"
+    },
+    {
+      "name": "input",
+      "content": null,
+      "void": true,
+      "options": {
+        "type": "text",
+        "readonly": true,
+        "spellcheck": false,
+        "maxlength": 999
+      },
+      "value": "<input type=\"text\" readonly=\"readonly\" spellcheck=\"false\" maxlength=\"999\">"
+    },
+    {
+      "name": "input",
+      "content": null,
+      "void": true,
+      "options": {
+        "type": "text",
+        "readonly": false
+      },
+      "value": "<input type=\"text\">"
+    },
+    {
+      "name": "meta",
+      "content": null,
+      "void": true,
+      "options": {
+        "content": "a & b",
+        "property": "og:title"
+      },
+      "value": "<meta content=\"a &amp; b\" property=\"og:title\">"
+    },
+    {
+      "name": "img",
+      "content": null,
+      "void": true,
+      "options": {
+        "src": "https://x.example/a.png?a=1&b=2",
+        "alt": ":emoji:"
+      },
+      "value": "<img src=\"https://x.example/a.png?a=1&amp;b=2\" alt=\":emoji:\">"
+    },
+    {
+      "name": "span",
+      "content": "x",
+      "void": false,
+      "options": {
+        "aria-label": "a<b"
+      },
+      "value": "<span aria-label=\"a&lt;b\">x</span>"
+    },
+    {
+      "name": "span",
+      "content": "x",
+      "void": false,
+      "options": {
+        "title": null,
+        "id": false
+      },
+      "value": "<span id=\"false\">x</span>"
+    }
+  ],
+  "content_tag": [
+    {
+      "name": "span",
+      "content": "hello",
+      "options": {},
+      "value": "<span>hello</span>"
+    },
+    {
+      "name": "span",
+      "content": "<b>x</b>",
+      "options": {},
+      "value": "<span>&lt;b&gt;x&lt;/b&gt;</span>"
+    },
+    {
+      "name": "span",
+      "content": "x",
+      "options": {
+        "class": "hint"
+      },
+      "value": "<span class=\"hint\">x</span>"
+    },
+    {
+      "name": "span",
+      "content": null,
+      "options": {},
+      "value": "<span></span>"
+    }
+  ],
+  "link_to": [
+    {
+      "name": "Sign in",
+      "url": "/auth/sign_in",
+      "options": {},
+      "value": "<a href=\"/auth/sign_in\">Sign in</a>"
+    },
+    {
+      "name": "Sign in",
+      "url": "/auth/sign_in",
+      "options": {
+        "class": "button"
+      },
+      "value": "<a class=\"button\" href=\"/auth/sign_in\">Sign in</a>"
+    },
+    {
+      "name": "a & b",
+      "url": "/x?a=1&b=2",
+      "options": {},
+      "value": "<a href=\"/x?a=1&amp;b=2\">a &amp; b</a>"
+    },
+    {
+      "name": "<b>bold</b>",
+      "url": "/x",
+      "options": {},
+      "value": "<a href=\"/x\">&lt;b&gt;bold&lt;/b&gt;</a>"
+    },
+    {
+      "name": null,
+      "url": "/x",
+      "options": {},
+      "value": "<a href=\"/x\">/x</a>"
+    },
+    {
+      "name": "Post",
+      "url": "/x",
+      "options": {
+        "method": "post"
+      },
+      "value": "<a rel=\"nofollow\" data-method=\"post\" href=\"/x\">Post</a>"
+    }
+  ],
+  "safe_join": [
+    {
+      "parts": [
+        {
+          "value": "a",
+          "html_safe": false
+        },
+        {
+          "value": "b",
+          "html_safe": false
+        }
+      ],
+      "separator": " - ",
+      "value": "a - b"
+    },
+    {
+      "parts": [
+        {
+          "value": "a & b",
+          "html_safe": false
+        },
+        {
+          "value": "c",
+          "html_safe": false
+        }
+      ],
+      "separator": " - ",
+      "value": "a &amp; b - c"
+    },
+    {
+      "parts": [
+        {
+          "value": "<span>x</span>",
+          "html_safe": true
+        },
+        {
+          "value": "plain & text",
+          "html_safe": false
+        }
+      ],
+      "separator": "",
+      "value": "<span>x</span>plain &amp; text"
+    },
+    {
+      "parts": [],
+      "separator": " - ",
+      "value": ""
+    },
+    {
+      "parts": [
+        {
+          "value": "only",
+          "html_safe": false
+        }
+      ],
+      "separator": " - ",
+      "value": "only"
+    }
+  ],
+  "opengraph": [
+    {
+      "property": "og:title",
+      "content": "Plain",
+      "value": "<meta content=\"Plain\" property=\"og:title\">"
+    },
+    {
+      "property": "og:title",
+      "content": "It's \"quoted\" & <angled>",
+      "value": "<meta content=\"It&#39;s &quot;quoted&quot; &amp; &lt;angled&gt;\" property=\"og:title\">"
+    },
+    {
+      "property": "og:description",
+      "content": "line\nbreak",
+      "value": "<meta content=\"line\nbreak\" property=\"og:description\">"
+    },
+    {
+      "property": "og:url",
+      "content": "https://x.example/a?b=1&c=2",
+      "value": "<meta content=\"https://x.example/a?b=1&amp;c=2\" property=\"og:url\">"
+    }
+  ],
+  "copyable_input": [
+    {
+      "options": {},
+      "value": "<input type=\"text\" maxlength=\"999\" spellcheck=\"false\" readonly=\"readonly\">"
+    },
+    {
+      "options": {
+        "value": "https://x.example/@user"
+      },
+      "value": "<input type=\"text\" maxlength=\"999\" spellcheck=\"false\" readonly=\"readonly\" value=\"https://x.example/@user\">"
+    },
+    {
+      "options": {
+        "value": "it's a \"value\" & more"
+      },
+      "value": "<input type=\"text\" maxlength=\"999\" spellcheck=\"false\" readonly=\"readonly\" value=\"it&#39;s a &quot;value&quot; &amp; more\">"
+    },
+    {
+      "options": {
+        "class": "input-copy",
+        "value": "x"
+      },
+      "value": "<input type=\"text\" maxlength=\"999\" spellcheck=\"false\" readonly=\"readonly\" class=\"input-copy\" value=\"x\">"
+    }
+  ],
+  "custom_emoji_tag": [
+    {
+      "shortcode": "blobcat",
+      "url": "https://x.example/e.png",
+      "static_url": "https://x.example/e-static.png",
+      "autoplay": true,
+      "value": "<img class=\"emojione\" alt=\":blobcat:\" src=\"https://x.example/e.png\" />"
+    },
+    {
+      "shortcode": "blobcat",
+      "url": "https://x.example/e.png",
+      "static_url": "https://x.example/e-static.png",
+      "autoplay": false,
+      "value": "<img class=\"emojione custom-emoji\" alt=\":blobcat\" data-original=\"https://x.example/e.png\" data-static=\"https://x.example/e-static.png\" src=\"https://x.example/e-static.png\" />"
+    },
+    {
+      "shortcode": "od'd",
+      "url": "https://x.example/a b.png?x=1&y=2",
+      "static_url": "https://x.example/s.png",
+      "autoplay": false,
+      "value": "<img class=\"emojione custom-emoji\" alt=\":od&#39;d\" data-original=\"https://x.example/a b.png?x=1&amp;y=2\" data-static=\"https://x.example/s.png\" src=\"https://x.example/s.png\" />"
+    }
+  ]
+}

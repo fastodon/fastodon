@@ -1,0 +1,13 @@
+[package]
+name = "mastodon-data"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lib]
+doctest = false
+
+[dependencies]
+# Inflates the translation blocks (DeflatedTable). zlib-rs is the backend the server already links.
+flate2 = { version = "1", default-features = false, features = ["zlib-rs"] }

@@ -1,0 +1,451 @@
+key	stored	value
+always_send_emails	<nil>	<false>
+always_send_emails	<true>	<true>
+always_send_emails	<false>	<false>
+always_send_emails	public	public
+always_send_emails	hide_all	hide_all
+always_send_emails		
+always_send_emails	bogus	bogus
+always_send_emails	0	0
+always_send_emails	1	1
+aggregate_reblogs	<nil>	<true>
+aggregate_reblogs	<true>	<true>
+aggregate_reblogs	<false>	<false>
+aggregate_reblogs	public	public
+aggregate_reblogs	hide_all	hide_all
+aggregate_reblogs		
+aggregate_reblogs	bogus	bogus
+aggregate_reblogs	0	0
+aggregate_reblogs	1	1
+theme	<nil>	default
+theme	<true>	<true>
+theme	<false>	<false>
+theme	public	public
+theme	hide_all	hide_all
+theme		
+theme	bogus	bogus
+theme	0	0
+theme	1	1
+noindex	<nil>	<false>
+noindex	<true>	<true>
+noindex	<false>	<false>
+noindex	public	public
+noindex	hide_all	hide_all
+noindex		
+noindex	bogus	bogus
+noindex	0	0
+noindex	1	1
+show_application	<nil>	<true>
+show_application	<true>	<true>
+show_application	<false>	<false>
+show_application	public	public
+show_application	hide_all	hide_all
+show_application		
+show_application	bogus	bogus
+show_application	0	0
+show_application	1	1
+default_language	<nil>	<nil>
+default_language	<true>	<true>
+default_language	<false>	<false>
+default_language	public	public
+default_language	hide_all	hide_all
+default_language		
+default_language	bogus	bogus
+default_language	0	0
+default_language	1	1
+default_sensitive	<nil>	<false>
+default_sensitive	<true>	<true>
+default_sensitive	<false>	<false>
+default_sensitive	public	public
+default_sensitive	hide_all	hide_all
+default_sensitive		
+default_sensitive	bogus	bogus
+default_sensitive	0	0
+default_sensitive	1	1
+default_privacy	<nil>	<nil>
+default_privacy	<true>	<true>
+default_privacy	<false>	<false>
+default_privacy	public	public
+default_privacy	hide_all	hide_all
+default_privacy		
+default_privacy	bogus	bogus
+default_privacy	0	0
+default_privacy	1	1
+default_quote_policy	<nil>	public
+default_quote_policy	<true>	<true>
+default_quote_policy	<false>	<false>
+default_quote_policy	public	public
+default_quote_policy	hide_all	hide_all
+default_quote_policy		
+default_quote_policy	bogus	bogus
+default_quote_policy	0	0
+default_quote_policy	1	1
+email_subscriptions	<nil>	<false>
+email_subscriptions	<true>	<true>
+email_subscriptions	<false>	<false>
+email_subscriptions	public	public
+email_subscriptions	hide_all	hide_all
+email_subscriptions		
+email_subscriptions	bogus	bogus
+email_subscriptions	0	0
+email_subscriptions	1	1
+display_own_boosts	<nil>	<false>
+display_own_boosts	<true>	<true>
+display_own_boosts	<false>	<false>
+display_own_boosts	public	public
+display_own_boosts	hide_all	hide_all
+display_own_boosts		
+display_own_boosts	bogus	bogus
+display_own_boosts	0	0
+display_own_boosts	1	1
+display_own_posts	<nil>	<true>
+display_own_posts	<true>	<true>
+display_own_posts	<false>	<false>
+display_own_posts	public	public
+display_own_posts	hide_all	hide_all
+display_own_posts		
+display_own_posts	bogus	bogus
+display_own_posts	0	0
+display_own_posts	1	1
+indexable	<nil>	<true>
+indexable	<true>	<false>
+indexable	<false>	<true>
+indexable	public	<false>
+indexable	hide_all	<false>
+indexable		<false>
+indexable	bogus	<false>
+indexable	0	<false>
+indexable	1	<false>
+web.advanced_layout	<nil>	<false>
+web.advanced_layout	<true>	<true>
+web.advanced_layout	<false>	<false>
+web.advanced_layout	public	public
+web.advanced_layout	hide_all	hide_all
+web.advanced_layout		
+web.advanced_layout	bogus	bogus
+web.advanced_layout	0	0
+web.advanced_layout	1	1
+web.trends	<nil>	<true>
+web.trends	<true>	<true>
+web.trends	<false>	<false>
+web.trends	public	public
+web.trends	hide_all	hide_all
+web.trends		
+web.trends	bogus	bogus
+web.trends	0	0
+web.trends	1	1
+web.use_blurhash	<nil>	<true>
+web.use_blurhash	<true>	<true>
+web.use_blurhash	<false>	<false>
+web.use_blurhash	public	public
+web.use_blurhash	hide_all	hide_all
+web.use_blurhash		
+web.use_blurhash	bogus	bogus
+web.use_blurhash	0	0
+web.use_blurhash	1	1
+web.use_pending_items	<nil>	<false>
+web.use_pending_items	<true>	<true>
+web.use_pending_items	<false>	<false>
+web.use_pending_items	public	public
+web.use_pending_items	hide_all	hide_all
+web.use_pending_items		
+web.use_pending_items	bogus	bogus
+web.use_pending_items	0	0
+web.use_pending_items	1	1
+web.use_system_font	<nil>	<false>
+web.use_system_font	<true>	<true>
+web.use_system_font	<false>	<false>
+web.use_system_font	public	public
+web.use_system_font	hide_all	hide_all
+web.use_system_font		
+web.use_system_font	bogus	bogus
+web.use_system_font	0	0
+web.use_system_font	1	1
+web.use_system_scrollbars	<nil>	<false>
+web.use_system_scrollbars	<true>	<true>
+web.use_system_scrollbars	<false>	<false>
+web.use_system_scrollbars	public	public
+web.use_system_scrollbars	hide_all	hide_all
+web.use_system_scrollbars		
+web.use_system_scrollbars	bogus	bogus
+web.use_system_scrollbars	0	0
+web.use_system_scrollbars	1	1
+web.disable_swiping	<nil>	<false>
+web.disable_swiping	<true>	<true>
+web.disable_swiping	<false>	<false>
+web.disable_swiping	public	public
+web.disable_swiping	hide_all	hide_all
+web.disable_swiping		
+web.disable_swiping	bogus	bogus
+web.disable_swiping	0	0
+web.disable_swiping	1	1
+web.disable_hover_cards	<nil>	<false>
+web.disable_hover_cards	<true>	<true>
+web.disable_hover_cards	<false>	<false>
+web.disable_hover_cards	public	public
+web.disable_hover_cards	hide_all	hide_all
+web.disable_hover_cards		
+web.disable_hover_cards	bogus	bogus
+web.disable_hover_cards	0	0
+web.disable_hover_cards	1	1
+web.delete_modal	<nil>	<true>
+web.delete_modal	<true>	<true>
+web.delete_modal	<false>	<false>
+web.delete_modal	public	public
+web.delete_modal	hide_all	hide_all
+web.delete_modal		
+web.delete_modal	bogus	bogus
+web.delete_modal	0	0
+web.delete_modal	1	1
+web.reblog_modal	<nil>	<false>
+web.reblog_modal	<true>	<true>
+web.reblog_modal	<false>	<false>
+web.reblog_modal	public	public
+web.reblog_modal	hide_all	hide_all
+web.reblog_modal		
+web.reblog_modal	bogus	bogus
+web.reblog_modal	0	0
+web.reblog_modal	1	1
+web.quick_boosting	<nil>	<false>
+web.quick_boosting	<true>	<true>
+web.quick_boosting	<false>	<false>
+web.quick_boosting	public	public
+web.quick_boosting	hide_all	hide_all
+web.quick_boosting		
+web.quick_boosting	bogus	bogus
+web.quick_boosting	0	0
+web.quick_boosting	1	1
+web.missing_alt_text_modal	<nil>	<true>
+web.missing_alt_text_modal	<true>	<true>
+web.missing_alt_text_modal	<false>	<false>
+web.missing_alt_text_modal	public	public
+web.missing_alt_text_modal	hide_all	hide_all
+web.missing_alt_text_modal		
+web.missing_alt_text_modal	bogus	bogus
+web.missing_alt_text_modal	0	0
+web.missing_alt_text_modal	1	1
+web.reduce_motion	<nil>	<false>
+web.reduce_motion	<true>	<true>
+web.reduce_motion	<false>	<false>
+web.reduce_motion	public	public
+web.reduce_motion	hide_all	hide_all
+web.reduce_motion		
+web.reduce_motion	bogus	bogus
+web.reduce_motion	0	0
+web.reduce_motion	1	1
+web.expand_content_warnings	<nil>	<false>
+web.expand_content_warnings	<true>	<true>
+web.expand_content_warnings	<false>	<false>
+web.expand_content_warnings	public	public
+web.expand_content_warnings	hide_all	hide_all
+web.expand_content_warnings		
+web.expand_content_warnings	bogus	bogus
+web.expand_content_warnings	0	0
+web.expand_content_warnings	1	1
+web.display_media	<nil>	default
+web.display_media	<true>	<true>
+web.display_media	<false>	<false>
+web.display_media	public	public
+web.display_media	hide_all	hide_all
+web.display_media		
+web.display_media	bogus	bogus
+web.display_media	0	0
+web.display_media	1	1
+web.auto_play	<nil>	<false>
+web.auto_play	<true>	<true>
+web.auto_play	<false>	<false>
+web.auto_play	public	public
+web.auto_play	hide_all	hide_all
+web.auto_play		
+web.auto_play	bogus	bogus
+web.auto_play	0	0
+web.auto_play	1	1
+web.emoji_style	<nil>	auto
+web.emoji_style	<true>	<true>
+web.emoji_style	<false>	<false>
+web.emoji_style	public	public
+web.emoji_style	hide_all	hide_all
+web.emoji_style		
+web.emoji_style	bogus	bogus
+web.emoji_style	0	0
+web.emoji_style	1	1
+web.color_scheme	<nil>	auto
+web.color_scheme	<true>	<true>
+web.color_scheme	<false>	<false>
+web.color_scheme	public	public
+web.color_scheme	hide_all	hide_all
+web.color_scheme		
+web.color_scheme	bogus	bogus
+web.color_scheme	0	0
+web.color_scheme	1	1
+web.contrast	<nil>	auto
+web.contrast	<true>	<true>
+web.contrast	<false>	<false>
+web.contrast	public	public
+web.contrast	hide_all	hide_all
+web.contrast		
+web.contrast	bogus	bogus
+web.contrast	0	0
+web.contrast	1	1
+web.theme_color	<nil>	indigo
+web.theme_color	<true>	<true>
+web.theme_color	<false>	<false>
+web.theme_color	public	public
+web.theme_color	hide_all	hide_all
+web.theme_color		
+web.theme_color	bogus	bogus
+web.theme_color	0	0
+web.theme_color	1	1
+web.show_stats_in_feed	<nil>	<true>
+web.show_stats_in_feed	<true>	<true>
+web.show_stats_in_feed	<false>	<false>
+web.show_stats_in_feed	public	public
+web.show_stats_in_feed	hide_all	hide_all
+web.show_stats_in_feed		
+web.show_stats_in_feed	bogus	bogus
+web.show_stats_in_feed	0	0
+web.show_stats_in_feed	1	1
+notification_emails.follow	<nil>	<true>
+notification_emails.follow	<true>	<true>
+notification_emails.follow	<false>	<false>
+notification_emails.follow	public	public
+notification_emails.follow	hide_all	hide_all
+notification_emails.follow		
+notification_emails.follow	bogus	bogus
+notification_emails.follow	0	0
+notification_emails.follow	1	1
+notification_emails.reblog	<nil>	<false>
+notification_emails.reblog	<true>	<true>
+notification_emails.reblog	<false>	<false>
+notification_emails.reblog	public	public
+notification_emails.reblog	hide_all	hide_all
+notification_emails.reblog		
+notification_emails.reblog	bogus	bogus
+notification_emails.reblog	0	0
+notification_emails.reblog	1	1
+notification_emails.favourite	<nil>	<false>
+notification_emails.favourite	<true>	<true>
+notification_emails.favourite	<false>	<false>
+notification_emails.favourite	public	public
+notification_emails.favourite	hide_all	hide_all
+notification_emails.favourite		
+notification_emails.favourite	bogus	bogus
+notification_emails.favourite	0	0
+notification_emails.favourite	1	1
+notification_emails.mention	<nil>	<true>
+notification_emails.mention	<true>	<true>
+notification_emails.mention	<false>	<false>
+notification_emails.mention	public	public
+notification_emails.mention	hide_all	hide_all
+notification_emails.mention		
+notification_emails.mention	bogus	bogus
+notification_emails.mention	0	0
+notification_emails.mention	1	1
+notification_emails.quote	<nil>	<true>
+notification_emails.quote	<true>	<true>
+notification_emails.quote	<false>	<false>
+notification_emails.quote	public	public
+notification_emails.quote	hide_all	hide_all
+notification_emails.quote		
+notification_emails.quote	bogus	bogus
+notification_emails.quote	0	0
+notification_emails.quote	1	1
+notification_emails.follow_request	<nil>	<true>
+notification_emails.follow_request	<true>	<true>
+notification_emails.follow_request	<false>	<false>
+notification_emails.follow_request	public	public
+notification_emails.follow_request	hide_all	hide_all
+notification_emails.follow_request		
+notification_emails.follow_request	bogus	bogus
+notification_emails.follow_request	0	0
+notification_emails.follow_request	1	1
+notification_emails.report	<nil>	<true>
+notification_emails.report	<true>	<true>
+notification_emails.report	<false>	<false>
+notification_emails.report	public	public
+notification_emails.report	hide_all	hide_all
+notification_emails.report		
+notification_emails.report	bogus	bogus
+notification_emails.report	0	0
+notification_emails.report	1	1
+notification_emails.pending_account	<nil>	<true>
+notification_emails.pending_account	<true>	<true>
+notification_emails.pending_account	<false>	<false>
+notification_emails.pending_account	public	public
+notification_emails.pending_account	hide_all	hide_all
+notification_emails.pending_account		
+notification_emails.pending_account	bogus	bogus
+notification_emails.pending_account	0	0
+notification_emails.pending_account	1	1
+notification_emails.trends	<nil>	<true>
+notification_emails.trends	<true>	<true>
+notification_emails.trends	<false>	<false>
+notification_emails.trends	public	public
+notification_emails.trends	hide_all	hide_all
+notification_emails.trends		
+notification_emails.trends	bogus	bogus
+notification_emails.trends	0	0
+notification_emails.trends	1	1
+notification_emails.appeal	<nil>	<true>
+notification_emails.appeal	<true>	<true>
+notification_emails.appeal	<false>	<false>
+notification_emails.appeal	public	public
+notification_emails.appeal	hide_all	hide_all
+notification_emails.appeal		
+notification_emails.appeal	bogus	bogus
+notification_emails.appeal	0	0
+notification_emails.appeal	1	1
+notification_emails.software_updates	<nil>	critical
+notification_emails.software_updates	<true>	<true>
+notification_emails.software_updates	<false>	<false>
+notification_emails.software_updates	public	public
+notification_emails.software_updates	hide_all	hide_all
+notification_emails.software_updates		
+notification_emails.software_updates	bogus	bogus
+notification_emails.software_updates	0	0
+notification_emails.software_updates	1	1
+notification_emails.end_of_support	<nil>	<true>
+notification_emails.end_of_support	<true>	<true>
+notification_emails.end_of_support	<false>	<false>
+notification_emails.end_of_support	public	public
+notification_emails.end_of_support	hide_all	hide_all
+notification_emails.end_of_support		
+notification_emails.end_of_support	bogus	bogus
+notification_emails.end_of_support	0	0
+notification_emails.end_of_support	1	1
+notification_emails.moderation_suggestions	<nil>	<true>
+notification_emails.moderation_suggestions	<true>	<true>
+notification_emails.moderation_suggestions	<false>	<false>
+notification_emails.moderation_suggestions	public	public
+notification_emails.moderation_suggestions	hide_all	hide_all
+notification_emails.moderation_suggestions		
+notification_emails.moderation_suggestions	bogus	bogus
+notification_emails.moderation_suggestions	0	0
+notification_emails.moderation_suggestions	1	1
+interactions.must_be_follower	<nil>	<false>
+interactions.must_be_follower	<true>	<true>
+interactions.must_be_follower	<false>	<false>
+interactions.must_be_follower	public	public
+interactions.must_be_follower	hide_all	hide_all
+interactions.must_be_follower		
+interactions.must_be_follower	bogus	bogus
+interactions.must_be_follower	0	0
+interactions.must_be_follower	1	1
+interactions.must_be_following	<nil>	<false>
+interactions.must_be_following	<true>	<true>
+interactions.must_be_following	<false>	<false>
+interactions.must_be_following	public	public
+interactions.must_be_following	hide_all	hide_all
+interactions.must_be_following		
+interactions.must_be_following	bogus	bogus
+interactions.must_be_following	0	0
+interactions.must_be_following	1	1
+interactions.must_be_following_dm	<nil>	<false>
+interactions.must_be_following_dm	<true>	<true>
+interactions.must_be_following_dm	<false>	<false>
+interactions.must_be_following_dm	public	public
+interactions.must_be_following_dm	hide_all	hide_all
+interactions.must_be_following_dm		
+interactions.must_be_following_dm	bogus	bogus
+interactions.must_be_following_dm	0	0
+interactions.must_be_following_dm	1	1

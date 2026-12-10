@@ -1,0 +1,2508 @@
+{
+  "roles": [
+    "author",
+    "follower",
+    "stranger",
+    "bystander"
+  ],
+  "follows": [
+    {
+      "account": "follower",
+      "target_account": "author"
+    }
+  ],
+  "texts": {
+    "clean": "a perfectly innocent post",
+    "recent_hit": "I use https://banned.example urls in my text",
+    "all_time_hit": "I use https://forever-banned.example urls in my text",
+    "unicode_recent_hit": "I use https://𝐛𝐚𝐧𝐧𝐞𝐝.𝐞𝐱𝐚𝐦𝐩𝐥𝐞 urls in my text"
+  },
+  "spammy_texts": {
+    "recent": [
+      "https://banned.example"
+    ],
+    "all_time": [
+      "https://forever-banned.example"
+    ]
+  },
+  "account_age_exemption_seconds": 604800,
+  "threads": {
+    "none": null,
+    "follower": {
+      "account": "follower",
+      "reply": false
+    },
+    "stranger": {
+      "account": "stranger",
+      "reply": false
+    },
+    "self_reply_to_follower": {
+      "account": "author",
+      "reply": true,
+      "in_reply_to_account": "follower"
+    }
+  },
+  "mention_sets": {
+    "none": [],
+    "follower": [
+      {
+        "account": "follower",
+        "silent": false
+      }
+    ],
+    "stranger": [
+      {
+        "account": "stranger",
+        "silent": false
+      }
+    ],
+    "follower_silent": [
+      {
+        "account": "follower",
+        "silent": true
+      }
+    ],
+    "both": [
+      {
+        "account": "stranger",
+        "silent": false
+      },
+      {
+        "account": "follower",
+        "silent": false
+      }
+    ]
+  },
+  "rows": [
+    {
+      "text": "clean",
+      "thread": "none",
+      "mentions": "none",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": false
+    },
+    {
+      "text": "clean",
+      "thread": "none",
+      "mentions": "none",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": false
+    },
+    {
+      "text": "clean",
+      "thread": "none",
+      "mentions": "follower",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "clean",
+      "thread": "none",
+      "mentions": "follower",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "clean",
+      "thread": "none",
+      "mentions": "stranger",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": false
+    },
+    {
+      "text": "clean",
+      "thread": "none",
+      "mentions": "stranger",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": false
+    },
+    {
+      "text": "clean",
+      "thread": "none",
+      "mentions": "follower_silent",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "clean",
+      "thread": "none",
+      "mentions": "follower_silent",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "clean",
+      "thread": "none",
+      "mentions": "both",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger",
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "clean",
+      "thread": "none",
+      "mentions": "both",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger",
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "clean",
+      "thread": "follower",
+      "mentions": "none",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": false
+    },
+    {
+      "text": "clean",
+      "thread": "follower",
+      "mentions": "none",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": false
+    },
+    {
+      "text": "clean",
+      "thread": "follower",
+      "mentions": "follower",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "clean",
+      "thread": "follower",
+      "mentions": "follower",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "clean",
+      "thread": "follower",
+      "mentions": "stranger",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": false
+    },
+    {
+      "text": "clean",
+      "thread": "follower",
+      "mentions": "stranger",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": false
+    },
+    {
+      "text": "clean",
+      "thread": "follower",
+      "mentions": "follower_silent",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "clean",
+      "thread": "follower",
+      "mentions": "follower_silent",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "clean",
+      "thread": "follower",
+      "mentions": "both",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger",
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "clean",
+      "thread": "follower",
+      "mentions": "both",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger",
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "clean",
+      "thread": "stranger",
+      "mentions": "none",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": false
+    },
+    {
+      "text": "clean",
+      "thread": "stranger",
+      "mentions": "none",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": false
+    },
+    {
+      "text": "clean",
+      "thread": "stranger",
+      "mentions": "follower",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "clean",
+      "thread": "stranger",
+      "mentions": "follower",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "clean",
+      "thread": "stranger",
+      "mentions": "stranger",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": false
+    },
+    {
+      "text": "clean",
+      "thread": "stranger",
+      "mentions": "stranger",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": false
+    },
+    {
+      "text": "clean",
+      "thread": "stranger",
+      "mentions": "follower_silent",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "clean",
+      "thread": "stranger",
+      "mentions": "follower_silent",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "clean",
+      "thread": "stranger",
+      "mentions": "both",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger",
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "clean",
+      "thread": "stranger",
+      "mentions": "both",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger",
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "clean",
+      "thread": "self_reply_to_follower",
+      "mentions": "none",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": false
+    },
+    {
+      "text": "clean",
+      "thread": "self_reply_to_follower",
+      "mentions": "none",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": false
+    },
+    {
+      "text": "clean",
+      "thread": "self_reply_to_follower",
+      "mentions": "follower",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "clean",
+      "thread": "self_reply_to_follower",
+      "mentions": "follower",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "clean",
+      "thread": "self_reply_to_follower",
+      "mentions": "stranger",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": false
+    },
+    {
+      "text": "clean",
+      "thread": "self_reply_to_follower",
+      "mentions": "stranger",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": false
+    },
+    {
+      "text": "clean",
+      "thread": "self_reply_to_follower",
+      "mentions": "follower_silent",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "clean",
+      "thread": "self_reply_to_follower",
+      "mentions": "follower_silent",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "clean",
+      "thread": "self_reply_to_follower",
+      "mentions": "both",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger",
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "clean",
+      "thread": "self_reply_to_follower",
+      "mentions": "both",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger",
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "recent_hit",
+      "thread": "none",
+      "mentions": "none",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": true,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": true
+    },
+    {
+      "text": "recent_hit",
+      "thread": "none",
+      "mentions": "none",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": false
+    },
+    {
+      "text": "recent_hit",
+      "thread": "none",
+      "mentions": "follower",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": true,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "recent_hit",
+      "thread": "none",
+      "mentions": "follower",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "recent_hit",
+      "thread": "none",
+      "mentions": "stranger",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": true,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": true
+    },
+    {
+      "text": "recent_hit",
+      "thread": "none",
+      "mentions": "stranger",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": false
+    },
+    {
+      "text": "recent_hit",
+      "thread": "none",
+      "mentions": "follower_silent",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": true,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "recent_hit",
+      "thread": "none",
+      "mentions": "follower_silent",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "recent_hit",
+      "thread": "none",
+      "mentions": "both",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger",
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": true,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "recent_hit",
+      "thread": "none",
+      "mentions": "both",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger",
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "recent_hit",
+      "thread": "follower",
+      "mentions": "none",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": true,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": true
+    },
+    {
+      "text": "recent_hit",
+      "thread": "follower",
+      "mentions": "none",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": false
+    },
+    {
+      "text": "recent_hit",
+      "thread": "follower",
+      "mentions": "follower",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": true,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "recent_hit",
+      "thread": "follower",
+      "mentions": "follower",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "recent_hit",
+      "thread": "follower",
+      "mentions": "stranger",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": true,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": true
+    },
+    {
+      "text": "recent_hit",
+      "thread": "follower",
+      "mentions": "stranger",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": false
+    },
+    {
+      "text": "recent_hit",
+      "thread": "follower",
+      "mentions": "follower_silent",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": true,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "recent_hit",
+      "thread": "follower",
+      "mentions": "follower_silent",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "recent_hit",
+      "thread": "follower",
+      "mentions": "both",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger",
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": true,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "recent_hit",
+      "thread": "follower",
+      "mentions": "both",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger",
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "recent_hit",
+      "thread": "stranger",
+      "mentions": "none",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": true,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": true
+    },
+    {
+      "text": "recent_hit",
+      "thread": "stranger",
+      "mentions": "none",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": false
+    },
+    {
+      "text": "recent_hit",
+      "thread": "stranger",
+      "mentions": "follower",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": true,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "recent_hit",
+      "thread": "stranger",
+      "mentions": "follower",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "recent_hit",
+      "thread": "stranger",
+      "mentions": "stranger",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": true,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": true
+    },
+    {
+      "text": "recent_hit",
+      "thread": "stranger",
+      "mentions": "stranger",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": false
+    },
+    {
+      "text": "recent_hit",
+      "thread": "stranger",
+      "mentions": "follower_silent",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": true,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "recent_hit",
+      "thread": "stranger",
+      "mentions": "follower_silent",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "recent_hit",
+      "thread": "stranger",
+      "mentions": "both",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger",
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": true,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "recent_hit",
+      "thread": "stranger",
+      "mentions": "both",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger",
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "recent_hit",
+      "thread": "self_reply_to_follower",
+      "mentions": "none",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": true,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": true
+    },
+    {
+      "text": "recent_hit",
+      "thread": "self_reply_to_follower",
+      "mentions": "none",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": false
+    },
+    {
+      "text": "recent_hit",
+      "thread": "self_reply_to_follower",
+      "mentions": "follower",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": true,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "recent_hit",
+      "thread": "self_reply_to_follower",
+      "mentions": "follower",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "recent_hit",
+      "thread": "self_reply_to_follower",
+      "mentions": "stranger",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": true,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": true
+    },
+    {
+      "text": "recent_hit",
+      "thread": "self_reply_to_follower",
+      "mentions": "stranger",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": false
+    },
+    {
+      "text": "recent_hit",
+      "thread": "self_reply_to_follower",
+      "mentions": "follower_silent",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": true,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "recent_hit",
+      "thread": "self_reply_to_follower",
+      "mentions": "follower_silent",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "recent_hit",
+      "thread": "self_reply_to_follower",
+      "mentions": "both",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger",
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": true,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "recent_hit",
+      "thread": "self_reply_to_follower",
+      "mentions": "both",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger",
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "all_time_hit",
+      "thread": "none",
+      "mentions": "none",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null
+      ],
+      "all_time_suspicious": true,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": true
+    },
+    {
+      "text": "all_time_hit",
+      "thread": "none",
+      "mentions": "none",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null
+      ],
+      "all_time_suspicious": true,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": true
+    },
+    {
+      "text": "all_time_hit",
+      "thread": "none",
+      "mentions": "follower",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": true,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "all_time_hit",
+      "thread": "none",
+      "mentions": "follower",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": true,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "all_time_hit",
+      "thread": "none",
+      "mentions": "stranger",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger"
+      ],
+      "all_time_suspicious": true,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": true
+    },
+    {
+      "text": "all_time_hit",
+      "thread": "none",
+      "mentions": "stranger",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger"
+      ],
+      "all_time_suspicious": true,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": true
+    },
+    {
+      "text": "all_time_hit",
+      "thread": "none",
+      "mentions": "follower_silent",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": true,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "all_time_hit",
+      "thread": "none",
+      "mentions": "follower_silent",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": true,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "all_time_hit",
+      "thread": "none",
+      "mentions": "both",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger",
+        "follower"
+      ],
+      "all_time_suspicious": true,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "all_time_hit",
+      "thread": "none",
+      "mentions": "both",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger",
+        "follower"
+      ],
+      "all_time_suspicious": true,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "all_time_hit",
+      "thread": "follower",
+      "mentions": "none",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null
+      ],
+      "all_time_suspicious": true,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": true
+    },
+    {
+      "text": "all_time_hit",
+      "thread": "follower",
+      "mentions": "none",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null
+      ],
+      "all_time_suspicious": true,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": true
+    },
+    {
+      "text": "all_time_hit",
+      "thread": "follower",
+      "mentions": "follower",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": true,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "all_time_hit",
+      "thread": "follower",
+      "mentions": "follower",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": true,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "all_time_hit",
+      "thread": "follower",
+      "mentions": "stranger",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger"
+      ],
+      "all_time_suspicious": true,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": true
+    },
+    {
+      "text": "all_time_hit",
+      "thread": "follower",
+      "mentions": "stranger",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger"
+      ],
+      "all_time_suspicious": true,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": true
+    },
+    {
+      "text": "all_time_hit",
+      "thread": "follower",
+      "mentions": "follower_silent",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": true,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "all_time_hit",
+      "thread": "follower",
+      "mentions": "follower_silent",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": true,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "all_time_hit",
+      "thread": "follower",
+      "mentions": "both",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger",
+        "follower"
+      ],
+      "all_time_suspicious": true,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "all_time_hit",
+      "thread": "follower",
+      "mentions": "both",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger",
+        "follower"
+      ],
+      "all_time_suspicious": true,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "all_time_hit",
+      "thread": "stranger",
+      "mentions": "none",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null
+      ],
+      "all_time_suspicious": true,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": true
+    },
+    {
+      "text": "all_time_hit",
+      "thread": "stranger",
+      "mentions": "none",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null
+      ],
+      "all_time_suspicious": true,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": true
+    },
+    {
+      "text": "all_time_hit",
+      "thread": "stranger",
+      "mentions": "follower",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": true,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "all_time_hit",
+      "thread": "stranger",
+      "mentions": "follower",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": true,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "all_time_hit",
+      "thread": "stranger",
+      "mentions": "stranger",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger"
+      ],
+      "all_time_suspicious": true,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": true
+    },
+    {
+      "text": "all_time_hit",
+      "thread": "stranger",
+      "mentions": "stranger",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger"
+      ],
+      "all_time_suspicious": true,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": true
+    },
+    {
+      "text": "all_time_hit",
+      "thread": "stranger",
+      "mentions": "follower_silent",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": true,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "all_time_hit",
+      "thread": "stranger",
+      "mentions": "follower_silent",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": true,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "all_time_hit",
+      "thread": "stranger",
+      "mentions": "both",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger",
+        "follower"
+      ],
+      "all_time_suspicious": true,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "all_time_hit",
+      "thread": "stranger",
+      "mentions": "both",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger",
+        "follower"
+      ],
+      "all_time_suspicious": true,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "all_time_hit",
+      "thread": "self_reply_to_follower",
+      "mentions": "none",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null
+      ],
+      "all_time_suspicious": true,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": true
+    },
+    {
+      "text": "all_time_hit",
+      "thread": "self_reply_to_follower",
+      "mentions": "none",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null
+      ],
+      "all_time_suspicious": true,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": true
+    },
+    {
+      "text": "all_time_hit",
+      "thread": "self_reply_to_follower",
+      "mentions": "follower",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": true,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "all_time_hit",
+      "thread": "self_reply_to_follower",
+      "mentions": "follower",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": true,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "all_time_hit",
+      "thread": "self_reply_to_follower",
+      "mentions": "stranger",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger"
+      ],
+      "all_time_suspicious": true,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": true
+    },
+    {
+      "text": "all_time_hit",
+      "thread": "self_reply_to_follower",
+      "mentions": "stranger",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger"
+      ],
+      "all_time_suspicious": true,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": true
+    },
+    {
+      "text": "all_time_hit",
+      "thread": "self_reply_to_follower",
+      "mentions": "follower_silent",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": true,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "all_time_hit",
+      "thread": "self_reply_to_follower",
+      "mentions": "follower_silent",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": true,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "all_time_hit",
+      "thread": "self_reply_to_follower",
+      "mentions": "both",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger",
+        "follower"
+      ],
+      "all_time_suspicious": true,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "all_time_hit",
+      "thread": "self_reply_to_follower",
+      "mentions": "both",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger",
+        "follower"
+      ],
+      "all_time_suspicious": true,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "unicode_recent_hit",
+      "thread": "none",
+      "mentions": "none",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": true,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": true
+    },
+    {
+      "text": "unicode_recent_hit",
+      "thread": "none",
+      "mentions": "none",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": false
+    },
+    {
+      "text": "unicode_recent_hit",
+      "thread": "none",
+      "mentions": "follower",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": true,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "unicode_recent_hit",
+      "thread": "none",
+      "mentions": "follower",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "unicode_recent_hit",
+      "thread": "none",
+      "mentions": "stranger",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": true,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": true
+    },
+    {
+      "text": "unicode_recent_hit",
+      "thread": "none",
+      "mentions": "stranger",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": false
+    },
+    {
+      "text": "unicode_recent_hit",
+      "thread": "none",
+      "mentions": "follower_silent",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": true,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "unicode_recent_hit",
+      "thread": "none",
+      "mentions": "follower_silent",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "unicode_recent_hit",
+      "thread": "none",
+      "mentions": "both",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger",
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": true,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "unicode_recent_hit",
+      "thread": "none",
+      "mentions": "both",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger",
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "unicode_recent_hit",
+      "thread": "follower",
+      "mentions": "none",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": true,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": true
+    },
+    {
+      "text": "unicode_recent_hit",
+      "thread": "follower",
+      "mentions": "none",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": false
+    },
+    {
+      "text": "unicode_recent_hit",
+      "thread": "follower",
+      "mentions": "follower",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": true,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "unicode_recent_hit",
+      "thread": "follower",
+      "mentions": "follower",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "unicode_recent_hit",
+      "thread": "follower",
+      "mentions": "stranger",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": true,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": true
+    },
+    {
+      "text": "unicode_recent_hit",
+      "thread": "follower",
+      "mentions": "stranger",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": false
+    },
+    {
+      "text": "unicode_recent_hit",
+      "thread": "follower",
+      "mentions": "follower_silent",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": true,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "unicode_recent_hit",
+      "thread": "follower",
+      "mentions": "follower_silent",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "unicode_recent_hit",
+      "thread": "follower",
+      "mentions": "both",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger",
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": true,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "unicode_recent_hit",
+      "thread": "follower",
+      "mentions": "both",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger",
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "unicode_recent_hit",
+      "thread": "stranger",
+      "mentions": "none",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": true,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": true
+    },
+    {
+      "text": "unicode_recent_hit",
+      "thread": "stranger",
+      "mentions": "none",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": false
+    },
+    {
+      "text": "unicode_recent_hit",
+      "thread": "stranger",
+      "mentions": "follower",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": true,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "unicode_recent_hit",
+      "thread": "stranger",
+      "mentions": "follower",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "unicode_recent_hit",
+      "thread": "stranger",
+      "mentions": "stranger",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": true,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": true
+    },
+    {
+      "text": "unicode_recent_hit",
+      "thread": "stranger",
+      "mentions": "stranger",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": false
+    },
+    {
+      "text": "unicode_recent_hit",
+      "thread": "stranger",
+      "mentions": "follower_silent",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": true,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "unicode_recent_hit",
+      "thread": "stranger",
+      "mentions": "follower_silent",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "unicode_recent_hit",
+      "thread": "stranger",
+      "mentions": "both",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger",
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": true,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "unicode_recent_hit",
+      "thread": "stranger",
+      "mentions": "both",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger",
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "unicode_recent_hit",
+      "thread": "self_reply_to_follower",
+      "mentions": "none",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": true,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": true
+    },
+    {
+      "text": "unicode_recent_hit",
+      "thread": "self_reply_to_follower",
+      "mentions": "none",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": false
+    },
+    {
+      "text": "unicode_recent_hit",
+      "thread": "self_reply_to_follower",
+      "mentions": "follower",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": true,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "unicode_recent_hit",
+      "thread": "self_reply_to_follower",
+      "mentions": "follower",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "unicode_recent_hit",
+      "thread": "self_reply_to_follower",
+      "mentions": "stranger",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": true,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": true
+    },
+    {
+      "text": "unicode_recent_hit",
+      "thread": "self_reply_to_follower",
+      "mentions": "stranger",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": true,
+      "considered_spam": false
+    },
+    {
+      "text": "unicode_recent_hit",
+      "thread": "self_reply_to_follower",
+      "mentions": "follower_silent",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": true,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "unicode_recent_hit",
+      "thread": "self_reply_to_follower",
+      "mentions": "follower_silent",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "unicode_recent_hit",
+      "thread": "self_reply_to_follower",
+      "mentions": "both",
+      "account_recent": true,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger",
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": true,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    },
+    {
+      "text": "unicode_recent_hit",
+      "thread": "self_reply_to_follower",
+      "mentions": "both",
+      "account_recent": false,
+      "in_reply_to_account_id": null,
+      "follow_probe_roles": [
+        null,
+        "stranger",
+        "follower"
+      ],
+      "all_time_suspicious": false,
+      "recent_suspicious": false,
+      "suspicious_reply_or_mention": false,
+      "considered_spam": false
+    }
+  ],
+  "report": {
+    "category": "spam",
+    "comment": "Account automatically reported for posting a banned URL",
+    "status_ids": [],
+    "rule_ids": null,
+    "uri_prefix": "https://cb6e6126.ngrok.io/",
+    "uri_tail_is_uuid": true,
+    "count_after_second_matching_post": 1,
+    "count_after_resolving_and_reposting": 2
+  },
+  "silently_drop": {
+    "has_id": true,
+    "id_recovers_created_at": true,
+    "destroyed": true,
+    "persisted": false,
+    "model_name": "Mention"
+  },
+  "active_mention_set": [
+    {
+      "account": "bystander",
+      "silent": true
+    },
+    {
+      "account": "stranger",
+      "silent": false
+    }
+  ],
+  "active_mentions": [
+    "stranger"
+  ]
+}

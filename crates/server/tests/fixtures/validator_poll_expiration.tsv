@@ -1,0 +1,11 @@
+# max_expiration	2629746
+# min_expiration	300
+offset	delta	valid	errors
+<nil>	<nil>	true	
+4m	240	false	is too soon
+5m	300	true	
+6m	360	true	
+1d	86400	true	
+1month	2678400	false	is too far into the future
+1month+1m	2678460	false	is too far into the future
+-1m	-60	false	is too soon

@@ -1,0 +1,10 @@
+{
+  "empty": {
+    "body": "<p class=\"muted-hint\">You may lose follows and followers when you block a domain or when your moderators decide to suspend a remote server. When that happens, you will be able to download lists of severed relationships, to be inspected and possibly imported on another server.</p>\n",
+    "page_title": "Severed relationships\n"
+  },
+  "events": {
+    "body": "<p class=\"muted-hint\">You may lose follows and followers when you block a domain or when your moderators decide to suspend a remote server. When that happens, you will be able to download lists of severed relationships, to be inspected and possibly imported on another server.</p>\n<div class=\"table-wrapper\">\n<table class=\"table\">\n<thead>\n<tr>\n<th>Date</th>\n<th>Event</th>\n<th>Lost follows</th>\n<th>Lost followers</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>\n<time class=\"formatted\" datetime=\"2023-11-16T02:00:00Z\" title=\"Nov 16, 2023, 02:00\">\nNov 16, 2023, 02:00\n</time>\n</td>\n<td>Server suspension (bad.example)</td>\n<td>\n<a class=\"table-action-link\" href=\"/severed_relationships/11/following.csv\"><svg role=\"img\" class=\"icon material-download\"></svg> Download (3)</a>\n\n</td>\n<td>\nNone\n\n</td>\n</tr>\n<tr>\n<td>\n<time class=\"formatted\" datetime=\"2023-11-16T02:00:00Z\" title=\"Nov 16, 2023, 02:00\">\nNov 16, 2023, 02:00\n</time>\n</td>\n<td>Account suspension (gone.example)</td>\n<td colspan=\"2\">Information about this server has been purged by your server&#39;s administrators.</td>\n</tr>\n\n</tbody>\n</table>\n</div>\n",
+    "page_title": "Severed relationships\n"
+  }
+}

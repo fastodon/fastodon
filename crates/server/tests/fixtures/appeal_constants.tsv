@@ -1,0 +1,10 @@
+key	value
+appeal_window_seconds	1728000
+text_length_limit	2000
+action_none	0
+action_disable	1000
+action_mark_statuses_as_sensitive	1250
+action_delete_statuses	1500
+action_sensitive	2000
+action_silence	3000
+action_suspend	4000

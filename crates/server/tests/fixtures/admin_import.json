@@ -1,0 +1,625 @@
+{
+  "rows_processing_limit": 20000,
+  "cases": [
+    {
+      "source": "a,b\n1,2\n",
+      "raw": {
+        "rows": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "1",
+            "2"
+          ]
+        ]
+      },
+      "import": {
+        "headers": [
+          "#domain"
+        ],
+        "rows": [
+          [
+            [
+              "#domain",
+              "a"
+            ],
+            [
+              null,
+              "b"
+            ]
+          ],
+          [
+            [
+              "#domain",
+              "1"
+            ],
+            [
+              null,
+              "2"
+            ]
+          ]
+        ],
+        "count": 2
+      }
+    },
+    {
+      "source": "a,b\r\n1,2\r\n",
+      "raw": {
+        "rows": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "1",
+            "2"
+          ]
+        ]
+      },
+      "import": {
+        "headers": [
+          "#domain"
+        ],
+        "rows": [
+          [
+            [
+              "#domain",
+              "a"
+            ],
+            [
+              null,
+              "b"
+            ]
+          ],
+          [
+            [
+              "#domain",
+              "1"
+            ],
+            [
+              null,
+              "2"
+            ]
+          ]
+        ],
+        "count": 2
+      }
+    },
+    {
+      "source": "\"a\",\"b\"\n\"1\",\"2\"\n",
+      "raw": {
+        "rows": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "1",
+            "2"
+          ]
+        ]
+      },
+      "import": {
+        "headers": [
+          "#domain"
+        ],
+        "rows": [
+          [
+            [
+              "#domain",
+              "a"
+            ],
+            [
+              null,
+              "b"
+            ]
+          ],
+          [
+            [
+              "#domain",
+              "1"
+            ],
+            [
+              null,
+              "2"
+            ]
+          ]
+        ],
+        "count": 2
+      }
+    },
+    {
+      "source": "a,\"b\nc\"\n",
+      "raw": {
+        "rows": [
+          [
+            "a",
+            "b\nc"
+          ]
+        ]
+      },
+      "import": {
+        "headers": [
+          "#domain"
+        ],
+        "rows": [
+          [
+            [
+              "#domain",
+              "a"
+            ],
+            [
+              null,
+              "b\nc"
+            ]
+          ]
+        ],
+        "count": 1
+      }
+    },
+    {
+      "source": "a,\"b\"\"c\"\n",
+      "raw": {
+        "rows": [
+          [
+            "a",
+            "b\"c"
+          ]
+        ]
+      },
+      "import": {
+        "headers": [
+          "#domain"
+        ],
+        "rows": [
+          [
+            [
+              "#domain",
+              "a"
+            ],
+            [
+              null,
+              "b\"c"
+            ]
+          ]
+        ],
+        "count": 1
+      }
+    },
+    {
+      "source": "a,b\n\n1,2\n",
+      "raw": {
+        "rows": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "1",
+            "2"
+          ]
+        ]
+      },
+      "import": {
+        "headers": [
+          "#domain"
+        ],
+        "rows": [
+          [
+            [
+              "#domain",
+              "a"
+            ],
+            [
+              null,
+              "b"
+            ]
+          ],
+          [
+            [
+              "#domain",
+              "1"
+            ],
+            [
+              null,
+              "2"
+            ]
+          ]
+        ],
+        "count": 2
+      }
+    },
+    {
+      "source": "a,\"b\n",
+      "raw": {
+        "error": "Unclosed quoted field in line 1."
+      },
+      "import": {
+        "error": "Unclosed quoted field in line 1."
+      }
+    },
+    {
+      "source": "a,\"b\"x\n",
+      "raw": {
+        "error": "Any value after quoted field isn't allowed in line 1."
+      },
+      "import": {
+        "error": "Any value after quoted field isn't allowed in line 1."
+      }
+    },
+    {
+      "source": "a,b\n1\n",
+      "raw": {
+        "rows": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "1"
+          ]
+        ]
+      },
+      "import": {
+        "headers": [
+          "#domain"
+        ],
+        "rows": [
+          [
+            [
+              "#domain",
+              "a"
+            ],
+            [
+              null,
+              "b"
+            ]
+          ],
+          [
+            [
+              "#domain",
+              "1"
+            ]
+          ]
+        ],
+        "count": 2
+      }
+    },
+    {
+      "source": "a,b\n1,2,3\n",
+      "raw": {
+        "rows": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "1",
+            "2",
+            "3"
+          ]
+        ]
+      },
+      "import": {
+        "headers": [
+          "#domain"
+        ],
+        "rows": [
+          [
+            [
+              "#domain",
+              "a"
+            ],
+            [
+              null,
+              "b"
+            ]
+          ],
+          [
+            [
+              "#domain",
+              "1"
+            ],
+            [
+              null,
+              "2"
+            ],
+            [
+              null,
+              "3"
+            ]
+          ]
+        ],
+        "count": 2
+      }
+    },
+    {
+      "source": " a , b \n",
+      "raw": {
+        "rows": [
+          [
+            " a ",
+            " b "
+          ]
+        ]
+      },
+      "import": {
+        "headers": [
+          "#domain"
+        ],
+        "rows": [
+          [
+            [
+              "#domain",
+              "a"
+            ],
+            [
+              null,
+              " b "
+            ]
+          ]
+        ],
+        "count": 1
+      }
+    },
+    {
+      "source": "",
+      "raw": {
+        "rows": []
+      },
+      "import": {
+        "headers": [
+          "#domain"
+        ],
+        "rows": [],
+        "count": 0
+      }
+    },
+    {
+      "source": "\n\n",
+      "raw": {
+        "rows": []
+      },
+      "import": {
+        "headers": [
+          "#domain"
+        ],
+        "rows": [],
+        "count": 0
+      }
+    },
+    {
+      "source": "#domain\na.example\n",
+      "raw": {
+        "rows": [
+          [
+            "#domain"
+          ],
+          [
+            "a.example"
+          ]
+        ]
+      },
+      "import": {
+        "headers": [
+          "#domain"
+        ],
+        "rows": [
+          [
+            [
+              "#domain",
+              "a.example"
+            ]
+          ]
+        ],
+        "count": 1
+      }
+    },
+    {
+      "source": "#domain,#severity\nEXAMPLE.com , SUSPEND \n",
+      "raw": {
+        "rows": [
+          [
+            "#domain",
+            "#severity"
+          ],
+          [
+            "EXAMPLE.com ",
+            " SUSPEND "
+          ]
+        ]
+      },
+      "import": {
+        "headers": [
+          "#domain",
+          "#severity"
+        ],
+        "rows": [
+          [
+            [
+              "#domain",
+              "example.com"
+            ],
+            [
+              "#severity",
+              "suspend"
+            ]
+          ]
+        ],
+        "count": 1
+      }
+    },
+    {
+      "source": "#domain,#reject_media,#obfuscate\na.example,true,0\n",
+      "raw": {
+        "rows": [
+          [
+            "#domain",
+            "#reject_media",
+            "#obfuscate"
+          ],
+          [
+            "a.example",
+            "true",
+            "0"
+          ]
+        ]
+      },
+      "import": {
+        "headers": [
+          "#domain",
+          "#reject_media",
+          "#obfuscate"
+        ],
+        "rows": [
+          [
+            [
+              "#domain",
+              "a.example"
+            ],
+            [
+              "#reject_media",
+              true
+            ],
+            [
+              "#obfuscate",
+              false
+            ]
+          ]
+        ],
+        "count": 1
+      }
+    },
+    {
+      "source": "#domain,#public_comment\na.example,  hi  \n",
+      "raw": {
+        "rows": [
+          [
+            "#domain",
+            "#public_comment"
+          ],
+          [
+            "a.example",
+            "  hi  "
+          ]
+        ]
+      },
+      "import": {
+        "headers": [
+          "#domain",
+          "#public_comment"
+        ],
+        "rows": [
+          [
+            [
+              "#domain",
+              "a.example"
+            ],
+            [
+              "#public_comment",
+              "hi"
+            ]
+          ]
+        ],
+        "count": 1
+      }
+    },
+    {
+      "source": "a.example\nb.example\n",
+      "raw": {
+        "rows": [
+          [
+            "a.example"
+          ],
+          [
+            "b.example"
+          ]
+        ]
+      },
+      "import": {
+        "headers": [
+          "#domain"
+        ],
+        "rows": [
+          [
+            [
+              "#domain",
+              "a.example"
+            ]
+          ],
+          [
+            [
+              "#domain",
+              "b.example"
+            ]
+          ]
+        ],
+        "count": 2
+      }
+    },
+    {
+      "source": "#domain,#severity,#reject_media,#reject_reports,#obfuscate,#public_comment\nB.Example , silence ,1,f,TRUE, note \n",
+      "raw": {
+        "rows": [
+          [
+            "#domain",
+            "#severity",
+            "#reject_media",
+            "#reject_reports",
+            "#obfuscate",
+            "#public_comment"
+          ],
+          [
+            "B.Example ",
+            " silence ",
+            "1",
+            "f",
+            "TRUE",
+            " note "
+          ]
+        ]
+      },
+      "import": {
+        "headers": [
+          "#domain",
+          "#severity",
+          "#reject_media",
+          "#reject_reports",
+          "#obfuscate",
+          "#public_comment"
+        ],
+        "rows": [
+          [
+            [
+              "#domain",
+              "b.example"
+            ],
+            [
+              "#severity",
+              "silence"
+            ],
+            [
+              "#reject_media",
+              true
+            ],
+            [
+              "#reject_reports",
+              false
+            ],
+            [
+              "#obfuscate",
+              true
+            ],
+            [
+              "#public_comment",
+              "note"
+            ]
+          ]
+        ],
+        "count": 1
+      }
+    }
+  ]
+}

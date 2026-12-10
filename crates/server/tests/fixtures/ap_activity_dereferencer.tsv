@@ -1,0 +1,22 @@
+uri	permitted_origin	requested	gate
+https://remote.example/s/1	https://remote.example/users/alice	["https://remote.example/s/1",null]	false
+https://REMOTE.example/s/1	https://remote.example/users/alice	["https://REMOTE.example/s/1",null]	false
+https://other.example/s/1	https://remote.example/users/alice	<refused>	true
+http://remote.example/s/1	https://remote.example/users/alice	["http://remote.example/s/1",null]	false
+ftp://remote.example/s/1	https://remote.example/users/alice	<refused>	true
+HTTPS://remote.example/s/1	https://remote.example/users/alice	<refused>	true
+	https://remote.example/users/alice	<refused>	true
+bear:?t=secret&u=https://remote.example/s/1	https://remote.example/users/alice	["https://remote.example/s/1",{"Authorization":"Bearer secret"}]	false
+bear:?u=https%3A%2F%2Fremote.example%2Fs%2F1&t=s%20t	https://remote.example/users/alice	["https://remote.example/s/1",{"Authorization":"Bearer s t"}]	false
+bear:?u=https://other.example/s/1&t=x	https://remote.example/users/alice	<refused>	true
+bear:?u=https://remote.example/s/1	https://remote.example/users/alice	["https://remote.example/s/1",{"Authorization":"Bearer "}]	false
+bear:?t=x	https://remote.example/users/alice	<refused>	true
+bear:?u=	https://remote.example/users/alice	<refused>	true
+bear:?u=&t=x	https://remote.example/users/alice	<refused>	true
+bear:?	https://remote.example/users/alice	<refused>	true
+bear:	https://remote.example/users/alice	<NoMethodError>	nil
+bear:#frag	https://remote.example/users/alice	<NoMethodError>	nil
+bear:x	https://remote.example/users/alice	<NoMethodError>	nil
+bear:#f?u=https://remote.example/s/1	https://remote.example/users/alice	<NoMethodError>	nil
+https://remote.example/s/1		<NoMethodError>	nil
+https://remote.example/s/1	<nil>	<NoMethodError>	nil

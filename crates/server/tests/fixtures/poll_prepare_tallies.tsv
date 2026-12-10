@@ -1,0 +1,4 @@
+options	input_tallies	out_tallies	out_votes_count
+a,b,c		0,0,0	99
+a,b	5,6	5,6	11
+			99

@@ -1,0 +1,12 @@
+event	permission
+account.approved	manage_users
+account.created	manage_users
+account.updated	manage_users
+report.created	manage_reports
+report.updated	manage_reports
+status.created	view_devops
+status.updated	view_devops
+bogus.event	<nil>
+account.deleted	<nil>
+	<nil>
+ACCOUNT.CREATED	<nil>

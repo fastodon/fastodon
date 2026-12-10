@@ -1,0 +1,13 @@
+id	username	domain	actor_type	local	remote	bot	instance_actor	actor_type_application	group	acct
+1	alice	<nil>	Person	true	false	false	false	false	false	alice
+1	alice	remote.example	Person	false	true	false	false	false	false	alice@remote.example
+-99	instance	<nil>	Application	true	false	true	true	true	false	instance
+-99	instance	remote.example	Application	false	true	true	true	true	false	instance@remote.example
+2	bot	<nil>	Service	true	false	true	false	false	false	bot
+3	app	<nil>	Application	true	false	true	false	true	false	app
+4	grp	<nil>	Group	true	false	false	false	false	true	grp
+5	unknown	<nil>	<nil>	true	false	false	false	false	false	unknown
+6	unknown	<nil>		true	false	false	false	false	false	unknown
+7	ALICE	<nil>	Person	true	false	false	false	false	false	ALICE
+8	alice	XN--EXMPLE-CUA.COM	Person	false	true	false	false	false	false	alice@XN--EXMPLE-CUA.COM
+9	alice		Person	false	true	false	false	false	false	alice@

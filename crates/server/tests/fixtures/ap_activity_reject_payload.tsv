@@ -1,0 +1,4 @@
+json	relay	logged	result
+{"type":"Create","id":"https://remote.example/a/1"}	<nil>	Rejected Create activity https://remote.example/a/1 from https://remote.example/users/alice	null
+{"type":"Announce","id":"https://remote.example/a/2"}	https://relay.example/actor	Rejected Announce activity https://remote.example/a/2 from https://remote.example/users/alicevia https://relay.example/actor	null
+{}	<nil>	Rejected  activity  from https://remote.example/users/alice	null

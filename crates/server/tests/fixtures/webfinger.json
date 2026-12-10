@@ -1,0 +1,382 @@
+{
+  "response": [
+    {
+      "label": "valid_ap",
+      "body": "{\"subject\":\"acct:a@b\",\"links\":[{\"rel\":\"self\",\"type\":\"application/activity+json\",\"href\":\"https://x/u\"}]}",
+      "construct": "ok",
+      "subject": "acct:a@b",
+      "self_href": "https://x/u",
+      "links": {
+        "self|type": "application/activity+json",
+        "self|href": "https://x/u",
+        "http://webfinger.net/rel/profile-page|href": null
+      }
+    },
+    {
+      "label": "valid_ld",
+      "body": "{\"subject\":\"s\",\"links\":[{\"rel\":\"self\",\"type\":\"application/ld+json; profile=\\\"https://www.w3.org/ns/activitystreams\\\"\",\"href\":\"h\"}]}",
+      "construct": "ok",
+      "subject": "s",
+      "self_href": "h",
+      "links": {
+        "self|type": "application/ld+json; profile=\"https://www.w3.org/ns/activitystreams\"",
+        "self|href": "h",
+        "http://webfinger.net/rel/profile-page|href": null
+      }
+    },
+    {
+      "label": "no_subject",
+      "body": "{\"links\":[{\"rel\":\"self\",\"type\":\"application/activity+json\",\"href\":\"h\"}]}",
+      "construct_error": "Webfinger::Error"
+    },
+    {
+      "label": "empty_subject",
+      "body": "{\"subject\":\"\",\"links\":[{\"rel\":\"self\",\"type\":\"application/activity+json\",\"href\":\"h\"}]}",
+      "construct_error": "Webfinger::Error"
+    },
+    {
+      "label": "ws_subject",
+      "body": "{\"subject\":\"  \\t \",\"links\":[{\"rel\":\"self\",\"type\":\"application/activity+json\",\"href\":\"h\"}]}",
+      "construct_error": "Webfinger::Error"
+    },
+    {
+      "label": "subject_number",
+      "body": "{\"subject\":5,\"links\":[{\"rel\":\"self\",\"type\":\"application/activity+json\",\"href\":\"h\"}]}",
+      "construct": "ok",
+      "subject": 5,
+      "self_href": "h",
+      "links": {
+        "self|type": "application/activity+json",
+        "self|href": "h",
+        "http://webfinger.net/rel/profile-page|href": null
+      }
+    },
+    {
+      "label": "subject_zero",
+      "body": "{\"subject\":0,\"links\":[{\"rel\":\"self\",\"type\":\"application/activity+json\",\"href\":\"h\"}]}",
+      "construct": "ok",
+      "subject": 0,
+      "self_href": "h",
+      "links": {
+        "self|type": "application/activity+json",
+        "self|href": "h",
+        "http://webfinger.net/rel/profile-page|href": null
+      }
+    },
+    {
+      "label": "subject_false",
+      "body": "{\"subject\":false,\"links\":[{\"rel\":\"self\",\"type\":\"application/activity+json\",\"href\":\"h\"}]}",
+      "construct_error": "Webfinger::Error"
+    },
+    {
+      "label": "subject_true",
+      "body": "{\"subject\":true,\"links\":[{\"rel\":\"self\",\"type\":\"application/activity+json\",\"href\":\"h\"}]}",
+      "construct": "ok",
+      "subject": true,
+      "self_href": "h",
+      "links": {
+        "self|type": "application/activity+json",
+        "self|href": "h",
+        "http://webfinger.net/rel/profile-page|href": null
+      }
+    },
+    {
+      "label": "subject_array",
+      "body": "{\"subject\":[1],\"links\":[{\"rel\":\"self\",\"type\":\"application/activity+json\",\"href\":\"h\"}]}",
+      "construct": "ok",
+      "subject": [
+        1
+      ],
+      "self_href": "h",
+      "links": {
+        "self|type": "application/activity+json",
+        "self|href": "h",
+        "http://webfinger.net/rel/profile-page|href": null
+      }
+    },
+    {
+      "label": "subject_empty_array",
+      "body": "{\"subject\":[],\"links\":[{\"rel\":\"self\",\"type\":\"application/activity+json\",\"href\":\"h\"}]}",
+      "construct_error": "Webfinger::Error"
+    },
+    {
+      "label": "subject_object",
+      "body": "{\"subject\":{\"a\":1},\"links\":[{\"rel\":\"self\",\"type\":\"application/activity+json\",\"href\":\"h\"}]}",
+      "construct": "ok",
+      "subject": {
+        "a": 1
+      },
+      "self_href": "h",
+      "links": {
+        "self|type": "application/activity+json",
+        "self|href": "h",
+        "http://webfinger.net/rel/profile-page|href": null
+      }
+    },
+    {
+      "label": "no_self_type_match",
+      "body": "{\"subject\":\"s\",\"links\":[{\"rel\":\"self\",\"type\":\"text/html\",\"href\":\"h\"}]}",
+      "construct_error": "Webfinger::Error"
+    },
+    {
+      "label": "self_missing_href",
+      "body": "{\"subject\":\"s\",\"links\":[{\"rel\":\"self\",\"type\":\"application/activity+json\"}]}",
+      "construct": "ok",
+      "subject": "s",
+      "self_href_error": "KeyError",
+      "links": {
+        "self|type": "application/activity+json",
+        "self|href": null,
+        "http://webfinger.net/rel/profile-page|href": null
+      }
+    },
+    {
+      "label": "self_href_null",
+      "body": "{\"subject\":\"s\",\"links\":[{\"rel\":\"self\",\"type\":\"application/activity+json\",\"href\":null}]}",
+      "construct": "ok",
+      "subject": "s",
+      "self_href": null,
+      "links": {
+        "self|type": "application/activity+json",
+        "self|href": null,
+        "http://webfinger.net/rel/profile-page|href": null
+      }
+    },
+    {
+      "label": "self_href_number",
+      "body": "{\"subject\":\"s\",\"links\":[{\"rel\":\"self\",\"type\":\"application/activity+json\",\"href\":9}]}",
+      "construct": "ok",
+      "subject": "s",
+      "self_href": 9,
+      "links": {
+        "self|type": "application/activity+json",
+        "self|href": 9,
+        "http://webfinger.net/rel/profile-page|href": null
+      }
+    },
+    {
+      "label": "dup_self_2nd_ap",
+      "body": "{\"subject\":\"s\",\"links\":[{\"rel\":\"self\",\"type\":\"text/html\",\"href\":\"x\"},{\"rel\":\"self\",\"type\":\"application/activity+json\",\"href\":\"good\"}]}",
+      "construct": "ok",
+      "subject": "s",
+      "self_href": "good",
+      "links": {
+        "self|type": "text/html",
+        "self|href": "x",
+        "http://webfinger.net/rel/profile-page|href": null
+      }
+    },
+    {
+      "label": "dup_self_1st_ap",
+      "body": "{\"subject\":\"s\",\"links\":[{\"rel\":\"self\",\"type\":\"application/activity+json\",\"href\":\"first\"},{\"rel\":\"self\",\"type\":\"application/activity+json\",\"href\":\"second\"}]}",
+      "construct": "ok",
+      "subject": "s",
+      "self_href": "first",
+      "links": {
+        "self|type": "application/activity+json",
+        "self|href": "first",
+        "http://webfinger.net/rel/profile-page|href": null
+      }
+    },
+    {
+      "label": "links_missing",
+      "body": "{\"subject\":\"s\"}",
+      "construct_error": "Webfinger::Error"
+    },
+    {
+      "label": "links_empty",
+      "body": "{\"subject\":\"s\",\"links\":[]}",
+      "construct_error": "Webfinger::Error"
+    },
+    {
+      "label": "links_not_array",
+      "body": "{\"subject\":\"s\",\"links\":{\"rel\":\"self\"}}",
+      "construct_error": "TypeError"
+    },
+    {
+      "label": "link_string",
+      "body": "{\"subject\":\"s\",\"links\":[\"hello\"]}",
+      "construct_error": "Webfinger::Error"
+    },
+    {
+      "label": "link_string_and_self",
+      "body": "{\"subject\":\"s\",\"links\":[\"hello\",{\"rel\":\"self\",\"type\":\"application/activity+json\",\"href\":\"h\"}]}",
+      "construct": "ok",
+      "subject": "s",
+      "self_href": "h",
+      "links": {
+        "self|type": "application/activity+json",
+        "self|href": "h",
+        "http://webfinger.net/rel/profile-page|href": null
+      }
+    },
+    {
+      "label": "link_number",
+      "body": "{\"subject\":\"s\",\"links\":[5]}",
+      "construct_error": "TypeError"
+    },
+    {
+      "label": "link_null",
+      "body": "{\"subject\":\"s\",\"links\":[null]}",
+      "construct_error": "NoMethodError"
+    },
+    {
+      "label": "link_nested_array",
+      "body": "{\"subject\":\"s\",\"links\":[[1,2]]}",
+      "construct_error": "TypeError"
+    },
+    {
+      "label": "link_bool",
+      "body": "{\"subject\":\"s\",\"links\":[true]}",
+      "construct_error": "NoMethodError"
+    },
+    {
+      "label": "valid_then_number",
+      "body": "{\"subject\":\"s\",\"links\":[{\"rel\":\"self\",\"type\":\"application/activity+json\",\"href\":\"h\"},5]}",
+      "construct_error": "TypeError"
+    },
+    {
+      "label": "link_missing_rel",
+      "body": "{\"subject\":\"s\",\"links\":[{\"type\":\"application/activity+json\",\"href\":\"h\"}]}",
+      "construct_error": "Webfinger::Error"
+    },
+    {
+      "label": "rel_number",
+      "body": "{\"subject\":\"s\",\"links\":[{\"rel\":5,\"type\":\"application/activity+json\",\"href\":\"h\"}]}",
+      "construct_error": "Webfinger::Error"
+    },
+    {
+      "label": "type_null",
+      "body": "{\"subject\":\"s\",\"links\":[{\"rel\":\"self\",\"type\":null,\"href\":\"h\"}]}",
+      "construct_error": "Webfinger::Error"
+    },
+    {
+      "label": "type_number",
+      "body": "{\"subject\":\"s\",\"links\":[{\"rel\":\"self\",\"type\":4,\"href\":\"h\"}]}",
+      "construct_error": "Webfinger::Error"
+    },
+    {
+      "label": "multi_rel",
+      "body": "{\"subject\":\"s\",\"links\":[{\"rel\":\"self\",\"type\":\"application/activity+json\",\"href\":\"S\"},{\"rel\":\"http://webfinger.net/rel/profile-page\",\"type\":\"text/html\",\"href\":\"P\"}]}",
+      "construct": "ok",
+      "subject": "s",
+      "self_href": "S",
+      "links": {
+        "self|type": "application/activity+json",
+        "self|href": "S",
+        "http://webfinger.net/rel/profile-page|href": "P"
+      }
+    },
+    {
+      "label": "profile_first_self_second",
+      "body": "{\"subject\":\"s\",\"links\":[{\"rel\":\"http://webfinger.net/rel/profile-page\",\"type\":\"text/html\",\"href\":\"P\"},{\"rel\":\"self\",\"type\":\"application/activity+json\",\"href\":\"S\"}]}",
+      "construct": "ok",
+      "subject": "s",
+      "self_href": "S",
+      "links": {
+        "self|type": "application/activity+json",
+        "self|href": "S",
+        "http://webfinger.net/rel/profile-page|href": "P"
+      }
+    },
+    {
+      "label": "self_nonap_first_for_link",
+      "body": "{\"subject\":\"s\",\"links\":[{\"rel\":\"self\",\"type\":\"text/html\",\"href\":\"HTML\"},{\"rel\":\"self\",\"type\":\"application/activity+json\",\"href\":\"AP\"}]}",
+      "construct": "ok",
+      "subject": "s",
+      "self_href": "AP",
+      "links": {
+        "self|type": "text/html",
+        "self|href": "HTML",
+        "http://webfinger.net/rel/profile-page|href": null
+      }
+    },
+    {
+      "label": "top_array",
+      "body": "[1,2,3]",
+      "construct_error": "TypeError"
+    },
+    {
+      "label": "top_string",
+      "body": "\"hi\"",
+      "construct_error": "Webfinger::Error"
+    },
+    {
+      "label": "top_number",
+      "body": "5",
+      "construct_error": "TypeError"
+    },
+    {
+      "label": "top_null",
+      "body": "null",
+      "construct_error": "NoMethodError"
+    },
+    {
+      "label": "top_bool",
+      "body": "true",
+      "construct_error": "NoMethodError"
+    },
+    {
+      "label": "invalid_json",
+      "body": "{bad",
+      "construct_error": "JSON::ParserError"
+    },
+    {
+      "label": "empty_body",
+      "body": "",
+      "construct_error": "JSON::ParserError"
+    }
+  ],
+  "urls": [
+    {
+      "uri": "acct:alice@example.com",
+      "domain": "example.com",
+      "standard_url": "https://example.com/.well-known/webfinger?resource=acct:alice@example.com",
+      "host_meta_url": "https://example.com/.well-known/host-meta"
+    },
+    {
+      "uri": "acct:bob@hidden.onion",
+      "domain": "hidden.onion",
+      "standard_url": "http://hidden.onion/.well-known/webfinger?resource=acct:bob@hidden.onion",
+      "host_meta_url": "http://hidden.onion/.well-known/host-meta"
+    },
+    {
+      "uri": "alice@example.com",
+      "domain": "example.com",
+      "standard_url": "https://example.com/.well-known/webfinger?resource=alice@example.com",
+      "host_meta_url": "https://example.com/.well-known/host-meta"
+    },
+    {
+      "uri": "a@b@c",
+      "domain": "b",
+      "standard_url": "https://b/.well-known/webfinger?resource=a@b@c",
+      "host_meta_url": "https://b/.well-known/host-meta"
+    }
+  ],
+  "domain_split": [
+    {
+      "uri": "acct:a@b",
+      "domain": "b"
+    },
+    {
+      "uri": "a@b@c",
+      "domain": "b"
+    },
+    {
+      "uri": "nodomain",
+      "domain": null
+    },
+    {
+      "uri": "x@",
+      "domain": null
+    },
+    {
+      "uri": "@y",
+      "domain": "y"
+    },
+    {
+      "uri": "a@b@c@d",
+      "domain": "b"
+    }
+  ]
+}

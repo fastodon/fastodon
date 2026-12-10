@@ -1,0 +1,699 @@
+{
+  "scenarios": [
+    {
+      "name": "nil_account",
+      "current_account_id": null,
+      "matching_ids": [],
+      "nodes": [
+        {
+          "idx": 0,
+          "id": 1,
+          "reblog_of_id": null,
+          "account_id": 7,
+          "visibility": "public",
+          "conversation_id": 100,
+          "proper_idx": 0,
+          "quote": null
+        }
+      ],
+      "input": [
+        0
+      ],
+      "expected": {
+        "nil_account": true,
+        "filters_map": {}
+      }
+    },
+    {
+      "name": "plain",
+      "current_account_id": 7,
+      "matching_ids": [],
+      "nodes": [
+        {
+          "idx": 0,
+          "id": 1,
+          "reblog_of_id": null,
+          "account_id": 7,
+          "visibility": "public",
+          "conversation_id": 100,
+          "proper_idx": 0,
+          "quote": null
+        },
+        {
+          "idx": 1,
+          "id": 2,
+          "reblog_of_id": null,
+          "account_id": 99,
+          "visibility": "private",
+          "conversation_id": 101,
+          "proper_idx": 1,
+          "quote": null
+        },
+        {
+          "idx": 2,
+          "id": 3,
+          "reblog_of_id": null,
+          "account_id": 7,
+          "visibility": "direct",
+          "conversation_id": 102,
+          "proper_idx": 2,
+          "quote": null
+        },
+        {
+          "idx": 3,
+          "id": 4,
+          "reblog_of_id": null,
+          "account_id": 7,
+          "visibility": "unlisted",
+          "conversation_id": 100,
+          "proper_idx": 3,
+          "quote": null
+        }
+      ],
+      "input": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "expected": {
+        "nil_account": false,
+        "status_ids": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "conversation_ids": [
+          100,
+          101,
+          102
+        ],
+        "pinnable_status_ids": [
+          1,
+          4
+        ],
+        "filters_map": {}
+      }
+    },
+    {
+      "name": "with_nils",
+      "current_account_id": 7,
+      "matching_ids": [],
+      "nodes": [
+        {
+          "idx": 0,
+          "id": 1,
+          "reblog_of_id": null,
+          "account_id": 7,
+          "visibility": "public",
+          "conversation_id": 100,
+          "proper_idx": 0,
+          "quote": null
+        },
+        {
+          "idx": 1,
+          "id": 2,
+          "reblog_of_id": null,
+          "account_id": 7,
+          "visibility": "public",
+          "conversation_id": 101,
+          "proper_idx": 1,
+          "quote": null
+        }
+      ],
+      "input": [
+        null,
+        0,
+        null,
+        1,
+        null
+      ],
+      "expected": {
+        "nil_account": false,
+        "status_ids": [
+          1,
+          2
+        ],
+        "conversation_ids": [
+          100,
+          101
+        ],
+        "pinnable_status_ids": [
+          1,
+          2
+        ],
+        "filters_map": {}
+      }
+    },
+    {
+      "name": "reblog",
+      "current_account_id": 7,
+      "matching_ids": [],
+      "nodes": [
+        {
+          "idx": 0,
+          "id": 10,
+          "reblog_of_id": null,
+          "account_id": 7,
+          "visibility": "public",
+          "conversation_id": 200,
+          "proper_idx": 0,
+          "quote": null
+        },
+        {
+          "idx": 1,
+          "id": 11,
+          "reblog_of_id": 10,
+          "account_id": 99,
+          "visibility": "public",
+          "conversation_id": 999,
+          "proper_idx": 0,
+          "quote": null
+        }
+      ],
+      "input": [
+        1
+      ],
+      "expected": {
+        "nil_account": false,
+        "status_ids": [
+          11,
+          10
+        ],
+        "conversation_ids": [
+          200
+        ],
+        "pinnable_status_ids": [
+          10
+        ],
+        "filters_map": {}
+      }
+    },
+    {
+      "name": "two_reblogs_same_original",
+      "current_account_id": 7,
+      "matching_ids": [],
+      "nodes": [
+        {
+          "idx": 0,
+          "id": 10,
+          "reblog_of_id": null,
+          "account_id": 7,
+          "visibility": "public",
+          "conversation_id": 200,
+          "proper_idx": 0,
+          "quote": null
+        },
+        {
+          "idx": 1,
+          "id": 11,
+          "reblog_of_id": 10,
+          "account_id": 99,
+          "visibility": "public",
+          "conversation_id": 999,
+          "proper_idx": 0,
+          "quote": null
+        },
+        {
+          "idx": 2,
+          "id": 12,
+          "reblog_of_id": 10,
+          "account_id": 98,
+          "visibility": "public",
+          "conversation_id": 998,
+          "proper_idx": 0,
+          "quote": null
+        }
+      ],
+      "input": [
+        1,
+        2
+      ],
+      "expected": {
+        "nil_account": false,
+        "status_ids": [
+          11,
+          10,
+          12
+        ],
+        "conversation_ids": [
+          200
+        ],
+        "pinnable_status_ids": [
+          10,
+          10
+        ],
+        "filters_map": {}
+      }
+    },
+    {
+      "name": "quote_present",
+      "current_account_id": 7,
+      "matching_ids": [],
+      "nodes": [
+        {
+          "idx": 0,
+          "id": 20,
+          "reblog_of_id": null,
+          "account_id": 7,
+          "visibility": "unlisted",
+          "conversation_id": 300,
+          "proper_idx": 0,
+          "quote": null
+        },
+        {
+          "idx": 1,
+          "id": 21,
+          "reblog_of_id": null,
+          "account_id": 99,
+          "visibility": "public",
+          "conversation_id": 301,
+          "proper_idx": 1,
+          "quote": {
+            "quoted_status_id": 20,
+            "quoted_status_idx": 0
+          }
+        }
+      ],
+      "input": [
+        1
+      ],
+      "expected": {
+        "nil_account": false,
+        "status_ids": [
+          21,
+          20
+        ],
+        "conversation_ids": [
+          301,
+          300
+        ],
+        "pinnable_status_ids": [
+          20
+        ],
+        "filters_map": {}
+      }
+    },
+    {
+      "name": "quote_dangling",
+      "current_account_id": 7,
+      "matching_ids": [],
+      "nodes": [
+        {
+          "idx": 0,
+          "id": 31,
+          "reblog_of_id": null,
+          "account_id": 7,
+          "visibility": "public",
+          "conversation_id": 400,
+          "proper_idx": 0,
+          "quote": {
+            "quoted_status_id": 30,
+            "quoted_status_idx": null
+          }
+        }
+      ],
+      "input": [
+        0
+      ],
+      "expected": {
+        "nil_account": false,
+        "status_ids": [
+          31,
+          30
+        ],
+        "conversation_ids": [
+          400
+        ],
+        "pinnable_status_ids": [
+          31
+        ],
+        "filters_map": {}
+      }
+    },
+    {
+      "name": "reblog_of_quote",
+      "current_account_id": 7,
+      "matching_ids": [],
+      "nodes": [
+        {
+          "idx": 0,
+          "id": 40,
+          "reblog_of_id": null,
+          "account_id": 7,
+          "visibility": "private",
+          "conversation_id": 500,
+          "proper_idx": 0,
+          "quote": null
+        },
+        {
+          "idx": 1,
+          "id": 41,
+          "reblog_of_id": null,
+          "account_id": 99,
+          "visibility": "public",
+          "conversation_id": 501,
+          "proper_idx": 1,
+          "quote": {
+            "quoted_status_id": 40,
+            "quoted_status_idx": 0
+          }
+        },
+        {
+          "idx": 2,
+          "id": 42,
+          "reblog_of_id": 41,
+          "account_id": 50,
+          "visibility": "public",
+          "conversation_id": 502,
+          "proper_idx": 1,
+          "quote": null
+        }
+      ],
+      "input": [
+        2
+      ],
+      "expected": {
+        "nil_account": false,
+        "status_ids": [
+          42,
+          41,
+          40
+        ],
+        "conversation_ids": [
+          501,
+          500
+        ],
+        "pinnable_status_ids": [
+          40
+        ],
+        "filters_map": {}
+      }
+    },
+    {
+      "name": "pinnable_matrix",
+      "current_account_id": 7,
+      "matching_ids": [],
+      "nodes": [
+        {
+          "idx": 0,
+          "id": 50,
+          "reblog_of_id": null,
+          "account_id": 7,
+          "visibility": "public",
+          "conversation_id": 600,
+          "proper_idx": 0,
+          "quote": null
+        },
+        {
+          "idx": 1,
+          "id": 51,
+          "reblog_of_id": null,
+          "account_id": 7,
+          "visibility": "unlisted",
+          "conversation_id": 601,
+          "proper_idx": 1,
+          "quote": null
+        },
+        {
+          "idx": 2,
+          "id": 52,
+          "reblog_of_id": null,
+          "account_id": 7,
+          "visibility": "private",
+          "conversation_id": 602,
+          "proper_idx": 2,
+          "quote": null
+        },
+        {
+          "idx": 3,
+          "id": 53,
+          "reblog_of_id": null,
+          "account_id": 7,
+          "visibility": "direct",
+          "conversation_id": 603,
+          "proper_idx": 3,
+          "quote": null
+        },
+        {
+          "idx": 4,
+          "id": 54,
+          "reblog_of_id": null,
+          "account_id": 7,
+          "visibility": "limited",
+          "conversation_id": 604,
+          "proper_idx": 4,
+          "quote": null
+        },
+        {
+          "idx": 5,
+          "id": 55,
+          "reblog_of_id": null,
+          "account_id": 99,
+          "visibility": "public",
+          "conversation_id": 605,
+          "proper_idx": 5,
+          "quote": null
+        }
+      ],
+      "input": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "expected": {
+        "nil_account": false,
+        "status_ids": [
+          50,
+          51,
+          52,
+          53,
+          54,
+          55
+        ],
+        "conversation_ids": [
+          600,
+          601,
+          602,
+          603,
+          604,
+          605
+        ],
+        "pinnable_status_ids": [
+          50,
+          51,
+          52
+        ],
+        "filters_map": {}
+      }
+    },
+    {
+      "name": "filters_map",
+      "current_account_id": 7,
+      "matching_ids": [
+        11,
+        20,
+        60
+      ],
+      "nodes": [
+        {
+          "idx": 0,
+          "id": 10,
+          "reblog_of_id": null,
+          "account_id": 7,
+          "visibility": "public",
+          "conversation_id": 200,
+          "proper_idx": 0,
+          "quote": null
+        },
+        {
+          "idx": 1,
+          "id": 11,
+          "reblog_of_id": 10,
+          "account_id": 99,
+          "visibility": "public",
+          "conversation_id": 999,
+          "proper_idx": 0,
+          "quote": null
+        },
+        {
+          "idx": 2,
+          "id": 20,
+          "reblog_of_id": null,
+          "account_id": 7,
+          "visibility": "public",
+          "conversation_id": 300,
+          "proper_idx": 2,
+          "quote": null
+        },
+        {
+          "idx": 3,
+          "id": 21,
+          "reblog_of_id": null,
+          "account_id": 99,
+          "visibility": "public",
+          "conversation_id": 301,
+          "proper_idx": 3,
+          "quote": {
+            "quoted_status_id": 20,
+            "quoted_status_idx": 2
+          }
+        },
+        {
+          "idx": 4,
+          "id": 60,
+          "reblog_of_id": null,
+          "account_id": 7,
+          "visibility": "public",
+          "conversation_id": 700,
+          "proper_idx": 4,
+          "quote": null
+        },
+        {
+          "idx": 5,
+          "id": 61,
+          "reblog_of_id": null,
+          "account_id": 7,
+          "visibility": "public",
+          "conversation_id": 701,
+          "proper_idx": 5,
+          "quote": null
+        }
+      ],
+      "input": [
+        1,
+        3,
+        4,
+        5
+      ],
+      "expected": {
+        "nil_account": false,
+        "status_ids": [
+          11,
+          10,
+          21,
+          20,
+          60,
+          61
+        ],
+        "conversation_ids": [
+          200,
+          301,
+          300,
+          700,
+          701
+        ],
+        "pinnable_status_ids": [
+          10,
+          20,
+          60,
+          61
+        ],
+        "filters_map": {
+          "11": [
+            {
+              "filter_id": 900,
+              "keyword_matches": [],
+              "status_matches": [
+                11
+              ]
+            }
+          ],
+          "10": [
+            {
+              "filter_id": 900,
+              "keyword_matches": [],
+              "status_matches": [
+                11
+              ]
+            }
+          ],
+          "20": [
+            {
+              "filter_id": 900,
+              "keyword_matches": [],
+              "status_matches": [
+                20
+              ]
+            }
+          ],
+          "60": [
+            {
+              "filter_id": 900,
+              "keyword_matches": [],
+              "status_matches": [
+                60
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "filters_dedup",
+      "current_account_id": 7,
+      "matching_ids": [
+        70
+      ],
+      "nodes": [
+        {
+          "idx": 0,
+          "id": 70,
+          "reblog_of_id": null,
+          "account_id": 7,
+          "visibility": "public",
+          "conversation_id": 800,
+          "proper_idx": 0,
+          "quote": null
+        },
+        {
+          "idx": 1,
+          "id": 71,
+          "reblog_of_id": null,
+          "account_id": 99,
+          "visibility": "public",
+          "conversation_id": 801,
+          "proper_idx": 1,
+          "quote": {
+            "quoted_status_id": 70,
+            "quoted_status_idx": 0
+          }
+        }
+      ],
+      "input": [
+        0,
+        1
+      ],
+      "expected": {
+        "nil_account": false,
+        "status_ids": [
+          70,
+          71
+        ],
+        "conversation_ids": [
+          800,
+          801
+        ],
+        "pinnable_status_ids": [
+          70,
+          70
+        ],
+        "filters_map": {
+          "70": [
+            {
+              "filter_id": 900,
+              "keyword_matches": [],
+              "status_matches": [
+                70
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

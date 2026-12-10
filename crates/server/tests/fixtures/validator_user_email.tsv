@@ -1,0 +1,132 @@
+user@example.com			false	false
+user@example.com	   	   	false	false
+user@example.com	example.com	example.com	false	true
+user@example.com	gmail.com|hotmail.com	gmail.com|hotmail.com	true	false
+user@example.com	exa+mple.com	exa+mple.com	false	true
+user@example.com	ex.mple.com	ex.mple.com	true	false
+user@sub.example.com			false	false
+user@sub.example.com	   	   	false	false
+user@sub.example.com	example.com	example.com	false	true
+user@sub.example.com	gmail.com|hotmail.com	gmail.com|hotmail.com	true	false
+user@sub.example.com	exa+mple.com	exa+mple.com	false	true
+user@sub.example.com	ex.mple.com	ex.mple.com	true	false
+user@deep.sub.example.com			false	false
+user@deep.sub.example.com	   	   	false	false
+user@deep.sub.example.com	example.com	example.com	false	true
+user@deep.sub.example.com	gmail.com|hotmail.com	gmail.com|hotmail.com	true	false
+user@deep.sub.example.com	exa+mple.com	exa+mple.com	false	true
+user@deep.sub.example.com	ex.mple.com	ex.mple.com	true	false
+user@EXAMPLE.COM			false	false
+user@EXAMPLE.COM	   	   	false	false
+user@EXAMPLE.COM	example.com	example.com	false	true
+user@EXAMPLE.COM	gmail.com|hotmail.com	gmail.com|hotmail.com	true	false
+user@EXAMPLE.COM	exa+mple.com	exa+mple.com	false	true
+user@EXAMPLE.COM	ex.mple.com	ex.mple.com	true	false
+USER@Example.Com			false	false
+USER@Example.Com	   	   	false	false
+USER@Example.Com	example.com	example.com	false	true
+USER@Example.Com	gmail.com|hotmail.com	gmail.com|hotmail.com	true	false
+USER@Example.Com	exa+mple.com	exa+mple.com	false	true
+USER@Example.Com	ex.mple.com	ex.mple.com	true	false
+user@notexample.com			false	false
+user@notexample.com	   	   	false	false
+user@notexample.com	example.com	example.com	true	false
+user@notexample.com	gmail.com|hotmail.com	gmail.com|hotmail.com	true	false
+user@notexample.com	exa+mple.com	exa+mple.com	true	false
+user@notexample.com	ex.mple.com	ex.mple.com	true	false
+user@example.com.evil.com			false	false
+user@example.com.evil.com	   	   	false	false
+user@example.com.evil.com	example.com	example.com	true	true
+user@example.com.evil.com	gmail.com|hotmail.com	gmail.com|hotmail.com	true	false
+user@example.com.evil.com	exa+mple.com	exa+mple.com	true	true
+user@example.com.evil.com	ex.mple.com	ex.mple.com	true	false
+user@example.comX			false	false
+user@example.comX	   	   	false	false
+user@example.comX	example.com	example.com	true	true
+user@example.comX	gmail.com|hotmail.com	gmail.com|hotmail.com	true	false
+user@example.comX	exa+mple.com	exa+mple.com	true	true
+user@example.comX	ex.mple.com	ex.mple.com	true	false
+user@example.com.			false	false
+user@example.com.	   	   	false	false
+user@example.com.	example.com	example.com	true	true
+user@example.com.	gmail.com|hotmail.com	gmail.com|hotmail.com	true	false
+user@example.com.	exa+mple.com	exa+mple.com	true	true
+user@example.com.	ex.mple.com	ex.mple.com	true	false
+user@example.com\n			false	false
+user@example.com\n	   	   	false	false
+user@example.com\n	example.com	example.com	false	true
+user@example.com\n	gmail.com|hotmail.com	gmail.com|hotmail.com	true	false
+user@example.com\n	exa+mple.com	exa+mple.com	false	true
+user@example.com\n	ex.mple.com	ex.mple.com	true	false
+user@example.com\nfoo			false	false
+user@example.com\nfoo	   	   	false	false
+user@example.com\nfoo	example.com	example.com	false	true
+user@example.com\nfoo	gmail.com|hotmail.com	gmail.com|hotmail.com	true	false
+user@example.com\nfoo	exa+mple.com	exa+mple.com	false	true
+user@example.com\nfoo	ex.mple.com	ex.mple.com	true	false
+foo\nuser@example.com			false	false
+foo\nuser@example.com	   	   	false	false
+foo\nuser@example.com	example.com	example.com	false	true
+foo\nuser@example.com	gmail.com|hotmail.com	gmail.com|hotmail.com	true	false
+foo\nuser@example.com	exa+mple.com	exa+mple.com	false	true
+foo\nuser@example.com	ex.mple.com	ex.mple.com	true	false
+user@ex\nample.com			false	false
+user@ex\nample.com	   	   	false	false
+user@ex\nample.com	example.com	example.com	true	false
+user@ex\nample.com	gmail.com|hotmail.com	gmail.com|hotmail.com	true	false
+user@ex\nample.com	exa+mple.com	exa+mple.com	true	false
+user@ex\nample.com	ex.mple.com	ex.mple.com	true	false
+user@gmail.com			false	false
+user@gmail.com	   	   	false	false
+user@gmail.com	example.com	example.com	true	false
+user@gmail.com	gmail.com|hotmail.com	gmail.com|hotmail.com	false	true
+user@gmail.com	exa+mple.com	exa+mple.com	true	false
+user@gmail.com	ex.mple.com	ex.mple.com	true	false
+user@hotmail.com			false	false
+user@hotmail.com	   	   	false	false
+user@hotmail.com	example.com	example.com	true	false
+user@hotmail.com	gmail.com|hotmail.com	gmail.com|hotmail.com	false	true
+user@hotmail.com	exa+mple.com	exa+mple.com	true	false
+user@hotmail.com	ex.mple.com	ex.mple.com	true	false
+user@yahoo.com			false	false
+user@yahoo.com	   	   	false	false
+user@yahoo.com	example.com	example.com	true	false
+user@yahoo.com	gmail.com|hotmail.com	gmail.com|hotmail.com	true	false
+user@yahoo.com	exa+mple.com	exa+mple.com	true	false
+user@yahoo.com	ex.mple.com	ex.mple.com	true	false
+user@mail.gmail.com			false	false
+user@mail.gmail.com	   	   	false	false
+user@mail.gmail.com	example.com	example.com	true	false
+user@mail.gmail.com	gmail.com|hotmail.com	gmail.com|hotmail.com	false	true
+user@mail.gmail.com	exa+mple.com	exa+mple.com	true	false
+user@mail.gmail.com	ex.mple.com	ex.mple.com	true	false
+plainaddress			false	false
+plainaddress	   	   	false	false
+plainaddress	example.com	example.com	true	false
+plainaddress	gmail.com|hotmail.com	gmail.com|hotmail.com	true	false
+plainaddress	exa+mple.com	exa+mple.com	true	false
+plainaddress	ex.mple.com	ex.mple.com	true	false
+@example.com			false	false
+@example.com	   	   	false	false
+@example.com	example.com	example.com	false	true
+@example.com	gmail.com|hotmail.com	gmail.com|hotmail.com	true	false
+@example.com	exa+mple.com	exa+mple.com	false	true
+@example.com	ex.mple.com	ex.mple.com	true	false
+user@			false	false
+user@	   	   	false	false
+user@	example.com	example.com	true	false
+user@	gmail.com|hotmail.com	gmail.com|hotmail.com	true	false
+user@	exa+mple.com	exa+mple.com	true	false
+user@	ex.mple.com	ex.mple.com	true	false
+			false	false
+	   	   	false	false
+	example.com	example.com	true	false
+	gmail.com|hotmail.com	gmail.com|hotmail.com	true	false
+	exa+mple.com	exa+mple.com	true	false
+	ex.mple.com	ex.mple.com	true	false
+user@exXmple.com			false	false
+user@exXmple.com	   	   	false	false
+user@exXmple.com	example.com	example.com	true	false
+user@exXmple.com	gmail.com|hotmail.com	gmail.com|hotmail.com	true	false
+user@exXmple.com	exa+mple.com	exa+mple.com	true	false
+user@exXmple.com	ex.mple.com	ex.mple.com	true	false

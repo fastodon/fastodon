@@ -1,0 +1,5621 @@
+{
+  "now": 1700000000,
+  "public_keys": {
+    "rsa": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuB70SwKu+NbNhZe+z8Fo\n2RxBdStwWnKHg0U42k+f4XRKX7VR406dY++lT53UPiU/ykvl8UjUr6Dpq11xtt6Z\nfMDWKpPFuyEBJ+WYQBgNPLv5GlFSR1VrdvsHGRLDhYQs/AIDzaJU9bxxBHhC0xnD\nhvC7cTf7PneRg6YPfMLt/mEhOQekh1rw5QzqkQsoP+5kjzXCWboa8utNso99Xvli\nt/rK1NKHj22pqxi18exgfS/CsHKdZqZe7U0jwKNEQn31N63FR/hnLffKTwDYoGNv\nGsmCgR2FCpAqabFABpFuTpeXaWZrGn8zks/rZ9dqtcEcD022D32F/AhqyCbRYlGJ\nyQIDAQAB\n-----END PUBLIC KEY-----\n",
+    "ed25519": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEALlz2+Ka/tVWw/lYHj62MQyMOJ18x9x3QpWFDNsn0pFo=\n-----END PUBLIC KEY-----\n",
+    "ml-dsa-44": "-----BEGIN PUBLIC KEY-----\nMIIFMjALBglghkgBZQMEAxEDggUhAC3oCSWxQp/REYs0VgXfygZFJH5KYSYiZS2V\ndlufHx3SpIkkbfiLy1xVQVoQ1XbBLjRlzakEOINnCv6PzpgvHJtFmZhv7FTErRmF\nMzosaS7meJBiMlmBLmnNi0aYK1YdjPXXsu59yBci023PbVicgBmlrCqjHHCQeIt+\nWXOg77SChUNYXsKXJCulxdDKaAgmWj3G1aP30PDJjkYpxKWcro4kBuThgRqcJBx7\nPSSk9ZkXp+0JTSqKmngwAhpZk+MLpV1LSBrYHYMltL/lKB+rQWGSeKHZOw5on7WH\n4WZ6GLUKf4uuW9/4Xjs4S9GTSShbQkibJU/46kkTegI5ZFNtghNwH3c+7TayvgCp\nc3tdIEHoIecqkePhfI0Mt48vTngNsfYE07X1LuzA7FSILYPQvZGm6D9OSAowO78X\nZd7133hK5qq3hYzBdzKWop7jnFT1j8LQ99G6tDQWyVVb3g6ZG9vuE/JiISukdVo6\nFo3+RjDEz9JBrx8x7ukzha5rSOM5jeLYPpvfz7HsD8VtT7RXt9/1EFPDVkR1UMoB\nlDNl7xhqIj8/8WnwpGU+iunkppif2JfYRgy/4AcdVV3SVdaqUU4jxqk23UnKDN5X\n8Mm2PCq1hBZAytEJc75kofcRFPBbmkOgpCt2ct1X8LlGfg0rqW+V7+Vvx2LfrXlZ\nszngyVs8R4ornWkFfHKfOOZBW6nQT4QKk6CUWVuilc+UmP0ku5c7FyLsx95MhODR\nkivqFt3YmG9QVQUmt/MJkwBj1Cf0po1ZJloNPQh9kRt6bdh7LHDtliTHoSApgN1K\nmfuu/tUc6VQgZ7kuKBh5fKuaITC0GpLUBwba2+u8jteyjd2x6LTVzGcf2AFM5O+r\nEgNoirrqtAh6L4hKJnw10vxwlbWRAbZIkP/7yrgM2aEzK/DDfldwOPCHmXP0Aj0W\nuKhAV19wFBeFP6b3BaiZ8kgmXRoH68SuWd1Ibj9150HvpcPFSxF+GFf0xAm3BWvk\n4UaQaOmkdx23p07WjYKhYr1nk8LfdmBT2Xc++bcV/Py9gc8WNbBf3NmEU/tlnfhH\nYyEaP37AtPrX7fsgObGcCQQjqe3Pxk0FG0aaQ3ga/PTl3mCyQgnFUUuTkKnoYkw7\nBBuiw+ZDKEa5nEqV0Et9J8zbu3ZU+QCvA0pOqeYpxL8vXaBJlNgRJtbeBwXIXeIa\nLV6201WxSV0MIDG+qpt0JXX83jdMYV5WVdcVEKq27UXA/OEzQcx3RQajPD7aybZf\n5X8wrx/1P3gOLA9SSlApiOQtmwnZLTO6KkKo+5ijzDge1SUg1qlcRVn3KDulac2g\nTGe+X69vQqhQTp18IlwA2WZhC3mYwcNnMA2VVvokB2DcuP1ZsURFwcM4tIR5dMN5\nPh8KHUbThdJaQdJDf657d53/8JW1UC+evDMNSOlQRkGI56R52SmOTWzFMQql2XEs\no4aVO9UbUHyJxLlaGPN8qpcCm0P6eF/3sPTcVjKeoFgA3bD4B2zJCX1C5vEz3n6m\ndP6rRFBrb/DEisQTNrRUZr6mvVJ7XTEvUmeZQWFwfpKROO8o5TOGZ8FcovGzm9DY\nzh9zabsfVF7DRjaVG929J5EVoBdP+w+LiIblnBfZrGipjHpgOsdkdnDRhlA47eSU\nPYGig77mNVTJBBu3dD6wjfSn+S6os4QAo9CLCFQKIwvjr6xQOU2X+vmV1VsDq56B\n+LBBq5pxVanjSsPQJCgPL/xVj78vBXkZAdGSCOghkz12dx22/As=\n-----END PUBLIC KEY-----\n"
+  },
+  "cases": [
+    {
+      "name": "valid_post",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "POST",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/inbox",
+        "QUERY_STRING": "",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "CONTENT_TYPE": "application/activity+json",
+        "HTTP_CONTENT_DIGEST": "sha-256=:JeE18werLvQnEoHViKDam+ZK1D8E27TBC2kIISI7pIY=:",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\" \"content-digest\" \"date\");created=1699999990;keyid=\"https://remote.example/actor#main-key\"",
+        "HTTP_SIGNATURE": "sig1=:t0rNz2P40ZjNrd/G/a/f4PkJTlgFRqCj96I7l/yZ/YqE75sPfs2FFMo2QIw28NXNi7kxSObTdT+1GZSV+qKkyGBQruumisjPEq0RF5tSXQK68SyONsioyl1uGWg0pSg6vSayU4++NKQGnR9XUCzpDxa2DgWFE9/Ip86lRx7VJkwvVsLns/L39L/XqHSoh7Q+hmrn5ZEJSJtbhIEmcpcP3oOrMGELUum0p8hBTMn5Q047HS29yw6vxuAtxWRd4/+RCq14a0nJmVIRpQH5ur/zNDrck8cQcM+wVmc2jUbIQ/w91UJOtWfGjfwVnsX+/W8fEZnJy1pls/msgDCFUvqN3A==:"
+      },
+      "params": {},
+      "body": "{\"type\":\"Create\"}",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "ok": true
+      },
+      "key_id": {
+        "ok": {
+          "s": "https://remote.example/actor#main-key"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": [
+          {
+            "s": "content-digest"
+          },
+          {
+            "s": "date"
+          }
+        ]
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\"",
+        "\"content-digest\"",
+        "\"date\""
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        },
+        {
+          "s": "content-digest"
+        },
+        {
+          "s": "date"
+        }
+      ],
+      "parameters": {
+        "created": {
+          "i": "1699999990"
+        },
+        "keyid": {
+          "s": "https://remote.example/actor#main-key"
+        }
+      },
+      "signature_bytes": "t0rNz2P40ZjNrd/G/a/f4PkJTlgFRqCj96I7l/yZ/YqE75sPfs2FFMo2QIw28NXNi7kxSObTdT+1GZSV+qKkyGBQruumisjPEq0RF5tSXQK68SyONsioyl1uGWg0pSg6vSayU4++NKQGnR9XUCzpDxa2DgWFE9/Ip86lRx7VJkwvVsLns/L39L/XqHSoh7Q+hmrn5ZEJSJtbhIEmcpcP3oOrMGELUum0p8hBTMn5Q047HS29yw6vxuAtxWRd4/+RCq14a0nJmVIRpQH5ur/zNDrck8cQcM+wVmc2jUbIQ/w91UJOtWfGjfwVnsX+/W8fEZnJy1pls/msgDCFUvqN3A==",
+      "signature_base": {
+        "ok": "\"@method\": POST\n\"@target-uri\": https://local.example/inbox\n\"content-digest\": sha-256=:JeE18werLvQnEoHViKDam+ZK1D8E27TBC2kIISI7pIY=:\n\"date\": Tue, 14 Nov 2023 22:13:20 GMT\n\"@signature-params\": (\"@method\" \"@target-uri\" \"content-digest\" \"date\");created=1699999990;keyid=\"https://remote.example/actor#main-key\""
+      }
+    },
+    {
+      "name": "valid_post_with_expires",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "POST",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/inbox",
+        "QUERY_STRING": "",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "CONTENT_TYPE": "application/activity+json",
+        "HTTP_CONTENT_DIGEST": "sha-256=:JeE18werLvQnEoHViKDam+ZK1D8E27TBC2kIISI7pIY=:",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\" \"content-digest\" \"date\");created=1699999990;keyid=\"kid\";expires=1700000060",
+        "HTTP_SIGNATURE": "sig1=:AnT5cx050lkLZ+rlU6s/THD6hOsMnpQBRq+Ztz6eA395nT+PVyzToZ8/0yyy5F3A/FtWz2Mrd2dy6ar+x9pzwrBU4zGw5KCgr07T/wSaU+hf5tW4vdjjJ7qs3IatYIdPcAnn62ibp8P/sTgVN8Gu8P9i4zRSbVjDMzhBAAEHLVpCvWaI+t4eiFLAuMH64P/I+/cLbU0WcZ3sk7n2u31zYPeY1GLk0FjWCuHeF6AVtcG56l0kpnyw7doenmAvtUa53L1qLQ3N/6mmKhAd0e1IsvIBC94drmtNkO1wSns8DWIz9KbqoPGKvKAOtO8RtjxFPYtxmlk5ygC67nwDUjdl5w==:"
+      },
+      "params": {},
+      "body": "{\"type\":\"Create\"}",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "ok": true
+      },
+      "key_id": {
+        "ok": {
+          "s": "kid"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": 1700000060
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": [
+          {
+            "s": "content-digest"
+          },
+          {
+            "s": "date"
+          }
+        ]
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\"",
+        "\"content-digest\"",
+        "\"date\""
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        },
+        {
+          "s": "content-digest"
+        },
+        {
+          "s": "date"
+        }
+      ],
+      "parameters": {
+        "created": {
+          "i": "1699999990"
+        },
+        "keyid": {
+          "s": "kid"
+        },
+        "expires": {
+          "i": "1700000060"
+        }
+      },
+      "signature_bytes": "AnT5cx050lkLZ+rlU6s/THD6hOsMnpQBRq+Ztz6eA395nT+PVyzToZ8/0yyy5F3A/FtWz2Mrd2dy6ar+x9pzwrBU4zGw5KCgr07T/wSaU+hf5tW4vdjjJ7qs3IatYIdPcAnn62ibp8P/sTgVN8Gu8P9i4zRSbVjDMzhBAAEHLVpCvWaI+t4eiFLAuMH64P/I+/cLbU0WcZ3sk7n2u31zYPeY1GLk0FjWCuHeF6AVtcG56l0kpnyw7doenmAvtUa53L1qLQ3N/6mmKhAd0e1IsvIBC94drmtNkO1wSns8DWIz9KbqoPGKvKAOtO8RtjxFPYtxmlk5ygC67nwDUjdl5w==",
+      "signature_base": {
+        "ok": "\"@method\": POST\n\"@target-uri\": https://local.example/inbox\n\"content-digest\": sha-256=:JeE18werLvQnEoHViKDam+ZK1D8E27TBC2kIISI7pIY=:\n\"date\": Tue, 14 Nov 2023 22:13:20 GMT\n\"@signature-params\": (\"@method\" \"@target-uri\" \"content-digest\" \"date\");created=1699999990;keyid=\"kid\";expires=1700000060"
+      }
+    },
+    {
+      "name": "digest_mismatch",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "POST",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/inbox",
+        "QUERY_STRING": "",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "CONTENT_TYPE": "application/activity+json",
+        "HTTP_CONTENT_DIGEST": "sha-256=:JeE18werLvQnEoHViKDam+ZK1D8E27TBC2kIISI7pIY=:",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\" \"content-digest\" \"date\");created=1699999990;keyid=\"https://remote.example/actor#main-key\"",
+        "HTTP_SIGNATURE": "sig1=:t0rNz2P40ZjNrd/G/a/f4PkJTlgFRqCj96I7l/yZ/YqE75sPfs2FFMo2QIw28NXNi7kxSObTdT+1GZSV+qKkyGBQruumisjPEq0RF5tSXQK68SyONsioyl1uGWg0pSg6vSayU4++NKQGnR9XUCzpDxa2DgWFE9/Ip86lRx7VJkwvVsLns/L39L/XqHSoh7Q+hmrn5ZEJSJtbhIEmcpcP3oOrMGELUum0p8hBTMn5Q047HS29yw6vxuAtxWRd4/+RCq14a0nJmVIRpQH5ur/zNDrck8cQcM+wVmc2jUbIQ/w91UJOtWfGjfwVnsX+/W8fEZnJy1pls/msgDCFUvqN3A==:"
+      },
+      "params": {},
+      "body": "{\"type\":\"Create\"} ",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "error": "Invalid Digest value. Computed SHA-256 digest: krY54ma5LgZKg95v3zzJ5AclEubm/mfJttL3LUd5UVQ=; given: JeE18werLvQnEoHViKDam+ZK1D8E27TBC2kIISI7pIY="
+      },
+      "key_id": {
+        "ok": {
+          "s": "https://remote.example/actor#main-key"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "error": "Invalid Digest value. Computed SHA-256 digest: krY54ma5LgZKg95v3zzJ5AclEubm/mfJttL3LUd5UVQ=; given: JeE18werLvQnEoHViKDam+ZK1D8E27TBC2kIISI7pIY="
+      },
+      "signed_headers": {
+        "ok": [
+          {
+            "s": "content-digest"
+          },
+          {
+            "s": "date"
+          }
+        ]
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\"",
+        "\"content-digest\"",
+        "\"date\""
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        },
+        {
+          "s": "content-digest"
+        },
+        {
+          "s": "date"
+        }
+      ],
+      "parameters": {
+        "created": {
+          "i": "1699999990"
+        },
+        "keyid": {
+          "s": "https://remote.example/actor#main-key"
+        }
+      },
+      "signature_bytes": "t0rNz2P40ZjNrd/G/a/f4PkJTlgFRqCj96I7l/yZ/YqE75sPfs2FFMo2QIw28NXNi7kxSObTdT+1GZSV+qKkyGBQruumisjPEq0RF5tSXQK68SyONsioyl1uGWg0pSg6vSayU4++NKQGnR9XUCzpDxa2DgWFE9/Ip86lRx7VJkwvVsLns/L39L/XqHSoh7Q+hmrn5ZEJSJtbhIEmcpcP3oOrMGELUum0p8hBTMn5Q047HS29yw6vxuAtxWRd4/+RCq14a0nJmVIRpQH5ur/zNDrck8cQcM+wVmc2jUbIQ/w91UJOtWfGjfwVnsX+/W8fEZnJy1pls/msgDCFUvqN3A==",
+      "signature_base": {
+        "ok": "\"@method\": POST\n\"@target-uri\": https://local.example/inbox\n\"content-digest\": sha-256=:JeE18werLvQnEoHViKDam+ZK1D8E27TBC2kIISI7pIY=:\n\"date\": Tue, 14 Nov 2023 22:13:20 GMT\n\"@signature-params\": (\"@method\" \"@target-uri\" \"content-digest\" \"date\");created=1699999990;keyid=\"https://remote.example/actor#main-key\""
+      }
+    },
+    {
+      "name": "tampered_signature",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "POST",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/inbox",
+        "QUERY_STRING": "",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "CONTENT_TYPE": "application/activity+json",
+        "HTTP_CONTENT_DIGEST": "sha-256=:JeE18werLvQnEoHViKDam+ZK1D8E27TBC2kIISI7pIY=:",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\" \"content-digest\" \"date\");created=1699999990;keyid=\"https://remote.example/actor#main-key\"",
+        "HTTP_SIGNATURE": "sig1=:A0rNz2P40ZjNrd/G/a/f4PkJTlgFRqCj96I7l/yZ/YqE75sPfs2FFMo2QIw28NXNi7kxSObTdT+1GZSV+qKkyGBQruumisjPEq0RF5tSXQK68SyONsioyl1uGWg0pSg6vSayU4++NKQGnR9XUCzpDxa2DgWFE9/Ip86lRx7VJkwvVsLns/L39L/XqHSoh7Q+hmrn5ZEJSJtbhIEmcpcP3oOrMGELUum0p8hBTMn5Q047HS29yw6vxuAtxWRd4/+RCq14a0nJmVIRpQH5ur/zNDrck8cQcM+wVmc2jUbIQ/w91UJOtWfGjfwVnsX+/W8fEZnJy1pls/msgDCFUvqN3A==:"
+      },
+      "params": {},
+      "body": "{\"type\":\"Create\"}",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "ok": false
+      },
+      "key_id": {
+        "ok": {
+          "s": "https://remote.example/actor#main-key"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": [
+          {
+            "s": "content-digest"
+          },
+          {
+            "s": "date"
+          }
+        ]
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\"",
+        "\"content-digest\"",
+        "\"date\""
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        },
+        {
+          "s": "content-digest"
+        },
+        {
+          "s": "date"
+        }
+      ],
+      "parameters": {
+        "created": {
+          "i": "1699999990"
+        },
+        "keyid": {
+          "s": "https://remote.example/actor#main-key"
+        }
+      },
+      "signature_bytes": "A0rNz2P40ZjNrd/G/a/f4PkJTlgFRqCj96I7l/yZ/YqE75sPfs2FFMo2QIw28NXNi7kxSObTdT+1GZSV+qKkyGBQruumisjPEq0RF5tSXQK68SyONsioyl1uGWg0pSg6vSayU4++NKQGnR9XUCzpDxa2DgWFE9/Ip86lRx7VJkwvVsLns/L39L/XqHSoh7Q+hmrn5ZEJSJtbhIEmcpcP3oOrMGELUum0p8hBTMn5Q047HS29yw6vxuAtxWRd4/+RCq14a0nJmVIRpQH5ur/zNDrck8cQcM+wVmc2jUbIQ/w91UJOtWfGjfwVnsX+/W8fEZnJy1pls/msgDCFUvqN3A==",
+      "signature_base": {
+        "ok": "\"@method\": POST\n\"@target-uri\": https://local.example/inbox\n\"content-digest\": sha-256=:JeE18werLvQnEoHViKDam+ZK1D8E27TBC2kIISI7pIY=:\n\"date\": Tue, 14 Nov 2023 22:13:20 GMT\n\"@signature-params\": (\"@method\" \"@target-uri\" \"content-digest\" \"date\");created=1699999990;keyid=\"https://remote.example/actor#main-key\""
+      }
+    },
+    {
+      "name": "valid_get_all_derived",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "GET",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/users/alice",
+        "QUERY_STRING": "page=true&x=%20",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\" \"@path\" \"@authority\" \"@scheme\" \"@request-target\" \"@query\" \"date\");created=1699999990;keyid=\"kid\"",
+        "HTTP_SIGNATURE": "sig1=:atd6oyDzhjwiG0b77MY6i15KhirtvsV/0r6vhMcNxJi9Zm7Ygn30HS/zpw3aGQL7YHyGeMk6rkttILC7z9HXfl6Gaw5qPbxreu4bwZgrwutA8gHSIGz4347qhekKH5TlPfGujY06kHTej12QZDhUo5xwIHn0lFUKyzeks/cp5+EepTrDqdPfXlDusnKf/cFsl07Wm+ul2XIiTYesGfxyZz1mBIJYgNnnrZDAyZ/5ykX7Wiax80a+sfIz+mC0l+WvlpjYfKwrI8f9ffCOnsF3xsPfhJ4WqAG0zBdlcB/qtjqvtWbuNlukPn2KD3iuAH5lLCxL9v2B9vItdwrBNGCpog==:"
+      },
+      "params": {
+        "page": "true",
+        "x": " "
+      },
+      "body": "",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "ok": true
+      },
+      "key_id": {
+        "ok": {
+          "s": "kid"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": [
+          {
+            "s": "date"
+          }
+        ]
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\"",
+        "\"@path\"",
+        "\"@authority\"",
+        "\"@scheme\"",
+        "\"@request-target\"",
+        "\"@query\"",
+        "\"date\""
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        },
+        {
+          "s": "@path"
+        },
+        {
+          "s": "@authority"
+        },
+        {
+          "s": "@scheme"
+        },
+        {
+          "s": "@request-target"
+        },
+        {
+          "s": "@query"
+        },
+        {
+          "s": "date"
+        }
+      ],
+      "parameters": {
+        "created": {
+          "i": "1699999990"
+        },
+        "keyid": {
+          "s": "kid"
+        }
+      },
+      "signature_bytes": "atd6oyDzhjwiG0b77MY6i15KhirtvsV/0r6vhMcNxJi9Zm7Ygn30HS/zpw3aGQL7YHyGeMk6rkttILC7z9HXfl6Gaw5qPbxreu4bwZgrwutA8gHSIGz4347qhekKH5TlPfGujY06kHTej12QZDhUo5xwIHn0lFUKyzeks/cp5+EepTrDqdPfXlDusnKf/cFsl07Wm+ul2XIiTYesGfxyZz1mBIJYgNnnrZDAyZ/5ykX7Wiax80a+sfIz+mC0l+WvlpjYfKwrI8f9ffCOnsF3xsPfhJ4WqAG0zBdlcB/qtjqvtWbuNlukPn2KD3iuAH5lLCxL9v2B9vItdwrBNGCpog==",
+      "signature_base": {
+        "ok": "\"@method\": GET\n\"@target-uri\": https://local.example/users/alice?page=true&x=%20\n\"@path\": /users/alice\n\"@authority\": local.example\n\"@scheme\": https\n\"@request-target\": /users/alice?page=true&x=%20\n\"@query\": ?page=true&x=%20\n\"date\": Tue, 14 Nov 2023 22:13:20 GMT\n\"@signature-params\": (\"@method\" \"@target-uri\" \"@path\" \"@authority\" \"@scheme\" \"@request-target\" \"@query\" \"date\");created=1699999990;keyid=\"kid\""
+      }
+    },
+    {
+      "name": "query_param",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "GET",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/x",
+        "QUERY_STRING": "a=1&b=hello%20world",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\" \"@query-param\";name=\"b\");created=1699999990;keyid=\"kid\"",
+        "HTTP_SIGNATURE": "sig1=:LkgUQLrjOU3kml+id27rHe1pSR9gy/E6cBGbD0N973yj+sSkBOMCZZw3A3TdMPAXQ3KUJw5JTMSTXCpo1ZJjfpZBIjjq0dy1XCukUNjRvc75MJwlb9uI5eNQ2h7GpbtdbdIs9EG1+e6MAF3eXjMv6XHnU7t078/qy9XvXflfSqLe7wy8HfmP7n25/i8Ixm4cGqRvV9aWwyNSqmrN9DERBfyFgALmsixl+TX20H/3pJiDKrp1L4Qc6hi2Qv75tokKIUUJGt8qShNNiYQM2g3femViSCBlmmVlSO19ndNTC+UVl0S/UGAj4GfBHWXgBWAdI09W/OyAife42ypk4QkDCw==:"
+      },
+      "params": {
+        "a": "1",
+        "b": "hello world"
+      },
+      "body": "",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "ok": true
+      },
+      "key_id": {
+        "ok": {
+          "s": "kid"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": [
+          {
+            "s": "\"@query-param\";name=\"b\""
+          }
+        ]
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\"",
+        "\"@query-param\";name=\"b\""
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        },
+        {
+          "s": "\"@query-param\";name=\"b\""
+        }
+      ],
+      "parameters": {
+        "created": {
+          "i": "1699999990"
+        },
+        "keyid": {
+          "s": "kid"
+        }
+      },
+      "signature_bytes": "LkgUQLrjOU3kml+id27rHe1pSR9gy/E6cBGbD0N973yj+sSkBOMCZZw3A3TdMPAXQ3KUJw5JTMSTXCpo1ZJjfpZBIjjq0dy1XCukUNjRvc75MJwlb9uI5eNQ2h7GpbtdbdIs9EG1+e6MAF3eXjMv6XHnU7t078/qy9XvXflfSqLe7wy8HfmP7n25/i8Ixm4cGqRvV9aWwyNSqmrN9DERBfyFgALmsixl+TX20H/3pJiDKrp1L4Qc6hi2Qv75tokKIUUJGt8qShNNiYQM2g3femViSCBlmmVlSO19ndNTC+UVl0S/UGAj4GfBHWXgBWAdI09W/OyAife42ypk4QkDCw==",
+      "signature_base": {
+        "ok": "\"@method\": GET\n\"@target-uri\": https://local.example/x?a=1&b=hello%20world\n\"@query-param\";name=\"b\": hello%20world\n\"@signature-params\": (\"@method\" \"@target-uri\" \"@query-param\";name=\"b\");created=1699999990;keyid=\"kid\""
+      }
+    },
+    {
+      "name": "sf_and_bs",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "GET",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/x",
+        "QUERY_STRING": "",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_EXAMPLE_DICT": "a=1, b=2;x=y",
+        "HTTP_X_TEXT": "  spaced  ",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\" \"example-dict\";sf \"example-dict\";key=\"b\" \"x-text\";bs);created=1699999990;keyid=\"kid\"",
+        "HTTP_SIGNATURE": "sig1=:We+cBJYF3QoFQAMgFjxxY/pb/IFTymkM/nXb45Co3cKlee1o8dBqxisIRXVD5b5HfG2Mz9aaR8Me2Ea31IXBcg3G4V+5CQoGYqsiMQwiTSkdn9AH0HNO8YnCH+hJejHsHj3n5aOJNWyckjtTQs+yGvnqadpR/y5L9Rs72YqI0C0MAPM+ELTUFfywp+mFHUbdFRBEvaIRrF1V9WY/cAoFfCJC2c5WTOMzmbs0ht1iOcTmBElWq7aq9Fg1jWZUsJNFdOvJzywwHlRT0AjhB7p0JvXYNFt4dQ46GeS6wn/hVM/ZPgYste9+X6scj6X8fRPtfz/6LQNMy8HDtryNlyKXLA==:"
+      },
+      "params": {},
+      "body": "",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "ok": true
+      },
+      "key_id": {
+        "ok": {
+          "s": "kid"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": [
+          {
+            "s": "\"example-dict\";sf"
+          },
+          {
+            "s": "\"example-dict\";key=\"b\""
+          },
+          {
+            "s": "\"x-text\";bs"
+          }
+        ]
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\"",
+        "\"example-dict\";sf",
+        "\"example-dict\";key=\"b\"",
+        "\"x-text\";bs"
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        },
+        {
+          "s": "\"example-dict\";sf"
+        },
+        {
+          "s": "\"example-dict\";key=\"b\""
+        },
+        {
+          "s": "\"x-text\";bs"
+        }
+      ],
+      "parameters": {
+        "created": {
+          "i": "1699999990"
+        },
+        "keyid": {
+          "s": "kid"
+        }
+      },
+      "signature_bytes": "We+cBJYF3QoFQAMgFjxxY/pb/IFTymkM/nXb45Co3cKlee1o8dBqxisIRXVD5b5HfG2Mz9aaR8Me2Ea31IXBcg3G4V+5CQoGYqsiMQwiTSkdn9AH0HNO8YnCH+hJejHsHj3n5aOJNWyckjtTQs+yGvnqadpR/y5L9Rs72YqI0C0MAPM+ELTUFfywp+mFHUbdFRBEvaIRrF1V9WY/cAoFfCJC2c5WTOMzmbs0ht1iOcTmBElWq7aq9Fg1jWZUsJNFdOvJzywwHlRT0AjhB7p0JvXYNFt4dQ46GeS6wn/hVM/ZPgYste9+X6scj6X8fRPtfz/6LQNMy8HDtryNlyKXLA==",
+      "signature_base": {
+        "ok": "\"@method\": GET\n\"@target-uri\": https://local.example/x\n\"example-dict\";sf: a=1, b=2;x=y\n\"example-dict\";key=\"b\": 2;x=y\n\"x-text\";bs: :c3BhY2Vk:\n\"@signature-params\": (\"@method\" \"@target-uri\" \"example-dict\";sf \"example-dict\";key=\"b\" \"x-text\";bs);created=1699999990;keyid=\"kid\""
+      }
+    },
+    {
+      "name": "missing_keyid",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "POST",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/inbox",
+        "QUERY_STRING": "",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\");created=1700000000",
+        "HTTP_SIGNATURE": "sig1=:YWJj:"
+      },
+      "params": {},
+      "body": "",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "error": "Incompatible request signature. keyid and created are required"
+      },
+      "key_id": {
+        "ok": null
+      },
+      "missing_signature_parameters": {
+        "ok": [
+          "keyid",
+          "created"
+        ]
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1700000000
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "error": "Mastodon requires the Content-Digest header to be signed when doing a POST request"
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": []
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\""
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        }
+      ],
+      "parameters": {
+        "created": {
+          "i": "1700000000"
+        }
+      },
+      "signature_bytes": "YWJj",
+      "signature_base": {
+        "ok": "\"@method\": POST\n\"@target-uri\": https://local.example/inbox\n\"@signature-params\": (\"@method\" \"@target-uri\");created=1700000000"
+      }
+    },
+    {
+      "name": "missing_created",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "POST",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/inbox",
+        "QUERY_STRING": "",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\");keyid=\"k\"",
+        "HTTP_SIGNATURE": "sig1=:YWJj:"
+      },
+      "params": {},
+      "body": "",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "error": "Incompatible request signature. keyid and created are required"
+      },
+      "key_id": {
+        "ok": {
+          "s": "k"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": [
+          "keyid",
+          "created"
+        ]
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 0
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "error": "Mastodon requires the (created) parameter to be signed"
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": []
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\""
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        }
+      ],
+      "parameters": {
+        "keyid": {
+          "s": "k"
+        }
+      },
+      "signature_bytes": "YWJj",
+      "signature_base": {
+        "ok": "\"@method\": POST\n\"@target-uri\": https://local.example/inbox\n\"@signature-params\": (\"@method\" \"@target-uri\");keyid=\"k\""
+      }
+    },
+    {
+      "name": "created_false",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "POST",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/inbox",
+        "QUERY_STRING": "",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\");keyid=\"k\";created=?0",
+        "HTTP_SIGNATURE": "sig1=:YWJj:"
+      },
+      "params": {},
+      "body": "",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "error": "Incompatible request signature. keyid and created are required"
+      },
+      "key_id": {
+        "ok": {
+          "s": "k"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": [
+          "keyid",
+          "created"
+        ]
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "crash": "NoMethodError"
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "error": "Mastodon requires the (created) parameter to be signed"
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": []
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\""
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        }
+      ],
+      "parameters": {
+        "keyid": {
+          "s": "k"
+        },
+        "created": {
+          "q": false
+        }
+      },
+      "signature_bytes": "YWJj",
+      "signature_base": {
+        "ok": "\"@method\": POST\n\"@target-uri\": https://local.example/inbox\n\"@signature-params\": (\"@method\" \"@target-uri\");keyid=\"k\";created=?0"
+      }
+    },
+    {
+      "name": "created_string",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "GET",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/inbox",
+        "QUERY_STRING": "",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\");keyid=\"k\";created=\"1700000000\"",
+        "HTTP_SIGNATURE": "sig1=:YWJj:"
+      },
+      "params": {},
+      "body": "",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "ok": false
+      },
+      "key_id": {
+        "ok": {
+          "s": "k"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1700000000
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": []
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\""
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        }
+      ],
+      "parameters": {
+        "keyid": {
+          "s": "k"
+        },
+        "created": {
+          "s": "1700000000"
+        }
+      },
+      "signature_bytes": "YWJj",
+      "signature_base": {
+        "ok": "\"@method\": GET\n\"@target-uri\": https://local.example/inbox\n\"@signature-params\": (\"@method\" \"@target-uri\");keyid=\"k\";created=\"1700000000\""
+      }
+    },
+    {
+      "name": "created_token",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "POST",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/inbox",
+        "QUERY_STRING": "",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\");keyid=\"k\";created=foo",
+        "HTTP_SIGNATURE": "sig1=:YWJj:"
+      },
+      "params": {},
+      "body": "",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "crash": "NoMethodError"
+      },
+      "key_id": {
+        "ok": {
+          "s": "k"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "crash": "NoMethodError"
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "error": "Mastodon requires the Content-Digest header to be signed when doing a POST request"
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": []
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\""
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        }
+      ],
+      "parameters": {
+        "keyid": {
+          "s": "k"
+        },
+        "created": {
+          "t": "foo"
+        }
+      },
+      "signature_bytes": "YWJj",
+      "signature_base": {
+        "ok": "\"@method\": POST\n\"@target-uri\": https://local.example/inbox\n\"@signature-params\": (\"@method\" \"@target-uri\");keyid=\"k\";created=foo"
+      }
+    },
+    {
+      "name": "created_decimal",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "GET",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/inbox",
+        "QUERY_STRING": "",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\");keyid=\"k\";created=1700000000.5",
+        "HTTP_SIGNATURE": "sig1=:YWJj:"
+      },
+      "params": {},
+      "body": "",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "ok": false
+      },
+      "key_id": {
+        "ok": {
+          "s": "k"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1700000000
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": []
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\""
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        }
+      ],
+      "parameters": {
+        "keyid": {
+          "s": "k"
+        },
+        "created": {
+          "f": "1700000000.5"
+        }
+      },
+      "signature_bytes": "YWJj",
+      "signature_base": {
+        "ok": "\"@method\": GET\n\"@target-uri\": https://local.example/inbox\n\"@signature-params\": (\"@method\" \"@target-uri\");keyid=\"k\";created=1700000000.5"
+      }
+    },
+    {
+      "name": "created_future",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "POST",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/inbox",
+        "QUERY_STRING": "",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\");keyid=\"k\";created=1700007200",
+        "HTTP_SIGNATURE": "sig1=:YWJj:"
+      },
+      "params": {},
+      "body": "",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "error": "Signed request date outside acceptable time window"
+      },
+      "key_id": {
+        "ok": {
+          "s": "k"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1700007200
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "error": "Mastodon requires the Content-Digest header to be signed when doing a POST request"
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": []
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\""
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        }
+      ],
+      "parameters": {
+        "keyid": {
+          "s": "k"
+        },
+        "created": {
+          "i": "1700007200"
+        }
+      },
+      "signature_bytes": "YWJj",
+      "signature_base": {
+        "ok": "\"@method\": POST\n\"@target-uri\": https://local.example/inbox\n\"@signature-params\": (\"@method\" \"@target-uri\");keyid=\"k\";created=1700007200"
+      }
+    },
+    {
+      "name": "expires_past",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "POST",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/inbox",
+        "QUERY_STRING": "",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\");keyid=\"k\";created=1699999900;expires=1699992800",
+        "HTTP_SIGNATURE": "sig1=:YWJj:"
+      },
+      "params": {},
+      "body": "",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "error": "Signed request date outside acceptable time window"
+      },
+      "key_id": {
+        "ok": {
+          "s": "k"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999900
+      },
+      "expires_time": {
+        "ok": 1699992800
+      },
+      "verify_signature_strength": {
+        "error": "Mastodon requires the Content-Digest header to be signed when doing a POST request"
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": []
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\""
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        }
+      ],
+      "parameters": {
+        "keyid": {
+          "s": "k"
+        },
+        "created": {
+          "i": "1699999900"
+        },
+        "expires": {
+          "i": "1699992800"
+        }
+      },
+      "signature_bytes": "YWJj",
+      "signature_base": {
+        "ok": "\"@method\": POST\n\"@target-uri\": https://local.example/inbox\n\"@signature-params\": (\"@method\" \"@target-uri\");keyid=\"k\";created=1699999900;expires=1699992800"
+      }
+    },
+    {
+      "name": "expires_string",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "POST",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/inbox",
+        "QUERY_STRING": "",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_CONTENT_DIGEST": "sha-256=:LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=:",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\");keyid=\"k\";created=1699999990;expires=\"abc\"",
+        "HTTP_SIGNATURE": "sig1=:YWJj:"
+      },
+      "params": {},
+      "body": "hello",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "error": "Signed request date outside acceptable time window"
+      },
+      "key_id": {
+        "ok": {
+          "s": "k"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": 0
+      },
+      "verify_signature_strength": {
+        "error": "Mastodon requires the Content-Digest header to be signed when doing a POST request"
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": []
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\""
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        }
+      ],
+      "parameters": {
+        "keyid": {
+          "s": "k"
+        },
+        "created": {
+          "i": "1699999990"
+        },
+        "expires": {
+          "s": "abc"
+        }
+      },
+      "signature_bytes": "YWJj",
+      "signature_base": {
+        "ok": "\"@method\": POST\n\"@target-uri\": https://local.example/inbox\n\"@signature-params\": (\"@method\" \"@target-uri\");keyid=\"k\";created=1699999990;expires=\"abc\""
+      }
+    },
+    {
+      "name": "expires_octal_string",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "POST",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/inbox",
+        "QUERY_STRING": "",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_CONTENT_DIGEST": "sha-256=:LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=:",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\");keyid=\"k\";created=1699999990;expires=\"0755\"",
+        "HTTP_SIGNATURE": "sig1=:YWJj:"
+      },
+      "params": {},
+      "body": "hello",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "error": "Signed request date outside acceptable time window"
+      },
+      "key_id": {
+        "ok": {
+          "s": "k"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": 755
+      },
+      "verify_signature_strength": {
+        "error": "Mastodon requires the Content-Digest header to be signed when doing a POST request"
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": []
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\""
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        }
+      ],
+      "parameters": {
+        "keyid": {
+          "s": "k"
+        },
+        "created": {
+          "i": "1699999990"
+        },
+        "expires": {
+          "s": "0755"
+        }
+      },
+      "signature_bytes": "YWJj",
+      "signature_base": {
+        "ok": "\"@method\": POST\n\"@target-uri\": https://local.example/inbox\n\"@signature-params\": (\"@method\" \"@target-uri\");keyid=\"k\";created=1699999990;expires=\"0755\""
+      }
+    },
+    {
+      "name": "expires_to_i_ok_but_integer_raises",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "GET",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/inbox",
+        "QUERY_STRING": "",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\");keyid=\"k\";created=1699999990;expires=\"1700000600abc\"",
+        "HTTP_SIGNATURE": "sig1=:YWJj:"
+      },
+      "params": {},
+      "body": "",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "ok": false
+      },
+      "key_id": {
+        "ok": {
+          "s": "k"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": 1700000600
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": []
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\""
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        }
+      ],
+      "parameters": {
+        "keyid": {
+          "s": "k"
+        },
+        "created": {
+          "i": "1699999990"
+        },
+        "expires": {
+          "s": "1700000600abc"
+        }
+      },
+      "signature_bytes": "YWJj",
+      "signature_base": {
+        "ok": "\"@method\": GET\n\"@target-uri\": https://local.example/inbox\n\"@signature-params\": (\"@method\" \"@target-uri\");keyid=\"k\";created=1699999990;expires=\"1700000600abc\""
+      }
+    },
+    {
+      "name": "keyid_integer",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "GET",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/inbox",
+        "QUERY_STRING": "",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\");keyid=123;created=1699999990",
+        "HTTP_SIGNATURE": "sig1=:YWJj:"
+      },
+      "params": {},
+      "body": "",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "ok": false
+      },
+      "key_id": {
+        "ok": {
+          "i": "123"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": []
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\""
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        }
+      ],
+      "parameters": {
+        "keyid": {
+          "i": "123"
+        },
+        "created": {
+          "i": "1699999990"
+        }
+      },
+      "signature_bytes": "YWJj",
+      "signature_base": {
+        "ok": "\"@method\": GET\n\"@target-uri\": https://local.example/inbox\n\"@signature-params\": (\"@method\" \"@target-uri\");keyid=123;created=1699999990"
+      }
+    },
+    {
+      "name": "unparseable_signature_input",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "POST",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/inbox",
+        "QUERY_STRING": "",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_SIGNATURE_INPUT": "this is not a dictionary",
+        "HTTP_SIGNATURE": "sig1=:YWJj:"
+      },
+      "params": {},
+      "body": "",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "crash": "Linzer::Error",
+        "message": "Cannot parse \"signature-input\" field!"
+      }
+    },
+    {
+      "name": "signature_input_not_a_list",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "POST",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/inbox",
+        "QUERY_STRING": "",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_SIGNATURE_INPUT": "sig1=1;keyid=\"k\";created=1700000000",
+        "HTTP_SIGNATURE": "sig1=:YWJj:"
+      },
+      "params": {},
+      "body": "",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "crash": "Linzer::Error",
+        "message": "Unexpected value for covered components."
+      }
+    },
+    {
+      "name": "signature_not_a_byte_sequence",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "POST",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/inbox",
+        "QUERY_STRING": "",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\");keyid=\"k\";created=1700000000",
+        "HTTP_SIGNATURE": "sig1=123"
+      },
+      "params": {},
+      "body": "",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "crash": "NoMethodError",
+        "message": "undefined method 'force_encoding' for an instance of Integer"
+      }
+    },
+    {
+      "name": "signature_label_mismatch",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "POST",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/inbox",
+        "QUERY_STRING": "",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\");keyid=\"k\";created=1700000000",
+        "HTTP_SIGNATURE": "sig2=:YWJj:"
+      },
+      "params": {},
+      "body": "",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "crash": "Linzer::Error",
+        "message": "Signature label not found: \"sig1\""
+      }
+    },
+    {
+      "name": "multiple_signatures",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "POST",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/inbox",
+        "QUERY_STRING": "",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\");keyid=\"k\";created=1700000000, sig2=(\"@path\");keyid=\"k\";created=1700000000",
+        "HTTP_SIGNATURE": "sig1=:YWJj:, sig2=:YWJj:"
+      },
+      "params": {},
+      "body": "",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "crash": "Linzer::Error",
+        "message": "Multiple signatures found but none was selected."
+      }
+    },
+    {
+      "name": "empty_signature_input",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "POST",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/inbox",
+        "QUERY_STRING": "",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_SIGNATURE_INPUT": "",
+        "HTTP_SIGNATURE": "sig1=:YWJj:"
+      },
+      "params": {},
+      "body": "",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpSignature",
+      "verified": {
+        "error": "Error parsing signature parameters"
+      },
+      "key_id": {
+        "error": "Error parsing signature parameters"
+      },
+      "missing_signature_parameters": {
+        "error": "Error parsing signature parameters"
+      },
+      "algorithm_supported": {
+        "error": "Error parsing signature parameters"
+      },
+      "created_time": {
+        "error": "Error parsing signature parameters"
+      },
+      "expires_time": {
+        "error": "Error parsing signature parameters"
+      },
+      "verify_signature_strength": {
+        "error": "Error parsing signature parameters"
+      },
+      "verify_body_digest": {
+        "error": "Error parsing signature parameters"
+      }
+    },
+    {
+      "name": "integer_component",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "GET",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/inbox",
+        "QUERY_STRING": "",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_CONTENT_DIGEST": "sha-256=:LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=:",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\" 1);keyid=\"k\";created=1699999990",
+        "HTTP_SIGNATURE": "sig1=:YWJj:"
+      },
+      "params": {},
+      "body": "hello",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "crash": "NoMethodError"
+      },
+      "key_id": {
+        "ok": {
+          "s": "k"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "crash": "NoMethodError"
+      },
+      "signed_headers": {
+        "crash": "NoMethodError"
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\"",
+        "1"
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        },
+        {
+          "i": "1"
+        }
+      ],
+      "parameters": {
+        "keyid": {
+          "s": "k"
+        },
+        "created": {
+          "i": "1699999990"
+        }
+      },
+      "signature_bytes": "YWJj",
+      "signature_base": {
+        "crash": "Linzer::Error"
+      }
+    },
+    {
+      "name": "token_component",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "GET",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/inbox",
+        "QUERY_STRING": "",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_CONTENT_DIGEST": "sha-256=:LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=:",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\" foo);keyid=\"k\";created=1699999990",
+        "HTTP_SIGNATURE": "sig1=:YWJj:"
+      },
+      "params": {},
+      "body": "hello",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "ok": false
+      },
+      "key_id": {
+        "ok": {
+          "s": "k"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": [
+          {
+            "t": "foo"
+          }
+        ]
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\"",
+        "foo"
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        },
+        {
+          "t": "foo"
+        }
+      ],
+      "parameters": {
+        "keyid": {
+          "s": "k"
+        },
+        "created": {
+          "i": "1699999990"
+        }
+      },
+      "signature_bytes": "YWJj",
+      "signature_base": {
+        "ok": "\"@method\": GET\n\"@target-uri\": https://local.example/inbox\n\"foo\": \n\"@signature-params\": (\"@method\" \"@target-uri\" foo);keyid=\"k\";created=1699999990"
+      }
+    },
+    {
+      "name": "duplicate_component",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "GET",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/inbox",
+        "QUERY_STRING": "",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_CONTENT_DIGEST": "sha-256=:LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=:",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@method\" \"@target-uri\");keyid=\"k\";created=1699999990",
+        "HTTP_SIGNATURE": "sig1=:YWJj:"
+      },
+      "params": {},
+      "body": "hello",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "ok": false
+      },
+      "key_id": {
+        "ok": {
+          "s": "k"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": []
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@method\"",
+        "\"@target-uri\""
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        }
+      ],
+      "parameters": {
+        "keyid": {
+          "s": "k"
+        },
+        "created": {
+          "i": "1699999990"
+        }
+      },
+      "signature_bytes": "YWJj",
+      "signature_base": {
+        "ok": "\"@method\": GET\n\"@method\": GET\n\"@target-uri\": https://local.example/inbox\n\"@signature-params\": (\"@method\" \"@method\" \"@target-uri\");keyid=\"k\";created=1699999990"
+      }
+    },
+    {
+      "name": "signature_params_component",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "GET",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/inbox",
+        "QUERY_STRING": "",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_CONTENT_DIGEST": "sha-256=:LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=:",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\" \"@signature-params\");keyid=\"k\";created=1699999990",
+        "HTTP_SIGNATURE": "sig1=:YWJj:"
+      },
+      "params": {},
+      "body": "hello",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "ok": false
+      },
+      "key_id": {
+        "ok": {
+          "s": "k"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": []
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\"",
+        "\"@signature-params\""
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        },
+        {
+          "s": "@signature-params"
+        }
+      ],
+      "parameters": {
+        "keyid": {
+          "s": "k"
+        },
+        "created": {
+          "i": "1699999990"
+        }
+      },
+      "signature_bytes": "YWJj",
+      "signature_base": {
+        "ok": "\"@method\": GET\n\"@target-uri\": https://local.example/inbox\n\"@signature-params\": \n\"@signature-params\": (\"@method\" \"@target-uri\" \"@signature-params\");keyid=\"k\";created=1699999990"
+      }
+    },
+    {
+      "name": "status_component",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "GET",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/inbox",
+        "QUERY_STRING": "",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_CONTENT_DIGEST": "sha-256=:LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=:",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\" \"@status\");keyid=\"k\";created=1699999990",
+        "HTTP_SIGNATURE": "sig1=:YWJj:"
+      },
+      "params": {},
+      "body": "hello",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "ok": false
+      },
+      "key_id": {
+        "ok": {
+          "s": "k"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": []
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\"",
+        "\"@status\""
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        },
+        {
+          "s": "@status"
+        }
+      ],
+      "parameters": {
+        "keyid": {
+          "s": "k"
+        },
+        "created": {
+          "i": "1699999990"
+        }
+      },
+      "signature_bytes": "YWJj",
+      "signature_base": {
+        "ok": "\"@method\": GET\n\"@target-uri\": https://local.example/inbox\n\"@status\": \n\"@signature-params\": (\"@method\" \"@target-uri\" \"@status\");keyid=\"k\";created=1699999990"
+      }
+    },
+    {
+      "name": "missing_method_component",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "POST",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/inbox",
+        "QUERY_STRING": "",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_CONTENT_DIGEST": "sha-256=:LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=:",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@target-uri\" \"content-digest\");keyid=\"k\";created=1699999990",
+        "HTTP_SIGNATURE": "sig1=:YWJj:"
+      },
+      "params": {},
+      "body": "hello",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "error": "Mastodon requires the @method and @target-uri derived components to be signed"
+      },
+      "key_id": {
+        "ok": {
+          "s": "k"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "error": "Mastodon requires the @method and @target-uri derived components to be signed"
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": [
+          {
+            "s": "content-digest"
+          }
+        ]
+      },
+      "serialized_components": [
+        "\"@target-uri\"",
+        "\"content-digest\""
+      ],
+      "components": [
+        {
+          "s": "@target-uri"
+        },
+        {
+          "s": "content-digest"
+        }
+      ],
+      "parameters": {
+        "keyid": {
+          "s": "k"
+        },
+        "created": {
+          "i": "1699999990"
+        }
+      },
+      "signature_bytes": "YWJj",
+      "signature_base": {
+        "ok": "\"@target-uri\": https://local.example/inbox\n\"content-digest\": sha-256=:LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=:\n\"@signature-params\": (\"@target-uri\" \"content-digest\");keyid=\"k\";created=1699999990"
+      }
+    },
+    {
+      "name": "absent_header_component",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "GET",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/inbox",
+        "QUERY_STRING": "",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_CONTENT_DIGEST": "sha-256=:LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=:",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\" \"x-nope\");keyid=\"k\";created=1699999990",
+        "HTTP_SIGNATURE": "sig1=:YWJj:"
+      },
+      "params": {},
+      "body": "hello",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "ok": false
+      },
+      "key_id": {
+        "ok": {
+          "s": "k"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": [
+          {
+            "s": "x-nope"
+          }
+        ]
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\"",
+        "\"x-nope\""
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        },
+        {
+          "s": "x-nope"
+        }
+      ],
+      "parameters": {
+        "keyid": {
+          "s": "k"
+        },
+        "created": {
+          "i": "1699999990"
+        }
+      },
+      "signature_bytes": "YWJj",
+      "signature_base": {
+        "ok": "\"@method\": GET\n\"@target-uri\": https://local.example/inbox\n\"x-nope\": \n\"@signature-params\": (\"@method\" \"@target-uri\" \"x-nope\");keyid=\"k\";created=1699999990"
+      }
+    },
+    {
+      "name": "empty_header_component",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "GET",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/inbox",
+        "QUERY_STRING": "",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_CONTENT_DIGEST": "sha-256=:LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=:",
+        "HTTP_X_EMPTY": "",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\" \"x-empty\");keyid=\"k\";created=1699999990",
+        "HTTP_SIGNATURE": "sig1=:YWJj:"
+      },
+      "params": {},
+      "body": "hello",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "ok": false
+      },
+      "key_id": {
+        "ok": {
+          "s": "k"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": [
+          {
+            "s": "x-empty"
+          }
+        ]
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\"",
+        "\"x-empty\""
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        },
+        {
+          "s": "x-empty"
+        }
+      ],
+      "parameters": {
+        "keyid": {
+          "s": "k"
+        },
+        "created": {
+          "i": "1699999990"
+        }
+      },
+      "signature_bytes": "YWJj",
+      "signature_base": {
+        "ok": "\"@method\": GET\n\"@target-uri\": https://local.example/inbox\n\"x-empty\": \n\"@signature-params\": (\"@method\" \"@target-uri\" \"x-empty\");keyid=\"k\";created=1699999990"
+      }
+    },
+    {
+      "name": "sf_on_absent_header",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "GET",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/inbox",
+        "QUERY_STRING": "",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_CONTENT_DIGEST": "sha-256=:LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=:",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\" \"x-nope\";sf);keyid=\"k\";created=1699999990",
+        "HTTP_SIGNATURE": "sig1=:YWJj:"
+      },
+      "params": {},
+      "body": "hello",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "ok": false
+      },
+      "key_id": {
+        "ok": {
+          "s": "k"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": [
+          {
+            "s": "\"x-nope\";sf"
+          }
+        ]
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\"",
+        "\"x-nope\";sf"
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        },
+        {
+          "s": "\"x-nope\";sf"
+        }
+      ],
+      "parameters": {
+        "keyid": {
+          "s": "k"
+        },
+        "created": {
+          "i": "1699999990"
+        }
+      },
+      "signature_bytes": "YWJj",
+      "signature_base": {
+        "ok": "\"@method\": GET\n\"@target-uri\": https://local.example/inbox\n\"x-nope\";sf: \n\"@signature-params\": (\"@method\" \"@target-uri\" \"x-nope\";sf);keyid=\"k\";created=1699999990"
+      }
+    },
+    {
+      "name": "bs_on_absent_header",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "GET",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/inbox",
+        "QUERY_STRING": "",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_CONTENT_DIGEST": "sha-256=:LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=:",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\" \"x-nope\";bs);keyid=\"k\";created=1699999990",
+        "HTTP_SIGNATURE": "sig1=:YWJj:"
+      },
+      "params": {},
+      "body": "hello",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "crash": "NoMethodError"
+      },
+      "key_id": {
+        "ok": {
+          "s": "k"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": [
+          {
+            "s": "\"x-nope\";bs"
+          }
+        ]
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\"",
+        "\"x-nope\";bs"
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        },
+        {
+          "s": "\"x-nope\";bs"
+        }
+      ],
+      "parameters": {
+        "keyid": {
+          "s": "k"
+        },
+        "created": {
+          "i": "1699999990"
+        }
+      },
+      "signature_bytes": "YWJj",
+      "signature_base": {
+        "crash": "NoMethodError"
+      }
+    },
+    {
+      "name": "sf_on_non_dictionary",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "GET",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/inbox",
+        "QUERY_STRING": "",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_CONTENT_DIGEST": "sha-256=:LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=:",
+        "CONTENT_TYPE": "!!!not a dictionary",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\" \"content-type\";sf);keyid=\"k\";created=1699999990",
+        "HTTP_SIGNATURE": "sig1=:YWJj:"
+      },
+      "params": {},
+      "body": "hello",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "ok": false
+      },
+      "key_id": {
+        "ok": {
+          "s": "k"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": [
+          {
+            "s": "\"content-type\";sf"
+          }
+        ]
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\"",
+        "\"content-type\";sf"
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        },
+        {
+          "s": "\"content-type\";sf"
+        }
+      ],
+      "parameters": {
+        "keyid": {
+          "s": "k"
+        },
+        "created": {
+          "i": "1699999990"
+        }
+      },
+      "signature_bytes": "YWJj",
+      "signature_base": {
+        "ok": "\"@method\": GET\n\"@target-uri\": https://local.example/inbox\n\"content-type\";sf: \n\"@signature-params\": (\"@method\" \"@target-uri\" \"content-type\";sf);keyid=\"k\";created=1699999990"
+      }
+    },
+    {
+      "name": "sf_key_absent_member",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "GET",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/inbox",
+        "QUERY_STRING": "",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_CONTENT_DIGEST": "sha-256=:LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=:",
+        "HTTP_EXAMPLE_DICT": "a=1",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\" \"example-dict\";key=\"zz\");keyid=\"k\";created=1699999990",
+        "HTTP_SIGNATURE": "sig1=:YWJj:"
+      },
+      "params": {},
+      "body": "hello",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "ok": false
+      },
+      "key_id": {
+        "ok": {
+          "s": "k"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": [
+          {
+            "s": "\"example-dict\";key=\"zz\""
+          }
+        ]
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\"",
+        "\"example-dict\";key=\"zz\""
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        },
+        {
+          "s": "\"example-dict\";key=\"zz\""
+        }
+      ],
+      "parameters": {
+        "keyid": {
+          "s": "k"
+        },
+        "created": {
+          "i": "1699999990"
+        }
+      },
+      "signature_bytes": "YWJj",
+      "signature_base": {
+        "ok": "\"@method\": GET\n\"@target-uri\": https://local.example/inbox\n\"example-dict\";key=\"zz\": \n\"@signature-params\": (\"@method\" \"@target-uri\" \"example-dict\";key=\"zz\");keyid=\"k\";created=1699999990"
+      }
+    },
+    {
+      "name": "unknown_component_parameter",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "GET",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/inbox",
+        "QUERY_STRING": "",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_CONTENT_DIGEST": "sha-256=:LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=:",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\" \"date\";zz);keyid=\"k\";created=1699999990",
+        "HTTP_SIGNATURE": "sig1=:YWJj:"
+      },
+      "params": {},
+      "body": "hello",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "ok": false
+      },
+      "key_id": {
+        "ok": {
+          "s": "k"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": [
+          {
+            "s": "\"date\";zz"
+          }
+        ]
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\"",
+        "\"date\";zz"
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        },
+        {
+          "s": "\"date\";zz"
+        }
+      ],
+      "parameters": {
+        "keyid": {
+          "s": "k"
+        },
+        "created": {
+          "i": "1699999990"
+        }
+      },
+      "signature_bytes": "YWJj",
+      "signature_base": {
+        "ok": "\"@method\": GET\n\"@target-uri\": https://local.example/inbox\n\"date\";zz: \n\"@signature-params\": (\"@method\" \"@target-uri\" \"date\";zz);keyid=\"k\";created=1699999990"
+      }
+    },
+    {
+      "name": "req_component_parameter",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "GET",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/inbox",
+        "QUERY_STRING": "",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_CONTENT_DIGEST": "sha-256=:LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=:",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\" \"date\";req);keyid=\"k\";created=1699999990",
+        "HTTP_SIGNATURE": "sig1=:YWJj:"
+      },
+      "params": {},
+      "body": "hello",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "ok": false
+      },
+      "key_id": {
+        "ok": {
+          "s": "k"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": [
+          {
+            "s": "\"date\";req"
+          }
+        ]
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\"",
+        "\"date\";req"
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        },
+        {
+          "s": "\"date\";req"
+        }
+      ],
+      "parameters": {
+        "keyid": {
+          "s": "k"
+        },
+        "created": {
+          "i": "1699999990"
+        }
+      },
+      "signature_bytes": "YWJj",
+      "signature_base": {
+        "ok": "\"@method\": GET\n\"@target-uri\": https://local.example/inbox\n\"date\";req: \n\"@signature-params\": (\"@method\" \"@target-uri\" \"date\";req);keyid=\"k\";created=1699999990"
+      }
+    },
+    {
+      "name": "sf_and_bs_together",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "GET",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/inbox",
+        "QUERY_STRING": "",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_CONTENT_DIGEST": "sha-256=:LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=:",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\" \"date\";sf;bs);keyid=\"k\";created=1699999990",
+        "HTTP_SIGNATURE": "sig1=:YWJj:"
+      },
+      "params": {},
+      "body": "hello",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "ok": false
+      },
+      "key_id": {
+        "ok": {
+          "s": "k"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": [
+          {
+            "s": "\"date\";sf;bs"
+          }
+        ]
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\"",
+        "\"date\";sf;bs"
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        },
+        {
+          "s": "\"date\";sf;bs"
+        }
+      ],
+      "parameters": {
+        "keyid": {
+          "s": "k"
+        },
+        "created": {
+          "i": "1699999990"
+        }
+      },
+      "signature_bytes": "YWJj",
+      "signature_base": {
+        "ok": "\"@method\": GET\n\"@target-uri\": https://local.example/inbox\n\"date\";sf;bs: \n\"@signature-params\": (\"@method\" \"@target-uri\" \"date\";sf;bs);keyid=\"k\";created=1699999990"
+      }
+    },
+    {
+      "name": "token_content_digest_component",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "POST",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/inbox",
+        "QUERY_STRING": "",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_CONTENT_DIGEST": "sha-256=:LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=:",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\" content-digest);keyid=\"k\";created=1699999990",
+        "HTTP_SIGNATURE": "sig1=:YWJj:"
+      },
+      "params": {},
+      "body": "hello",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "error": "Mastodon requires the Content-Digest header to be signed when doing a POST request"
+      },
+      "key_id": {
+        "ok": {
+          "s": "k"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "error": "Mastodon requires the Content-Digest header to be signed when doing a POST request"
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": [
+          {
+            "t": "content-digest"
+          }
+        ]
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\"",
+        "content-digest"
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        },
+        {
+          "t": "content-digest"
+        }
+      ],
+      "parameters": {
+        "keyid": {
+          "s": "k"
+        },
+        "created": {
+          "i": "1699999990"
+        }
+      },
+      "signature_bytes": "YWJj",
+      "signature_base": {
+        "ok": "\"@method\": POST\n\"@target-uri\": https://local.example/inbox\n\"content-digest\": sha-256=:LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=:\n\"@signature-params\": (\"@method\" \"@target-uri\" content-digest);keyid=\"k\";created=1699999990"
+      }
+    },
+    {
+      "name": "signed_duplicate_component",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "GET",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/x",
+        "QUERY_STRING": "",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@method\" \"@target-uri\");keyid=\"kid\";created=1699999990",
+        "HTTP_SIGNATURE": "sig1=:QGRc3lSOfEMEk/dDvuAbJLnXW2U1008UcpI6dQJ4QI02SgBzRyYxz2HXszXkF2IF/zw5FjiOHp4BCsYLMpZUXQKIEHU/+XVDSDkNa7GwXXzm6viegBSDUSvTQFK1rgBjdCCtx200OH70PX7SxOep6p5iEtpgPM+4qS+M3mTvyx8N3pEBswmnmwKKPmvweADIgAr/EX/GyhIie/BaQETPZOOlqKA30itFMzAx41C7orJrq6nqaEbZxl+KDM93HSldaickWTW+7hOelQ00mN6ApTejN507/R186iFqz5R4rXVIw/WahMP2Maj61aoq2QOPsN1sdJQyh8gGZ85g9fGY1Q==:"
+      },
+      "params": {},
+      "body": "",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "ok": false
+      },
+      "key_id": {
+        "ok": {
+          "s": "kid"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": []
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@method\"",
+        "\"@target-uri\""
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        }
+      ],
+      "parameters": {
+        "keyid": {
+          "s": "kid"
+        },
+        "created": {
+          "i": "1699999990"
+        }
+      },
+      "signature_bytes": "QGRc3lSOfEMEk/dDvuAbJLnXW2U1008UcpI6dQJ4QI02SgBzRyYxz2HXszXkF2IF/zw5FjiOHp4BCsYLMpZUXQKIEHU/+XVDSDkNa7GwXXzm6viegBSDUSvTQFK1rgBjdCCtx200OH70PX7SxOep6p5iEtpgPM+4qS+M3mTvyx8N3pEBswmnmwKKPmvweADIgAr/EX/GyhIie/BaQETPZOOlqKA30itFMzAx41C7orJrq6nqaEbZxl+KDM93HSldaickWTW+7hOelQ00mN6ApTejN507/R186iFqz5R4rXVIw/WahMP2Maj61aoq2QOPsN1sdJQyh8gGZ85g9fGY1Q==",
+      "signature_base": {
+        "ok": "\"@method\": GET\n\"@method\": GET\n\"@target-uri\": https://local.example/x\n\"@signature-params\": (\"@method\" \"@method\" \"@target-uri\");keyid=\"kid\";created=1699999990"
+      }
+    },
+    {
+      "name": "signed_signature_params_component",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "GET",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/x",
+        "QUERY_STRING": "",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\" \"@signature-params\");keyid=\"kid\";created=1699999990",
+        "HTTP_SIGNATURE": "sig1=:VRXiInBuqxzgetmKeFC1KxS+F4Kn4dX8pOgRDAYIJYtgEQXqqnUPm1WnEpc/yLX+QHTeU20/bfkdqL1Rznh6xZMqNhDVVNf9AaqecmXbnRAPXeJkdzpwO+S4YGqY9FE6lLy/3Mw3NVndkGKKQmSmI6v4Vv50GpkCsrqtQNQziaSJ6vTNUPRuQ8JFxKeg6njVwfcIFUd8txB8cBZfDZbEWCkY6woXHuzNGuSaKsbjJ6qfd+oGNAtQR6+KqKP0a1B4DLabLnFsKOrMO4o9OgPS1pXcoI7E9LDFDqcOtspVolBh3TrrlkC4N+eZm9yHeTHgtKz3ROZAugRkXyYT5IPKRg==:"
+      },
+      "params": {},
+      "body": "",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "ok": false
+      },
+      "key_id": {
+        "ok": {
+          "s": "kid"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": []
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\"",
+        "\"@signature-params\""
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        },
+        {
+          "s": "@signature-params"
+        }
+      ],
+      "parameters": {
+        "keyid": {
+          "s": "kid"
+        },
+        "created": {
+          "i": "1699999990"
+        }
+      },
+      "signature_bytes": "VRXiInBuqxzgetmKeFC1KxS+F4Kn4dX8pOgRDAYIJYtgEQXqqnUPm1WnEpc/yLX+QHTeU20/bfkdqL1Rznh6xZMqNhDVVNf9AaqecmXbnRAPXeJkdzpwO+S4YGqY9FE6lLy/3Mw3NVndkGKKQmSmI6v4Vv50GpkCsrqtQNQziaSJ6vTNUPRuQ8JFxKeg6njVwfcIFUd8txB8cBZfDZbEWCkY6woXHuzNGuSaKsbjJ6qfd+oGNAtQR6+KqKP0a1B4DLabLnFsKOrMO4o9OgPS1pXcoI7E9LDFDqcOtspVolBh3TrrlkC4N+eZm9yHeTHgtKz3ROZAugRkXyYT5IPKRg==",
+      "signature_base": {
+        "ok": "\"@method\": GET\n\"@target-uri\": https://local.example/x\n\"@signature-params\": \n\"@signature-params\": (\"@method\" \"@target-uri\" \"@signature-params\");keyid=\"kid\";created=1699999990"
+      }
+    },
+    {
+      "name": "digest_signed_but_absent",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "POST",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/inbox",
+        "QUERY_STRING": "",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\" \"content-digest\");keyid=\"k\";created=1699999990",
+        "HTTP_SIGNATURE": "sig1=:YWJj:"
+      },
+      "params": {},
+      "body": "hello",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "error": "Content-Digest header missing"
+      },
+      "key_id": {
+        "ok": {
+          "s": "k"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "error": "Content-Digest header missing"
+      },
+      "signed_headers": {
+        "ok": [
+          {
+            "s": "content-digest"
+          }
+        ]
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\"",
+        "\"content-digest\""
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        },
+        {
+          "s": "content-digest"
+        }
+      ],
+      "parameters": {
+        "keyid": {
+          "s": "k"
+        },
+        "created": {
+          "i": "1699999990"
+        }
+      },
+      "signature_bytes": "YWJj",
+      "signature_base": {
+        "ok": "\"@method\": POST\n\"@target-uri\": https://local.example/inbox\n\"content-digest\": \n\"@signature-params\": (\"@method\" \"@target-uri\" \"content-digest\");keyid=\"k\";created=1699999990"
+      }
+    },
+    {
+      "name": "digest_only_sha512",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "POST",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/inbox",
+        "QUERY_STRING": "",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_CONTENT_DIGEST": "sha-512=:YWJj:",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\" \"content-digest\");keyid=\"k\";created=1699999990",
+        "HTTP_SIGNATURE": "sig1=:YWJj:"
+      },
+      "params": {},
+      "body": "hello",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "error": "Mastodon only supports SHA-256 in Content-Digest header. Offered algorithms: sha-512"
+      },
+      "key_id": {
+        "ok": {
+          "s": "k"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "error": "Mastodon only supports SHA-256 in Content-Digest header. Offered algorithms: sha-512"
+      },
+      "signed_headers": {
+        "ok": [
+          {
+            "s": "content-digest"
+          }
+        ]
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\"",
+        "\"content-digest\""
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        },
+        {
+          "s": "content-digest"
+        }
+      ],
+      "parameters": {
+        "keyid": {
+          "s": "k"
+        },
+        "created": {
+          "i": "1699999990"
+        }
+      },
+      "signature_bytes": "YWJj",
+      "signature_base": {
+        "ok": "\"@method\": POST\n\"@target-uri\": https://local.example/inbox\n\"content-digest\": sha-512=:YWJj:\n\"@signature-params\": (\"@method\" \"@target-uri\" \"content-digest\");keyid=\"k\";created=1699999990"
+      }
+    },
+    {
+      "name": "digest_unparseable",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "POST",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/inbox",
+        "QUERY_STRING": "",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_CONTENT_DIGEST": "!!!",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\" \"content-digest\");keyid=\"k\";created=1699999990",
+        "HTTP_SIGNATURE": "sig1=:YWJj:"
+      },
+      "params": {},
+      "body": "hello",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "malformed": "Content-Digest could not be parsed. It does not contain a valid RFC8941 dictionary."
+      },
+      "key_id": {
+        "ok": {
+          "s": "k"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "malformed": "Content-Digest could not be parsed. It does not contain a valid RFC8941 dictionary."
+      },
+      "signed_headers": {
+        "ok": [
+          {
+            "s": "content-digest"
+          }
+        ]
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\"",
+        "\"content-digest\""
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        },
+        {
+          "s": "content-digest"
+        }
+      ],
+      "parameters": {
+        "keyid": {
+          "s": "k"
+        },
+        "created": {
+          "i": "1699999990"
+        }
+      },
+      "signature_bytes": "YWJj",
+      "signature_base": {
+        "ok": "\"@method\": POST\n\"@target-uri\": https://local.example/inbox\n\"content-digest\": !!!\n\"@signature-params\": (\"@method\" \"@target-uri\" \"content-digest\");keyid=\"k\";created=1699999990"
+      }
+    },
+    {
+      "name": "digest_inner_list",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "POST",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/inbox",
+        "QUERY_STRING": "",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_CONTENT_DIGEST": "sha-256=(1 2)",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\" \"content-digest\");keyid=\"k\";created=1699999990",
+        "HTTP_SIGNATURE": "sig1=:YWJj:"
+      },
+      "params": {},
+      "body": "hello",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "crash": "TypeError"
+      },
+      "key_id": {
+        "ok": {
+          "s": "k"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "crash": "TypeError"
+      },
+      "signed_headers": {
+        "ok": [
+          {
+            "s": "content-digest"
+          }
+        ]
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\"",
+        "\"content-digest\""
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        },
+        {
+          "s": "content-digest"
+        }
+      ],
+      "parameters": {
+        "keyid": {
+          "s": "k"
+        },
+        "created": {
+          "i": "1699999990"
+        }
+      },
+      "signature_bytes": "YWJj",
+      "signature_base": {
+        "ok": "\"@method\": POST\n\"@target-uri\": https://local.example/inbox\n\"content-digest\": sha-256=(1 2)\n\"@signature-params\": (\"@method\" \"@target-uri\" \"content-digest\");keyid=\"k\";created=1699999990"
+      }
+    },
+    {
+      "name": "digest_integer",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "POST",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/inbox",
+        "QUERY_STRING": "",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_CONTENT_DIGEST": "sha-256=123",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\" \"content-digest\");keyid=\"k\";created=1699999990",
+        "HTTP_SIGNATURE": "sig1=:YWJj:"
+      },
+      "params": {},
+      "body": "hello",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "crash": "TypeError"
+      },
+      "key_id": {
+        "ok": {
+          "s": "k"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "crash": "TypeError"
+      },
+      "signed_headers": {
+        "ok": [
+          {
+            "s": "content-digest"
+          }
+        ]
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\"",
+        "\"content-digest\""
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        },
+        {
+          "s": "content-digest"
+        }
+      ],
+      "parameters": {
+        "keyid": {
+          "s": "k"
+        },
+        "created": {
+          "i": "1699999990"
+        }
+      },
+      "signature_bytes": "YWJj",
+      "signature_base": {
+        "ok": "\"@method\": POST\n\"@target-uri\": https://local.example/inbox\n\"content-digest\": sha-256=123\n\"@signature-params\": (\"@method\" \"@target-uri\" \"content-digest\");keyid=\"k\";created=1699999990"
+      }
+    },
+    {
+      "name": "digest_string_member",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "POST",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/inbox",
+        "QUERY_STRING": "",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_CONTENT_DIGEST": "sha-256=\"abc\"",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\" \"content-digest\");keyid=\"k\";created=1699999990",
+        "HTTP_SIGNATURE": "sig1=:YWJj:"
+      },
+      "params": {},
+      "body": "hello",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "error": "Invalid Digest value. Computed SHA-256 digest: LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=; given: YWJj"
+      },
+      "key_id": {
+        "ok": {
+          "s": "k"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "error": "Invalid Digest value. Computed SHA-256 digest: LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=; given: YWJj"
+      },
+      "signed_headers": {
+        "ok": [
+          {
+            "s": "content-digest"
+          }
+        ]
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\"",
+        "\"content-digest\""
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        },
+        {
+          "s": "content-digest"
+        }
+      ],
+      "parameters": {
+        "keyid": {
+          "s": "k"
+        },
+        "created": {
+          "i": "1699999990"
+        }
+      },
+      "signature_bytes": "YWJj",
+      "signature_base": {
+        "ok": "\"@method\": POST\n\"@target-uri\": https://local.example/inbox\n\"content-digest\": sha-256=\"abc\"\n\"@signature-params\": (\"@method\" \"@target-uri\" \"content-digest\");keyid=\"k\";created=1699999990"
+      }
+    },
+    {
+      "name": "digest_mismatched_value",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "POST",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/inbox",
+        "QUERY_STRING": "",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_CONTENT_DIGEST": "sha-256=:YWJj:",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\" \"content-digest\");keyid=\"k\";created=1699999990",
+        "HTTP_SIGNATURE": "sig1=:YWJj:"
+      },
+      "params": {},
+      "body": "hello",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "error": "Invalid Digest value. Computed SHA-256 digest: LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=; given: YWJj"
+      },
+      "key_id": {
+        "ok": {
+          "s": "k"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "error": "Invalid Digest value. Computed SHA-256 digest: LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=; given: YWJj"
+      },
+      "signed_headers": {
+        "ok": [
+          {
+            "s": "content-digest"
+          }
+        ]
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\"",
+        "\"content-digest\""
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        },
+        {
+          "s": "content-digest"
+        }
+      ],
+      "parameters": {
+        "keyid": {
+          "s": "k"
+        },
+        "created": {
+          "i": "1699999990"
+        }
+      },
+      "signature_bytes": "YWJj",
+      "signature_base": {
+        "ok": "\"@method\": POST\n\"@target-uri\": https://local.example/inbox\n\"content-digest\": sha-256=:YWJj:\n\"@signature-params\": (\"@method\" \"@target-uri\" \"content-digest\");keyid=\"k\";created=1699999990"
+      }
+    },
+    {
+      "name": "digest_not_signed_on_get",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "GET",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/inbox",
+        "QUERY_STRING": "",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_CONTENT_DIGEST": "sha-256=:YWJj:",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\");keyid=\"k\";created=1699999990",
+        "HTTP_SIGNATURE": "sig1=:YWJj:"
+      },
+      "params": {},
+      "body": "",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "ok": false
+      },
+      "key_id": {
+        "ok": {
+          "s": "k"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": []
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\""
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        }
+      ],
+      "parameters": {
+        "keyid": {
+          "s": "k"
+        },
+        "created": {
+          "i": "1699999990"
+        }
+      },
+      "signature_bytes": "YWJj",
+      "signature_base": {
+        "ok": "\"@method\": GET\n\"@target-uri\": https://local.example/inbox\n\"@signature-params\": (\"@method\" \"@target-uri\");keyid=\"k\";created=1699999990"
+      }
+    },
+    {
+      "name": "derived_forwarded_host",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "GET",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/x",
+        "QUERY_STRING": "q=1",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_CONTENT_DIGEST": "sha-256=:LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=:",
+        "HTTP_FORWARDED": "for=1.2.3.4;host=fwd.example;proto=http",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\" \"@authority\" \"@scheme\");created=1699999990;keyid=\"kid\"",
+        "HTTP_SIGNATURE": "sig1=:jddjMUwIv64WwWBySDuyLs3kSOkbXH71VdebpYglJkq3TktEiumFuGVwv0Q49oCUMuwpzZmo2rIlLVN4hmb6fEHmqZOC0+uMZztvrPLaw7wWiGp88WGHxb19ccQwB3LAkTceBHifxkJbYL5uqFJ07Rkcu+k+BM0PVjqZzbxqlv8Gz0Aww4UTzj+hx6XmilhDFAgQ4C1wl7guePiDVD8lRVJYgMmFaS25iwzhCZdOerpodr65EFpjdPAWZpueb7VYsh0HgImVPAE6432Ujcv4m3ZeHSx7Fyi37cimFZWYe77SbeQX/Oz82DF5xp3Nnyg9QZgTtLUx+MpNJWyB2+0C6g==:"
+      },
+      "params": {
+        "q": "1"
+      },
+      "body": "",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "ok": true
+      },
+      "key_id": {
+        "ok": {
+          "s": "kid"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": []
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\"",
+        "\"@authority\"",
+        "\"@scheme\""
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        },
+        {
+          "s": "@authority"
+        },
+        {
+          "s": "@scheme"
+        }
+      ],
+      "parameters": {
+        "created": {
+          "i": "1699999990"
+        },
+        "keyid": {
+          "s": "kid"
+        }
+      },
+      "signature_bytes": "jddjMUwIv64WwWBySDuyLs3kSOkbXH71VdebpYglJkq3TktEiumFuGVwv0Q49oCUMuwpzZmo2rIlLVN4hmb6fEHmqZOC0+uMZztvrPLaw7wWiGp88WGHxb19ccQwB3LAkTceBHifxkJbYL5uqFJ07Rkcu+k+BM0PVjqZzbxqlv8Gz0Aww4UTzj+hx6XmilhDFAgQ4C1wl7guePiDVD8lRVJYgMmFaS25iwzhCZdOerpodr65EFpjdPAWZpueb7VYsh0HgImVPAE6432Ujcv4m3ZeHSx7Fyi37cimFZWYe77SbeQX/Oz82DF5xp3Nnyg9QZgTtLUx+MpNJWyB2+0C6g==",
+      "signature_base": {
+        "ok": "\"@method\": GET\n\"@target-uri\": http://fwd.example/x?q=1\n\"@authority\": fwd.example\n\"@scheme\": http\n\"@signature-params\": (\"@method\" \"@target-uri\" \"@authority\" \"@scheme\");created=1699999990;keyid=\"kid\""
+      }
+    },
+    {
+      "name": "derived_x_forwarded_host",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "GET",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/x",
+        "QUERY_STRING": "q=1",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_CONTENT_DIGEST": "sha-256=:LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=:",
+        "HTTP_X_FORWARDED_HOST": "a.example, b.example",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\" \"@authority\" \"@scheme\");created=1699999990;keyid=\"kid\"",
+        "HTTP_SIGNATURE": "sig1=:pxchmZB+qYpssflY9j2iZGVWjcp8b1Wu2XwSwU7Q5VhYKxGWnaT5+9MNCaLbiX6LFKQEr3/5Dw4DADYr5qgQfsTDQ7K3IVm0Oyf9TR1cj929pjFpt+VvkqE/AYYSlhEcvHbl2d0cQ9pWTDQJcEIvDdaCEO1imhqLP65K208JE77SmtJgJVfWffeNSh00+WWtqvnFpcPzie0VAwRTVCD+oZhzeXtDf1DDDKntwD4OKEjeUit70gMWpmJp6PG1pmEJEnsS63EF6OSXfAltE0pbqJsUZ1GEwlNTscLvp24iEBVtM0EQxA8yXN9f+jzP9Iup5Hcujo88wmSpay9+xqYX/A==:"
+      },
+      "params": {
+        "q": "1"
+      },
+      "body": "",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "ok": true
+      },
+      "key_id": {
+        "ok": {
+          "s": "kid"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": []
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\"",
+        "\"@authority\"",
+        "\"@scheme\""
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        },
+        {
+          "s": "@authority"
+        },
+        {
+          "s": "@scheme"
+        }
+      ],
+      "parameters": {
+        "created": {
+          "i": "1699999990"
+        },
+        "keyid": {
+          "s": "kid"
+        }
+      },
+      "signature_bytes": "pxchmZB+qYpssflY9j2iZGVWjcp8b1Wu2XwSwU7Q5VhYKxGWnaT5+9MNCaLbiX6LFKQEr3/5Dw4DADYr5qgQfsTDQ7K3IVm0Oyf9TR1cj929pjFpt+VvkqE/AYYSlhEcvHbl2d0cQ9pWTDQJcEIvDdaCEO1imhqLP65K208JE77SmtJgJVfWffeNSh00+WWtqvnFpcPzie0VAwRTVCD+oZhzeXtDf1DDDKntwD4OKEjeUit70gMWpmJp6PG1pmEJEnsS63EF6OSXfAltE0pbqJsUZ1GEwlNTscLvp24iEBVtM0EQxA8yXN9f+jzP9Iup5Hcujo88wmSpay9+xqYX/A==",
+      "signature_base": {
+        "ok": "\"@method\": GET\n\"@target-uri\": https://b.example/x?q=1\n\"@authority\": b.example\n\"@scheme\": https\n\"@signature-params\": (\"@method\" \"@target-uri\" \"@authority\" \"@scheme\");created=1699999990;keyid=\"kid\""
+      }
+    },
+    {
+      "name": "derived_forwarded_and_x_forwarded_host",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "GET",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/x",
+        "QUERY_STRING": "q=1",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_CONTENT_DIGEST": "sha-256=:LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=:",
+        "HTTP_FORWARDED": "host=fwd.example;proto=http",
+        "HTTP_X_FORWARDED_HOST": "x.example",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\" \"@authority\" \"@scheme\");created=1699999990;keyid=\"kid\"",
+        "HTTP_SIGNATURE": "sig1=:PUz4tB18nvgFL4jBM5NwE3XJwSZF8dg0grmUNnG9t+3C7/lP963UrDKUWFA2XTj5VopVxot3RkYlhuGnGWl6z9r8UTuN1JM+yaYeiDe6eQyQKxs+9CUv+4Y2Ci24bi3CGfi4MvfO4LZrU4kV7Gd4PUvF5+1I6S87meedGGaPidFuqDn01snqFmaHqAog0zy4/WCP/a8uu9YTZQ8HN8lagz+FuzDVD7MOEoKi8Alqmw2FlpP0GZSWOlabU03QbPaXwDJYnWfamLp57Ehkrezozr3C0u0Yx+2bPVXuMQ76On7QePr40BjQp4Le5NA77zEkY5mXqTOYUnfpwgpNV1avGg==:"
+      },
+      "params": {
+        "q": "1"
+      },
+      "body": "",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "ok": true
+      },
+      "key_id": {
+        "ok": {
+          "s": "kid"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": []
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\"",
+        "\"@authority\"",
+        "\"@scheme\""
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        },
+        {
+          "s": "@authority"
+        },
+        {
+          "s": "@scheme"
+        }
+      ],
+      "parameters": {
+        "created": {
+          "i": "1699999990"
+        },
+        "keyid": {
+          "s": "kid"
+        }
+      },
+      "signature_bytes": "PUz4tB18nvgFL4jBM5NwE3XJwSZF8dg0grmUNnG9t+3C7/lP963UrDKUWFA2XTj5VopVxot3RkYlhuGnGWl6z9r8UTuN1JM+yaYeiDe6eQyQKxs+9CUv+4Y2Ci24bi3CGfi4MvfO4LZrU4kV7Gd4PUvF5+1I6S87meedGGaPidFuqDn01snqFmaHqAog0zy4/WCP/a8uu9YTZQ8HN8lagz+FuzDVD7MOEoKi8Alqmw2FlpP0GZSWOlabU03QbPaXwDJYnWfamLp57Ehkrezozr3C0u0Yx+2bPVXuMQ76On7QePr40BjQp4Le5NA77zEkY5mXqTOYUnfpwgpNV1avGg==",
+      "signature_base": {
+        "ok": "\"@method\": GET\n\"@target-uri\": http://x.example/x?q=1\n\"@authority\": x.example\n\"@scheme\": http\n\"@signature-params\": (\"@method\" \"@target-uri\" \"@authority\" \"@scheme\");created=1699999990;keyid=\"kid\""
+      }
+    },
+    {
+      "name": "derived_forwarded_quoted_host",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "GET",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/x",
+        "QUERY_STRING": "q=1",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_CONTENT_DIGEST": "sha-256=:LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=:",
+        "HTTP_FORWARDED": "For=\"[2001:db8::1]:4711\";HOST=\"q\\\"x.example:8443\"",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\" \"@authority\" \"@scheme\");created=1699999990;keyid=\"kid\"",
+        "HTTP_SIGNATURE": "sig1=:YckA0NPZ5UD1zW+zmniJcvyaUIDN/5NNR46S9MCC/iwKwdX1JjmqQvlrFNd77U+G+PAI76a++72PAjXsgOWs0uH6UofSj+FXLeRAFqtYOIQHWN0zv8daCFOfHZEMp17Dz87cSHxEVPqRlsQ8EexqAXNuDhv1nHzN5IHneisyyKWwvRh8eWI3zOUA935pMu74khqVolv0zf5Zr83PYcBCCh0EOBij4zAo3YxSG1qCM8Z+pmvhIfqb6QAMNGhn3tbljvAxV5hDrHjn2lndWDkIK3x+WtDfZjpVm9FeSDX0O2vLlqES72OvjegmoU28SewCkdbYm9v6MtgriNpb5Me8Xw==:"
+      },
+      "params": {
+        "q": "1"
+      },
+      "body": "",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "ok": true
+      },
+      "key_id": {
+        "ok": {
+          "s": "kid"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": []
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\"",
+        "\"@authority\"",
+        "\"@scheme\""
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        },
+        {
+          "s": "@authority"
+        },
+        {
+          "s": "@scheme"
+        }
+      ],
+      "parameters": {
+        "created": {
+          "i": "1699999990"
+        },
+        "keyid": {
+          "s": "kid"
+        }
+      },
+      "signature_bytes": "YckA0NPZ5UD1zW+zmniJcvyaUIDN/5NNR46S9MCC/iwKwdX1JjmqQvlrFNd77U+G+PAI76a++72PAjXsgOWs0uH6UofSj+FXLeRAFqtYOIQHWN0zv8daCFOfHZEMp17Dz87cSHxEVPqRlsQ8EexqAXNuDhv1nHzN5IHneisyyKWwvRh8eWI3zOUA935pMu74khqVolv0zf5Zr83PYcBCCh0EOBij4zAo3YxSG1qCM8Z+pmvhIfqb6QAMNGhn3tbljvAxV5hDrHjn2lndWDkIK3x+WtDfZjpVm9FeSDX0O2vLlqES72OvjegmoU28SewCkdbYm9v6MtgriNpb5Me8Xw==",
+      "signature_base": {
+        "ok": "\"@method\": GET\n\"@target-uri\": https://local.example/x?q=1\n\"@authority\": q\"x.example:8443\n\"@scheme\": https\n\"@signature-params\": (\"@method\" \"@target-uri\" \"@authority\" \"@scheme\");created=1699999990;keyid=\"kid\""
+      }
+    },
+    {
+      "name": "derived_forwarded_proto_and_x_forwarded_proto",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "GET",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/x",
+        "QUERY_STRING": "q=1",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_CONTENT_DIGEST": "sha-256=:LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=:",
+        "HTTP_FORWARDED": "proto=http",
+        "HTTP_X_FORWARDED_PROTO": "gopher, https, gopher",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\" \"@authority\" \"@scheme\");created=1699999990;keyid=\"kid\"",
+        "HTTP_SIGNATURE": "sig1=:mysv+PdLQBOSaHsqBP1+27Vi7nK5pZXJUlEc1p6uTd7YFpbAz2btbWNMFV4SydkFUQq/w43QYBBNWGlbFATF88t3XPLm8OA0HyrmHS/m2ZgJomqj/t80yagtFnIFXa5GoBkvScJQMosTfkTM8tmtminTuc/aKYeVDPVoRrTuN8hxCJQZeM+TNg4t4n5TXxuH2QGImiBa7XIKr06fgwanKUZxBbgo/4HbYy5knDtzQ22lQt9C/aUQCuMdYZk82545L0F5Pu7d1K0uau6EgMJ9UoZWQ3jP1Z5KC39FqetbutxFRR3IX6pUY+cDnmLeGxDxnkjdOLcNLAZg5SSjkIpmHA==:"
+      },
+      "params": {
+        "q": "1"
+      },
+      "body": "",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "ok": true
+      },
+      "key_id": {
+        "ok": {
+          "s": "kid"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": []
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\"",
+        "\"@authority\"",
+        "\"@scheme\""
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        },
+        {
+          "s": "@authority"
+        },
+        {
+          "s": "@scheme"
+        }
+      ],
+      "parameters": {
+        "created": {
+          "i": "1699999990"
+        },
+        "keyid": {
+          "s": "kid"
+        }
+      },
+      "signature_bytes": "mysv+PdLQBOSaHsqBP1+27Vi7nK5pZXJUlEc1p6uTd7YFpbAz2btbWNMFV4SydkFUQq/w43QYBBNWGlbFATF88t3XPLm8OA0HyrmHS/m2ZgJomqj/t80yagtFnIFXa5GoBkvScJQMosTfkTM8tmtminTuc/aKYeVDPVoRrTuN8hxCJQZeM+TNg4t4n5TXxuH2QGImiBa7XIKr06fgwanKUZxBbgo/4HbYy5knDtzQ22lQt9C/aUQCuMdYZk82545L0F5Pu7d1K0uau6EgMJ9UoZWQ3jP1Z5KC39FqetbutxFRR3IX6pUY+cDnmLeGxDxnkjdOLcNLAZg5SSjkIpmHA==",
+      "signature_base": {
+        "ok": "\"@method\": GET\n\"@target-uri\": https://local.example/x?q=1\n\"@authority\": local.example\n\"@scheme\": https\n\"@signature-params\": (\"@method\" \"@target-uri\" \"@authority\" \"@scheme\");created=1699999990;keyid=\"kid\""
+      }
+    },
+    {
+      "name": "derived_x_forwarded_ssl",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "GET",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/x",
+        "QUERY_STRING": "q=1",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_CONTENT_DIGEST": "sha-256=:LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=:",
+        "HTTP_X_FORWARDED_SSL": "on",
+        "HTTP_X_FORWARDED_PROTO": "http",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\" \"@authority\" \"@scheme\");created=1699999990;keyid=\"kid\"",
+        "HTTP_SIGNATURE": "sig1=:mysv+PdLQBOSaHsqBP1+27Vi7nK5pZXJUlEc1p6uTd7YFpbAz2btbWNMFV4SydkFUQq/w43QYBBNWGlbFATF88t3XPLm8OA0HyrmHS/m2ZgJomqj/t80yagtFnIFXa5GoBkvScJQMosTfkTM8tmtminTuc/aKYeVDPVoRrTuN8hxCJQZeM+TNg4t4n5TXxuH2QGImiBa7XIKr06fgwanKUZxBbgo/4HbYy5knDtzQ22lQt9C/aUQCuMdYZk82545L0F5Pu7d1K0uau6EgMJ9UoZWQ3jP1Z5KC39FqetbutxFRR3IX6pUY+cDnmLeGxDxnkjdOLcNLAZg5SSjkIpmHA==:"
+      },
+      "params": {
+        "q": "1"
+      },
+      "body": "",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "ok": true
+      },
+      "key_id": {
+        "ok": {
+          "s": "kid"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": []
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\"",
+        "\"@authority\"",
+        "\"@scheme\""
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        },
+        {
+          "s": "@authority"
+        },
+        {
+          "s": "@scheme"
+        }
+      ],
+      "parameters": {
+        "created": {
+          "i": "1699999990"
+        },
+        "keyid": {
+          "s": "kid"
+        }
+      },
+      "signature_bytes": "mysv+PdLQBOSaHsqBP1+27Vi7nK5pZXJUlEc1p6uTd7YFpbAz2btbWNMFV4SydkFUQq/w43QYBBNWGlbFATF88t3XPLm8OA0HyrmHS/m2ZgJomqj/t80yagtFnIFXa5GoBkvScJQMosTfkTM8tmtminTuc/aKYeVDPVoRrTuN8hxCJQZeM+TNg4t4n5TXxuH2QGImiBa7XIKr06fgwanKUZxBbgo/4HbYy5knDtzQ22lQt9C/aUQCuMdYZk82545L0F5Pu7d1K0uau6EgMJ9UoZWQ3jP1Z5KC39FqetbutxFRR3IX6pUY+cDnmLeGxDxnkjdOLcNLAZg5SSjkIpmHA==",
+      "signature_base": {
+        "ok": "\"@method\": GET\n\"@target-uri\": https://local.example/x?q=1\n\"@authority\": local.example\n\"@scheme\": https\n\"@signature-params\": (\"@method\" \"@target-uri\" \"@authority\" \"@scheme\");created=1699999990;keyid=\"kid\""
+      }
+    },
+    {
+      "name": "derived_non_default_port",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "GET",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/x",
+        "QUERY_STRING": "q=1",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example:8443",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_CONTENT_DIGEST": "sha-256=:LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=:",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\" \"@authority\" \"@scheme\");created=1699999990;keyid=\"kid\"",
+        "HTTP_SIGNATURE": "sig1=:FCVpDjc5DPUst2UmyUBYXnBFrTjAnUezbppX2lTiwO/2CX/NqtYh5ImJQjAI9kE2s/Ln4i//gLA/aHM0pT8kneq09QLZX1atDl2tL/H9F7ecEcZjWgv7iZMxhqZcfel1yPEpkdxytDBr3zIrGPAWIh1LXd7N8vwWjDPLR1OPLoBPDmZfqweMS3p7+z0pSAMy34HQkkYXaNQrASMlPF6Aopu+GAGd0AChonjXZUWncIdYekfhLRuHrauSqG0QtsJvMx1QOLkQ5f6oy/4q4kdwkmZ8U98JXJty9i74MhKa3Dc2FDRrVQ9k3X/5GY1IQycrbydiOc7OQ/Y8LpmrkpBaig==:"
+      },
+      "params": {
+        "q": "1"
+      },
+      "body": "",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "ok": true
+      },
+      "key_id": {
+        "ok": {
+          "s": "kid"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": []
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\"",
+        "\"@authority\"",
+        "\"@scheme\""
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        },
+        {
+          "s": "@authority"
+        },
+        {
+          "s": "@scheme"
+        }
+      ],
+      "parameters": {
+        "created": {
+          "i": "1699999990"
+        },
+        "keyid": {
+          "s": "kid"
+        }
+      },
+      "signature_bytes": "FCVpDjc5DPUst2UmyUBYXnBFrTjAnUezbppX2lTiwO/2CX/NqtYh5ImJQjAI9kE2s/Ln4i//gLA/aHM0pT8kneq09QLZX1atDl2tL/H9F7ecEcZjWgv7iZMxhqZcfel1yPEpkdxytDBr3zIrGPAWIh1LXd7N8vwWjDPLR1OPLoBPDmZfqweMS3p7+z0pSAMy34HQkkYXaNQrASMlPF6Aopu+GAGd0AChonjXZUWncIdYekfhLRuHrauSqG0QtsJvMx1QOLkQ5f6oy/4q4kdwkmZ8U98JXJty9i74MhKa3Dc2FDRrVQ9k3X/5GY1IQycrbydiOc7OQ/Y8LpmrkpBaig==",
+      "signature_base": {
+        "ok": "\"@method\": GET\n\"@target-uri\": https://local.example:8443/x?q=1\n\"@authority\": local.example:8443\n\"@scheme\": https\n\"@signature-params\": (\"@method\" \"@target-uri\" \"@authority\" \"@scheme\");created=1699999990;keyid=\"kid\""
+      }
+    },
+    {
+      "name": "derived_default_port",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "GET",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/x",
+        "QUERY_STRING": "q=1",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example:443",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_CONTENT_DIGEST": "sha-256=:LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=:",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\" \"@authority\" \"@scheme\");created=1699999990;keyid=\"kid\"",
+        "HTTP_SIGNATURE": "sig1=:pNTdEG8DxJhspOG+DL0IUl+hy6JHrWmtgjRNzkMinZSLfCkxxZV4MJbJnxzsz0uHHAs0u6G7JPHyhudtwNY3lPxZnr8XELOlFmH4NaIMfNbw9e8umFSzHBj2EGicb+jRNfMMD8keUeGVwkH4Lt8aa7rUB/sLOjC+UVxoa9pFDlQNIriUwTcq6Flc5ak+J5MrpkQEibKB7lWa4ZNHv6CpSEdV/vqMDJ3eMLIW1/qW6eOz4v8VpADZuD4Dhlf2XIdI8IzxtLDuFJQkSnXd4nZvsbFzqBabst67LE+TXIkucn86R9GrHwY4CqiCBFMQMgWXwoSMt8PuUWZ1fJhlb54Keg==:"
+      },
+      "params": {
+        "q": "1"
+      },
+      "body": "",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "ok": true
+      },
+      "key_id": {
+        "ok": {
+          "s": "kid"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": []
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\"",
+        "\"@authority\"",
+        "\"@scheme\""
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        },
+        {
+          "s": "@authority"
+        },
+        {
+          "s": "@scheme"
+        }
+      ],
+      "parameters": {
+        "created": {
+          "i": "1699999990"
+        },
+        "keyid": {
+          "s": "kid"
+        }
+      },
+      "signature_bytes": "pNTdEG8DxJhspOG+DL0IUl+hy6JHrWmtgjRNzkMinZSLfCkxxZV4MJbJnxzsz0uHHAs0u6G7JPHyhudtwNY3lPxZnr8XELOlFmH4NaIMfNbw9e8umFSzHBj2EGicb+jRNfMMD8keUeGVwkH4Lt8aa7rUB/sLOjC+UVxoa9pFDlQNIriUwTcq6Flc5ak+J5MrpkQEibKB7lWa4ZNHv6CpSEdV/vqMDJ3eMLIW1/qW6eOz4v8VpADZuD4Dhlf2XIdI8IzxtLDuFJQkSnXd4nZvsbFzqBabst67LE+TXIkucn86R9GrHwY4CqiCBFMQMgWXwoSMt8PuUWZ1fJhlb54Keg==",
+      "signature_base": {
+        "ok": "\"@method\": GET\n\"@target-uri\": https://local.example/x?q=1\n\"@authority\": local.example:443\n\"@scheme\": https\n\"@signature-params\": (\"@method\" \"@target-uri\" \"@authority\" \"@scheme\");created=1699999990;keyid=\"kid\""
+      }
+    },
+    {
+      "name": "derived_uppercase_host",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "GET",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/x",
+        "QUERY_STRING": "q=1",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "LOCAL.Example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_CONTENT_DIGEST": "sha-256=:LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=:",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\" \"@authority\" \"@scheme\");created=1699999990;keyid=\"kid\"",
+        "HTTP_SIGNATURE": "sig1=:mhF2XT5h9gGUhrkNIOqiavU8i6cfLoMrJycJ7BBIwnMUM3uJPy5DXu47SM8NpdfX41/nqBdoADtUsf27hzV/zYJTMGDj1TUe/gS8M7wliN/LdwCIKxiJSQpMLjfK6oBkkvLdI4283QnKv/vOq081n+ZJ2EdgphEJpKGd1oKFQHc/TKR+rluaBIaaFtjVH7RZ69+4hVC0iPHLGiT8ExMSiNJFGkmywT/W8ijl9EO3FL4/hnIRCKBXBwshiqwDzBptI/hK2MOipcAcglwGhS09FIlHwkrJ92l6JmsaWXEOe3L3AdDuVWNprwKLJcXcvwAYl5LaTAeERXbJkqPk1z0Gwg==:"
+      },
+      "params": {
+        "q": "1"
+      },
+      "body": "",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "ok": true
+      },
+      "key_id": {
+        "ok": {
+          "s": "kid"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": []
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\"",
+        "\"@authority\"",
+        "\"@scheme\""
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        },
+        {
+          "s": "@authority"
+        },
+        {
+          "s": "@scheme"
+        }
+      ],
+      "parameters": {
+        "created": {
+          "i": "1699999990"
+        },
+        "keyid": {
+          "s": "kid"
+        }
+      },
+      "signature_bytes": "mhF2XT5h9gGUhrkNIOqiavU8i6cfLoMrJycJ7BBIwnMUM3uJPy5DXu47SM8NpdfX41/nqBdoADtUsf27hzV/zYJTMGDj1TUe/gS8M7wliN/LdwCIKxiJSQpMLjfK6oBkkvLdI4283QnKv/vOq081n+ZJ2EdgphEJpKGd1oKFQHc/TKR+rluaBIaaFtjVH7RZ69+4hVC0iPHLGiT8ExMSiNJFGkmywT/W8ijl9EO3FL4/hnIRCKBXBwshiqwDzBptI/hK2MOipcAcglwGhS09FIlHwkrJ92l6JmsaWXEOe3L3AdDuVWNprwKLJcXcvwAYl5LaTAeERXbJkqPk1z0Gwg==",
+      "signature_base": {
+        "ok": "\"@method\": GET\n\"@target-uri\": https://LOCAL.Example/x?q=1\n\"@authority\": local.example\n\"@scheme\": https\n\"@signature-params\": (\"@method\" \"@target-uri\" \"@authority\" \"@scheme\");created=1699999990;keyid=\"kid\""
+      }
+    },
+    {
+      "name": "derived_server_name_fallback",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "GET",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/x",
+        "QUERY_STRING": "q=1",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_CONTENT_DIGEST": "sha-256=:LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=:",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\" \"@authority\" \"@scheme\");created=1699999990;keyid=\"kid\"",
+        "HTTP_SIGNATURE": "sig1=:pNTdEG8DxJhspOG+DL0IUl+hy6JHrWmtgjRNzkMinZSLfCkxxZV4MJbJnxzsz0uHHAs0u6G7JPHyhudtwNY3lPxZnr8XELOlFmH4NaIMfNbw9e8umFSzHBj2EGicb+jRNfMMD8keUeGVwkH4Lt8aa7rUB/sLOjC+UVxoa9pFDlQNIriUwTcq6Flc5ak+J5MrpkQEibKB7lWa4ZNHv6CpSEdV/vqMDJ3eMLIW1/qW6eOz4v8VpADZuD4Dhlf2XIdI8IzxtLDuFJQkSnXd4nZvsbFzqBabst67LE+TXIkucn86R9GrHwY4CqiCBFMQMgWXwoSMt8PuUWZ1fJhlb54Keg==:"
+      },
+      "params": {
+        "q": "1"
+      },
+      "body": "",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "ok": true
+      },
+      "key_id": {
+        "ok": {
+          "s": "kid"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": []
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\"",
+        "\"@authority\"",
+        "\"@scheme\""
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        },
+        {
+          "s": "@authority"
+        },
+        {
+          "s": "@scheme"
+        }
+      ],
+      "parameters": {
+        "created": {
+          "i": "1699999990"
+        },
+        "keyid": {
+          "s": "kid"
+        }
+      },
+      "signature_bytes": "pNTdEG8DxJhspOG+DL0IUl+hy6JHrWmtgjRNzkMinZSLfCkxxZV4MJbJnxzsz0uHHAs0u6G7JPHyhudtwNY3lPxZnr8XELOlFmH4NaIMfNbw9e8umFSzHBj2EGicb+jRNfMMD8keUeGVwkH4Lt8aa7rUB/sLOjC+UVxoa9pFDlQNIriUwTcq6Flc5ak+J5MrpkQEibKB7lWa4ZNHv6CpSEdV/vqMDJ3eMLIW1/qW6eOz4v8VpADZuD4Dhlf2XIdI8IzxtLDuFJQkSnXd4nZvsbFzqBabst67LE+TXIkucn86R9GrHwY4CqiCBFMQMgWXwoSMt8PuUWZ1fJhlb54Keg==",
+      "signature_base": {
+        "ok": "\"@method\": GET\n\"@target-uri\": https://local.example/x?q=1\n\"@authority\": local.example:443\n\"@scheme\": https\n\"@signature-params\": (\"@method\" \"@target-uri\" \"@authority\" \"@scheme\");created=1699999990;keyid=\"kid\""
+      }
+    },
+    {
+      "name": "ed25519_signed",
+      "key_type": "ed25519",
+      "env": {
+        "REQUEST_METHOD": "GET",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/x",
+        "QUERY_STRING": "q=1",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\");keyid=\"kid\";created=1699999990",
+        "HTTP_SIGNATURE": "sig1=:N0PtrduOX+1OZJmMF2AVW+y4dHvWXZJs+mLfrFdLer7UIi3zqE0sqRW8/3rYLRaaR8WfNud1wtP7VJ7yXbLYAw==:"
+      },
+      "params": {
+        "q": "1"
+      },
+      "body": "",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "ok": true
+      },
+      "key_id": {
+        "ok": {
+          "s": "kid"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": []
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\""
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        }
+      ],
+      "parameters": {
+        "keyid": {
+          "s": "kid"
+        },
+        "created": {
+          "i": "1699999990"
+        }
+      },
+      "signature_bytes": "N0PtrduOX+1OZJmMF2AVW+y4dHvWXZJs+mLfrFdLer7UIi3zqE0sqRW8/3rYLRaaR8WfNud1wtP7VJ7yXbLYAw==",
+      "signature_base": {
+        "ok": "\"@method\": GET\n\"@target-uri\": https://local.example/x?q=1\n\"@signature-params\": (\"@method\" \"@target-uri\");keyid=\"kid\";created=1699999990"
+      }
+    },
+    {
+      "name": "ed25519_signature_against_rsa_key",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "GET",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/x",
+        "QUERY_STRING": "q=1",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\");keyid=\"kid\";created=1699999990",
+        "HTTP_SIGNATURE": "sig1=:N0PtrduOX+1OZJmMF2AVW+y4dHvWXZJs+mLfrFdLer7UIi3zqE0sqRW8/3rYLRaaR8WfNud1wtP7VJ7yXbLYAw==:"
+      },
+      "params": {
+        "q": "1"
+      },
+      "body": "",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "ok": false
+      },
+      "key_id": {
+        "ok": {
+          "s": "kid"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": []
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\""
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        }
+      ],
+      "parameters": {
+        "keyid": {
+          "s": "kid"
+        },
+        "created": {
+          "i": "1699999990"
+        }
+      },
+      "signature_bytes": "N0PtrduOX+1OZJmMF2AVW+y4dHvWXZJs+mLfrFdLer7UIi3zqE0sqRW8/3rYLRaaR8WfNud1wtP7VJ7yXbLYAw==",
+      "signature_base": {
+        "ok": "\"@method\": GET\n\"@target-uri\": https://local.example/x?q=1\n\"@signature-params\": (\"@method\" \"@target-uri\");keyid=\"kid\";created=1699999990"
+      }
+    },
+    {
+      "name": "rsa_signature_against_ed25519_key",
+      "key_type": "ed25519",
+      "env": {
+        "REQUEST_METHOD": "GET",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/x",
+        "QUERY_STRING": "q=1",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\");keyid=\"kid\";created=1699999990",
+        "HTTP_SIGNATURE": "sig1=:A0+0pFMcDTwgz3EvWifw0dXIUG56fnsXzsw7bN51qqWsMCrB3zFsNsK7sdkv15+Z6am6sx3ITtrX5dAbQredzJwGNh3bBnxPguAzpkdZeLaLc8pHgtxJgDnkhEUNt1/LLPVWeCHlSmags56oKt6YaV+RYGjouwow2D+wF0/vDc0heN3kkYoON2QekGIPgHcVnay8vEWi4rcmsYYEfoBOJmvFQi0ELb0n4ZsYWrQGDnR5k7GN9pfoO9sKD1dDo0vr4vlq1md9CKDf6HNTGTYGy8BjlbA8Z0tafPRyAZOcEYuoDJNTaOQ2XRWr4CYcpADjbygQGDBGzCy+htarLixklg==:"
+      },
+      "params": {
+        "q": "1"
+      },
+      "body": "",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "ok": false
+      },
+      "key_id": {
+        "ok": {
+          "s": "kid"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": []
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\""
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        }
+      ],
+      "parameters": {
+        "keyid": {
+          "s": "kid"
+        },
+        "created": {
+          "i": "1699999990"
+        }
+      },
+      "signature_bytes": "A0+0pFMcDTwgz3EvWifw0dXIUG56fnsXzsw7bN51qqWsMCrB3zFsNsK7sdkv15+Z6am6sx3ITtrX5dAbQredzJwGNh3bBnxPguAzpkdZeLaLc8pHgtxJgDnkhEUNt1/LLPVWeCHlSmags56oKt6YaV+RYGjouwow2D+wF0/vDc0heN3kkYoON2QekGIPgHcVnay8vEWi4rcmsYYEfoBOJmvFQi0ELb0n4ZsYWrQGDnR5k7GN9pfoO9sKD1dDo0vr4vlq1md9CKDf6HNTGTYGy8BjlbA8Z0tafPRyAZOcEYuoDJNTaOQ2XRWr4CYcpADjbygQGDBGzCy+htarLixklg==",
+      "signature_base": {
+        "ok": "\"@method\": GET\n\"@target-uri\": https://local.example/x?q=1\n\"@signature-params\": (\"@method\" \"@target-uri\");keyid=\"kid\";created=1699999990"
+      }
+    },
+    {
+      "name": "ml_dsa_44_signed",
+      "key_type": "ml-dsa-44",
+      "env": {
+        "REQUEST_METHOD": "GET",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/x",
+        "QUERY_STRING": "q=1",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\");keyid=\"kid\";created=1699999990",
+        "HTTP_SIGNATURE": "sig1=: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:"
+      },
+      "params": {
+        "q": "1"
+      },
+      "body": "",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "ok": true
+      },
+      "key_id": {
+        "ok": {
+          "s": "kid"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": []
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\""
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        }
+      ],
+      "parameters": {
+        "keyid": {
+          "s": "kid"
+        },
+        "created": {
+          "i": "1699999990"
+        }
+      },
+      "signature_bytes": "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",
+      "signature_base": {
+        "ok": "\"@method\": GET\n\"@target-uri\": https://local.example/x?q=1\n\"@signature-params\": (\"@method\" \"@target-uri\");keyid=\"kid\";created=1699999990"
+      }
+    },
+    {
+      "name": "ml_dsa_44_alg_matching",
+      "key_type": "ml-dsa-44",
+      "env": {
+        "REQUEST_METHOD": "GET",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/x",
+        "QUERY_STRING": "q=1",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\");keyid=\"kid\";created=1699999990;alg=\"ml-dsa-44\"",
+        "HTTP_SIGNATURE": "sig1=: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:"
+      },
+      "params": {
+        "q": "1"
+      },
+      "body": "",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "ok": true
+      },
+      "key_id": {
+        "ok": {
+          "s": "kid"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": []
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\""
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        }
+      ],
+      "parameters": {
+        "keyid": {
+          "s": "kid"
+        },
+        "created": {
+          "i": "1699999990"
+        },
+        "alg": {
+          "s": "ml-dsa-44"
+        }
+      },
+      "signature_bytes": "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",
+      "signature_base": {
+        "ok": "\"@method\": GET\n\"@target-uri\": https://local.example/x?q=1\n\"@signature-params\": (\"@method\" \"@target-uri\");keyid=\"kid\";created=1699999990;alg=\"ml-dsa-44\""
+      }
+    },
+    {
+      "name": "ml_dsa_44_alg_mismatch",
+      "key_type": "ml-dsa-44",
+      "env": {
+        "REQUEST_METHOD": "GET",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/x",
+        "QUERY_STRING": "q=1",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\");keyid=\"kid\";created=1699999990;alg=\"ed25519\"",
+        "HTTP_SIGNATURE": "sig1=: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:"
+      },
+      "params": {
+        "q": "1"
+      },
+      "body": "",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "ok": false
+      },
+      "key_id": {
+        "ok": {
+          "s": "kid"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": []
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\""
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        }
+      ],
+      "parameters": {
+        "keyid": {
+          "s": "kid"
+        },
+        "created": {
+          "i": "1699999990"
+        },
+        "alg": {
+          "s": "ed25519"
+        }
+      },
+      "signature_bytes": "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",
+      "signature_base": {
+        "ok": "\"@method\": GET\n\"@target-uri\": https://local.example/x?q=1\n\"@signature-params\": (\"@method\" \"@target-uri\");keyid=\"kid\";created=1699999990;alg=\"ed25519\""
+      }
+    },
+    {
+      "name": "ml_dsa_44_alg_token",
+      "key_type": "ml-dsa-44",
+      "env": {
+        "REQUEST_METHOD": "GET",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/x",
+        "QUERY_STRING": "q=1",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\");keyid=\"kid\";created=1699999990;alg=ml-dsa-44",
+        "HTTP_SIGNATURE": "sig1=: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:"
+      },
+      "params": {
+        "q": "1"
+      },
+      "body": "",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "ok": false
+      },
+      "key_id": {
+        "ok": {
+          "s": "kid"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": []
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\""
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        }
+      ],
+      "parameters": {
+        "keyid": {
+          "s": "kid"
+        },
+        "created": {
+          "i": "1699999990"
+        },
+        "alg": {
+          "t": "ml-dsa-44"
+        }
+      },
+      "signature_bytes": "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",
+      "signature_base": {
+        "ok": "\"@method\": GET\n\"@target-uri\": https://local.example/x?q=1\n\"@signature-params\": (\"@method\" \"@target-uri\");keyid=\"kid\";created=1699999990;alg=ml-dsa-44"
+      }
+    },
+    {
+      "name": "ml_dsa_44_signature_against_ed25519_key",
+      "key_type": "ed25519",
+      "env": {
+        "REQUEST_METHOD": "GET",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/x",
+        "QUERY_STRING": "q=1",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_SIGNATURE_INPUT": "sig1=(\"@method\" \"@target-uri\");keyid=\"kid\";created=1699999990",
+        "HTTP_SIGNATURE": "sig1=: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:"
+      },
+      "params": {
+        "q": "1"
+      },
+      "body": "",
+      "expect_scheme": "rfc9421",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpMessageSignature",
+      "verified": {
+        "ok": false
+      },
+      "key_id": {
+        "ok": {
+          "s": "kid"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1699999990
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "signed_headers": {
+        "ok": []
+      },
+      "serialized_components": [
+        "\"@method\"",
+        "\"@target-uri\""
+      ],
+      "components": [
+        {
+          "s": "@method"
+        },
+        {
+          "s": "@target-uri"
+        }
+      ],
+      "parameters": {
+        "keyid": {
+          "s": "kid"
+        },
+        "created": {
+          "i": "1699999990"
+        }
+      },
+      "signature_bytes": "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",
+      "signature_base": {
+        "ok": "\"@method\": GET\n\"@target-uri\": https://local.example/x?q=1\n\"@signature-params\": (\"@method\" \"@target-uri\");keyid=\"kid\";created=1699999990"
+      }
+    },
+    {
+      "name": "dispatch_draft_when_no_signature_input",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "GET",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/x",
+        "QUERY_STRING": "",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_SIGNATURE": "keyId=\"k\",algorithm=\"rsa-sha256\",headers=\"host date\",signature=\"AAAA\""
+      },
+      "params": {},
+      "body": "",
+      "expect_scheme": "draft",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpSignature",
+      "verified": {
+        "error": "Mastodon requires the Digest header or (request-target) pseudo-header to be signed"
+      },
+      "key_id": {
+        "ok": {
+          "s": "k"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1700000000
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "error": "Mastodon requires the Digest header or (request-target) pseudo-header to be signed"
+      },
+      "verify_body_digest": {
+        "ok": null
+      }
+    },
+    {
+      "name": "dispatch_draft_when_signature_input_blank",
+      "key_type": "rsa",
+      "env": {
+        "REQUEST_METHOD": "GET",
+        "SCRIPT_NAME": "",
+        "PATH_INFO": "/x",
+        "QUERY_STRING": "",
+        "SERVER_NAME": "local.example",
+        "SERVER_PORT": "443",
+        "HTTP_HOST": "local.example",
+        "rack.url_scheme": "https",
+        "HTTP_DATE": "Tue, 14 Nov 2023 22:13:20 GMT",
+        "HTTP_SIGNATURE": "keyId=\"k\",algorithm=\"rsa-sha256\",headers=\"host date\",signature=\"AAAA\"",
+        "HTTP_SIGNATURE_INPUT": ""
+      },
+      "params": {},
+      "body": "",
+      "expect_scheme": "draft",
+      "new": {
+        "ok": true
+      },
+      "scheme": "HttpSignature",
+      "verified": {
+        "error": "Mastodon requires the Digest header or (request-target) pseudo-header to be signed"
+      },
+      "key_id": {
+        "ok": {
+          "s": "k"
+        }
+      },
+      "missing_signature_parameters": {
+        "ok": null
+      },
+      "algorithm_supported": {
+        "ok": true
+      },
+      "created_time": {
+        "ok": 1700000000
+      },
+      "expires_time": {
+        "ok": null
+      },
+      "verify_signature_strength": {
+        "error": "Mastodon requires the Digest header or (request-target) pseudo-header to be signed"
+      },
+      "verify_body_digest": {
+        "ok": null
+      }
+    }
+  ]
+}

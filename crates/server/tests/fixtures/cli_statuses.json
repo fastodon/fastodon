@@ -1,0 +1,3 @@
+{
+  "invalid_batch_size": "Cannot run with this batch_size setting, must be at least 1"
+}

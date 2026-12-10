@@ -1,0 +1,20 @@
+shared:
+  cache_dir: node_modules/.vite
+test:
+  base_path: /packs/
+  manifest_path: public/packs/.vite/manifest.json
+  manifest_assets_path: public/packs/.vite/manifest-assets.json
+  auto_build: true
+  build_command: bun run build:production
+  tag_strategies:
+    - manifest
+  out_dir: public/packs
+production:
+  base_path: /packs/
+  manifest_path: public/packs/.vite/manifest.json
+  manifest_assets_path: public/packs/.vite/manifest-assets.json
+  auto_build: false
+  build_command: bun run build:production
+  tag_strategies:
+    - manifest
+  out_dir: public/packs

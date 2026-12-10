@@ -1,0 +1,16 @@
+key	value
+instance_actor_id	-99
+username_length_limit	30
+display_name_length_limit	40
+note_length_limit	500
+username_length_hard_limit	2048
+display_name_length_hard_limit	2048
+note_length_hard_limit	20480
+default_fields_size	4
+automated_actor_types	Application,Service
+stale_threshold	86400
+background_refresh_interval	604800
+also_known_as_hard_limit	256
+attribution_domains_hard_limit	256
+suspension_origin_local	0
+suspension_origin_remote	1

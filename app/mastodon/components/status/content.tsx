@@ -1,0 +1,120 @@
+import { useCallback, useState } from 'react';
+
+import { FormattedMessage } from 'react-intl';
+
+import classNames from 'classnames';
+
+import { CaretRightIcon } from '@phosphor-icons/react';
+
+import { VERTICAL_LANG_CODES } from '@/mastodon/locales';
+import type {
+  ExpandedStatusShape,
+  StatusShape,
+} from '@/mastodon/models/status';
+
+import { Button } from '../button';
+import { EmojiHTML } from '../emoji/html';
+
+import classes from './content.module.scss';
+import { useHandlersForStatus } from './hooks';
+
+const MAX_LINES = 35;
+
+export const StatusContent: React.FC<
+  {
+    status: Omit<StatusShape | ExpandedStatusShape, 'reblog'>;
+    statusContent?: string;
+    onTranslate?: () => void;
+    onReadMore?: () => void;
+    collapsible?: boolean;
+  } & React.ComponentPropsWithRef<'div'>
+> = ({
+  status,
+  statusContent,
+  onTranslate,
+  onReadMore,
+  collapsible,
+  children,
+  className,
+  ...props
+}) => {
+  const text =
+    statusContent ?? status.translation?.contentHtml ?? status.contentHtml;
+  const language = status.translation?.language ?? status.language;
+
+  // Determines if a long post should show the read more button.
+  const [collapsed, setCollapsed] = useState(false);
+  const onRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      if (!node || collapsed) {
+        return;
+      }
+
+      setCollapsed(
+        isElementOverflowing(node, VERTICAL_LANG_CODES.includes(language)),
+      );
+    },
+    [collapsed, language],
+  );
+
+  const htmlHandlers = useHandlersForStatus(status);
+
+  const isCollapsed = !!onReadMore && collapsible && collapsed;
+
+  const style = {
+    '--max-height': `${MAX_LINES}lh`,
+    ...props.style,
+  } as React.CSSProperties;
+
+  return (
+    <>
+      <div
+        {...props}
+        className={classNames(
+          className,
+          classes.root,
+          isCollapsed && classes.collapsed,
+        )}
+        ref={onRef}
+        style={style}
+      >
+        {text.trim().length > 0 && (
+          <EmojiHTML
+            className={classes.text}
+            lang={language}
+            htmlString={text}
+            extraEmojis={status.emojis}
+            {...htmlHandlers}
+          />
+        )}
+
+        {children}
+      </div>
+
+      {isCollapsed && (
+        <Button
+          size='sm'
+          onClick={onReadMore}
+          trailingIcon={CaretRightIcon}
+          className={classes.readMore}
+        >
+          <FormattedMessage
+            id='status.view_post'
+            defaultMessage='View full post'
+          />
+        </Button>
+      )}
+    </>
+  );
+};
+
+function isElementOverflowing(node: Element, checkHorizontal = true) {
+  const { lineHeight } = getComputedStyle(node);
+  const lineHeightPx = parseFloat(lineHeight);
+  const maxHeight = lineHeightPx * MAX_LINES;
+
+  return (
+    node.clientHeight > maxHeight ||
+    (checkHorizontal && Math.abs(node.scrollWidth - node.clientWidth) > 1)
+  );
+}

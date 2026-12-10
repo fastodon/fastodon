@@ -1,0 +1,7 @@
+name	display_name_in	display_name	formatted_name	to_param
+ruby	<nil>	ruby	#ruby	ruby
+ruby	Ruby	Ruby	#Ruby	ruby
+ruby	RUBY	RUBY	#RUBY	ruby
+ruby			#	ruby
+ruby	a-b	ab	#ab	ruby
+café	Café	Café	#Café	cafe

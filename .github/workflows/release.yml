@@ -1,0 +1,131 @@
+name: Release
+
+# On a version tag: builds every target (build.yml), packs the archives, builds and pushes the
+# images (docker.yml), then publishes the GitHub release. Run by hand, it does all of that without
+# pushing or publishing. Every target must build, or nothing is released.
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    runs-on: ubuntu-26.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: version
+        run: |
+          version="$(awk -F'"' '/^version = / { print $2; exit }' Cargo.toml)"
+          if [ "${GITHUB_REF_TYPE}" = tag ]; then
+            test "${GITHUB_REF_NAME}" = "v${version}"
+          fi
+          echo "version=v${version}" >> "${GITHUB_OUTPUT}"
+
+  build:
+    needs: version
+    uses: ./.github/workflows/build.yml
+
+  package:
+    needs:
+      - version
+      - build
+    runs-on: ubuntu-26.04
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: share
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: bin-*
+          path: artifacts
+      - name: Build release archives
+        run: |
+          applets="mastodon-db mastodon-prometheus-exporter mastodon-streaming mastodon-tasks mastodon-worker tootctl"
+          tar -xzf share.tar.gz
+          mkdir -p release
+          count=0
+          for artifact in artifacts/bin-*; do
+            # bin-linux-x86_64 (glibc), bin-linux-musl-armv7, bin-windows-aarch64, ...
+            platform="${artifact#artifacts/bin-}"
+            package="fastodon-${VERSION}-${platform}"
+            root="release/${package}"
+            mkdir -p "${root}/bin"
+            cp -R share "${root}/share"
+            install -m 0644 LICENSE "${root}/"
+            case "${platform}" in
+              windows-*)
+                install -m 0755 "${artifact}/mastodon.exe" "${root}/bin/"
+                for applet in ${applets}; do
+                  printf '@"%%~dp0mastodon.exe" %s %%*\r\n' "${applet}" > "${root}/bin/${applet}.cmd"
+                done
+                (cd release && zip -qr "${package}.zip" "${package}" && sha256sum "${package}.zip" > "${package}.zip.sha256")
+                ;;
+              *)
+                install -m 0755 "${artifact}/mastodon" "${root}/bin/"
+                for applet in ${applets}; do
+                  ln -s mastodon "${root}/bin/${applet}"
+                done
+                case "${platform}" in
+                  linux-*)
+                    mkdir -p "${root}/systemd"
+                    install -m 0644 crates/server/deploy/systemd/*.service "${root}/systemd/"
+                    ;;
+                esac
+                tar -C release -czf "release/${package}.tar.gz" "${package}"
+                (cd release && sha256sum "${package}.tar.gz" > "${package}.tar.gz.sha256")
+                ;;
+            esac
+            count=$((count + 1))
+          done
+          # 3 glibc Linux, 3 musl Linux, 2 macOS, 2 Windows.
+          test "${count}" = 10
+          ls -la release/*.tar.gz release/*.zip
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: |
+            release/*.tar.gz
+            release/*.zip
+            release/*.sha256
+          if-no-files-found: error
+
+  docker:
+    needs:
+      - version
+      - package
+    uses: ./.github/workflows/docker.yml
+    permissions:
+      contents: read
+      packages: write
+    with:
+      version: ${{ needs.version.outputs.version }}
+      push: ${{ github.ref_type == 'tag' }}
+    secrets: inherit
+
+  publish:
+    if: github.ref_type == 'tag'
+    needs:
+      - package
+      - docker
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+          path: release
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1 || gh release create "${GITHUB_REF_NAME}" --verify-tag --generate-notes --repo "${GITHUB_REPOSITORY}"
+          gh release upload "${GITHUB_REF_NAME}" release/* --clobber --repo "${GITHUB_REPOSITORY}"

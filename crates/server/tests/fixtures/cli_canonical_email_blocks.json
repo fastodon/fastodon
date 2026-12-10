@@ -1,0 +1,18 @@
+{
+  "find_blocked": {
+    "output": "user@example.com is blocked\n",
+    "destroyed": false
+  },
+  "find_missing": {
+    "output": "user@example.com is not blocked\n",
+    "destroyed": false
+  },
+  "remove_blocked": {
+    "output": "Unblocked user@example.com\n",
+    "destroyed": true
+  },
+  "remove_missing": {
+    "output": "user@example.com is not blocked\n",
+    "destroyed": false
+  }
+}

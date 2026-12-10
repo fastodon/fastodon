@@ -1,0 +1,20 @@
+{
+  "list_all": "blocked.cli-email-block.example\n  mx.blocked.cli-email-block.example\napproval.cli-email-block.example\n  mx.approval.cli-email-block.example\n",
+  "list_blocked": "blocked.cli-email-block.example\n  mx.blocked.cli-email-block.example\n",
+  "list_approval": "approval.cli-email-block.example\n  mx.approval.cli-email-block.example\n",
+  "list_conflict": "Cannot specify both --only-blocked and --only-with-approval",
+  "add_mixed": "blocked.cli-email-block.example is already blocked.\nAdded 1, skipped 1\n",
+  "add_dns": "blocked.cli-email-block.example is already blocked.\nAdded 2, skipped 1\n",
+  "dns_rows": [
+    [
+      "dns.cli-email-block.example",
+      true
+    ],
+    [
+      "mx.new.cli-email-block.example",
+      true
+    ]
+  ],
+  "remove": "missing.cli-email-block.example is not yet blocked.\nRemoved 2, skipped 1, failed 0\n",
+  "no_domains": "No domain(s) given"
+}

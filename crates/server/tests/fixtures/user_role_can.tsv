@@ -1,0 +1,42 @@
+# app/models/user_role.rb -- can?(*privileges)
+# permissions<TAB>privileges(comma separated)<TAB>result (T/F/E_ARG)
+I0		F
+I0	manage_reports	F
+I0	not_a_real_flag	E_ARG
+I0	manage_reports,not_a_real_flag	E_ARG
+I0	not_a_real_flag,manage_reports	E_ARG
+I0	manage_users,manage_reports	F
+I0	administrator	F
+I0	view_dashboard,view_audit_log,manage_users,manage_user_access,delete_user_data,manage_reports,manage_appeals,manage_federation,manage_blocks,manage_taxonomies,manage_invites,view_feeds	F
+I16		F
+I16	manage_reports	T
+I16	not_a_real_flag	E_ARG
+I16	manage_reports,not_a_real_flag	T
+I16	not_a_real_flag,manage_reports	E_ARG
+I16	manage_users,manage_reports	T
+I16	administrator	F
+I16	view_dashboard,view_audit_log,manage_users,manage_user_access,delete_user_data,manage_reports,manage_appeals,manage_federation,manage_blocks,manage_taxonomies,manage_invites,view_feeds	T
+I1024		F
+I1024	manage_reports	F
+I1024	not_a_real_flag	E_ARG
+I1024	manage_reports,not_a_real_flag	E_ARG
+I1024	not_a_real_flag,manage_reports	E_ARG
+I1024	manage_users,manage_reports	T
+I1024	administrator	F
+I1024	view_dashboard,view_audit_log,manage_users,manage_user_access,delete_user_data,manage_reports,manage_appeals,manage_federation,manage_blocks,manage_taxonomies,manage_invites,view_feeds	T
+I1		F
+I1	manage_reports	T
+I1	not_a_real_flag	E_ARG
+I1	manage_reports,not_a_real_flag	T
+I1	not_a_real_flag,manage_reports	E_ARG
+I1	manage_users,manage_reports	T
+I1	administrator	T
+I1	view_dashboard,view_audit_log,manage_users,manage_user_access,delete_user_data,manage_reports,manage_appeals,manage_federation,manage_blocks,manage_taxonomies,manage_invites,view_feeds	T
+I8388607		F
+I8388607	manage_reports	T
+I8388607	not_a_real_flag	E_ARG
+I8388607	manage_reports,not_a_real_flag	T
+I8388607	not_a_real_flag,manage_reports	E_ARG
+I8388607	manage_users,manage_reports	T
+I8388607	administrator	T
+I8388607	view_dashboard,view_audit_log,manage_users,manage_user_access,delete_user_data,manage_reports,manage_appeals,manage_federation,manage_blocks,manage_taxonomies,manage_invites,view_feeds	T

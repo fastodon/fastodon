@@ -1,0 +1,5 @@
+{}	production	info
+{"LOG_LEVEL":"warn"}	production	warn
+{"LOG_LEVEL":"silent"}	production	info
+{"LOG_LEVEL":"WARN"}	production	info
+{"LOG_LEVEL":""}	production	info

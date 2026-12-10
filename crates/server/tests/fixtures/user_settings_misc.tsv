@@ -1,0 +1,9 @@
+kind	a	b	c
+unknown_key	unknown	UserSettings::KeyError	UserSettings::KeyError
+unknown_key	web.unknown	UserSettings::KeyError	UserSettings::KeyError
+unknown_key	theme		
+unknown_key	WEB.TRENDS	UserSettings::KeyError	UserSettings::KeyError
+update	0		always_send_emails=<true>
+update	1		
+update	2		always_send_emails=<true>,default_privacy=private
+update	3		always_send_emails=<true>

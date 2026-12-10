@@ -1,0 +1,346 @@
+{
+  "cases": [
+    {
+      "json": "{\"id\":\"https://x/emoji/1\",\"name\":\":smile:\",\"icon\":{\"url\":\"https://x/i.png\"},\"updated\":\"2026-03-04T05:06:07Z\"}",
+      "uri": {
+        "ok": "https://x/emoji/1"
+      },
+      "shortcode": {
+        "ok": "smile"
+      },
+      "image_remote_url": {
+        "ok": "https://x/i.png"
+      },
+      "updated": {
+        "kind": "FromString",
+        "string": "2026-03-04T05:06:07Z",
+        "value": "2026-03-04T05:06:07.000000000Z"
+      }
+    },
+    {
+      "json": "{\"id\":\"https://x/emoji/2\",\"name\":\"plain\",\"icon\":{\"url\":\"https://x/j.png\"}}",
+      "uri": {
+        "ok": "https://x/emoji/2"
+      },
+      "shortcode": {
+        "ok": "plain"
+      },
+      "image_remote_url": {
+        "ok": "https://x/j.png"
+      },
+      "updated": {
+        "kind": "None"
+      }
+    },
+    {
+      "json": "{\"name\":\":a:b:c:\",\"icon\":{\"url\":\"u\"}}",
+      "uri": {
+        "ok": null
+      },
+      "shortcode": {
+        "ok": "abc"
+      },
+      "image_remote_url": {
+        "ok": "u"
+      },
+      "updated": {
+        "kind": "None"
+      }
+    },
+    {
+      "json": "{\"name\":\"::::\",\"icon\":{\"url\":\"u\"}}",
+      "uri": {
+        "ok": null
+      },
+      "shortcode": {
+        "ok": ""
+      },
+      "image_remote_url": {
+        "ok": "u"
+      },
+      "updated": {
+        "kind": "None"
+      }
+    },
+    {
+      "json": "{\"updated\":\"2026-03-04\"}",
+      "uri": {
+        "ok": null
+      },
+      "shortcode": {
+        "ok": null
+      },
+      "image_remote_url": {
+        "ok": null
+      },
+      "updated": {
+        "kind": "FromString",
+        "string": "2026-03-04",
+        "value": "2026-03-04T00:00:00.000000000Z"
+      }
+    },
+    {
+      "json": "{\"updated\":\"garbage\"}",
+      "uri": {
+        "ok": null
+      },
+      "shortcode": {
+        "ok": null
+      },
+      "image_remote_url": {
+        "ok": null
+      },
+      "updated": {
+        "kind": "FromString",
+        "string": "garbage",
+        "value": null
+      }
+    },
+    {
+      "json": "{\"updated\":\"\"}",
+      "uri": {
+        "ok": null
+      },
+      "shortcode": {
+        "ok": null
+      },
+      "image_remote_url": {
+        "ok": null
+      },
+      "updated": {
+        "kind": "FromString",
+        "string": "",
+        "value": null
+      }
+    },
+    {
+      "json": "{}",
+      "uri": {
+        "ok": null
+      },
+      "shortcode": {
+        "ok": null
+      },
+      "image_remote_url": {
+        "ok": null
+      },
+      "updated": {
+        "kind": "None"
+      }
+    },
+    {
+      "json": "{\"id\":null,\"name\":null,\"icon\":null,\"updated\":null}",
+      "uri": {
+        "ok": null
+      },
+      "shortcode": {
+        "ok": null
+      },
+      "image_remote_url": {
+        "ok": null
+      },
+      "updated": {
+        "kind": "None"
+      }
+    },
+    {
+      "json": "{\"icon\":{}}",
+      "uri": {
+        "ok": null
+      },
+      "shortcode": {
+        "ok": null
+      },
+      "image_remote_url": {
+        "ok": null
+      },
+      "updated": {
+        "kind": "None"
+      }
+    },
+    {
+      "json": "{\"icon\":{\"url\":null}}",
+      "uri": {
+        "ok": null
+      },
+      "shortcode": {
+        "ok": null
+      },
+      "image_remote_url": {
+        "ok": null
+      },
+      "updated": {
+        "kind": "None"
+      }
+    },
+    {
+      "json": "{\"id\":{\"nested\":1},\"icon\":{\"url\":{\"href\":\"x\"}}}",
+      "uri": {
+        "ok": {
+          "nested": 1
+        }
+      },
+      "shortcode": {
+        "ok": null
+      },
+      "image_remote_url": {
+        "ok": {
+          "href": "x"
+        }
+      },
+      "updated": {
+        "kind": "None"
+      }
+    },
+    {
+      "json": "{\"name\":5}",
+      "uri": {
+        "ok": null
+      },
+      "shortcode": {
+        "crash": "NoMethodError"
+      },
+      "image_remote_url": {
+        "ok": null
+      },
+      "updated": {
+        "kind": "None"
+      }
+    },
+    {
+      "json": "{\"name\":true}",
+      "uri": {
+        "ok": null
+      },
+      "shortcode": {
+        "crash": "NoMethodError"
+      },
+      "image_remote_url": {
+        "ok": null
+      },
+      "updated": {
+        "kind": "None"
+      }
+    },
+    {
+      "json": "{\"name\":[\":\",\"x\"]}",
+      "uri": {
+        "ok": null
+      },
+      "shortcode": {
+        "ok": ":"
+      },
+      "image_remote_url": {
+        "ok": null
+      },
+      "updated": {
+        "kind": "None"
+      }
+    },
+    {
+      "json": "{\"name\":{\":\":\"v\"}}",
+      "uri": {
+        "ok": null
+      },
+      "shortcode": {
+        "ok": "v"
+      },
+      "image_remote_url": {
+        "ok": null
+      },
+      "updated": {
+        "kind": "None"
+      }
+    },
+    {
+      "json": "{\"icon\":\"str\"}",
+      "uri": {
+        "ok": null
+      },
+      "shortcode": {
+        "ok": null
+      },
+      "image_remote_url": {
+        "crash": "TypeError"
+      },
+      "updated": {
+        "kind": "None"
+      }
+    },
+    {
+      "json": "{\"icon\":5}",
+      "uri": {
+        "ok": null
+      },
+      "shortcode": {
+        "ok": null
+      },
+      "image_remote_url": {
+        "crash": "TypeError"
+      },
+      "updated": {
+        "kind": "None"
+      }
+    },
+    {
+      "json": "{\"icon\":[\"a\"]}",
+      "uri": {
+        "ok": null
+      },
+      "shortcode": {
+        "ok": null
+      },
+      "image_remote_url": {
+        "crash": "TypeError"
+      },
+      "updated": {
+        "kind": "None"
+      }
+    },
+    {
+      "json": "{\"updated\":5}",
+      "uri": {
+        "ok": null
+      },
+      "shortcode": {
+        "ok": null
+      },
+      "image_remote_url": {
+        "ok": null
+      },
+      "updated": {
+        "crash": "NoMethodError"
+      }
+    },
+    {
+      "json": "{\"updated\":true}",
+      "uri": {
+        "ok": null
+      },
+      "shortcode": {
+        "ok": null
+      },
+      "image_remote_url": {
+        "ok": null
+      },
+      "updated": {
+        "crash": "NoMethodError"
+      }
+    },
+    {
+      "json": "{\"updated\":[\"x\"]}",
+      "uri": {
+        "ok": null
+      },
+      "shortcode": {
+        "ok": null
+      },
+      "image_remote_url": {
+        "ok": null
+      },
+      "updated": {
+        "crash": "NoMethodError"
+      }
+    }
+  ]
+}

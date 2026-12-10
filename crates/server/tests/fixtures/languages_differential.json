@@ -1,0 +1,2954 @@
+{
+  "generic_none": "None",
+  "available_locales": [
+    "af",
+    "an",
+    "ar",
+    "ast",
+    "be",
+    "bg",
+    "bn",
+    "br",
+    "bs",
+    "ca",
+    "ckb",
+    "co",
+    "cs",
+    "cy",
+    "da",
+    "de",
+    "el",
+    "en",
+    "en-GB",
+    "eo",
+    "es",
+    "es-AR",
+    "es-MX",
+    "et",
+    "eu",
+    "fa",
+    "fi",
+    "fo",
+    "fr",
+    "fr-CA",
+    "fy",
+    "ga",
+    "gd",
+    "gl",
+    "he",
+    "hi",
+    "hr",
+    "hu",
+    "hy",
+    "ia",
+    "id",
+    "ie",
+    "ig",
+    "io",
+    "is",
+    "it",
+    "ja",
+    "ka",
+    "kab",
+    "kk",
+    "kn",
+    "ko",
+    "ku",
+    "kw",
+    "la",
+    "lt",
+    "lv",
+    "mk",
+    "ml",
+    "mr",
+    "ms",
+    "my",
+    "nan-TW",
+    "nl",
+    "nn",
+    "no",
+    "oc",
+    "pa",
+    "pl",
+    "pt-BR",
+    "pt-PT",
+    "ro",
+    "ru",
+    "sa",
+    "sc",
+    "sco",
+    "si",
+    "sk",
+    "sl",
+    "sq",
+    "sr",
+    "sr-Latn",
+    "sv",
+    "szl",
+    "ta",
+    "te",
+    "th",
+    "tr",
+    "tt",
+    "ug",
+    "uk",
+    "ur",
+    "vi",
+    "zgh",
+    "zh-CN",
+    "zh-HK",
+    "zh-TW"
+  ],
+  "cases": [
+    {
+      "input": null,
+      "valid": false,
+      "valid_or_nil": null,
+      "native": "None",
+      "standard": "None"
+    },
+    {
+      "input": "aa",
+      "valid": true,
+      "valid_or_nil": "aa",
+      "native": "Afaraf",
+      "standard": "Afar"
+    },
+    {
+      "input": "ab",
+      "valid": true,
+      "valid_or_nil": "ab",
+      "native": "аҧсуа бызшәа",
+      "standard": "Abkhaz"
+    },
+    {
+      "input": "ae",
+      "valid": true,
+      "valid_or_nil": "ae",
+      "native": "avesta",
+      "standard": "Avestan"
+    },
+    {
+      "input": "af",
+      "valid": true,
+      "valid_or_nil": "af",
+      "native": "Afrikaans",
+      "standard": "Afrikaans"
+    },
+    {
+      "input": "ak",
+      "valid": true,
+      "valid_or_nil": "ak",
+      "native": "Akan",
+      "standard": "Akan"
+    },
+    {
+      "input": "am",
+      "valid": true,
+      "valid_or_nil": "am",
+      "native": "አማርኛ",
+      "standard": "Amharic"
+    },
+    {
+      "input": "an",
+      "valid": true,
+      "valid_or_nil": "an",
+      "native": "aragonés",
+      "standard": "Aragonese"
+    },
+    {
+      "input": "ar",
+      "valid": true,
+      "valid_or_nil": "ar",
+      "native": "اللغة العربية",
+      "standard": "Arabic"
+    },
+    {
+      "input": "as",
+      "valid": true,
+      "valid_or_nil": "as",
+      "native": "অসমীয়া",
+      "standard": "Assamese"
+    },
+    {
+      "input": "av",
+      "valid": true,
+      "valid_or_nil": "av",
+      "native": "авар мацӀ",
+      "standard": "Avaric"
+    },
+    {
+      "input": "ay",
+      "valid": true,
+      "valid_or_nil": "ay",
+      "native": "aymar aru",
+      "standard": "Aymara"
+    },
+    {
+      "input": "az",
+      "valid": true,
+      "valid_or_nil": "az",
+      "native": "azərbaycan dili",
+      "standard": "Azerbaijani"
+    },
+    {
+      "input": "ba",
+      "valid": true,
+      "valid_or_nil": "ba",
+      "native": "башҡорт теле",
+      "standard": "Bashkir"
+    },
+    {
+      "input": "be",
+      "valid": true,
+      "valid_or_nil": "be",
+      "native": "беларуская мова",
+      "standard": "Belarusian"
+    },
+    {
+      "input": "bg",
+      "valid": true,
+      "valid_or_nil": "bg",
+      "native": "български език",
+      "standard": "Bulgarian"
+    },
+    {
+      "input": "bh",
+      "valid": true,
+      "valid_or_nil": "bh",
+      "native": "भोजपुरी",
+      "standard": "Bihari"
+    },
+    {
+      "input": "bi",
+      "valid": true,
+      "valid_or_nil": "bi",
+      "native": "Bislama",
+      "standard": "Bislama"
+    },
+    {
+      "input": "bm",
+      "valid": true,
+      "valid_or_nil": "bm",
+      "native": "bamanankan",
+      "standard": "Bambara"
+    },
+    {
+      "input": "bn",
+      "valid": true,
+      "valid_or_nil": "bn",
+      "native": "বাংলা",
+      "standard": "Bengali"
+    },
+    {
+      "input": "bo",
+      "valid": true,
+      "valid_or_nil": "bo",
+      "native": "བོད་ཡིག",
+      "standard": "Tibetan"
+    },
+    {
+      "input": "br",
+      "valid": true,
+      "valid_or_nil": "br",
+      "native": "brezhoneg",
+      "standard": "Breton"
+    },
+    {
+      "input": "bs",
+      "valid": true,
+      "valid_or_nil": "bs",
+      "native": "bosanski jezik",
+      "standard": "Bosnian"
+    },
+    {
+      "input": "ca",
+      "valid": true,
+      "valid_or_nil": "ca",
+      "native": "Català",
+      "standard": "Catalan"
+    },
+    {
+      "input": "ce",
+      "valid": true,
+      "valid_or_nil": "ce",
+      "native": "нохчийн мотт",
+      "standard": "Chechen"
+    },
+    {
+      "input": "ch",
+      "valid": true,
+      "valid_or_nil": "ch",
+      "native": "Chamoru",
+      "standard": "Chamorro"
+    },
+    {
+      "input": "co",
+      "valid": true,
+      "valid_or_nil": "co",
+      "native": "corsu",
+      "standard": "Corsican"
+    },
+    {
+      "input": "cr",
+      "valid": true,
+      "valid_or_nil": "cr",
+      "native": "ᓀᐦᐃᔭᐍᐏᐣ",
+      "standard": "Cree"
+    },
+    {
+      "input": "cs",
+      "valid": true,
+      "valid_or_nil": "cs",
+      "native": "čeština",
+      "standard": "Czech"
+    },
+    {
+      "input": "cu",
+      "valid": true,
+      "valid_or_nil": "cu",
+      "native": "ѩзыкъ словѣньскъ",
+      "standard": "Old Church Slavonic"
+    },
+    {
+      "input": "cv",
+      "valid": true,
+      "valid_or_nil": "cv",
+      "native": "чӑваш чӗлхи",
+      "standard": "Chuvash"
+    },
+    {
+      "input": "cy",
+      "valid": true,
+      "valid_or_nil": "cy",
+      "native": "Cymraeg",
+      "standard": "Welsh"
+    },
+    {
+      "input": "da",
+      "valid": true,
+      "valid_or_nil": "da",
+      "native": "dansk",
+      "standard": "Danish"
+    },
+    {
+      "input": "de",
+      "valid": true,
+      "valid_or_nil": "de",
+      "native": "Deutsch",
+      "standard": "German"
+    },
+    {
+      "input": "dv",
+      "valid": true,
+      "valid_or_nil": "dv",
+      "native": "ދިވެހި",
+      "standard": "Divehi"
+    },
+    {
+      "input": "dz",
+      "valid": true,
+      "valid_or_nil": "dz",
+      "native": "རྫོང་ཁ",
+      "standard": "Dzongkha"
+    },
+    {
+      "input": "ee",
+      "valid": true,
+      "valid_or_nil": "ee",
+      "native": "Eʋegbe",
+      "standard": "Ewe"
+    },
+    {
+      "input": "el",
+      "valid": true,
+      "valid_or_nil": "el",
+      "native": "Ελληνικά",
+      "standard": "Greek"
+    },
+    {
+      "input": "en",
+      "valid": true,
+      "valid_or_nil": "en",
+      "native": "English",
+      "standard": "English"
+    },
+    {
+      "input": "eo",
+      "valid": true,
+      "valid_or_nil": "eo",
+      "native": "Esperanto",
+      "standard": "Esperanto"
+    },
+    {
+      "input": "es",
+      "valid": true,
+      "valid_or_nil": "es",
+      "native": "Español",
+      "standard": "Spanish"
+    },
+    {
+      "input": "et",
+      "valid": true,
+      "valid_or_nil": "et",
+      "native": "eesti",
+      "standard": "Estonian"
+    },
+    {
+      "input": "eu",
+      "valid": true,
+      "valid_or_nil": "eu",
+      "native": "euskara",
+      "standard": "Basque"
+    },
+    {
+      "input": "fa",
+      "valid": true,
+      "valid_or_nil": "fa",
+      "native": "فارسی",
+      "standard": "Persian"
+    },
+    {
+      "input": "ff",
+      "valid": true,
+      "valid_or_nil": "ff",
+      "native": "Fulfulde",
+      "standard": "Fula"
+    },
+    {
+      "input": "fi",
+      "valid": true,
+      "valid_or_nil": "fi",
+      "native": "suomi",
+      "standard": "Finnish"
+    },
+    {
+      "input": "fj",
+      "valid": true,
+      "valid_or_nil": "fj",
+      "native": "Vakaviti",
+      "standard": "Fijian"
+    },
+    {
+      "input": "fo",
+      "valid": true,
+      "valid_or_nil": "fo",
+      "native": "føroyskt",
+      "standard": "Faroese"
+    },
+    {
+      "input": "fr",
+      "valid": true,
+      "valid_or_nil": "fr",
+      "native": "Français",
+      "standard": "French"
+    },
+    {
+      "input": "fy",
+      "valid": true,
+      "valid_or_nil": "fy",
+      "native": "Frysk",
+      "standard": "Western Frisian"
+    },
+    {
+      "input": "ga",
+      "valid": true,
+      "valid_or_nil": "ga",
+      "native": "Gaeilge",
+      "standard": "Irish"
+    },
+    {
+      "input": "gd",
+      "valid": true,
+      "valid_or_nil": "gd",
+      "native": "Gàidhlig",
+      "standard": "Scottish Gaelic"
+    },
+    {
+      "input": "gl",
+      "valid": true,
+      "valid_or_nil": "gl",
+      "native": "galego",
+      "standard": "Galician"
+    },
+    {
+      "input": "gu",
+      "valid": true,
+      "valid_or_nil": "gu",
+      "native": "ગુજરાતી",
+      "standard": "Gujarati"
+    },
+    {
+      "input": "gv",
+      "valid": true,
+      "valid_or_nil": "gv",
+      "native": "Gaelg",
+      "standard": "Manx"
+    },
+    {
+      "input": "ha",
+      "valid": true,
+      "valid_or_nil": "ha",
+      "native": "هَوُسَ",
+      "standard": "Hausa"
+    },
+    {
+      "input": "he",
+      "valid": true,
+      "valid_or_nil": "he",
+      "native": "עברית",
+      "standard": "Hebrew"
+    },
+    {
+      "input": "hi",
+      "valid": true,
+      "valid_or_nil": "hi",
+      "native": "हिन्दी",
+      "standard": "Hindi"
+    },
+    {
+      "input": "ho",
+      "valid": true,
+      "valid_or_nil": "ho",
+      "native": "Hiri Motu",
+      "standard": "Hiri Motu"
+    },
+    {
+      "input": "hr",
+      "valid": true,
+      "valid_or_nil": "hr",
+      "native": "Hrvatski",
+      "standard": "Croatian"
+    },
+    {
+      "input": "ht",
+      "valid": true,
+      "valid_or_nil": "ht",
+      "native": "Kreyòl ayisyen",
+      "standard": "Haitian"
+    },
+    {
+      "input": "hu",
+      "valid": true,
+      "valid_or_nil": "hu",
+      "native": "magyar",
+      "standard": "Hungarian"
+    },
+    {
+      "input": "hy",
+      "valid": true,
+      "valid_or_nil": "hy",
+      "native": "Հայերեն",
+      "standard": "Armenian"
+    },
+    {
+      "input": "hz",
+      "valid": true,
+      "valid_or_nil": "hz",
+      "native": "Otjiherero",
+      "standard": "Herero"
+    },
+    {
+      "input": "ia",
+      "valid": true,
+      "valid_or_nil": "ia",
+      "native": "Interlingua",
+      "standard": "Interlingua"
+    },
+    {
+      "input": "id",
+      "valid": true,
+      "valid_or_nil": "id",
+      "native": "Bahasa Indonesia",
+      "standard": "Indonesian"
+    },
+    {
+      "input": "ie",
+      "valid": true,
+      "valid_or_nil": "ie",
+      "native": "Interlingue",
+      "standard": "Interlingue"
+    },
+    {
+      "input": "ig",
+      "valid": true,
+      "valid_or_nil": "ig",
+      "native": "Asụsụ Igbo",
+      "standard": "Igbo"
+    },
+    {
+      "input": "ii",
+      "valid": true,
+      "valid_or_nil": "ii",
+      "native": "ꆈꌠ꒿ Nuosuhxop",
+      "standard": "Nuosu"
+    },
+    {
+      "input": "ik",
+      "valid": true,
+      "valid_or_nil": "ik",
+      "native": "Iñupiaq",
+      "standard": "Inupiaq"
+    },
+    {
+      "input": "io",
+      "valid": true,
+      "valid_or_nil": "io",
+      "native": "Ido",
+      "standard": "Ido"
+    },
+    {
+      "input": "is",
+      "valid": true,
+      "valid_or_nil": "is",
+      "native": "Íslenska",
+      "standard": "Icelandic"
+    },
+    {
+      "input": "it",
+      "valid": true,
+      "valid_or_nil": "it",
+      "native": "Italiano",
+      "standard": "Italian"
+    },
+    {
+      "input": "iu",
+      "valid": true,
+      "valid_or_nil": "iu",
+      "native": "ᐃᓄᒃᑎᑐᑦ",
+      "standard": "Inuktitut"
+    },
+    {
+      "input": "ja",
+      "valid": true,
+      "valid_or_nil": "ja",
+      "native": "日本語",
+      "standard": "Japanese"
+    },
+    {
+      "input": "jv",
+      "valid": true,
+      "valid_or_nil": "jv",
+      "native": "basa Jawa",
+      "standard": "Javanese"
+    },
+    {
+      "input": "ka",
+      "valid": true,
+      "valid_or_nil": "ka",
+      "native": "ქართული",
+      "standard": "Georgian"
+    },
+    {
+      "input": "kg",
+      "valid": true,
+      "valid_or_nil": "kg",
+      "native": "Kikongo",
+      "standard": "Kongo"
+    },
+    {
+      "input": "ki",
+      "valid": true,
+      "valid_or_nil": "ki",
+      "native": "Gĩkũyũ",
+      "standard": "Kikuyu"
+    },
+    {
+      "input": "kj",
+      "valid": true,
+      "valid_or_nil": "kj",
+      "native": "Kuanyama",
+      "standard": "Kwanyama"
+    },
+    {
+      "input": "kk",
+      "valid": true,
+      "valid_or_nil": "kk",
+      "native": "қазақ тілі",
+      "standard": "Kazakh"
+    },
+    {
+      "input": "kl",
+      "valid": true,
+      "valid_or_nil": "kl",
+      "native": "kalaallisut",
+      "standard": "Kalaallisut"
+    },
+    {
+      "input": "km",
+      "valid": true,
+      "valid_or_nil": "km",
+      "native": "ខេមរភាសា",
+      "standard": "Khmer"
+    },
+    {
+      "input": "kn",
+      "valid": true,
+      "valid_or_nil": "kn",
+      "native": "ಕನ್ನಡ",
+      "standard": "Kannada"
+    },
+    {
+      "input": "ko",
+      "valid": true,
+      "valid_or_nil": "ko",
+      "native": "한국어",
+      "standard": "Korean"
+    },
+    {
+      "input": "kr",
+      "valid": true,
+      "valid_or_nil": "kr",
+      "native": "Kanuri",
+      "standard": "Kanuri"
+    },
+    {
+      "input": "ks",
+      "valid": true,
+      "valid_or_nil": "ks",
+      "native": "कश्मीरी",
+      "standard": "Kashmiri"
+    },
+    {
+      "input": "ku",
+      "valid": true,
+      "valid_or_nil": "ku",
+      "native": "Kurmancî",
+      "standard": "Kurmanji (Kurdish)"
+    },
+    {
+      "input": "kv",
+      "valid": true,
+      "valid_or_nil": "kv",
+      "native": "коми кыв",
+      "standard": "Komi"
+    },
+    {
+      "input": "kw",
+      "valid": true,
+      "valid_or_nil": "kw",
+      "native": "Kernewek",
+      "standard": "Cornish"
+    },
+    {
+      "input": "ky",
+      "valid": true,
+      "valid_or_nil": "ky",
+      "native": "Кыргызча",
+      "standard": "Kyrgyz"
+    },
+    {
+      "input": "la",
+      "valid": true,
+      "valid_or_nil": "la",
+      "native": "latine",
+      "standard": "Latin"
+    },
+    {
+      "input": "lb",
+      "valid": true,
+      "valid_or_nil": "lb",
+      "native": "Lëtzebuergesch",
+      "standard": "Luxembourgish"
+    },
+    {
+      "input": "lg",
+      "valid": true,
+      "valid_or_nil": "lg",
+      "native": "Luganda",
+      "standard": "Ganda"
+    },
+    {
+      "input": "li",
+      "valid": true,
+      "valid_or_nil": "li",
+      "native": "Limburgs",
+      "standard": "Limburgish"
+    },
+    {
+      "input": "ln",
+      "valid": true,
+      "valid_or_nil": "ln",
+      "native": "Lingála",
+      "standard": "Lingala"
+    },
+    {
+      "input": "lo",
+      "valid": true,
+      "valid_or_nil": "lo",
+      "native": "ລາວ",
+      "standard": "Lao"
+    },
+    {
+      "input": "lt",
+      "valid": true,
+      "valid_or_nil": "lt",
+      "native": "lietuvių kalba",
+      "standard": "Lithuanian"
+    },
+    {
+      "input": "lu",
+      "valid": true,
+      "valid_or_nil": "lu",
+      "native": "Tshiluba",
+      "standard": "Luba-Katanga"
+    },
+    {
+      "input": "lv",
+      "valid": true,
+      "valid_or_nil": "lv",
+      "native": "Latviski",
+      "standard": "Latvian"
+    },
+    {
+      "input": "mg",
+      "valid": true,
+      "valid_or_nil": "mg",
+      "native": "fiteny malagasy",
+      "standard": "Malagasy"
+    },
+    {
+      "input": "mh",
+      "valid": true,
+      "valid_or_nil": "mh",
+      "native": "Kajin M̧ajeļ",
+      "standard": "Marshallese"
+    },
+    {
+      "input": "mi",
+      "valid": true,
+      "valid_or_nil": "mi",
+      "native": "te reo Māori",
+      "standard": "Māori"
+    },
+    {
+      "input": "mk",
+      "valid": true,
+      "valid_or_nil": "mk",
+      "native": "македонски јазик",
+      "standard": "Macedonian"
+    },
+    {
+      "input": "ml",
+      "valid": true,
+      "valid_or_nil": "ml",
+      "native": "മലയാളം",
+      "standard": "Malayalam"
+    },
+    {
+      "input": "mn",
+      "valid": true,
+      "valid_or_nil": "mn",
+      "native": "Монгол хэл",
+      "standard": "Mongolian"
+    },
+    {
+      "input": "mn-Mong",
+      "valid": true,
+      "valid_or_nil": "mn-Mong",
+      "native": "ᠮᠣᠩᠭᠣᠯ ᠬᠡᠯᠡ",
+      "standard": "Traditional Mongolian"
+    },
+    {
+      "input": "mr",
+      "valid": true,
+      "valid_or_nil": "mr",
+      "native": "मराठी",
+      "standard": "Marathi"
+    },
+    {
+      "input": "ms",
+      "valid": true,
+      "valid_or_nil": "ms",
+      "native": "Bahasa Melayu",
+      "standard": "Malay"
+    },
+    {
+      "input": "ms-Arab",
+      "valid": true,
+      "valid_or_nil": "ms-Arab",
+      "native": "بهاس ملايو",
+      "standard": "Jawi Malay"
+    },
+    {
+      "input": "mt",
+      "valid": true,
+      "valid_or_nil": "mt",
+      "native": "Malti",
+      "standard": "Maltese"
+    },
+    {
+      "input": "my",
+      "valid": true,
+      "valid_or_nil": "my",
+      "native": "ဗမာစာ",
+      "standard": "Burmese"
+    },
+    {
+      "input": "na",
+      "valid": true,
+      "valid_or_nil": "na",
+      "native": "Ekakairũ Naoero",
+      "standard": "Nauru"
+    },
+    {
+      "input": "nb",
+      "valid": true,
+      "valid_or_nil": "nb",
+      "native": "Norsk bokmål",
+      "standard": "Norwegian Bokmål"
+    },
+    {
+      "input": "nd",
+      "valid": true,
+      "valid_or_nil": "nd",
+      "native": "isiNdebele",
+      "standard": "Northern Ndebele"
+    },
+    {
+      "input": "ne",
+      "valid": true,
+      "valid_or_nil": "ne",
+      "native": "नेपाली",
+      "standard": "Nepali"
+    },
+    {
+      "input": "ng",
+      "valid": true,
+      "valid_or_nil": "ng",
+      "native": "Owambo",
+      "standard": "Ndonga"
+    },
+    {
+      "input": "nl",
+      "valid": true,
+      "valid_or_nil": "nl",
+      "native": "Nederlands",
+      "standard": "Dutch"
+    },
+    {
+      "input": "nn",
+      "valid": true,
+      "valid_or_nil": "nn",
+      "native": "Norsk Nynorsk",
+      "standard": "Norwegian Nynorsk"
+    },
+    {
+      "input": "no",
+      "valid": true,
+      "valid_or_nil": "no",
+      "native": "Norsk",
+      "standard": "Norwegian"
+    },
+    {
+      "input": "nr",
+      "valid": true,
+      "valid_or_nil": "nr",
+      "native": "isiNdebele",
+      "standard": "Southern Ndebele"
+    },
+    {
+      "input": "nv",
+      "valid": true,
+      "valid_or_nil": "nv",
+      "native": "Diné bizaad",
+      "standard": "Navajo"
+    },
+    {
+      "input": "ny",
+      "valid": true,
+      "valid_or_nil": "ny",
+      "native": "chiCheŵa",
+      "standard": "Chichewa"
+    },
+    {
+      "input": "oc",
+      "valid": true,
+      "valid_or_nil": "oc",
+      "native": "occitan",
+      "standard": "Occitan"
+    },
+    {
+      "input": "oj",
+      "valid": true,
+      "valid_or_nil": "oj",
+      "native": "ᐊᓂᔑᓈᐯᒧᐎᓐ",
+      "standard": "Ojibwe"
+    },
+    {
+      "input": "om",
+      "valid": true,
+      "valid_or_nil": "om",
+      "native": "Afaan Oromoo",
+      "standard": "Oromo"
+    },
+    {
+      "input": "or",
+      "valid": true,
+      "valid_or_nil": "or",
+      "native": "ଓଡ଼ିଆ",
+      "standard": "Oriya"
+    },
+    {
+      "input": "os",
+      "valid": true,
+      "valid_or_nil": "os",
+      "native": "ирон æвзаг",
+      "standard": "Ossetian"
+    },
+    {
+      "input": "pa",
+      "valid": true,
+      "valid_or_nil": "pa",
+      "native": "ਪੰਜਾਬੀ",
+      "standard": "Punjabi"
+    },
+    {
+      "input": "pi",
+      "valid": true,
+      "valid_or_nil": "pi",
+      "native": "पाऴि",
+      "standard": "Pāli"
+    },
+    {
+      "input": "pl",
+      "valid": true,
+      "valid_or_nil": "pl",
+      "native": "Polski",
+      "standard": "Polish"
+    },
+    {
+      "input": "ps",
+      "valid": true,
+      "valid_or_nil": "ps",
+      "native": "پښتو",
+      "standard": "Pashto"
+    },
+    {
+      "input": "pt",
+      "valid": true,
+      "valid_or_nil": "pt",
+      "native": "Português",
+      "standard": "Portuguese"
+    },
+    {
+      "input": "qu",
+      "valid": true,
+      "valid_or_nil": "qu",
+      "native": "Runa Simi",
+      "standard": "Quechua"
+    },
+    {
+      "input": "rm",
+      "valid": true,
+      "valid_or_nil": "rm",
+      "native": "rumantsch grischun",
+      "standard": "Romansh"
+    },
+    {
+      "input": "rn",
+      "valid": true,
+      "valid_or_nil": "rn",
+      "native": "Ikirundi",
+      "standard": "Kirundi"
+    },
+    {
+      "input": "ro",
+      "valid": true,
+      "valid_or_nil": "ro",
+      "native": "Română",
+      "standard": "Romanian"
+    },
+    {
+      "input": "ru",
+      "valid": true,
+      "valid_or_nil": "ru",
+      "native": "Русский",
+      "standard": "Russian"
+    },
+    {
+      "input": "rw",
+      "valid": true,
+      "valid_or_nil": "rw",
+      "native": "Ikinyarwanda",
+      "standard": "Kinyarwanda"
+    },
+    {
+      "input": "sa",
+      "valid": true,
+      "valid_or_nil": "sa",
+      "native": "संस्कृतम्",
+      "standard": "Sanskrit"
+    },
+    {
+      "input": "sc",
+      "valid": true,
+      "valid_or_nil": "sc",
+      "native": "sardu",
+      "standard": "Sardinian"
+    },
+    {
+      "input": "sd",
+      "valid": true,
+      "valid_or_nil": "sd",
+      "native": "सिन्धी",
+      "standard": "Sindhi"
+    },
+    {
+      "input": "se",
+      "valid": true,
+      "valid_or_nil": "se",
+      "native": "Davvisámegiella",
+      "standard": "Northern Sami"
+    },
+    {
+      "input": "sg",
+      "valid": true,
+      "valid_or_nil": "sg",
+      "native": "yângâ tî sängö",
+      "standard": "Sango"
+    },
+    {
+      "input": "si",
+      "valid": true,
+      "valid_or_nil": "si",
+      "native": "සිංහල",
+      "standard": "Sinhala"
+    },
+    {
+      "input": "sk",
+      "valid": true,
+      "valid_or_nil": "sk",
+      "native": "slovenčina",
+      "standard": "Slovak"
+    },
+    {
+      "input": "sl",
+      "valid": true,
+      "valid_or_nil": "sl",
+      "native": "slovenščina",
+      "standard": "Slovenian"
+    },
+    {
+      "input": "sn",
+      "valid": true,
+      "valid_or_nil": "sn",
+      "native": "chiShona",
+      "standard": "Shona"
+    },
+    {
+      "input": "so",
+      "valid": true,
+      "valid_or_nil": "so",
+      "native": "Soomaaliga",
+      "standard": "Somali"
+    },
+    {
+      "input": "sq",
+      "valid": true,
+      "valid_or_nil": "sq",
+      "native": "Shqip",
+      "standard": "Albanian"
+    },
+    {
+      "input": "sr",
+      "valid": true,
+      "valid_or_nil": "sr",
+      "native": "српски језик",
+      "standard": "Serbian"
+    },
+    {
+      "input": "ss",
+      "valid": true,
+      "valid_or_nil": "ss",
+      "native": "SiSwati",
+      "standard": "Swati"
+    },
+    {
+      "input": "st",
+      "valid": true,
+      "valid_or_nil": "st",
+      "native": "Sesotho",
+      "standard": "Southern Sotho"
+    },
+    {
+      "input": "su",
+      "valid": true,
+      "valid_or_nil": "su",
+      "native": "Basa Sunda",
+      "standard": "Sundanese"
+    },
+    {
+      "input": "sv",
+      "valid": true,
+      "valid_or_nil": "sv",
+      "native": "Svenska",
+      "standard": "Swedish"
+    },
+    {
+      "input": "sw",
+      "valid": true,
+      "valid_or_nil": "sw",
+      "native": "Kiswahili",
+      "standard": "Swahili"
+    },
+    {
+      "input": "ta",
+      "valid": true,
+      "valid_or_nil": "ta",
+      "native": "தமிழ்",
+      "standard": "Tamil"
+    },
+    {
+      "input": "te",
+      "valid": true,
+      "valid_or_nil": "te",
+      "native": "తెలుగు",
+      "standard": "Telugu"
+    },
+    {
+      "input": "tg",
+      "valid": true,
+      "valid_or_nil": "tg",
+      "native": "тоҷикӣ",
+      "standard": "Tajik"
+    },
+    {
+      "input": "th",
+      "valid": true,
+      "valid_or_nil": "th",
+      "native": "ไทย",
+      "standard": "Thai"
+    },
+    {
+      "input": "ti",
+      "valid": true,
+      "valid_or_nil": "ti",
+      "native": "ትግርኛ",
+      "standard": "Tigrinya"
+    },
+    {
+      "input": "tk",
+      "valid": true,
+      "valid_or_nil": "tk",
+      "native": "Türkmen",
+      "standard": "Turkmen"
+    },
+    {
+      "input": "tl",
+      "valid": true,
+      "valid_or_nil": "tl",
+      "native": "Tagalog",
+      "standard": "Tagalog"
+    },
+    {
+      "input": "tn",
+      "valid": true,
+      "valid_or_nil": "tn",
+      "native": "Setswana",
+      "standard": "Tswana"
+    },
+    {
+      "input": "to",
+      "valid": true,
+      "valid_or_nil": "to",
+      "native": "faka Tonga",
+      "standard": "Tonga"
+    },
+    {
+      "input": "tr",
+      "valid": true,
+      "valid_or_nil": "tr",
+      "native": "Türkçe",
+      "standard": "Turkish"
+    },
+    {
+      "input": "ts",
+      "valid": true,
+      "valid_or_nil": "ts",
+      "native": "Xitsonga",
+      "standard": "Tsonga"
+    },
+    {
+      "input": "tt",
+      "valid": true,
+      "valid_or_nil": "tt",
+      "native": "татар теле",
+      "standard": "Tatar"
+    },
+    {
+      "input": "tw",
+      "valid": true,
+      "valid_or_nil": "tw",
+      "native": "Twi",
+      "standard": "Twi"
+    },
+    {
+      "input": "ty",
+      "valid": true,
+      "valid_or_nil": "ty",
+      "native": "Reo Tahiti",
+      "standard": "Tahitian"
+    },
+    {
+      "input": "ug",
+      "valid": true,
+      "valid_or_nil": "ug",
+      "native": "ئۇيغۇرچە‎",
+      "standard": "Uyghur"
+    },
+    {
+      "input": "uk",
+      "valid": true,
+      "valid_or_nil": "uk",
+      "native": "Українська",
+      "standard": "Ukrainian"
+    },
+    {
+      "input": "ur",
+      "valid": true,
+      "valid_or_nil": "ur",
+      "native": "اردو",
+      "standard": "Urdu"
+    },
+    {
+      "input": "uz",
+      "valid": true,
+      "valid_or_nil": "uz",
+      "native": "Ўзбек",
+      "standard": "Uzbek"
+    },
+    {
+      "input": "ve",
+      "valid": true,
+      "valid_or_nil": "ve",
+      "native": "Tshivenḓa",
+      "standard": "Venda"
+    },
+    {
+      "input": "vi",
+      "valid": true,
+      "valid_or_nil": "vi",
+      "native": "Tiếng Việt",
+      "standard": "Vietnamese"
+    },
+    {
+      "input": "vo",
+      "valid": true,
+      "valid_or_nil": "vo",
+      "native": "Volapük",
+      "standard": "Volapük"
+    },
+    {
+      "input": "wa",
+      "valid": true,
+      "valid_or_nil": "wa",
+      "native": "walon",
+      "standard": "Walloon"
+    },
+    {
+      "input": "wo",
+      "valid": true,
+      "valid_or_nil": "wo",
+      "native": "Wollof",
+      "standard": "Wolof"
+    },
+    {
+      "input": "xh",
+      "valid": true,
+      "valid_or_nil": "xh",
+      "native": "isiXhosa",
+      "standard": "Xhosa"
+    },
+    {
+      "input": "yi",
+      "valid": true,
+      "valid_or_nil": "yi",
+      "native": "ייִדיש",
+      "standard": "Yiddish"
+    },
+    {
+      "input": "yo",
+      "valid": true,
+      "valid_or_nil": "yo",
+      "native": "Yorùbá",
+      "standard": "Yoruba"
+    },
+    {
+      "input": "za",
+      "valid": true,
+      "valid_or_nil": "za",
+      "native": "Saɯ cueŋƅ",
+      "standard": "Zhuang"
+    },
+    {
+      "input": "zh",
+      "valid": true,
+      "valid_or_nil": "zh",
+      "native": "中文",
+      "standard": "Chinese"
+    },
+    {
+      "input": "zu",
+      "valid": true,
+      "valid_or_nil": "zu",
+      "native": "isiZulu",
+      "standard": "Zulu"
+    },
+    {
+      "input": "zh-CN",
+      "valid": true,
+      "valid_or_nil": "zh-CN",
+      "native": "简体中文",
+      "standard": "Chinese (China)"
+    },
+    {
+      "input": "zh-HK",
+      "valid": true,
+      "valid_or_nil": "zh-HK",
+      "native": "繁體中文（香港）",
+      "standard": "Chinese (Hong Kong)"
+    },
+    {
+      "input": "zh-TW",
+      "valid": true,
+      "valid_or_nil": "zh-TW",
+      "native": "繁體中文（臺灣）",
+      "standard": "Chinese (Taiwan)"
+    },
+    {
+      "input": "zh-YUE",
+      "valid": true,
+      "valid_or_nil": "zh-YUE",
+      "native": "廣東話",
+      "standard": "Cantonese"
+    },
+    {
+      "input": "ast",
+      "valid": true,
+      "valid_or_nil": "ast",
+      "native": "Asturianu",
+      "standard": "Asturian"
+    },
+    {
+      "input": "chr",
+      "valid": true,
+      "valid_or_nil": "chr",
+      "native": "ᏣᎳᎩ ᎦᏬᏂᎯᏍᏗ",
+      "standard": "Cherokee"
+    },
+    {
+      "input": "ckb",
+      "valid": true,
+      "valid_or_nil": "ckb",
+      "native": "سۆرانی",
+      "standard": "Sorani (Kurdish)"
+    },
+    {
+      "input": "cnr",
+      "valid": true,
+      "valid_or_nil": "cnr",
+      "native": "crnogorski",
+      "standard": "Montenegrin"
+    },
+    {
+      "input": "csb",
+      "valid": true,
+      "valid_or_nil": "csb",
+      "native": "Kaszëbsczi",
+      "standard": "Kashubian"
+    },
+    {
+      "input": "gsw",
+      "valid": true,
+      "valid_or_nil": "gsw",
+      "native": "Schwiizertütsch",
+      "standard": "Swiss German"
+    },
+    {
+      "input": "jbo",
+      "valid": true,
+      "valid_or_nil": "jbo",
+      "native": "la .lojban.",
+      "standard": "Lojban"
+    },
+    {
+      "input": "kab",
+      "valid": true,
+      "valid_or_nil": "kab",
+      "native": "Taqbaylit",
+      "standard": "Kabyle"
+    },
+    {
+      "input": "ldn",
+      "valid": true,
+      "valid_or_nil": "ldn",
+      "native": "Láadan",
+      "standard": "Láadan"
+    },
+    {
+      "input": "lfn",
+      "valid": true,
+      "valid_or_nil": "lfn",
+      "native": "lingua franca nova",
+      "standard": "Lingua Franca Nova"
+    },
+    {
+      "input": "lzz",
+      "valid": true,
+      "valid_or_nil": "lzz",
+      "native": "ლაზური ნენა",
+      "standard": "Lazuri"
+    },
+    {
+      "input": "moh",
+      "valid": true,
+      "valid_or_nil": "moh",
+      "native": "Kanienʼkéha",
+      "standard": "Mohawk"
+    },
+    {
+      "input": "nds",
+      "valid": true,
+      "valid_or_nil": "nds",
+      "native": "Plattdüütsch",
+      "standard": "Low German"
+    },
+    {
+      "input": "ota",
+      "valid": true,
+      "valid_or_nil": "ota",
+      "native": "لسان عثمانی",
+      "standard": "Ottoman Turkish"
+    },
+    {
+      "input": "pdc",
+      "valid": true,
+      "valid_or_nil": "pdc",
+      "native": "Pennsilfaani-Deitsch",
+      "standard": "Pennsylvania Dutch"
+    },
+    {
+      "input": "sco",
+      "valid": true,
+      "valid_or_nil": "sco",
+      "native": "Scots",
+      "standard": "Scots"
+    },
+    {
+      "input": "sma",
+      "valid": true,
+      "valid_or_nil": "sma",
+      "native": "Åarjelsaemien Gïele",
+      "standard": "Southern Sami"
+    },
+    {
+      "input": "smj",
+      "valid": true,
+      "valid_or_nil": "smj",
+      "native": "Julevsámegiella",
+      "standard": "Lule Sami"
+    },
+    {
+      "input": "szl",
+      "valid": true,
+      "valid_or_nil": "szl",
+      "native": "ślůnsko godka",
+      "standard": "Silesian"
+    },
+    {
+      "input": "tok",
+      "valid": true,
+      "valid_or_nil": "tok",
+      "native": "toki pona",
+      "standard": "Toki Pona"
+    },
+    {
+      "input": "vai",
+      "valid": true,
+      "valid_or_nil": "vai",
+      "native": "ꕙꔤ",
+      "standard": "Vai"
+    },
+    {
+      "input": "xal",
+      "valid": true,
+      "valid_or_nil": "xal",
+      "native": "Хальмг келн",
+      "standard": "Kalmyk"
+    },
+    {
+      "input": "xmf",
+      "valid": true,
+      "valid_or_nil": "xmf",
+      "native": "მარგალური ნინა",
+      "standard": "Mingrelian"
+    },
+    {
+      "input": "zba",
+      "valid": true,
+      "valid_or_nil": "zba",
+      "native": "باليبلن",
+      "standard": "Balaibalan"
+    },
+    {
+      "input": "zgh",
+      "valid": true,
+      "valid_or_nil": "zgh",
+      "native": "ⵜⴰⵎⴰⵣⵉⵖⵜ",
+      "standard": "Standard Moroccan Tamazight"
+    },
+    {
+      "input": "nan-TW",
+      "valid": true,
+      "valid_or_nil": "nan-TW",
+      "native": "臺語 (Hô-ló話)",
+      "standard": "Hokkien (Taiwan)"
+    },
+    {
+      "input": "en-GB",
+      "valid": false,
+      "valid_or_nil": "en",
+      "native": "English (British)",
+      "standard": "English (British)"
+    },
+    {
+      "input": "es-AR",
+      "valid": false,
+      "valid_or_nil": "es",
+      "native": "Español (Argentina)",
+      "standard": "Español (Argentina)"
+    },
+    {
+      "input": "es-MX",
+      "valid": false,
+      "valid_or_nil": "es",
+      "native": "Español (México)",
+      "standard": "Español (México)"
+    },
+    {
+      "input": "fr-CA",
+      "valid": false,
+      "valid_or_nil": "fr",
+      "native": "Français (Canadien)",
+      "standard": "Français (Canadien)"
+    },
+    {
+      "input": "pt-BR",
+      "valid": false,
+      "valid_or_nil": "pt",
+      "native": "Português (Brasil)",
+      "standard": "Português (Brasil)"
+    },
+    {
+      "input": "pt-PT",
+      "valid": false,
+      "valid_or_nil": "pt",
+      "native": "Português (Portugal)",
+      "standard": "Português (Portugal)"
+    },
+    {
+      "input": "sr-Latn",
+      "valid": false,
+      "valid_or_nil": "sr",
+      "native": "Srpski (latinica)",
+      "standard": "Srpski (latinica)"
+    },
+    {
+      "input": "",
+      "valid": false,
+      "valid_or_nil": null,
+      "native": "None",
+      "standard": "None"
+    },
+    {
+      "input": " ",
+      "valid": false,
+      "valid_or_nil": null,
+      "native": "None",
+      "standard": "None"
+    },
+    {
+      "input": "   ",
+      "valid": false,
+      "valid_or_nil": null,
+      "native": "None",
+      "standard": "None"
+    },
+    {
+      "input": "\t",
+      "valid": false,
+      "valid_or_nil": null,
+      "native": "None",
+      "standard": "None"
+    },
+    {
+      "input": "\n",
+      "valid": false,
+      "valid_or_nil": null,
+      "native": "None",
+      "standard": "None"
+    },
+    {
+      "input": " ",
+      "valid": false,
+      "valid_or_nil": null,
+      "native": "None",
+      "standard": "None"
+    },
+    {
+      "input": "　",
+      "valid": false,
+      "valid_or_nil": null,
+      "native": "None",
+      "standard": "None"
+    },
+    {
+      "input": "und",
+      "valid": false,
+      "valid_or_nil": null,
+      "native": "None",
+      "standard": "und"
+    },
+    {
+      "input": "UND",
+      "valid": false,
+      "valid_or_nil": null,
+      "native": "UND",
+      "standard": "UND"
+    },
+    {
+      "input": " und ",
+      "valid": false,
+      "valid_or_nil": null,
+      "native": " und ",
+      "standard": " und "
+    },
+    {
+      "input": "en-US",
+      "valid": false,
+      "valid_or_nil": "en",
+      "native": "en-US",
+      "standard": "en-US"
+    },
+    {
+      "input": "en_US",
+      "valid": false,
+      "valid_or_nil": "en",
+      "native": "en_US",
+      "standard": "en_US"
+    },
+    {
+      "input": "EN-US",
+      "valid": false,
+      "valid_or_nil": null,
+      "native": "EN-US",
+      "standard": "EN-US"
+    },
+    {
+      "input": "en-GB",
+      "valid": false,
+      "valid_or_nil": "en",
+      "native": "English (British)",
+      "standard": "English (British)"
+    },
+    {
+      "input": "pt-BR",
+      "valid": false,
+      "valid_or_nil": "pt",
+      "native": "Português (Brasil)",
+      "standard": "Português (Brasil)"
+    },
+    {
+      "input": "pt_BR",
+      "valid": false,
+      "valid_or_nil": "pt",
+      "native": "pt_BR",
+      "standard": "pt_BR"
+    },
+    {
+      "input": "sr-Latn",
+      "valid": false,
+      "valid_or_nil": "sr",
+      "native": "Srpski (latinica)",
+      "standard": "Srpski (latinica)"
+    },
+    {
+      "input": "es-419",
+      "valid": false,
+      "valid_or_nil": "es",
+      "native": "es-419",
+      "standard": "es-419"
+    },
+    {
+      "input": "zh-cn",
+      "valid": false,
+      "valid_or_nil": "zh",
+      "native": "zh-cn",
+      "standard": "zh-cn"
+    },
+    {
+      "input": "ZH-CN",
+      "valid": false,
+      "valid_or_nil": null,
+      "native": "ZH-CN",
+      "standard": "ZH-CN"
+    },
+    {
+      "input": "zh_CN",
+      "valid": false,
+      "valid_or_nil": "zh",
+      "native": "zh_CN",
+      "standard": "zh_CN"
+    },
+    {
+      "input": "nan-tw",
+      "valid": false,
+      "valid_or_nil": null,
+      "native": "nan-tw",
+      "standard": "nan-tw"
+    },
+    {
+      "input": "mn-mong",
+      "valid": false,
+      "valid_or_nil": "mn",
+      "native": "mn-mong",
+      "standard": "mn-mong"
+    },
+    {
+      "input": "-en",
+      "valid": false,
+      "valid_or_nil": null,
+      "native": "-en",
+      "standard": "-en"
+    },
+    {
+      "input": "en-",
+      "valid": false,
+      "valid_or_nil": "en",
+      "native": "en-",
+      "standard": "en-"
+    },
+    {
+      "input": "_en",
+      "valid": false,
+      "valid_or_nil": null,
+      "native": "_en",
+      "standard": "_en"
+    },
+    {
+      "input": "en_",
+      "valid": false,
+      "valid_or_nil": "en",
+      "native": "en_",
+      "standard": "en_"
+    },
+    {
+      "input": "--",
+      "valid": false,
+      "valid_or_nil": null,
+      "native": "--",
+      "standard": "--"
+    },
+    {
+      "input": "en--US",
+      "valid": false,
+      "valid_or_nil": "en",
+      "native": "en--US",
+      "standard": "en--US"
+    },
+    {
+      "input": "en-US-x",
+      "valid": false,
+      "valid_or_nil": "en",
+      "native": "en-US-x",
+      "standard": "en-US-x"
+    },
+    {
+      "input": "xx",
+      "valid": false,
+      "valid_or_nil": null,
+      "native": "xx",
+      "standard": "xx"
+    },
+    {
+      "input": "toki",
+      "valid": false,
+      "valid_or_nil": null,
+      "native": "toki",
+      "standard": "toki"
+    },
+    {
+      "input": "english",
+      "valid": false,
+      "valid_or_nil": null,
+      "native": "english",
+      "standard": "english"
+    },
+    {
+      "input": "123",
+      "valid": false,
+      "valid_or_nil": null,
+      "native": "123",
+      "standard": "123"
+    },
+    {
+      "input": "e",
+      "valid": false,
+      "valid_or_nil": null,
+      "native": "e",
+      "standard": "e"
+    },
+    {
+      "input": "zz-ZZ",
+      "valid": false,
+      "valid_or_nil": null,
+      "native": "zz-ZZ",
+      "standard": "zz-ZZ"
+    },
+    {
+      "input": "i-klingon",
+      "valid": false,
+      "valid_or_nil": null,
+      "native": "i-klingon",
+      "standard": "i-klingon"
+    },
+    {
+      "input": "ast-x",
+      "valid": false,
+      "valid_or_nil": "ast",
+      "native": "ast-x",
+      "standard": "ast-x"
+    },
+    {
+      "input": "ckb-IR",
+      "valid": false,
+      "valid_or_nil": "ckb",
+      "native": "ckb-IR",
+      "standard": "ckb-IR"
+    },
+    {
+      "input": "tok-x",
+      "valid": false,
+      "valid_or_nil": "tok",
+      "native": "tok-x",
+      "standard": "tok-x"
+    },
+    {
+      "input": " en",
+      "valid": false,
+      "valid_or_nil": null,
+      "native": " en",
+      "standard": " en"
+    },
+    {
+      "input": "en ",
+      "valid": false,
+      "valid_or_nil": null,
+      "native": "en ",
+      "standard": "en "
+    },
+    {
+      "input": " en ",
+      "valid": false,
+      "valid_or_nil": null,
+      "native": " en ",
+      "standard": " en "
+    }
+  ],
+  "cascades": [
+    {
+      "inputs": [
+        "",
+        " ",
+        "en"
+      ],
+      "result": "en"
+    },
+    {
+      "inputs": [
+        "xx",
+        "en-US",
+        "de"
+      ],
+      "result": "en"
+    },
+    {
+      "inputs": [
+        "xx",
+        "zz",
+        "junk"
+      ],
+      "result": null
+    },
+    {
+      "inputs": [
+        null,
+        "",
+        "pt-BR"
+      ],
+      "result": "pt"
+    },
+    {
+      "inputs": [
+        "und",
+        "fr"
+      ],
+      "result": "fr"
+    },
+    {
+      "inputs": [],
+      "result": null
+    },
+    {
+      "inputs": [
+        "en-GB"
+      ],
+      "result": "en"
+    }
+  ],
+  "sorted": [
+    {
+      "keys": [
+        "aa",
+        "ab",
+        "ae",
+        "af",
+        "ak",
+        "am",
+        "an",
+        "ar",
+        "as",
+        "av",
+        "ay",
+        "az",
+        "ba",
+        "be",
+        "bg",
+        "bh",
+        "bi",
+        "bm",
+        "bn",
+        "bo",
+        "br",
+        "bs",
+        "ca",
+        "ce",
+        "ch",
+        "co",
+        "cr",
+        "cs",
+        "cu",
+        "cv",
+        "cy",
+        "da",
+        "de",
+        "dv",
+        "dz",
+        "ee",
+        "el",
+        "en",
+        "eo",
+        "es",
+        "et",
+        "eu",
+        "fa",
+        "ff",
+        "fi",
+        "fj",
+        "fo",
+        "fr",
+        "fy",
+        "ga",
+        "gd",
+        "gl",
+        "gu",
+        "gv",
+        "ha",
+        "he",
+        "hi",
+        "ho",
+        "hr",
+        "ht",
+        "hu",
+        "hy",
+        "hz",
+        "ia",
+        "id",
+        "ie",
+        "ig",
+        "ii",
+        "ik",
+        "io",
+        "is",
+        "it",
+        "iu",
+        "ja",
+        "jv",
+        "ka",
+        "kg",
+        "ki",
+        "kj",
+        "kk",
+        "kl",
+        "km",
+        "kn",
+        "ko",
+        "kr",
+        "ks",
+        "ku",
+        "kv",
+        "kw",
+        "ky",
+        "la",
+        "lb",
+        "lg",
+        "li",
+        "ln",
+        "lo",
+        "lt",
+        "lu",
+        "lv",
+        "mg",
+        "mh",
+        "mi",
+        "mk",
+        "ml",
+        "mn",
+        "mn-Mong",
+        "mr",
+        "ms",
+        "ms-Arab",
+        "mt",
+        "my",
+        "na",
+        "nb",
+        "nd",
+        "ne",
+        "ng",
+        "nl",
+        "nn",
+        "no",
+        "nr",
+        "nv",
+        "ny",
+        "oc",
+        "oj",
+        "om",
+        "or",
+        "os",
+        "pa",
+        "pi",
+        "pl",
+        "ps",
+        "pt",
+        "qu",
+        "rm",
+        "rn",
+        "ro",
+        "ru",
+        "rw",
+        "sa",
+        "sc",
+        "sd",
+        "se",
+        "sg",
+        "si",
+        "sk",
+        "sl",
+        "sn",
+        "so",
+        "sq",
+        "sr",
+        "ss",
+        "st",
+        "su",
+        "sv",
+        "sw",
+        "ta",
+        "te",
+        "tg",
+        "th",
+        "ti",
+        "tk",
+        "tl",
+        "tn",
+        "to",
+        "tr",
+        "ts",
+        "tt",
+        "tw",
+        "ty",
+        "ug",
+        "uk",
+        "ur",
+        "uz",
+        "ve",
+        "vi",
+        "vo",
+        "wa",
+        "wo",
+        "xh",
+        "yi",
+        "yo",
+        "za",
+        "zh",
+        "zu",
+        "zh-CN",
+        "zh-HK",
+        "zh-TW",
+        "zh-YUE",
+        "ast",
+        "chr",
+        "ckb",
+        "cnr",
+        "csb",
+        "gsw",
+        "jbo",
+        "kab",
+        "ldn",
+        "lfn",
+        "lzz",
+        "moh",
+        "nds",
+        "ota",
+        "pdc",
+        "sco",
+        "sma",
+        "smj",
+        "szl",
+        "tok",
+        "vai",
+        "xal",
+        "xmf",
+        "zba",
+        "zgh",
+        "nan-TW"
+      ],
+      "sorted": [
+        "sma",
+        "om",
+        "aa",
+        "af",
+        "ak",
+        "an",
+        "ast",
+        "ig",
+        "ae",
+        "ay",
+        "az",
+        "id",
+        "ms",
+        "bm",
+        "jv",
+        "su",
+        "bi",
+        "bs",
+        "br",
+        "ca",
+        "cs",
+        "ch",
+        "ny",
+        "sn",
+        "co",
+        "cnr",
+        "cy",
+        "da",
+        "se",
+        "de",
+        "nv",
+        "et",
+        "na",
+        "en",
+        "es",
+        "eo",
+        "eu",
+        "ee",
+        "to",
+        "mg",
+        "fo",
+        "fr",
+        "fy",
+        "ff",
+        "ga",
+        "gv",
+        "gd",
+        "gl",
+        "ki",
+        "ho",
+        "hr",
+        "io",
+        "rw",
+        "rn",
+        "ia",
+        "ie",
+        "ik",
+        "nd",
+        "nr",
+        "xh",
+        "zu",
+        "is",
+        "it",
+        "smj",
+        "mh",
+        "kl",
+        "moh",
+        "kr",
+        "csb",
+        "kw",
+        "kg",
+        "sw",
+        "ht",
+        "kj",
+        "ku",
+        "jbo",
+        "ldn",
+        "la",
+        "lv",
+        "lb",
+        "lt",
+        "li",
+        "ln",
+        "lfn",
+        "lg",
+        "hu",
+        "mt",
+        "nl",
+        "no",
+        "nb",
+        "nn",
+        "oc",
+        "hz",
+        "ng",
+        "pdc",
+        "nds",
+        "pl",
+        "pt",
+        "ty",
+        "ro",
+        "rm",
+        "qu",
+        "sc",
+        "za",
+        "gsw",
+        "sco",
+        "st",
+        "tn",
+        "sq",
+        "ss",
+        "sk",
+        "sl",
+        "szl",
+        "so",
+        "fi",
+        "sv",
+        "tl",
+        "kab",
+        "mi",
+        "vi",
+        "tok",
+        "lu",
+        "ve",
+        "tr",
+        "tk",
+        "tw",
+        "fj",
+        "vo",
+        "wa",
+        "wo",
+        "ts",
+        "sg",
+        "yo",
+        "el",
+        "av",
+        "ab",
+        "ba",
+        "be",
+        "bg",
+        "os",
+        "kv",
+        "ky",
+        "mk",
+        "mn",
+        "ce",
+        "ru",
+        "sr",
+        "tt",
+        "tg",
+        "uk",
+        "xal",
+        "cv",
+        "uz",
+        "cu",
+        "kk",
+        "hy",
+        "yi",
+        "he",
+        "ug",
+        "ur",
+        "ar",
+        "zba",
+        "ms-Arab",
+        "ckb",
+        "fa",
+        "ota",
+        "ha",
+        "ps",
+        "dv",
+        "ks",
+        "ne",
+        "pi",
+        "bh",
+        "mr",
+        "sa",
+        "sd",
+        "hi",
+        "as",
+        "bn",
+        "pa",
+        "gu",
+        "or",
+        "ta",
+        "te",
+        "kn",
+        "ml",
+        "si",
+        "th",
+        "lo",
+        "bo",
+        "dz",
+        "my",
+        "lzz",
+        "xmf",
+        "ka",
+        "ti",
+        "am",
+        "iu",
+        "oj",
+        "cr",
+        "km",
+        "mn-Mong",
+        "zgh",
+        "zh",
+        "zh-YUE",
+        "ja",
+        "zh-CN",
+        "zh-TW",
+        "zh-HK",
+        "nan-TW",
+        "ii",
+        "vai",
+        "chr",
+        "ko"
+      ]
+    },
+    {
+      "keys": [
+        "af",
+        "an",
+        "ar",
+        "ast",
+        "be",
+        "bg",
+        "bn",
+        "br",
+        "bs",
+        "ca",
+        "ckb",
+        "co",
+        "cs",
+        "cy",
+        "da",
+        "de",
+        "el",
+        "en",
+        "en-GB",
+        "eo",
+        "es",
+        "es-AR",
+        "es-MX",
+        "et",
+        "eu",
+        "fa",
+        "fi",
+        "fo",
+        "fr",
+        "fr-CA",
+        "fy",
+        "ga",
+        "gd",
+        "gl",
+        "he",
+        "hi",
+        "hr",
+        "hu",
+        "hy",
+        "ia",
+        "id",
+        "ie",
+        "ig",
+        "io",
+        "is",
+        "it",
+        "ja",
+        "ka",
+        "kab",
+        "kk",
+        "kn",
+        "ko",
+        "ku",
+        "kw",
+        "la",
+        "lt",
+        "lv",
+        "mk",
+        "ml",
+        "mr",
+        "ms",
+        "my",
+        "nan-TW",
+        "nl",
+        "nn",
+        "no",
+        "oc",
+        "pa",
+        "pl",
+        "pt-BR",
+        "pt-PT",
+        "ro",
+        "ru",
+        "sa",
+        "sc",
+        "sco",
+        "si",
+        "sk",
+        "sl",
+        "sq",
+        "sr",
+        "sr-Latn",
+        "sv",
+        "szl",
+        "ta",
+        "te",
+        "th",
+        "tr",
+        "tt",
+        "ug",
+        "uk",
+        "ur",
+        "vi",
+        "zgh",
+        "zh-CN",
+        "zh-HK",
+        "zh-TW"
+      ],
+      "sorted": [
+        "af",
+        "an",
+        "ast",
+        "ig",
+        "id",
+        "ms",
+        "bs",
+        "br",
+        "ca",
+        "cs",
+        "co",
+        "cy",
+        "da",
+        "de",
+        "et",
+        "en",
+        "en-GB",
+        "es",
+        "es-AR",
+        "es-MX",
+        "eo",
+        "eu",
+        "fo",
+        "fr",
+        "fr-CA",
+        "fy",
+        "ga",
+        "gd",
+        "gl",
+        "hr",
+        "io",
+        "ia",
+        "ie",
+        "is",
+        "it",
+        "kw",
+        "ku",
+        "la",
+        "lv",
+        "lt",
+        "hu",
+        "nl",
+        "no",
+        "nn",
+        "oc",
+        "pl",
+        "pt-BR",
+        "pt-PT",
+        "ro",
+        "sc",
+        "sco",
+        "sq",
+        "sk",
+        "sl",
+        "szl",
+        "sr-Latn",
+        "fi",
+        "sv",
+        "kab",
+        "vi",
+        "tr",
+        "el",
+        "be",
+        "bg",
+        "mk",
+        "ru",
+        "sr",
+        "tt",
+        "uk",
+        "kk",
+        "hy",
+        "he",
+        "ug",
+        "ur",
+        "ar",
+        "ckb",
+        "fa",
+        "mr",
+        "sa",
+        "hi",
+        "bn",
+        "pa",
+        "ta",
+        "te",
+        "kn",
+        "ml",
+        "si",
+        "th",
+        "my",
+        "ka",
+        "zgh",
+        "ja",
+        "zh-CN",
+        "zh-TW",
+        "zh-HK",
+        "nan-TW",
+        "ko"
+      ]
+    },
+    {
+      "keys": [
+        "en",
+        "fr",
+        "de",
+        "es",
+        "ja",
+        "zh-CN",
+        "pt-BR",
+        "ast",
+        "tok"
+      ],
+      "sorted": [
+        "ast",
+        "de",
+        "en",
+        "es",
+        "fr",
+        "pt-BR",
+        "tok",
+        "ja",
+        "zh-CN"
+      ]
+    },
+    {
+      "keys": [
+        "zz-ZZ",
+        "abc",
+        "yyy"
+      ],
+      "sorted": [
+        "abc",
+        "yyy",
+        "zz-ZZ"
+      ]
+    },
+    {
+      "keys": [
+        "zz-ZZ",
+        "en",
+        "abc"
+      ],
+      "sorted": "!ERROR:ArgumentError"
+    }
+  ],
+  "sort_keys": {
+    "aa": "afaraf",
+    "ab": "аҧсуа бызшәа",
+    "ae": "avesta",
+    "af": "afrikaans",
+    "ak": "akan",
+    "am": "አማርኛ",
+    "an": "aragones",
+    "ar": "اللغة العربية",
+    "as": "অসমীয়া",
+    "av": "авар мацӏ",
+    "ay": "aymar aru",
+    "az": "azərbaycan dili",
+    "ba": "башҡорт теле",
+    "be": "беларуская мова",
+    "bg": "български език",
+    "bh": "भोजपुरी",
+    "bi": "bislama",
+    "bm": "bamanankan",
+    "bn": "বাংলা",
+    "bo": "བོད་ཡིག",
+    "br": "brezhoneg",
+    "bs": "bosanski jezik",
+    "ca": "catala",
+    "ce": "нохчийн мотт",
+    "ch": "chamoru",
+    "co": "corsu",
+    "cr": "ᓀᐦᐃᔭᐍᐏᐣ",
+    "cs": "cestina",
+    "cu": "ѩзыкъ словѣньскъ",
+    "cv": "чӑваш чӗлхи",
+    "cy": "cymraeg",
+    "da": "dansk",
+    "de": "deutsch",
+    "dv": "ދިވެހި",
+    "dz": "རྫོང་ཁ",
+    "ee": "eʋegbe",
+    "el": "ελληνικά",
+    "en": "english",
+    "eo": "esperanto",
+    "es": "espanol",
+    "et": "eesti",
+    "eu": "euskara",
+    "fa": "فارسی",
+    "ff": "fulfulde",
+    "fi": "suomi",
+    "fj": "vakaviti",
+    "fo": "foroyskt",
+    "fr": "francais",
+    "fy": "frysk",
+    "ga": "gaeilge",
+    "gd": "gaidhlig",
+    "gl": "galego",
+    "gu": "ગુજરાતી",
+    "gv": "gaelg",
+    "ha": "هَوُسَ",
+    "he": "עברית",
+    "hi": "हिन्दी",
+    "ho": "hiri motu",
+    "hr": "hrvatski",
+    "ht": "kreyol ayisyen",
+    "hu": "magyar",
+    "hy": "հայերեն",
+    "hz": "otjiherero",
+    "ia": "interlingua",
+    "id": "bahasa indonesia",
+    "ie": "interlingue",
+    "ig": "asụsụ igbo",
+    "ii": "ꆈꌠ꒿ nuosuhxop",
+    "ik": "inupiaq",
+    "io": "ido",
+    "is": "islenska",
+    "it": "italiano",
+    "iu": "ᐃᓄᒃᑎᑐᑦ",
+    "ja": "日本語",
+    "jv": "basa jawa",
+    "ka": "ქართული",
+    "kg": "kikongo",
+    "ki": "gikuyu",
+    "kj": "kuanyama",
+    "kk": "қазақ тілі",
+    "kl": "kalaallisut",
+    "km": "ខេមរភាសា",
+    "kn": "ಕನ್ನಡ",
+    "ko": "한국어",
+    "kr": "kanuri",
+    "ks": "कश्मीरी",
+    "ku": "kurmanci",
+    "kv": "коми кыв",
+    "kw": "kernewek",
+    "ky": "кыргызча",
+    "la": "latine",
+    "lb": "letzebuergesch",
+    "lg": "luganda",
+    "li": "limburgs",
+    "ln": "lingala",
+    "lo": "ລາວ",
+    "lt": "lietuviu kalba",
+    "lu": "tshiluba",
+    "lv": "latviski",
+    "mg": "fiteny malagasy",
+    "mh": "kajin m̧ajel",
+    "mi": "te reo maori",
+    "mk": "македонски јазик",
+    "ml": "മലയാളം",
+    "mn": "монгол хэл",
+    "mn-Mong": "ᠮᠣᠩᠭᠣᠯ ᠬᠡᠯᠡ",
+    "mr": "मराठी",
+    "ms": "bahasa melayu",
+    "ms-Arab": "بهاس ملايو",
+    "mt": "malti",
+    "my": "ဗမာစာ",
+    "na": "ekakairu naoero",
+    "nb": "norsk bokmal",
+    "nd": "isindebele",
+    "ne": "नेपाली",
+    "ng": "owambo",
+    "nl": "nederlands",
+    "nn": "norsk nynorsk",
+    "no": "norsk",
+    "nr": "isindebele",
+    "nv": "dine bizaad",
+    "ny": "chichewa",
+    "oc": "occitan",
+    "oj": "ᐊᓂᔑᓈᐯᒧᐎᓐ",
+    "om": "afaan oromoo",
+    "or": "ଓଡ଼ିଆ",
+    "os": "ирон æвзаг",
+    "pa": "ਪੰਜਾਬੀ",
+    "pi": "पाऴि",
+    "pl": "polski",
+    "ps": "پښتو",
+    "pt": "portugues",
+    "qu": "runa simi",
+    "rm": "rumantsch grischun",
+    "rn": "ikirundi",
+    "ro": "romana",
+    "ru": "русский",
+    "rw": "ikinyarwanda",
+    "sa": "संस्कृतम्",
+    "sc": "sardu",
+    "sd": "सिन्धी",
+    "se": "davvisamegiella",
+    "sg": "yanga ti sango",
+    "si": "සිංහල",
+    "sk": "slovencina",
+    "sl": "slovenscina",
+    "sn": "chishona",
+    "so": "soomaaliga",
+    "sq": "shqip",
+    "sr": "српски језик",
+    "ss": "siswati",
+    "st": "sesotho",
+    "su": "basa sunda",
+    "sv": "svenska",
+    "sw": "kiswahili",
+    "ta": "தமிழ்",
+    "te": "తెలుగు",
+    "tg": "тоҷикӣ",
+    "th": "ไทย",
+    "ti": "ትግርኛ",
+    "tk": "turkmen",
+    "tl": "tagalog",
+    "tn": "setswana",
+    "to": "faka tonga",
+    "tr": "turkce",
+    "ts": "xitsonga",
+    "tt": "татар теле",
+    "tw": "twi",
+    "ty": "reo tahiti",
+    "ug": "ئۇيغۇرچە‎",
+    "uk": "українська",
+    "ur": "اردو",
+    "uz": "ўзбек",
+    "ve": "tshivenḓa",
+    "vi": "tiếng việt",
+    "vo": "volapuk",
+    "wa": "walon",
+    "wo": "wollof",
+    "xh": "isixhosa",
+    "yi": "ייִדיש",
+    "yo": "yoruba",
+    "za": "saɯ cuenƅ",
+    "zh": "中文",
+    "zu": "isizulu",
+    "zh-CN": "简体中文",
+    "zh-HK": "繁體中文（香港）",
+    "zh-TW": "繁體中文（臺灣）",
+    "zh-YUE": "廣東話",
+    "ast": "asturianu",
+    "chr": "ꮳꮃꭹ ꭶꮼꮒꭿꮝꮧ",
+    "ckb": "سۆرانی",
+    "cnr": "crnogorski",
+    "csb": "kaszebsczi",
+    "gsw": "schwiizertutsch",
+    "jbo": "la .lojban.",
+    "kab": "taqbaylit",
+    "ldn": "laadan",
+    "lfn": "lingua franca nova",
+    "lzz": "ლაზური ნენა",
+    "moh": "kanienʼkeha",
+    "nds": "plattduutsch",
+    "ota": "لسان عثمانی",
+    "pdc": "pennsilfaani-deitsch",
+    "sco": "scots",
+    "sma": "aarjelsaemien giele",
+    "smj": "julevsamegiella",
+    "szl": "slunsko godka",
+    "tok": "toki pona",
+    "vai": "ꕙꔤ",
+    "xal": "хальмг келн",
+    "xmf": "მარგალური ნინა",
+    "zba": "باليبلن",
+    "zgh": "ⵜⴰⵎⴰⵣⵉⵖⵜ",
+    "nan-TW": "臺語 (ho-lo話)",
+    "en-GB": "english (british)",
+    "es-AR": "espanol (argentina)",
+    "es-MX": "espanol (mexico)",
+    "fr-CA": "francais (canadien)",
+    "pt-BR": "portugues (brasil)",
+    "pt-PT": "portugues (portugal)",
+    "sr-Latn": "srpski (latinica)",
+    "zz-ZZ": "zz-ZZ",
+    "abc": "abc",
+    "en-US": "en-US"
+  },
+  "available_cases": [
+    {
+      "input": "en",
+      "result": "en"
+    },
+    {
+      "input": "EN",
+      "result": null
+    },
+    {
+      "input": "",
+      "result": null
+    },
+    {
+      "input": " ",
+      "result": null
+    },
+    {
+      "input": "xx",
+      "result": null
+    },
+    {
+      "input": "af",
+      "result": "af"
+    },
+    {
+      "input": "an",
+      "result": "an"
+    },
+    {
+      "input": "ar",
+      "result": "ar"
+    },
+    {
+      "input": "zz",
+      "result": null
+    }
+  ]
+}

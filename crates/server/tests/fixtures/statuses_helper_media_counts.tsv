@@ -1,0 +1,12 @@
+types	pairs
+<none>	<nil>
+image	image:1
+video	video:1
+audio	audio:1
+gifv	image:1
+unknown	image:1
+image,image	image:2
+image,video,audio	image:1|video:1|audio:1
+video,video,image	image:1|video:2
+audio,image,gifv,unknown	image:3|audio:1
+video,audio	video:1|audio:1

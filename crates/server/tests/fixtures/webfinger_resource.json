@@ -1,0 +1,419 @@
+{
+  "config": {
+    "local_domain": "local.example",
+    "web_domain": "web.example",
+    "alternate_domains": [
+      "alt-one.example",
+      "alt-two.example"
+    ]
+  },
+  "cases": [
+    {
+      "resource": "local.example",
+      "outcome": {
+        "kind": "representative"
+      }
+    },
+    {
+      "resource": "web.example",
+      "outcome": {
+        "kind": "representative"
+      }
+    },
+    {
+      "resource": "alt-one.example",
+      "outcome": {
+        "kind": "representative"
+      }
+    },
+    {
+      "resource": "alt-two.example",
+      "outcome": {
+        "kind": "representative"
+      }
+    },
+    {
+      "resource": "local.example/",
+      "outcome": {
+        "kind": "representative"
+      }
+    },
+    {
+      "resource": "https://local.example",
+      "outcome": {
+        "kind": "representative"
+      }
+    },
+    {
+      "resource": "https://local.example/",
+      "outcome": {
+        "kind": "representative"
+      }
+    },
+    {
+      "resource": "http://web.example",
+      "outcome": {
+        "kind": "representative"
+      }
+    },
+    {
+      "resource": "http://web.example/",
+      "outcome": {
+        "kind": "representative"
+      }
+    },
+    {
+      "resource": "local.example\n",
+      "outcome": {
+        "kind": "representative"
+      }
+    },
+    {
+      "resource": "https://local.example/\n",
+      "outcome": {
+        "kind": "representative"
+      }
+    },
+    {
+      "resource": "local.example\n\n",
+      "outcome": {
+        "kind": "invalid_request"
+      }
+    },
+    {
+      "resource": "LOCAL.EXAMPLE",
+      "outcome": {
+        "kind": "invalid_request"
+      }
+    },
+    {
+      "resource": "HTTPS://local.example",
+      "outcome": {
+        "kind": "record_not_found"
+      }
+    },
+    {
+      "resource": "Local.Example",
+      "outcome": {
+        "kind": "invalid_request"
+      }
+    },
+    {
+      "resource": "local.example/extra",
+      "outcome": {
+        "kind": "invalid_request"
+      }
+    },
+    {
+      "resource": "https://local.example/@bob",
+      "outcome": {
+        "kind": "find_local",
+        "username": "bob"
+      }
+    },
+    {
+      "resource": "local.example.evil",
+      "outcome": {
+        "kind": "invalid_request"
+      }
+    },
+    {
+      "resource": "https://example.com/users/alice",
+      "outcome": {
+        "kind": "find_local",
+        "username": "alice"
+      }
+    },
+    {
+      "resource": "http://other.test/x",
+      "outcome": {
+        "kind": "record_not_found"
+      }
+    },
+    {
+      "resource": "HTTp://example.com/users/bob",
+      "outcome": {
+        "kind": "find_local",
+        "username": "bob"
+      }
+    },
+    {
+      "resource": "HTTPS://EXAMPLE.COM",
+      "outcome": {
+        "kind": "record_not_found"
+      }
+    },
+    {
+      "resource": "httpsomething://x",
+      "outcome": {
+        "kind": "record_not_found"
+      }
+    },
+    {
+      "resource": "https",
+      "outcome": {
+        "kind": "record_not_found"
+      }
+    },
+    {
+      "resource": "http://",
+      "outcome": {
+        "kind": "record_not_found"
+      }
+    },
+    {
+      "resource": "https://local.example/users/alice",
+      "outcome": {
+        "kind": "find_local",
+        "username": "alice"
+      }
+    },
+    {
+      "resource": "https://local.example/@alice",
+      "outcome": {
+        "kind": "find_local",
+        "username": "alice"
+      }
+    },
+    {
+      "resource": "https://local.example/ap/users/7",
+      "outcome": {
+        "kind": "find_local_by_id",
+        "id": "7"
+      }
+    },
+    {
+      "resource": "https://local.example/ap/users/-99",
+      "outcome": {
+        "kind": "find_local_by_id",
+        "id": "-99"
+      }
+    },
+    {
+      "resource": "https://local.example/actor",
+      "outcome": {
+        "kind": "representative"
+      }
+    },
+    {
+      "resource": "https://local.example/actor/",
+      "outcome": {
+        "kind": "record_not_found"
+      }
+    },
+    {
+      "resource": "https://local.example/users/alice/statuses/1",
+      "outcome": {
+        "kind": "record_not_found"
+      }
+    },
+    {
+      "resource": "https://local.example/users/alice/following",
+      "outcome": {
+        "kind": "record_not_found"
+      }
+    },
+    {
+      "resource": "https://local.example/tags/x",
+      "outcome": {
+        "kind": "record_not_found"
+      }
+    },
+    {
+      "resource": "https://local.example/nope",
+      "outcome": {
+        "kind": "record_not_found"
+      }
+    },
+    {
+      "resource": "https://local.example/users/has%20space",
+      "outcome": {
+        "kind": "find_local",
+        "username": "has space"
+      }
+    },
+    {
+      "resource": "https://local.example/ap/users/notanumber",
+      "outcome": {
+        "kind": "record_not_found"
+      }
+    },
+    {
+      "resource": "https://local.example/users/alice?x=1",
+      "outcome": {
+        "kind": "find_local",
+        "username": "alice"
+      }
+    },
+    {
+      "resource": "acct:bob@local.example",
+      "outcome": {
+        "kind": "find_local",
+        "username": "bob"
+      }
+    },
+    {
+      "resource": "acct:bob@web.example",
+      "outcome": {
+        "kind": "find_local",
+        "username": "bob"
+      }
+    },
+    {
+      "resource": "acct:bob@alt-one.example",
+      "outcome": {
+        "kind": "find_local",
+        "username": "bob"
+      }
+    },
+    {
+      "resource": "acct:bob@remote.test",
+      "outcome": {
+        "kind": "record_not_found"
+      }
+    },
+    {
+      "resource": "bob@local.example",
+      "outcome": {
+        "kind": "find_local",
+        "username": "bob"
+      }
+    },
+    {
+      "resource": "bob@remote.test",
+      "outcome": {
+        "kind": "record_not_found"
+      }
+    },
+    {
+      "resource": "acct:bob@Local.Example",
+      "outcome": {
+        "kind": "find_local",
+        "username": "bob"
+      }
+    },
+    {
+      "resource": "acct:bob@LOCAL.EXAMPLE",
+      "outcome": {
+        "kind": "find_local",
+        "username": "bob"
+      }
+    },
+    {
+      "resource": "acct:bob@local.example/",
+      "outcome": {
+        "kind": "find_local",
+        "username": "bob"
+      }
+    },
+    {
+      "resource": "acct:BOB@local.example",
+      "outcome": {
+        "kind": "find_local",
+        "username": "BOB"
+      }
+    },
+    {
+      "resource": "acct:local.example@local.example",
+      "outcome": {
+        "kind": "representative"
+      }
+    },
+    {
+      "resource": "acct:web.example@web.example",
+      "outcome": {
+        "kind": "representative"
+      }
+    },
+    {
+      "resource": "acct:local.example@web.example",
+      "outcome": {
+        "kind": "representative"
+      }
+    },
+    {
+      "resource": "acct:bob@",
+      "outcome": {
+        "kind": "record_not_found"
+      }
+    },
+    {
+      "resource": "bob@",
+      "outcome": {
+        "kind": "record_not_found"
+      }
+    },
+    {
+      "resource": "acct:@",
+      "outcome": {
+        "kind": "find_local",
+        "username": null
+      }
+    },
+    {
+      "resource": "@",
+      "outcome": {
+        "kind": "find_local",
+        "username": null
+      }
+    },
+    {
+      "resource": "a@b@c",
+      "outcome": {
+        "kind": "record_not_found"
+      }
+    },
+    {
+      "resource": "a@b@local.example",
+      "outcome": {
+        "kind": "find_local",
+        "username": "a"
+      }
+    },
+    {
+      "resource": "acct:a@b@local.example",
+      "outcome": {
+        "kind": "find_local",
+        "username": "a"
+      }
+    },
+    {
+      "resource": "acct:@local.example",
+      "outcome": {
+        "kind": "find_local",
+        "username": ""
+      }
+    },
+    {
+      "resource": "random-string",
+      "outcome": {
+        "kind": "invalid_request"
+      }
+    },
+    {
+      "resource": "acct:nobody",
+      "outcome": {
+        "kind": "invalid_request"
+      }
+    },
+    {
+      "resource": "",
+      "outcome": {
+        "kind": "invalid_request"
+      }
+    },
+    {
+      "resource": "ftp://local.example",
+      "outcome": {
+        "kind": "invalid_request"
+      }
+    },
+    {
+      "resource": "mailto:bob@local.example",
+      "outcome": {
+        "kind": "find_local",
+        "username": "mailto:bob"
+      }
+    }
+  ]
+}

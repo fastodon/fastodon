@@ -1,0 +1,839 @@
+{
+  "web_domain": "cb6e6126.ngrok.io",
+  "local_domain": "cb6e6126.ngrok.io",
+  "seed": {
+    "local_account_id": 117726376363245874,
+    "local_username": "reverseal",
+    "remote_account_id": 117726376363245875,
+    "remote_account_uri": "https://other.example/users/remoteal",
+    "instance_actor_id": -99,
+    "status_id": 117726376363238438,
+    "conversation_id": 910001,
+    "collection_id": 920001,
+    "legacy_account_id": 117726376363245876,
+    "legacy_account_uri": "tag:cb6e6126.ngrok.io,2016-03-15:objectId=117726376363245874:objectType=Account"
+  },
+  "account_keys": [
+    {
+      "uri": "https://cb6e6126.ngrok.io/users/reverseal",
+      "value": [
+        "username",
+        "reverseal"
+      ]
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/@reverseal",
+      "value": [
+        "username",
+        "reverseal"
+      ]
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/@ReverseAl",
+      "value": [
+        "username",
+        "ReverseAl"
+      ]
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/ap/users/117726376363245874",
+      "value": [
+        "id",
+        "117726376363245874"
+      ]
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/ap/users/999999999",
+      "value": [
+        "id",
+        "999999999"
+      ]
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/actor",
+      "value": [
+        "id",
+        "-99"
+      ]
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/users/nosuchuser",
+      "value": [
+        "username",
+        "nosuchuser"
+      ]
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/@reverseal/117726376363238438",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/users/reverseal/statuses/117726376363238438",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/@reverseal/999999999",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/collections/920001",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/collections/999999999",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/contexts/117726376363245874-910001",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/contexts/117726376363245874-999999",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/contexts/117726376363245874-910001-9",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/contexts/notanumber",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/nope/nope",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/@reverseal#frag",
+      "value": [
+        "username",
+        "reverseal"
+      ]
+    },
+    {
+      "uri": "https://other.example/users/remoteal",
+      "value": null
+    },
+    {
+      "uri": "https://other.example/users/remoteal#main-key",
+      "value": null
+    },
+    {
+      "uri": "https://other.example/users/nobody",
+      "value": null
+    },
+    {
+      "uri": "tag:cb6e6126.ngrok.io,2016-03-15:objectId=117726376363245874:objectType=Account",
+      "value": null
+    },
+    {
+      "uri": "tag:cb6e6126.ngrok.io,2016-03-15:objectId=117726376363245874:objectType=Status",
+      "value": null
+    },
+    {
+      "uri": "tag:cb6e6126.ngrok.io,2016-03-15:objectId=999999999:objectType=Account",
+      "value": null
+    },
+    {
+      "uri": "tag:other.example,2016-03-15:objectId=1:objectType=Account",
+      "value": null
+    },
+    {
+      "uri": "#frag",
+      "value": null
+    },
+    {
+      "uri": "",
+      "value": null
+    }
+  ],
+  "resolved": [
+    {
+      "uri": "https://cb6e6126.ngrok.io/users/reverseal",
+      "kind": "Account",
+      "value": 117726376363245874
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/users/reverseal",
+      "kind": "Status",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/users/reverseal",
+      "kind": "Conversation",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/users/reverseal",
+      "kind": "Collection",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/@reverseal",
+      "kind": "Account",
+      "value": 117726376363245874
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/@reverseal",
+      "kind": "Status",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/@reverseal",
+      "kind": "Conversation",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/@reverseal",
+      "kind": "Collection",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/@ReverseAl",
+      "kind": "Account",
+      "value": 117726376363245874
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/@ReverseAl",
+      "kind": "Status",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/@ReverseAl",
+      "kind": "Conversation",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/@ReverseAl",
+      "kind": "Collection",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/ap/users/117726376363245874",
+      "kind": "Account",
+      "value": 117726376363245874
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/ap/users/117726376363245874",
+      "kind": "Status",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/ap/users/117726376363245874",
+      "kind": "Conversation",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/ap/users/117726376363245874",
+      "kind": "Collection",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/ap/users/999999999",
+      "kind": "Account",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/ap/users/999999999",
+      "kind": "Status",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/ap/users/999999999",
+      "kind": "Conversation",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/ap/users/999999999",
+      "kind": "Collection",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/actor",
+      "kind": "Account",
+      "value": -99
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/actor",
+      "kind": "Status",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/actor",
+      "kind": "Conversation",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/actor",
+      "kind": "Collection",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/users/nosuchuser",
+      "kind": "Account",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/users/nosuchuser",
+      "kind": "Status",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/users/nosuchuser",
+      "kind": "Conversation",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/users/nosuchuser",
+      "kind": "Collection",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/@reverseal/117726376363238438",
+      "kind": "Account",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/@reverseal/117726376363238438",
+      "kind": "Status",
+      "value": 117726376363238438
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/@reverseal/117726376363238438",
+      "kind": "Conversation",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/@reverseal/117726376363238438",
+      "kind": "Collection",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/users/reverseal/statuses/117726376363238438",
+      "kind": "Account",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/users/reverseal/statuses/117726376363238438",
+      "kind": "Status",
+      "value": 117726376363238438
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/users/reverseal/statuses/117726376363238438",
+      "kind": "Conversation",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/users/reverseal/statuses/117726376363238438",
+      "kind": "Collection",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/@reverseal/999999999",
+      "kind": "Account",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/@reverseal/999999999",
+      "kind": "Status",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/@reverseal/999999999",
+      "kind": "Conversation",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/@reverseal/999999999",
+      "kind": "Collection",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/collections/920001",
+      "kind": "Account",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/collections/920001",
+      "kind": "Status",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/collections/920001",
+      "kind": "Conversation",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/collections/920001",
+      "kind": "Collection",
+      "value": 920001
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/collections/999999999",
+      "kind": "Account",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/collections/999999999",
+      "kind": "Status",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/collections/999999999",
+      "kind": "Conversation",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/collections/999999999",
+      "kind": "Collection",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/contexts/117726376363245874-910001",
+      "kind": "Account",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/contexts/117726376363245874-910001",
+      "kind": "Status",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/contexts/117726376363245874-910001",
+      "kind": "Conversation",
+      "value": 910001
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/contexts/117726376363245874-910001",
+      "kind": "Collection",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/contexts/117726376363245874-999999",
+      "kind": "Account",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/contexts/117726376363245874-999999",
+      "kind": "Status",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/contexts/117726376363245874-999999",
+      "kind": "Conversation",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/contexts/117726376363245874-999999",
+      "kind": "Collection",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/contexts/117726376363245874-910001-9",
+      "kind": "Account",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/contexts/117726376363245874-910001-9",
+      "kind": "Status",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/contexts/117726376363245874-910001-9",
+      "kind": "Conversation",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/contexts/117726376363245874-910001-9",
+      "kind": "Collection",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/contexts/notanumber",
+      "kind": "Account",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/contexts/notanumber",
+      "kind": "Status",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/contexts/notanumber",
+      "kind": "Conversation",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/contexts/notanumber",
+      "kind": "Collection",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/nope/nope",
+      "kind": "Account",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/nope/nope",
+      "kind": "Status",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/nope/nope",
+      "kind": "Conversation",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/nope/nope",
+      "kind": "Collection",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/@reverseal#frag",
+      "kind": "Account",
+      "value": 117726376363245874
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/@reverseal#frag",
+      "kind": "Status",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/@reverseal#frag",
+      "kind": "Conversation",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/@reverseal#frag",
+      "kind": "Collection",
+      "value": null
+    },
+    {
+      "uri": "https://other.example/users/remoteal",
+      "kind": "Account",
+      "value": 117726376363245875
+    },
+    {
+      "uri": "https://other.example/users/remoteal",
+      "kind": "Status",
+      "value": null
+    },
+    {
+      "uri": "https://other.example/users/remoteal",
+      "kind": "Conversation",
+      "value": null
+    },
+    {
+      "uri": "https://other.example/users/remoteal",
+      "kind": "Collection",
+      "value": null
+    },
+    {
+      "uri": "https://other.example/users/remoteal#main-key",
+      "kind": "Account",
+      "value": 117726376363245875
+    },
+    {
+      "uri": "https://other.example/users/remoteal#main-key",
+      "kind": "Status",
+      "value": null
+    },
+    {
+      "uri": "https://other.example/users/remoteal#main-key",
+      "kind": "Conversation",
+      "value": null
+    },
+    {
+      "uri": "https://other.example/users/remoteal#main-key",
+      "kind": "Collection",
+      "value": null
+    },
+    {
+      "uri": "https://other.example/users/nobody",
+      "kind": "Account",
+      "value": null
+    },
+    {
+      "uri": "https://other.example/users/nobody",
+      "kind": "Status",
+      "value": null
+    },
+    {
+      "uri": "https://other.example/users/nobody",
+      "kind": "Conversation",
+      "value": null
+    },
+    {
+      "uri": "https://other.example/users/nobody",
+      "kind": "Collection",
+      "value": null
+    },
+    {
+      "uri": "tag:cb6e6126.ngrok.io,2016-03-15:objectId=117726376363245874:objectType=Account",
+      "kind": "Account",
+      "value": 117726376363245874
+    },
+    {
+      "uri": "tag:cb6e6126.ngrok.io,2016-03-15:objectId=117726376363245874:objectType=Account",
+      "kind": "Status",
+      "value": null
+    },
+    {
+      "uri": "tag:cb6e6126.ngrok.io,2016-03-15:objectId=117726376363245874:objectType=Account",
+      "kind": "Conversation",
+      "value": null
+    },
+    {
+      "uri": "tag:cb6e6126.ngrok.io,2016-03-15:objectId=117726376363245874:objectType=Account",
+      "kind": "Collection",
+      "value": null
+    },
+    {
+      "uri": "tag:cb6e6126.ngrok.io,2016-03-15:objectId=117726376363245874:objectType=Status",
+      "kind": "Account",
+      "value": null
+    },
+    {
+      "uri": "tag:cb6e6126.ngrok.io,2016-03-15:objectId=117726376363245874:objectType=Status",
+      "kind": "Status",
+      "value": null
+    },
+    {
+      "uri": "tag:cb6e6126.ngrok.io,2016-03-15:objectId=117726376363245874:objectType=Status",
+      "kind": "Conversation",
+      "value": null
+    },
+    {
+      "uri": "tag:cb6e6126.ngrok.io,2016-03-15:objectId=117726376363245874:objectType=Status",
+      "kind": "Collection",
+      "value": null
+    },
+    {
+      "uri": "tag:cb6e6126.ngrok.io,2016-03-15:objectId=999999999:objectType=Account",
+      "kind": "Account",
+      "value": null
+    },
+    {
+      "uri": "tag:cb6e6126.ngrok.io,2016-03-15:objectId=999999999:objectType=Account",
+      "kind": "Status",
+      "value": null
+    },
+    {
+      "uri": "tag:cb6e6126.ngrok.io,2016-03-15:objectId=999999999:objectType=Account",
+      "kind": "Conversation",
+      "value": null
+    },
+    {
+      "uri": "tag:cb6e6126.ngrok.io,2016-03-15:objectId=999999999:objectType=Account",
+      "kind": "Collection",
+      "value": null
+    },
+    {
+      "uri": "tag:other.example,2016-03-15:objectId=1:objectType=Account",
+      "kind": "Account",
+      "value": null
+    },
+    {
+      "uri": "tag:other.example,2016-03-15:objectId=1:objectType=Account",
+      "kind": "Status",
+      "value": null
+    },
+    {
+      "uri": "tag:other.example,2016-03-15:objectId=1:objectType=Account",
+      "kind": "Conversation",
+      "value": null
+    },
+    {
+      "uri": "tag:other.example,2016-03-15:objectId=1:objectType=Account",
+      "kind": "Collection",
+      "value": null
+    },
+    {
+      "uri": "#frag",
+      "kind": "Account",
+      "value": null
+    },
+    {
+      "uri": "#frag",
+      "kind": "Status",
+      "value": null
+    },
+    {
+      "uri": "#frag",
+      "kind": "Conversation",
+      "value": null
+    },
+    {
+      "uri": "#frag",
+      "kind": "Collection",
+      "value": null
+    },
+    {
+      "uri": "",
+      "kind": "Account",
+      "value": 117726376363245874
+    },
+    {
+      "uri": "",
+      "kind": "Status",
+      "value": 117726376363238438
+    },
+    {
+      "uri": "",
+      "kind": "Conversation",
+      "value": 1
+    },
+    {
+      "uri": "",
+      "kind": "Collection",
+      "value": 920001
+    }
+  ],
+  "actors": [
+    {
+      "uri": "https://cb6e6126.ngrok.io/users/reverseal",
+      "value": 117726376363245874
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/@reverseal",
+      "value": 117726376363245874
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/@ReverseAl",
+      "value": 117726376363245874
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/ap/users/117726376363245874",
+      "value": 117726376363245874
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/ap/users/999999999",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/actor",
+      "value": -99
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/users/nosuchuser",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/@reverseal/117726376363238438",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/users/reverseal/statuses/117726376363238438",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/@reverseal/999999999",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/collections/920001",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/collections/999999999",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/contexts/117726376363245874-910001",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/contexts/117726376363245874-999999",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/contexts/117726376363245874-910001-9",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/contexts/notanumber",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/nope/nope",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/@reverseal#frag",
+      "value": 117726376363245874
+    },
+    {
+      "uri": "https://other.example/users/remoteal",
+      "value": 117726376363245875
+    },
+    {
+      "uri": "https://other.example/users/remoteal#main-key",
+      "value": 117726376363245875
+    },
+    {
+      "uri": "https://other.example/users/nobody",
+      "value": null
+    },
+    {
+      "uri": "tag:cb6e6126.ngrok.io,2016-03-15:objectId=117726376363245874:objectType=Account",
+      "value": 117726376363245874
+    },
+    {
+      "uri": "tag:cb6e6126.ngrok.io,2016-03-15:objectId=117726376363245874:objectType=Status",
+      "value": null
+    },
+    {
+      "uri": "tag:cb6e6126.ngrok.io,2016-03-15:objectId=999999999:objectType=Account",
+      "value": null
+    },
+    {
+      "uri": "tag:other.example,2016-03-15:objectId=1:objectType=Account",
+      "value": null
+    },
+    {
+      "uri": "#frag",
+      "value": null
+    },
+    {
+      "uri": "",
+      "value": 117726376363245874
+    }
+  ],
+  "local_accounts": [
+    {
+      "uris": [
+        "https://cb6e6126.ngrok.io/@reverseal",
+        "https://cb6e6126.ngrok.io/ap/users/117726376363245874"
+      ],
+      "ids": [
+        117726376363245874
+      ]
+    },
+    {
+      "uris": [
+        "https://cb6e6126.ngrok.io/@ReverseAl"
+      ],
+      "ids": [
+        117726376363245874
+      ]
+    },
+    {
+      "uris": [
+        "https://cb6e6126.ngrok.io/actor"
+      ],
+      "ids": [
+        -99
+      ]
+    },
+    {
+      "uris": [
+        "https://other.example/users/remoteal"
+      ],
+      "ids": []
+    },
+    {
+      "uris": [],
+      "ids": []
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+input	normalized_name	normalized_display	name_valid	display_name_valid	matches_name_re
+ruby	ruby	ruby	true	true	true
+Ruby	ruby	Ruby	true	true	true
+RUBY	ruby	RUBY	true	true	true
+a	a	a	true	true	true
+ab	ab	ab	true	true	true
+abc123	abc123	abc123	true	true	true
+a1	a1	a1	true	true	true
+1	1	1	false	false	false
+123	123	123	false	false	false
+1_2	1_2	1_2	true	true	true
+_	_	_	false	false	false
+__	__	__	false	false	false
+___	___	___	true	true	true
+a_b	a_b	a_b	true	true	true
+_ab	_ab	_ab	true	true	true
+ab_	ab_	ab_	true	true	true
+a·b	a·b	a·b	true	true	true
+a・b	a・b	a・b	true	true	true
+a‌b	a‌b	a‌b	true	true	true
+·ab	·ab	·ab	false	false	false
+ab·	ab·	ab·	false	false	false
+a‌	a‌	a‌	true	true	true
+‌a	‌a	‌a	true	true	true
+1a	1a	1a	true	true	true
+a1	a1	a1	true	true	true
+1a1	1a1	1a1	true	true	true
+12a34	12a34	12a34	true	true	true
+café	cafe	café	true	true	true
+日本	日本	日本	true	true	true
+кот	кот	кот	true	true	true
+straße	straße	straße	true	true	true
+é	e	e	true	true	true
+ก็	ก็	ก็	true	true	true
+๎	๎	๎	false	false	false
+a็b	a็b	a็b	true	true	true
+Ⅰ	i	Ⅰ	true	true	true
+aⅠ	ai	aⅠ	true	true	true
+ᛮ	ᛮ	ᛮ	true	true	true
+a‍b	ab	ab	true	true	true
+a-b	ab	ab	true	true	false
+a b	ab	ab	true	true	false
+a.b	ab	ab	true	true	false
+a#b	ab	ab	true	true	false
+a!b	ab	ab	true	true	false
+a/b	ab	ab	true	true	false
+a\tb	ab	ab	true	true	false
+a@b	ab	ab	true	true	false
+			false	false	false
+ 			false	false	false
+  			false	false	false
+ 			false	false	false
+​			false	false	false
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	true	true	true

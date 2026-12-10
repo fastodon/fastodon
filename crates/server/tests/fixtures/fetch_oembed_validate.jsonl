@@ -1,0 +1,16 @@
+{"label":"string_version_video","oembed":{"version":"1.0","type":"video"},"valid":true}
+{"label":"float_version_photo","oembed":{"version":1.0,"type":"photo"},"valid":true}
+{"label":"integer_version","oembed":{"version":1,"type":"video"},"valid":false}
+{"label":"string_one","oembed":{"version":"1","type":"video"},"valid":false}
+{"label":"version_two","oembed":{"version":"2.0","type":"video"},"valid":false}
+{"label":"version_float_one_five","oembed":{"version":1.5,"type":"video"},"valid":false}
+{"label":"version_trailing_space","oembed":{"version":"1.0 ","type":"video"},"valid":false}
+{"label":"missing_version","oembed":{"type":"video"},"valid":false}
+{"label":"missing_type","oembed":{"version":"1.0"},"valid":false}
+{"label":"blank_type","oembed":{"version":"1.0","type":""},"valid":false}
+{"label":"whitespace_type","oembed":{"version":"1.0","type":"   "},"valid":false}
+{"label":"false_type","oembed":{"version":"1.0","type":false},"valid":false}
+{"label":"zero_type","oembed":{"version":"1.0","type":0},"valid":true}
+{"label":"true_version","oembed":{"version":true,"type":"video"},"valid":false}
+{"label":"empty_hash","oembed":{},"valid":false}
+{"label":"rich_type","oembed":{"version":"1.0","type":"rich","html":"<iframe>"},"valid":true}

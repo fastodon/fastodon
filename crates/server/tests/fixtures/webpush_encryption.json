@@ -1,0 +1,11 @@
+{
+  "private_key": "MHcCAQEEIJnepWsPp3RbJ7rrd1Wnq3+S5xVUrtU8TaPMmf566hMhoAoGCCqGSM49AwEHoUQDQgAEqF2BZdu96wHWDiPPiNazocbFU5k75OT8g1b+e2xlHJTw4l8eIcIQqlC42I9RDbaY3OS50BNgFVqibqBsZh26Ug==",
+  "p256dh": "BKhdgWXbvesB1g4jz4jWs6HGxVOZO-Tk_INW_ntsZRyU8OJfHiHCEKpQuNiPUQ22mNzkudATYBVaom6gbGYdulI=",
+  "auth": "MDEyMzQ1Njc4OWFiY2RlZg==",
+  "standard": "xJ+KCJKkinx1WbcWaYKmKgAAEABBBFJxyY41ijb5A650NIe6OtRdgoTAhymdw+ec597I6aETyaDSawKRTPLzpnh+2CnWZbSSWgBDt0ju2CkHtZlaKnCcLVChJlVFQMl/2yi/oAm/UwdGTfvx37+t9qCL",
+  "legacy": {
+    "ciphertext": "IhnIlDHqNNL8ye5lGT1+rhuLixg2B43BG5a5prU=",
+    "salt": "uC/n7qw1089pI3oOCsguOg==",
+    "server_public_key": "BDeAXTOtk3j+5Nabh3yySjrflsWh+cWCajXeNWvSCnHo7VuMq0+f1MavATZaylomQS/oTI5MGTUn6FjHmSOwu6c="
+  }
+}

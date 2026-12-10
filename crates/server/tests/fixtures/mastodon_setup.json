@@ -1,0 +1,70 @@
+[
+  {
+    "input": "",
+    "output": ""
+  },
+  {
+    "input": "plain",
+    "output": "plain"
+  },
+  {
+    "input": "two words",
+    "output": "'two words'"
+  },
+  {
+    "input": "hash#tag",
+    "output": "'hash#tag'"
+  },
+  {
+    "input": "double\"quote",
+    "output": "'double\"quote'"
+  },
+  {
+    "input": "single'quote",
+    "output": "\"single\\'quote\""
+  },
+  {
+    "input": "cash$money",
+    "output": "'cash$money'"
+  },
+  {
+    "input": "$(printf nested)",
+    "output": "'$(printf nested)'"
+  },
+  {
+    "input": "$(outer $(inner))",
+    "output": "'$(outer $(inner))'"
+  },
+  {
+    "input": "both'\"quotes",
+    "output": "\"both\\'\\\"quotes\""
+  },
+  {
+    "input": "x'$()",
+    "output": "\"x\\'$()\""
+  },
+  {
+    "input": "x'$(foo",
+    "output": "\"x\\'$(foo\""
+  },
+  {
+    "input": "x'$name",
+    "output": "\"x\\'\\$name\""
+  },
+  {
+    "input": "x'$(a(b)c)",
+    "output": "\"x\\'\\$(a(b)c)\""
+  },
+  {
+    "input": "slash\\n and 'quote'",
+    "output": "slash\\\\n\\ and\\ \\'quote\\'"
+  },
+  {
+    "input": "tab\tand'quote",
+    "output": "\"tab\tand\\'quote\""
+  },
+  {
+    "input": "trailing ",
+    "output": "'trailing '"
+  }
+]

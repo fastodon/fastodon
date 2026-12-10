@@ -1,0 +1,61 @@
+note	locality	discoverable	actor_type	verified_field	searchable_text	searchable_properties
+plain bio	local	false	<nil>	false	<nil>	
+plain bio	local	false	<nil>	true	<nil>	verified
+plain bio	local	false	Service	false	<nil>	bot
+plain bio	local	false	Service	true	<nil>	bot,verified
+plain bio	local	false	Application	false	<nil>	bot
+plain bio	local	false	Application	true	<nil>	bot,verified
+plain bio	local	true	<nil>	false	plain bio	discoverable
+plain bio	local	true	<nil>	true	plain bio	verified,discoverable
+plain bio	local	true	Service	false	plain bio	bot,discoverable
+plain bio	local	true	Service	true	plain bio	bot,verified,discoverable
+plain bio	local	true	Application	false	plain bio	bot,discoverable
+plain bio	local	true	Application	true	plain bio	bot,verified,discoverable
+<p>rich <b>bio</b></p>	remote	false	<nil>	false	<nil>	
+<p>rich <b>bio</b></p>	remote	false	<nil>	true	<nil>	verified
+<p>rich <b>bio</b></p>	remote	false	Service	false	<nil>	bot
+<p>rich <b>bio</b></p>	remote	false	Service	true	<nil>	bot,verified
+<p>rich <b>bio</b></p>	remote	false	Application	false	<nil>	bot
+<p>rich <b>bio</b></p>	remote	false	Application	true	<nil>	bot,verified
+<p>rich <b>bio</b></p>	remote	true	<nil>	false	rich bio	discoverable
+<p>rich <b>bio</b></p>	remote	true	<nil>	true	rich bio	verified,discoverable
+<p>rich <b>bio</b></p>	remote	true	Service	false	rich bio	bot,discoverable
+<p>rich <b>bio</b></p>	remote	true	Service	true	rich bio	bot,verified,discoverable
+<p>rich <b>bio</b></p>	remote	true	Application	false	rich bio	bot,discoverable
+<p>rich <b>bio</b></p>	remote	true	Application	true	rich bio	bot,verified,discoverable
+line1<br>line2	local	false	<nil>	false	<nil>	
+line1<br>line2	local	false	<nil>	true	<nil>	verified
+line1<br>line2	local	false	Service	false	<nil>	bot
+line1<br>line2	local	false	Service	true	<nil>	bot,verified
+line1<br>line2	local	false	Application	false	<nil>	bot
+line1<br>line2	local	false	Application	true	<nil>	bot,verified
+line1<br>line2	local	true	<nil>	false	line1<br>line2	discoverable
+line1<br>line2	local	true	<nil>	true	line1<br>line2	verified,discoverable
+line1<br>line2	local	true	Service	false	line1<br>line2	bot,discoverable
+line1<br>line2	local	true	Service	true	line1<br>line2	bot,verified,discoverable
+line1<br>line2	local	true	Application	false	line1<br>line2	bot,discoverable
+line1<br>line2	local	true	Application	true	line1<br>line2	bot,verified,discoverable
+<empty>	local	false	<nil>	false	<nil>	
+<empty>	local	false	<nil>	true	<nil>	verified
+<empty>	local	false	Service	false	<nil>	bot
+<empty>	local	false	Service	true	<nil>	bot,verified
+<empty>	local	false	Application	false	<nil>	bot
+<empty>	local	false	Application	true	<nil>	bot,verified
+<empty>	local	true	<nil>	false		discoverable
+<empty>	local	true	<nil>	true		verified,discoverable
+<empty>	local	true	Service	false		bot,discoverable
+<empty>	local	true	Service	true		bot,verified,discoverable
+<empty>	local	true	Application	false		bot,discoverable
+<empty>	local	true	Application	true		bot,verified,discoverable
+  spaced  	local	false	<nil>	false	<nil>	
+  spaced  	local	false	<nil>	true	<nil>	verified
+  spaced  	local	false	Service	false	<nil>	bot
+  spaced  	local	false	Service	true	<nil>	bot,verified
+  spaced  	local	false	Application	false	<nil>	bot
+  spaced  	local	false	Application	true	<nil>	bot,verified
+  spaced  	local	true	<nil>	false	  spaced  	discoverable
+  spaced  	local	true	<nil>	true	  spaced  	verified,discoverable
+  spaced  	local	true	Service	false	  spaced  	bot,discoverable
+  spaced  	local	true	Service	true	  spaced  	bot,verified,discoverable
+  spaced  	local	true	Application	false	  spaced  	bot,discoverable
+  spaced  	local	true	Application	true	  spaced  	bot,verified,discoverable

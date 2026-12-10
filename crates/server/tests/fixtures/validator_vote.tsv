@@ -1,0 +1,77 @@
+# msg_expired	The poll has already ended
+# msg_invalid_choice	The chosen vote option does not exist
+# msg_self_vote	You cannot vote in your own polls
+# msg_already_voted	You have already voted on this poll
+expired	choice	options_size	account_id	poll_account_id	already_voted	errors
+false	-1	3	1	1	false	The chosen vote option does not existYou cannot vote in your own polls
+false	-1	3	1	1	true	The chosen vote option does not existYou cannot vote in your own pollsYou have already voted on this poll
+false	-1	3	1	2	false	The chosen vote option does not exist
+false	-1	3	1	2	true	The chosen vote option does not existYou have already voted on this poll
+false	-1	3	2	1	false	The chosen vote option does not exist
+false	-1	3	2	1	true	The chosen vote option does not existYou have already voted on this poll
+false	0	3	1	1	false	You cannot vote in your own polls
+false	0	3	1	1	true	You cannot vote in your own pollsYou have already voted on this poll
+false	0	3	1	2	false	
+false	0	3	1	2	true	You have already voted on this poll
+false	0	3	2	1	false	
+false	0	3	2	1	true	You have already voted on this poll
+false	2	3	1	1	false	You cannot vote in your own polls
+false	2	3	1	1	true	You cannot vote in your own pollsYou have already voted on this poll
+false	2	3	1	2	false	
+false	2	3	1	2	true	You have already voted on this poll
+false	2	3	2	1	false	
+false	2	3	2	1	true	You have already voted on this poll
+false	3	3	1	1	false	The chosen vote option does not existYou cannot vote in your own polls
+false	3	3	1	1	true	The chosen vote option does not existYou cannot vote in your own pollsYou have already voted on this poll
+false	3	3	1	2	false	The chosen vote option does not exist
+false	3	3	1	2	true	The chosen vote option does not existYou have already voted on this poll
+false	3	3	2	1	false	The chosen vote option does not exist
+false	3	3	2	1	true	The chosen vote option does not existYou have already voted on this poll
+false	9	3	1	1	false	The chosen vote option does not existYou cannot vote in your own polls
+false	9	3	1	1	true	The chosen vote option does not existYou cannot vote in your own pollsYou have already voted on this poll
+false	9	3	1	2	false	The chosen vote option does not exist
+false	9	3	1	2	true	The chosen vote option does not existYou have already voted on this poll
+false	9	3	2	1	false	The chosen vote option does not exist
+false	9	3	2	1	true	The chosen vote option does not existYou have already voted on this poll
+false	0	0	1	1	false	The chosen vote option does not existYou cannot vote in your own polls
+false	0	0	1	1	true	The chosen vote option does not existYou cannot vote in your own pollsYou have already voted on this poll
+false	0	0	1	2	false	The chosen vote option does not exist
+false	0	0	1	2	true	The chosen vote option does not existYou have already voted on this poll
+false	0	0	2	1	false	The chosen vote option does not exist
+false	0	0	2	1	true	The chosen vote option does not existYou have already voted on this poll
+true	-1	3	1	1	false	The poll has already endedThe chosen vote option does not existYou cannot vote in your own polls
+true	-1	3	1	1	true	The poll has already endedThe chosen vote option does not existYou cannot vote in your own pollsYou have already voted on this poll
+true	-1	3	1	2	false	The poll has already endedThe chosen vote option does not exist
+true	-1	3	1	2	true	The poll has already endedThe chosen vote option does not existYou have already voted on this poll
+true	-1	3	2	1	false	The poll has already endedThe chosen vote option does not exist
+true	-1	3	2	1	true	The poll has already endedThe chosen vote option does not existYou have already voted on this poll
+true	0	3	1	1	false	The poll has already endedYou cannot vote in your own polls
+true	0	3	1	1	true	The poll has already endedYou cannot vote in your own pollsYou have already voted on this poll
+true	0	3	1	2	false	The poll has already ended
+true	0	3	1	2	true	The poll has already endedYou have already voted on this poll
+true	0	3	2	1	false	The poll has already ended
+true	0	3	2	1	true	The poll has already endedYou have already voted on this poll
+true	2	3	1	1	false	The poll has already endedYou cannot vote in your own polls
+true	2	3	1	1	true	The poll has already endedYou cannot vote in your own pollsYou have already voted on this poll
+true	2	3	1	2	false	The poll has already ended
+true	2	3	1	2	true	The poll has already endedYou have already voted on this poll
+true	2	3	2	1	false	The poll has already ended
+true	2	3	2	1	true	The poll has already endedYou have already voted on this poll
+true	3	3	1	1	false	The poll has already endedThe chosen vote option does not existYou cannot vote in your own polls
+true	3	3	1	1	true	The poll has already endedThe chosen vote option does not existYou cannot vote in your own pollsYou have already voted on this poll
+true	3	3	1	2	false	The poll has already endedThe chosen vote option does not exist
+true	3	3	1	2	true	The poll has already endedThe chosen vote option does not existYou have already voted on this poll
+true	3	3	2	1	false	The poll has already endedThe chosen vote option does not exist
+true	3	3	2	1	true	The poll has already endedThe chosen vote option does not existYou have already voted on this poll
+true	9	3	1	1	false	The poll has already endedThe chosen vote option does not existYou cannot vote in your own polls
+true	9	3	1	1	true	The poll has already endedThe chosen vote option does not existYou cannot vote in your own pollsYou have already voted on this poll
+true	9	3	1	2	false	The poll has already endedThe chosen vote option does not exist
+true	9	3	1	2	true	The poll has already endedThe chosen vote option does not existYou have already voted on this poll
+true	9	3	2	1	false	The poll has already endedThe chosen vote option does not exist
+true	9	3	2	1	true	The poll has already endedThe chosen vote option does not existYou have already voted on this poll
+true	0	0	1	1	false	The poll has already endedThe chosen vote option does not existYou cannot vote in your own polls
+true	0	0	1	1	true	The poll has already endedThe chosen vote option does not existYou cannot vote in your own pollsYou have already voted on this poll
+true	0	0	1	2	false	The poll has already endedThe chosen vote option does not exist
+true	0	0	1	2	true	The poll has already endedThe chosen vote option does not existYou have already voted on this poll
+true	0	0	2	1	false	The poll has already endedThe chosen vote option does not exist
+true	0	0	2	1	true	The poll has already endedThe chosen vote option does not existYou have already voted on this poll

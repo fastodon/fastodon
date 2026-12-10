@@ -1,0 +1,11 @@
+media_types	poll	preview_card	preview_card_video	sensitive	reply	quote	output
+<none>	false	false	false	false	false	false	<none>
+image	false	false	false	false	false	false	image,media
+gifv	false	false	false	false	false	false	media
+image,video,audio	false	false	false	false	false	false	image,video,audio,media
+unknown	true	false	false	false	false	false	media,poll
+<none>	false	true	false	false	false	false	link
+<none>	false	true	true	false	false	false	link,embed
+<none>	false	false	true	false	false	false	embed
+image	true	true	true	true	true	true	image,media,poll,link,embed,sensitive,reply,quote
+video	false	false	false	true	true	false	video,media,sensitive,reply

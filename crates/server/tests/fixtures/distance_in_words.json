@@ -1,0 +1,1394 @@
+{
+  "en": [
+    {
+      "offset": 0,
+      "include_seconds": false,
+      "text": "1m"
+    },
+    {
+      "offset": 0,
+      "include_seconds": true,
+      "text": "Just now"
+    },
+    {
+      "offset": 4,
+      "include_seconds": false,
+      "text": "1m"
+    },
+    {
+      "offset": 4,
+      "include_seconds": true,
+      "text": "Just now"
+    },
+    {
+      "offset": 9,
+      "include_seconds": false,
+      "text": "1m"
+    },
+    {
+      "offset": 9,
+      "include_seconds": true,
+      "text": "Just now"
+    },
+    {
+      "offset": 19,
+      "include_seconds": false,
+      "text": "1m"
+    },
+    {
+      "offset": 19,
+      "include_seconds": true,
+      "text": "Just now"
+    },
+    {
+      "offset": 30,
+      "include_seconds": false,
+      "text": "1m"
+    },
+    {
+      "offset": 30,
+      "include_seconds": true,
+      "text": "Just now"
+    },
+    {
+      "offset": 50,
+      "include_seconds": false,
+      "text": "1m"
+    },
+    {
+      "offset": 50,
+      "include_seconds": true,
+      "text": "1m"
+    },
+    {
+      "offset": 61,
+      "include_seconds": false,
+      "text": "1m"
+    },
+    {
+      "offset": 61,
+      "include_seconds": true,
+      "text": "1m"
+    },
+    {
+      "offset": 119,
+      "include_seconds": false,
+      "text": "2m"
+    },
+    {
+      "offset": 119,
+      "include_seconds": true,
+      "text": "2m"
+    },
+    {
+      "offset": 300,
+      "include_seconds": false,
+      "text": "5m"
+    },
+    {
+      "offset": 300,
+      "include_seconds": true,
+      "text": "5m"
+    },
+    {
+      "offset": 2700,
+      "include_seconds": false,
+      "text": "1h"
+    },
+    {
+      "offset": 2700,
+      "include_seconds": true,
+      "text": "1h"
+    },
+    {
+      "offset": 4000,
+      "include_seconds": false,
+      "text": "1h"
+    },
+    {
+      "offset": 4000,
+      "include_seconds": true,
+      "text": "1h"
+    },
+    {
+      "offset": 5400,
+      "include_seconds": false,
+      "text": "2h"
+    },
+    {
+      "offset": 5400,
+      "include_seconds": true,
+      "text": "2h"
+    },
+    {
+      "offset": 40000,
+      "include_seconds": false,
+      "text": "11h"
+    },
+    {
+      "offset": 40000,
+      "include_seconds": true,
+      "text": "11h"
+    },
+    {
+      "offset": 90000,
+      "include_seconds": false,
+      "text": "1d"
+    },
+    {
+      "offset": 90000,
+      "include_seconds": true,
+      "text": "1d"
+    },
+    {
+      "offset": 200000,
+      "include_seconds": false,
+      "text": "2d"
+    },
+    {
+      "offset": 200000,
+      "include_seconds": true,
+      "text": "2d"
+    },
+    {
+      "offset": 1000000,
+      "include_seconds": false,
+      "text": "12d"
+    },
+    {
+      "offset": 1000000,
+      "include_seconds": true,
+      "text": "12d"
+    },
+    {
+      "offset": 3000000,
+      "include_seconds": false,
+      "text": "1mo"
+    },
+    {
+      "offset": 3000000,
+      "include_seconds": true,
+      "text": "1mo"
+    },
+    {
+      "offset": 8000000,
+      "include_seconds": false,
+      "text": "3mo"
+    },
+    {
+      "offset": 8000000,
+      "include_seconds": true,
+      "text": "3mo"
+    },
+    {
+      "offset": 30000000,
+      "include_seconds": false,
+      "text": "12mo"
+    },
+    {
+      "offset": 30000000,
+      "include_seconds": true,
+      "text": "12mo"
+    },
+    {
+      "offset": 40000000,
+      "include_seconds": false,
+      "text": "1y"
+    },
+    {
+      "offset": 40000000,
+      "include_seconds": true,
+      "text": "1y"
+    },
+    {
+      "offset": 70000000,
+      "include_seconds": false,
+      "text": "2y"
+    },
+    {
+      "offset": 70000000,
+      "include_seconds": true,
+      "text": "2y"
+    },
+    {
+      "offset": 200000000,
+      "include_seconds": false,
+      "text": "6y"
+    },
+    {
+      "offset": 200000000,
+      "include_seconds": true,
+      "text": "6y"
+    },
+    {
+      "offset": 400000000,
+      "include_seconds": false,
+      "text": "12y"
+    },
+    {
+      "offset": 400000000,
+      "include_seconds": true,
+      "text": "12y"
+    }
+  ],
+  "fr": [
+    {
+      "offset": 0,
+      "include_seconds": false,
+      "text": "1 min"
+    },
+    {
+      "offset": 0,
+      "include_seconds": true,
+      "text": "À l’instant"
+    },
+    {
+      "offset": 4,
+      "include_seconds": false,
+      "text": "1 min"
+    },
+    {
+      "offset": 4,
+      "include_seconds": true,
+      "text": "À l’instant"
+    },
+    {
+      "offset": 9,
+      "include_seconds": false,
+      "text": "1 min"
+    },
+    {
+      "offset": 9,
+      "include_seconds": true,
+      "text": "À l’instant"
+    },
+    {
+      "offset": 19,
+      "include_seconds": false,
+      "text": "1 min"
+    },
+    {
+      "offset": 19,
+      "include_seconds": true,
+      "text": "À l’instant"
+    },
+    {
+      "offset": 30,
+      "include_seconds": false,
+      "text": "1 min"
+    },
+    {
+      "offset": 30,
+      "include_seconds": true,
+      "text": "À l’instant"
+    },
+    {
+      "offset": 50,
+      "include_seconds": false,
+      "text": "1 min"
+    },
+    {
+      "offset": 50,
+      "include_seconds": true,
+      "text": "1 min"
+    },
+    {
+      "offset": 61,
+      "include_seconds": false,
+      "text": "1 min"
+    },
+    {
+      "offset": 61,
+      "include_seconds": true,
+      "text": "1 min"
+    },
+    {
+      "offset": 119,
+      "include_seconds": false,
+      "text": "2 min"
+    },
+    {
+      "offset": 119,
+      "include_seconds": true,
+      "text": "2 min"
+    },
+    {
+      "offset": 300,
+      "include_seconds": false,
+      "text": "5 min"
+    },
+    {
+      "offset": 300,
+      "include_seconds": true,
+      "text": "5 min"
+    },
+    {
+      "offset": 2700,
+      "include_seconds": false,
+      "text": "1 h"
+    },
+    {
+      "offset": 2700,
+      "include_seconds": true,
+      "text": "1 h"
+    },
+    {
+      "offset": 4000,
+      "include_seconds": false,
+      "text": "1 h"
+    },
+    {
+      "offset": 4000,
+      "include_seconds": true,
+      "text": "1 h"
+    },
+    {
+      "offset": 5400,
+      "include_seconds": false,
+      "text": "2 h"
+    },
+    {
+      "offset": 5400,
+      "include_seconds": true,
+      "text": "2 h"
+    },
+    {
+      "offset": 40000,
+      "include_seconds": false,
+      "text": "11 h"
+    },
+    {
+      "offset": 40000,
+      "include_seconds": true,
+      "text": "11 h"
+    },
+    {
+      "offset": 90000,
+      "include_seconds": false,
+      "text": "1 j"
+    },
+    {
+      "offset": 90000,
+      "include_seconds": true,
+      "text": "1 j"
+    },
+    {
+      "offset": 200000,
+      "include_seconds": false,
+      "text": "2 j"
+    },
+    {
+      "offset": 200000,
+      "include_seconds": true,
+      "text": "2 j"
+    },
+    {
+      "offset": 1000000,
+      "include_seconds": false,
+      "text": "12 j"
+    },
+    {
+      "offset": 1000000,
+      "include_seconds": true,
+      "text": "12 j"
+    },
+    {
+      "offset": 3000000,
+      "include_seconds": false,
+      "text": "1 mois"
+    },
+    {
+      "offset": 3000000,
+      "include_seconds": true,
+      "text": "1 mois"
+    },
+    {
+      "offset": 8000000,
+      "include_seconds": false,
+      "text": "3 mois"
+    },
+    {
+      "offset": 8000000,
+      "include_seconds": true,
+      "text": "3 mois"
+    },
+    {
+      "offset": 30000000,
+      "include_seconds": false,
+      "text": "12 mois"
+    },
+    {
+      "offset": 30000000,
+      "include_seconds": true,
+      "text": "12 mois"
+    },
+    {
+      "offset": 40000000,
+      "include_seconds": false,
+      "text": "1an(s)"
+    },
+    {
+      "offset": 40000000,
+      "include_seconds": true,
+      "text": "1an(s)"
+    },
+    {
+      "offset": 70000000,
+      "include_seconds": false,
+      "text": "2 an(s)"
+    },
+    {
+      "offset": 70000000,
+      "include_seconds": true,
+      "text": "2 an(s)"
+    },
+    {
+      "offset": 200000000,
+      "include_seconds": false,
+      "text": "6an(s)"
+    },
+    {
+      "offset": 200000000,
+      "include_seconds": true,
+      "text": "6an(s)"
+    },
+    {
+      "offset": 400000000,
+      "include_seconds": false,
+      "text": "12an(s)"
+    },
+    {
+      "offset": 400000000,
+      "include_seconds": true,
+      "text": "12an(s)"
+    }
+  ],
+  "ru": [
+    {
+      "offset": 0,
+      "include_seconds": false,
+      "text": "1 мин."
+    },
+    {
+      "offset": 0,
+      "include_seconds": true,
+      "text": "Только что"
+    },
+    {
+      "offset": 4,
+      "include_seconds": false,
+      "text": "1 мин."
+    },
+    {
+      "offset": 4,
+      "include_seconds": true,
+      "text": "Только что"
+    },
+    {
+      "offset": 9,
+      "include_seconds": false,
+      "text": "1 мин."
+    },
+    {
+      "offset": 9,
+      "include_seconds": true,
+      "text": "Только что"
+    },
+    {
+      "offset": 19,
+      "include_seconds": false,
+      "text": "1 мин."
+    },
+    {
+      "offset": 19,
+      "include_seconds": true,
+      "text": "Только что"
+    },
+    {
+      "offset": 30,
+      "include_seconds": false,
+      "text": "1 мин."
+    },
+    {
+      "offset": 30,
+      "include_seconds": true,
+      "text": "Только что"
+    },
+    {
+      "offset": 50,
+      "include_seconds": false,
+      "text": "1 мин."
+    },
+    {
+      "offset": 50,
+      "include_seconds": true,
+      "text": "1 мин."
+    },
+    {
+      "offset": 61,
+      "include_seconds": false,
+      "text": "1 мин."
+    },
+    {
+      "offset": 61,
+      "include_seconds": true,
+      "text": "1 мин."
+    },
+    {
+      "offset": 119,
+      "include_seconds": false,
+      "text": "2 мин."
+    },
+    {
+      "offset": 119,
+      "include_seconds": true,
+      "text": "2 мин."
+    },
+    {
+      "offset": 300,
+      "include_seconds": false,
+      "text": "5 мин."
+    },
+    {
+      "offset": 300,
+      "include_seconds": true,
+      "text": "5 мин."
+    },
+    {
+      "offset": 2700,
+      "include_seconds": false,
+      "text": "1 ч."
+    },
+    {
+      "offset": 2700,
+      "include_seconds": true,
+      "text": "1 ч."
+    },
+    {
+      "offset": 4000,
+      "include_seconds": false,
+      "text": "1 ч."
+    },
+    {
+      "offset": 4000,
+      "include_seconds": true,
+      "text": "1 ч."
+    },
+    {
+      "offset": 5400,
+      "include_seconds": false,
+      "text": "2 ч."
+    },
+    {
+      "offset": 5400,
+      "include_seconds": true,
+      "text": "2 ч."
+    },
+    {
+      "offset": 40000,
+      "include_seconds": false,
+      "text": "11 ч."
+    },
+    {
+      "offset": 40000,
+      "include_seconds": true,
+      "text": "11 ч."
+    },
+    {
+      "offset": 90000,
+      "include_seconds": false,
+      "text": "1 д."
+    },
+    {
+      "offset": 90000,
+      "include_seconds": true,
+      "text": "1 д."
+    },
+    {
+      "offset": 200000,
+      "include_seconds": false,
+      "text": "2 д."
+    },
+    {
+      "offset": 200000,
+      "include_seconds": true,
+      "text": "2 д."
+    },
+    {
+      "offset": 1000000,
+      "include_seconds": false,
+      "text": "12 д."
+    },
+    {
+      "offset": 1000000,
+      "include_seconds": true,
+      "text": "12 д."
+    },
+    {
+      "offset": 3000000,
+      "include_seconds": false,
+      "text": "1 мес."
+    },
+    {
+      "offset": 3000000,
+      "include_seconds": true,
+      "text": "1 мес."
+    },
+    {
+      "offset": 8000000,
+      "include_seconds": false,
+      "text": "3 мес."
+    },
+    {
+      "offset": 8000000,
+      "include_seconds": true,
+      "text": "3 мес."
+    },
+    {
+      "offset": 30000000,
+      "include_seconds": false,
+      "text": "12 мес."
+    },
+    {
+      "offset": 30000000,
+      "include_seconds": true,
+      "text": "12 мес."
+    },
+    {
+      "offset": 40000000,
+      "include_seconds": false,
+      "text": "1 г."
+    },
+    {
+      "offset": 40000000,
+      "include_seconds": true,
+      "text": "1 г."
+    },
+    {
+      "offset": 70000000,
+      "include_seconds": false,
+      "text": "2 г."
+    },
+    {
+      "offset": 70000000,
+      "include_seconds": true,
+      "text": "2 г."
+    },
+    {
+      "offset": 200000000,
+      "include_seconds": false,
+      "text": "6 г."
+    },
+    {
+      "offset": 200000000,
+      "include_seconds": true,
+      "text": "6 г."
+    },
+    {
+      "offset": 400000000,
+      "include_seconds": false,
+      "text": "12 г."
+    },
+    {
+      "offset": 400000000,
+      "include_seconds": true,
+      "text": "12 г."
+    }
+  ],
+  "pl": [
+    {
+      "offset": 0,
+      "include_seconds": false,
+      "text": "1min"
+    },
+    {
+      "offset": 0,
+      "include_seconds": true,
+      "text": "Przed chwilą"
+    },
+    {
+      "offset": 4,
+      "include_seconds": false,
+      "text": "1min"
+    },
+    {
+      "offset": 4,
+      "include_seconds": true,
+      "text": "Przed chwilą"
+    },
+    {
+      "offset": 9,
+      "include_seconds": false,
+      "text": "1min"
+    },
+    {
+      "offset": 9,
+      "include_seconds": true,
+      "text": "Przed chwilą"
+    },
+    {
+      "offset": 19,
+      "include_seconds": false,
+      "text": "1min"
+    },
+    {
+      "offset": 19,
+      "include_seconds": true,
+      "text": "Przed chwilą"
+    },
+    {
+      "offset": 30,
+      "include_seconds": false,
+      "text": "1min"
+    },
+    {
+      "offset": 30,
+      "include_seconds": true,
+      "text": "Przed chwilą"
+    },
+    {
+      "offset": 50,
+      "include_seconds": false,
+      "text": "1min"
+    },
+    {
+      "offset": 50,
+      "include_seconds": true,
+      "text": "1min"
+    },
+    {
+      "offset": 61,
+      "include_seconds": false,
+      "text": "1min"
+    },
+    {
+      "offset": 61,
+      "include_seconds": true,
+      "text": "1min"
+    },
+    {
+      "offset": 119,
+      "include_seconds": false,
+      "text": "2min"
+    },
+    {
+      "offset": 119,
+      "include_seconds": true,
+      "text": "2min"
+    },
+    {
+      "offset": 300,
+      "include_seconds": false,
+      "text": "5min"
+    },
+    {
+      "offset": 300,
+      "include_seconds": true,
+      "text": "5min"
+    },
+    {
+      "offset": 2700,
+      "include_seconds": false,
+      "text": "1g"
+    },
+    {
+      "offset": 2700,
+      "include_seconds": true,
+      "text": "1g"
+    },
+    {
+      "offset": 4000,
+      "include_seconds": false,
+      "text": "1g"
+    },
+    {
+      "offset": 4000,
+      "include_seconds": true,
+      "text": "1g"
+    },
+    {
+      "offset": 5400,
+      "include_seconds": false,
+      "text": "2g"
+    },
+    {
+      "offset": 5400,
+      "include_seconds": true,
+      "text": "2g"
+    },
+    {
+      "offset": 40000,
+      "include_seconds": false,
+      "text": "11g"
+    },
+    {
+      "offset": 40000,
+      "include_seconds": true,
+      "text": "11g"
+    },
+    {
+      "offset": 90000,
+      "include_seconds": false,
+      "text": "1 dni"
+    },
+    {
+      "offset": 90000,
+      "include_seconds": true,
+      "text": "1 dni"
+    },
+    {
+      "offset": 200000,
+      "include_seconds": false,
+      "text": "2 dni"
+    },
+    {
+      "offset": 200000,
+      "include_seconds": true,
+      "text": "2 dni"
+    },
+    {
+      "offset": 1000000,
+      "include_seconds": false,
+      "text": "12 dni"
+    },
+    {
+      "offset": 1000000,
+      "include_seconds": true,
+      "text": "12 dni"
+    },
+    {
+      "offset": 3000000,
+      "include_seconds": false,
+      "text": "1 miesięcy"
+    },
+    {
+      "offset": 3000000,
+      "include_seconds": true,
+      "text": "1 miesięcy"
+    },
+    {
+      "offset": 8000000,
+      "include_seconds": false,
+      "text": "3 miesięcy"
+    },
+    {
+      "offset": 8000000,
+      "include_seconds": true,
+      "text": "3 miesięcy"
+    },
+    {
+      "offset": 30000000,
+      "include_seconds": false,
+      "text": "12 miesięcy"
+    },
+    {
+      "offset": 30000000,
+      "include_seconds": true,
+      "text": "12 miesięcy"
+    },
+    {
+      "offset": 40000000,
+      "include_seconds": false,
+      "text": "1 lat"
+    },
+    {
+      "offset": 40000000,
+      "include_seconds": true,
+      "text": "1 lat"
+    },
+    {
+      "offset": 70000000,
+      "include_seconds": false,
+      "text": "2 lat"
+    },
+    {
+      "offset": 70000000,
+      "include_seconds": true,
+      "text": "2 lat"
+    },
+    {
+      "offset": 200000000,
+      "include_seconds": false,
+      "text": "6 lat"
+    },
+    {
+      "offset": 200000000,
+      "include_seconds": true,
+      "text": "6 lat"
+    },
+    {
+      "offset": 400000000,
+      "include_seconds": false,
+      "text": "12 lat"
+    },
+    {
+      "offset": 400000000,
+      "include_seconds": true,
+      "text": "12 lat"
+    }
+  ],
+  "ar": [
+    {
+      "offset": 0,
+      "include_seconds": false,
+      "text": "1 د"
+    },
+    {
+      "offset": 0,
+      "include_seconds": true,
+      "text": "الآن"
+    },
+    {
+      "offset": 4,
+      "include_seconds": false,
+      "text": "1 د"
+    },
+    {
+      "offset": 4,
+      "include_seconds": true,
+      "text": "الآن"
+    },
+    {
+      "offset": 9,
+      "include_seconds": false,
+      "text": "1 د"
+    },
+    {
+      "offset": 9,
+      "include_seconds": true,
+      "text": "الآن"
+    },
+    {
+      "offset": 19,
+      "include_seconds": false,
+      "text": "1 د"
+    },
+    {
+      "offset": 19,
+      "include_seconds": true,
+      "text": "الآن"
+    },
+    {
+      "offset": 30,
+      "include_seconds": false,
+      "text": "1 د"
+    },
+    {
+      "offset": 30,
+      "include_seconds": true,
+      "text": "الآن"
+    },
+    {
+      "offset": 50,
+      "include_seconds": false,
+      "text": "1 د"
+    },
+    {
+      "offset": 50,
+      "include_seconds": true,
+      "text": "1 د"
+    },
+    {
+      "offset": 61,
+      "include_seconds": false,
+      "text": "1 د"
+    },
+    {
+      "offset": 61,
+      "include_seconds": true,
+      "text": "1 د"
+    },
+    {
+      "offset": 119,
+      "include_seconds": false,
+      "text": "2 د"
+    },
+    {
+      "offset": 119,
+      "include_seconds": true,
+      "text": "2 د"
+    },
+    {
+      "offset": 300,
+      "include_seconds": false,
+      "text": "5 د"
+    },
+    {
+      "offset": 300,
+      "include_seconds": true,
+      "text": "5 د"
+    },
+    {
+      "offset": 2700,
+      "include_seconds": false,
+      "text": "1 سا"
+    },
+    {
+      "offset": 2700,
+      "include_seconds": true,
+      "text": "1 سا"
+    },
+    {
+      "offset": 4000,
+      "include_seconds": false,
+      "text": "1 سا"
+    },
+    {
+      "offset": 4000,
+      "include_seconds": true,
+      "text": "1 سا"
+    },
+    {
+      "offset": 5400,
+      "include_seconds": false,
+      "text": "2 سا"
+    },
+    {
+      "offset": 5400,
+      "include_seconds": true,
+      "text": "2 سا"
+    },
+    {
+      "offset": 40000,
+      "include_seconds": false,
+      "text": "11 سا"
+    },
+    {
+      "offset": 40000,
+      "include_seconds": true,
+      "text": "11 سا"
+    },
+    {
+      "offset": 90000,
+      "include_seconds": false,
+      "text": "1 أيام"
+    },
+    {
+      "offset": 90000,
+      "include_seconds": true,
+      "text": "1 أيام"
+    },
+    {
+      "offset": 200000,
+      "include_seconds": false,
+      "text": "2 أيام"
+    },
+    {
+      "offset": 200000,
+      "include_seconds": true,
+      "text": "2 أيام"
+    },
+    {
+      "offset": 1000000,
+      "include_seconds": false,
+      "text": "12 أيام"
+    },
+    {
+      "offset": 1000000,
+      "include_seconds": true,
+      "text": "12 أيام"
+    },
+    {
+      "offset": 3000000,
+      "include_seconds": false,
+      "text": "1 شهر"
+    },
+    {
+      "offset": 3000000,
+      "include_seconds": true,
+      "text": "1 شهر"
+    },
+    {
+      "offset": 8000000,
+      "include_seconds": false,
+      "text": "3 شهر"
+    },
+    {
+      "offset": 8000000,
+      "include_seconds": true,
+      "text": "3 شهر"
+    },
+    {
+      "offset": 30000000,
+      "include_seconds": false,
+      "text": "12 شهر"
+    },
+    {
+      "offset": 30000000,
+      "include_seconds": true,
+      "text": "12 شهر"
+    },
+    {
+      "offset": 40000000,
+      "include_seconds": false,
+      "text": "1 سنين"
+    },
+    {
+      "offset": 40000000,
+      "include_seconds": true,
+      "text": "1 سنين"
+    },
+    {
+      "offset": 70000000,
+      "include_seconds": false,
+      "text": "2 سنة"
+    },
+    {
+      "offset": 70000000,
+      "include_seconds": true,
+      "text": "2 سنة"
+    },
+    {
+      "offset": 200000000,
+      "include_seconds": false,
+      "text": "6 سنين"
+    },
+    {
+      "offset": 200000000,
+      "include_seconds": true,
+      "text": "6 سنين"
+    },
+    {
+      "offset": 400000000,
+      "include_seconds": false,
+      "text": "12 سنين"
+    },
+    {
+      "offset": 400000000,
+      "include_seconds": true,
+      "text": "12 سنين"
+    }
+  ],
+  "ja": [
+    {
+      "offset": 0,
+      "include_seconds": false,
+      "text": "1分"
+    },
+    {
+      "offset": 0,
+      "include_seconds": true,
+      "text": "今"
+    },
+    {
+      "offset": 4,
+      "include_seconds": false,
+      "text": "1分"
+    },
+    {
+      "offset": 4,
+      "include_seconds": true,
+      "text": "今"
+    },
+    {
+      "offset": 9,
+      "include_seconds": false,
+      "text": "1分"
+    },
+    {
+      "offset": 9,
+      "include_seconds": true,
+      "text": "今"
+    },
+    {
+      "offset": 19,
+      "include_seconds": false,
+      "text": "1分"
+    },
+    {
+      "offset": 19,
+      "include_seconds": true,
+      "text": "今"
+    },
+    {
+      "offset": 30,
+      "include_seconds": false,
+      "text": "1分"
+    },
+    {
+      "offset": 30,
+      "include_seconds": true,
+      "text": "今"
+    },
+    {
+      "offset": 50,
+      "include_seconds": false,
+      "text": "1分"
+    },
+    {
+      "offset": 50,
+      "include_seconds": true,
+      "text": "1分"
+    },
+    {
+      "offset": 61,
+      "include_seconds": false,
+      "text": "1分"
+    },
+    {
+      "offset": 61,
+      "include_seconds": true,
+      "text": "1分"
+    },
+    {
+      "offset": 119,
+      "include_seconds": false,
+      "text": "2分"
+    },
+    {
+      "offset": 119,
+      "include_seconds": true,
+      "text": "2分"
+    },
+    {
+      "offset": 300,
+      "include_seconds": false,
+      "text": "5分"
+    },
+    {
+      "offset": 300,
+      "include_seconds": true,
+      "text": "5分"
+    },
+    {
+      "offset": 2700,
+      "include_seconds": false,
+      "text": "1時間"
+    },
+    {
+      "offset": 2700,
+      "include_seconds": true,
+      "text": "1時間"
+    },
+    {
+      "offset": 4000,
+      "include_seconds": false,
+      "text": "1時間"
+    },
+    {
+      "offset": 4000,
+      "include_seconds": true,
+      "text": "1時間"
+    },
+    {
+      "offset": 5400,
+      "include_seconds": false,
+      "text": "2時間"
+    },
+    {
+      "offset": 5400,
+      "include_seconds": true,
+      "text": "2時間"
+    },
+    {
+      "offset": 40000,
+      "include_seconds": false,
+      "text": "11時間"
+    },
+    {
+      "offset": 40000,
+      "include_seconds": true,
+      "text": "11時間"
+    },
+    {
+      "offset": 90000,
+      "include_seconds": false,
+      "text": "1日"
+    },
+    {
+      "offset": 90000,
+      "include_seconds": true,
+      "text": "1日"
+    },
+    {
+      "offset": 200000,
+      "include_seconds": false,
+      "text": "2日"
+    },
+    {
+      "offset": 200000,
+      "include_seconds": true,
+      "text": "2日"
+    },
+    {
+      "offset": 1000000,
+      "include_seconds": false,
+      "text": "12日"
+    },
+    {
+      "offset": 1000000,
+      "include_seconds": true,
+      "text": "12日"
+    },
+    {
+      "offset": 3000000,
+      "include_seconds": false,
+      "text": "1月"
+    },
+    {
+      "offset": 3000000,
+      "include_seconds": true,
+      "text": "1月"
+    },
+    {
+      "offset": 8000000,
+      "include_seconds": false,
+      "text": "3月"
+    },
+    {
+      "offset": 8000000,
+      "include_seconds": true,
+      "text": "3月"
+    },
+    {
+      "offset": 30000000,
+      "include_seconds": false,
+      "text": "12月"
+    },
+    {
+      "offset": 30000000,
+      "include_seconds": true,
+      "text": "12月"
+    },
+    {
+      "offset": 40000000,
+      "include_seconds": false,
+      "text": "1年"
+    },
+    {
+      "offset": 40000000,
+      "include_seconds": true,
+      "text": "1年"
+    },
+    {
+      "offset": 70000000,
+      "include_seconds": false,
+      "text": "2年"
+    },
+    {
+      "offset": 70000000,
+      "include_seconds": true,
+      "text": "2年"
+    },
+    {
+      "offset": 200000000,
+      "include_seconds": false,
+      "text": "6年"
+    },
+    {
+      "offset": 200000000,
+      "include_seconds": true,
+      "text": "6年"
+    },
+    {
+      "offset": 400000000,
+      "include_seconds": false,
+      "text": "12年"
+    },
+    {
+      "offset": 400000000,
+      "include_seconds": true,
+      "text": "12年"
+    }
+  ]
+}

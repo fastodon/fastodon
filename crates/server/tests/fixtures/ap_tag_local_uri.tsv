@@ -1,0 +1,17 @@
+# local_domain	cb6e6126.ngrok.io
+# web_domain	cb6e6126.ngrok.io
+uri	local
+<nil>	false
+	false
+https://cb6e6126.ngrok.io/users/alice	true
+https://cb6e6126.ngrok.io	true
+https://other.example/users/alice	false
+https://CB6E6126.NGROK.IO/users/alice	true
+https://cb6e6126.ngrok.io:443/users/alice	false
+https://cb6e6126.ngrok.io:8080/users/alice	false
+http://cb6e6126.ngrok.io/users/alice	true
+not a uri	false
+ftp://cb6e6126.ngrok.io/x	true
+https://cb6e6126.ngrok.io./users/alice	true
+https://cb6e6126%2Engrok.io/users/alice	true
+//cb6e6126.ngrok.io/x	true

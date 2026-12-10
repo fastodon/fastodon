@@ -1,0 +1,16 @@
+pub mod accounts;
+pub mod cache;
+pub mod canonical_email_blocks;
+pub mod domains;
+pub mod email_domain_blocks;
+pub mod emoji;
+pub mod federation;
+pub mod feeds;
+pub mod ip_blocks;
+pub mod maintenance;
+pub mod media;
+pub mod preview_cards;
+pub mod search;
+pub mod settings;
+pub mod statuses;
+pub mod upgrade;

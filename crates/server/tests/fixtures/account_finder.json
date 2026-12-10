@@ -1,0 +1,146 @@
+{
+  "prefix": "acctfind",
+  "seeds": [
+    {
+      "username": "acctfindalice",
+      "domain": null,
+      "stored_domain": null,
+      "position": 0
+    },
+    {
+      "username": "acctfindBob",
+      "domain": null,
+      "stored_domain": null,
+      "position": 1
+    },
+    {
+      "username": "acctfindcarol",
+      "domain": "remote.example",
+      "stored_domain": "remote.example",
+      "position": 2
+    },
+    {
+      "username": "acctfindDave",
+      "domain": "Remote.EXAMPLE",
+      "stored_domain": "remote.example",
+      "position": 3
+    },
+    {
+      "username": "acctfinderin",
+      "domain": "other.example",
+      "stored_domain": "other.example",
+      "position": 4
+    }
+  ],
+  "lookups": [
+    {
+      "username": "acctfindalice",
+      "domain": null,
+      "find_local": 0,
+      "find_remote": 0
+    },
+    {
+      "username": "acctfindALICE",
+      "domain": null,
+      "find_local": 0,
+      "find_remote": 0
+    },
+    {
+      "username": "acctfindAlice",
+      "domain": null,
+      "find_local": 0,
+      "find_remote": 0
+    },
+    {
+      "username": "acctfindbob",
+      "domain": null,
+      "find_local": 1,
+      "find_remote": 1
+    },
+    {
+      "username": "acctfindBob",
+      "domain": null,
+      "find_local": 1,
+      "find_remote": 1
+    },
+    {
+      "username": "acctfindcarol",
+      "domain": null,
+      "find_local": null,
+      "find_remote": null
+    },
+    {
+      "username": "acctfindcarol",
+      "domain": "remote.example",
+      "find_local": null,
+      "find_remote": 2
+    },
+    {
+      "username": "acctfindcarol",
+      "domain": "REMOTE.EXAMPLE",
+      "find_local": null,
+      "find_remote": 2
+    },
+    {
+      "username": "acctfindCAROL",
+      "domain": "Remote.Example",
+      "find_local": null,
+      "find_remote": 2
+    },
+    {
+      "username": "acctfinddave",
+      "domain": "remote.example",
+      "find_local": null,
+      "find_remote": 3
+    },
+    {
+      "username": "acctfindDave",
+      "domain": "Remote.EXAMPLE",
+      "find_local": null,
+      "find_remote": 3
+    },
+    {
+      "username": "acctfinderin",
+      "domain": "remote.example",
+      "find_local": null,
+      "find_remote": null
+    },
+    {
+      "username": "acctfinderin",
+      "domain": "other.example",
+      "find_local": null,
+      "find_remote": 4
+    },
+    {
+      "username": "acctfindmissing",
+      "domain": null,
+      "find_local": null,
+      "find_remote": null
+    },
+    {
+      "username": "acctfindalice",
+      "domain": "remote.example",
+      "find_local": 0,
+      "find_remote": null
+    },
+    {
+      "username": "",
+      "domain": null,
+      "find_local": null,
+      "find_remote": null
+    }
+  ],
+  "representative": {
+    "created_username": "mastodon.internal",
+    "created_actor_type": "Application",
+    "created_locked": true,
+    "created_has_keys": true,
+    "created_keypairs": 1,
+    "repaired_username": "mastodon.internal",
+    "repaired_has_keys": true,
+    "repaired_keypairs": 1,
+    "stable_username": "mastodon.internal",
+    "stable_keypairs": 1,
+    "stable_same_key": true
+  }
+}

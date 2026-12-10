@@ -1,0 +1,18 @@
+{
+  "enabled_pending": "Self-destruct mode is already enabled for this Mastodon server\n3 accounts are still pending deletion.\n",
+  "enabled_enqueued": "Self-destruct mode is already enabled for this Mastodon server\nDeletion notices are still being processed\n",
+  "enabled_retry": "Self-destruct mode is already enabled for this Mastodon server\nAt least one delivery attempt for each deletion notice has been made, but some have failed and are scheduled for retry\n",
+  "enabled_complete": "Self-destruct mode is already enabled for this Mastodon server\nEvery deletion notice has been sent! You can safely delete all data and decomission your servers!\n",
+  "mismatch": {
+    "output": "",
+    "error": "Domains do not match. Stopping self-destruct initiation."
+  },
+  "cancelled": {
+    "output": "This operation WILL NOT be reversible.\nWhile the data won't be erased locally, the server will be in a BROKEN STATE afterwards.\nThe deletion process itself may take a long time, and will be handled by Sidekiq, so do not shut it down until it has finished (you will be able to re-run this command to see the state of the self-destruct process).\n",
+    "error": "Operation cancelled. Self-destruct will not begin."
+  },
+  "initiated": {
+    "output": "This operation WILL NOT be reversible.\nWhile the data won't be erased locally, the server will be in a BROKEN STATE afterwards.\nThe deletion process itself may take a long time, and will be handled by Sidekiq, so do not shut it down until it has finished (you will be able to re-run this command to see the state of the self-destruct process).\nTo switch Mastodon to self-destruct mode, add the following variable to your evironment (e.g. by adding a line to your `.env.production`) and restart all Mastodon processes:\n  SELF_DESTRUCT=signed-value\nYou can re-run this command to see the state of the self-destruct process.\n",
+    "error": null
+  }
+}

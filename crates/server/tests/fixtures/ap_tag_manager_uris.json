@@ -1,0 +1,658 @@
+{
+  "web_domain": "cb6e6126.ngrok.io",
+  "use_https": true,
+  "groups": {
+    "url_for": [
+      {
+        "subject": "username_scheme",
+        "value": "https://cb6e6126.ngrok.io/@alice"
+      },
+      {
+        "subject": "numeric_scheme",
+        "value": "https://cb6e6126.ngrok.io/@bob"
+      },
+      {
+        "subject": "instance_actor",
+        "value": "https://cb6e6126.ngrok.io/about/more?instance_actor=true"
+      },
+      {
+        "subject": "remote",
+        "value": "https://remote.example/@remote"
+      },
+      {
+        "subject": "remote_no_url",
+        "value": null
+      },
+      {
+        "subject": "remote_bad_url_scheme",
+        "value": null
+      },
+      {
+        "subject": "username_scheme_note",
+        "value": "https://cb6e6126.ngrok.io/@alice/1001"
+      },
+      {
+        "subject": "numeric_scheme_note",
+        "value": "https://cb6e6126.ngrok.io/@bob/1002"
+      },
+      {
+        "subject": "username_scheme_reblog",
+        "value": "https://cb6e6126.ngrok.io/users/alice/statuses/1003/activity"
+      },
+      {
+        "subject": "numeric_scheme_reblog",
+        "value": "https://cb6e6126.ngrok.io/users/bob/statuses/1004/activity"
+      },
+      {
+        "subject": "comment",
+        "value": "https://cb6e6126.ngrok.io/@alice/1005"
+      },
+      {
+        "subject": "activity",
+        "value": "https://cb6e6126.ngrok.io/@alice/1006"
+      },
+      {
+        "subject": "remote_status",
+        "value": "https://remote.example/@remote/9"
+      },
+      {
+        "subject": "local_emoji",
+        "value": null
+      },
+      {
+        "subject": "remote_emoji",
+        "crash": "NoMethodError"
+      },
+      {
+        "subject": "local_flag",
+        "value": "https://local.test/flags/1"
+      },
+      {
+        "subject": "local_featured_collection",
+        "value": "https://cb6e6126.ngrok.io/collections/61"
+      },
+      {
+        "subject": "remote_featured_collection",
+        "value": "https://remote.example/c/62"
+      },
+      {
+        "subject": "local_featured_item",
+        "value": null
+      },
+      {
+        "subject": "local_conversation",
+        "value": null
+      },
+      {
+        "subject": "orphan_conversation",
+        "value": null
+      }
+    ],
+    "uri_for": [
+      {
+        "subject": "username_scheme",
+        "value": "https://cb6e6126.ngrok.io/users/alice"
+      },
+      {
+        "subject": "numeric_scheme",
+        "value": "https://cb6e6126.ngrok.io/ap/users/2"
+      },
+      {
+        "subject": "instance_actor",
+        "value": "https://cb6e6126.ngrok.io/actor"
+      },
+      {
+        "subject": "remote",
+        "value": "https://remote.example/users/remote"
+      },
+      {
+        "subject": "remote_no_url",
+        "value": "https://remote.example/users/nourl"
+      },
+      {
+        "subject": "remote_bad_url_scheme",
+        "value": "https://remote.example/users/badurl"
+      },
+      {
+        "subject": "username_scheme_note",
+        "value": "https://cb6e6126.ngrok.io/users/alice/statuses/1001"
+      },
+      {
+        "subject": "numeric_scheme_note",
+        "value": "https://cb6e6126.ngrok.io/ap/users/2/statuses/1002"
+      },
+      {
+        "subject": "username_scheme_reblog",
+        "value": "https://cb6e6126.ngrok.io/users/alice/statuses/1003/activity"
+      },
+      {
+        "subject": "numeric_scheme_reblog",
+        "value": "https://cb6e6126.ngrok.io/ap/users/2/statuses/1004/activity"
+      },
+      {
+        "subject": "comment",
+        "value": "https://cb6e6126.ngrok.io/users/alice/statuses/1005"
+      },
+      {
+        "subject": "activity",
+        "value": "https://cb6e6126.ngrok.io/users/alice/statuses/1006"
+      },
+      {
+        "subject": "remote_status",
+        "value": "https://remote.example/users/remote/statuses/9"
+      },
+      {
+        "subject": "local_emoji",
+        "value": "https://cb6e6126.ngrok.io/emojis/55"
+      },
+      {
+        "subject": "remote_emoji",
+        "value": "https://remote.example/emojis/56"
+      },
+      {
+        "subject": "local_flag",
+        "value": "https://local.test/flags/1"
+      },
+      {
+        "subject": "local_featured_collection",
+        "value": "https://cb6e6126.ngrok.io/ap/users/1/collections/61"
+      },
+      {
+        "subject": "remote_featured_collection",
+        "value": "https://remote.example/collections/62"
+      },
+      {
+        "subject": "local_featured_item",
+        "value": "https://cb6e6126.ngrok.io/ap/users/2/collection_items/71"
+      },
+      {
+        "subject": "local_conversation",
+        "value": "https://cb6e6126.ngrok.io/contexts/1-900"
+      },
+      {
+        "subject": "orphan_conversation",
+        "value": null
+      },
+      {
+        "subject": "remote_conversation",
+        "value": "https://remote.example/contexts/79"
+      },
+      {
+        "subject": "remote_orphan_conversation",
+        "value": "https://remote.example/contexts/80"
+      }
+    ],
+    "key_uri_for": [
+      {
+        "subject": "username_scheme",
+        "value": "https://cb6e6126.ngrok.io/users/alice#main-key"
+      },
+      {
+        "subject": "numeric_scheme",
+        "value": "https://cb6e6126.ngrok.io/ap/users/2#main-key"
+      },
+      {
+        "subject": "instance_actor",
+        "value": "https://cb6e6126.ngrok.io/actor#main-key"
+      },
+      {
+        "subject": "remote",
+        "value": "https://remote.example/users/remote#main-key"
+      },
+      {
+        "subject": "remote_no_url",
+        "value": "https://remote.example/users/nourl#main-key"
+      },
+      {
+        "subject": "remote_bad_url_scheme",
+        "value": "https://remote.example/users/badurl#main-key"
+      }
+    ],
+    "inbox_uri_for": [
+      {
+        "subject": "username_scheme",
+        "value": "https://cb6e6126.ngrok.io/users/alice/inbox"
+      },
+      {
+        "subject": "numeric_scheme",
+        "value": "https://cb6e6126.ngrok.io/ap/users/2/inbox"
+      },
+      {
+        "subject": "instance_actor",
+        "value": "https://cb6e6126.ngrok.io/actor/inbox"
+      },
+      {
+        "subject": "remote",
+        "crash": "ArgumentError"
+      },
+      {
+        "subject": "remote_no_url",
+        "crash": "ArgumentError"
+      },
+      {
+        "subject": "remote_bad_url_scheme",
+        "crash": "ArgumentError"
+      }
+    ],
+    "outbox_uri_for": [
+      {
+        "subject": "username_scheme",
+        "value": "https://cb6e6126.ngrok.io/users/alice/outbox"
+      },
+      {
+        "subject": "numeric_scheme",
+        "value": "https://cb6e6126.ngrok.io/ap/users/2/outbox"
+      },
+      {
+        "subject": "instance_actor",
+        "value": "https://cb6e6126.ngrok.io/actor/outbox"
+      },
+      {
+        "subject": "remote",
+        "crash": "ArgumentError"
+      },
+      {
+        "subject": "remote_no_url",
+        "crash": "ArgumentError"
+      },
+      {
+        "subject": "remote_bad_url_scheme",
+        "crash": "ArgumentError"
+      }
+    ],
+    "followers_uri_for": [
+      {
+        "subject": "username_scheme",
+        "value": "https://cb6e6126.ngrok.io/users/alice/followers"
+      },
+      {
+        "subject": "numeric_scheme",
+        "value": "https://cb6e6126.ngrok.io/ap/users/2/followers"
+      },
+      {
+        "subject": "instance_actor",
+        "value": "https://cb6e6126.ngrok.io/users/instance.test/followers"
+      },
+      {
+        "subject": "remote",
+        "value": "https://remote.example/users/remote/followers"
+      },
+      {
+        "subject": "remote_no_url",
+        "value": null
+      },
+      {
+        "subject": "remote_bad_url_scheme",
+        "value": null
+      }
+    ],
+    "following_uri_for": [
+      {
+        "subject": "username_scheme",
+        "value": "https://cb6e6126.ngrok.io/users/alice/following"
+      },
+      {
+        "subject": "numeric_scheme",
+        "value": "https://cb6e6126.ngrok.io/ap/users/2/following"
+      },
+      {
+        "subject": "instance_actor",
+        "value": "https://cb6e6126.ngrok.io/users/instance.test/following"
+      },
+      {
+        "subject": "remote",
+        "crash": "ArgumentError"
+      },
+      {
+        "subject": "remote_no_url",
+        "crash": "ArgumentError"
+      },
+      {
+        "subject": "remote_bad_url_scheme",
+        "crash": "ArgumentError"
+      }
+    ],
+    "collection_uri_for": [
+      {
+        "subject": "username_scheme/featured",
+        "value": "https://cb6e6126.ngrok.io/users/alice/collections/featured"
+      },
+      {
+        "subject": "username_scheme/tags",
+        "value": "https://cb6e6126.ngrok.io/users/alice/collections/tags"
+      },
+      {
+        "subject": "username_scheme/unsupported",
+        "crash": "ActionController::UrlGenerationError"
+      },
+      {
+        "subject": "numeric_scheme/featured",
+        "value": "https://cb6e6126.ngrok.io/ap/users/2/collections/featured"
+      },
+      {
+        "subject": "numeric_scheme/tags",
+        "value": "https://cb6e6126.ngrok.io/ap/users/2/collections/tags"
+      },
+      {
+        "subject": "numeric_scheme/unsupported",
+        "crash": "ActionController::UrlGenerationError"
+      },
+      {
+        "subject": "instance_actor/featured",
+        "value": "https://cb6e6126.ngrok.io/users/instance.test/collections/featured"
+      },
+      {
+        "subject": "instance_actor/tags",
+        "value": "https://cb6e6126.ngrok.io/users/instance.test/collections/tags"
+      },
+      {
+        "subject": "instance_actor/unsupported",
+        "crash": "ActionController::UrlGenerationError"
+      },
+      {
+        "subject": "remote/featured",
+        "crash": "ArgumentError"
+      },
+      {
+        "subject": "remote/tags",
+        "crash": "ArgumentError"
+      },
+      {
+        "subject": "remote/unsupported",
+        "crash": "ArgumentError"
+      },
+      {
+        "subject": "remote_no_url/featured",
+        "crash": "ArgumentError"
+      },
+      {
+        "subject": "remote_no_url/tags",
+        "crash": "ArgumentError"
+      },
+      {
+        "subject": "remote_no_url/unsupported",
+        "crash": "ArgumentError"
+      },
+      {
+        "subject": "remote_bad_url_scheme/featured",
+        "crash": "ArgumentError"
+      },
+      {
+        "subject": "remote_bad_url_scheme/tags",
+        "crash": "ArgumentError"
+      },
+      {
+        "subject": "remote_bad_url_scheme/unsupported",
+        "crash": "ArgumentError"
+      }
+    ],
+    "activity_uri_for": [
+      {
+        "subject": "username_scheme_note",
+        "value": "https://cb6e6126.ngrok.io/users/alice/statuses/1001/activity"
+      },
+      {
+        "subject": "numeric_scheme_note",
+        "value": "https://cb6e6126.ngrok.io/ap/users/2/statuses/1002/activity"
+      },
+      {
+        "subject": "username_scheme_reblog",
+        "value": "https://cb6e6126.ngrok.io/users/alice/statuses/1003/activity"
+      },
+      {
+        "subject": "numeric_scheme_reblog",
+        "value": "https://cb6e6126.ngrok.io/ap/users/2/statuses/1004/activity"
+      },
+      {
+        "subject": "comment",
+        "value": "https://cb6e6126.ngrok.io/users/alice/statuses/1005/activity"
+      },
+      {
+        "subject": "activity",
+        "value": "https://cb6e6126.ngrok.io/users/alice/statuses/1006/activity"
+      },
+      {
+        "subject": "remote_status",
+        "crash": "ArgumentError"
+      }
+    ],
+    "replies_uri_for": [
+      {
+        "subject": "username_scheme_note",
+        "value": "https://cb6e6126.ngrok.io/users/alice/statuses/1001/replies"
+      },
+      {
+        "subject": "username_scheme_note/min_id",
+        "value": "https://cb6e6126.ngrok.io/users/alice/statuses/1001/replies?min_id=99&page=true"
+      },
+      {
+        "subject": "username_scheme_note/only_other_accounts",
+        "value": "https://cb6e6126.ngrok.io/users/alice/statuses/1001/replies?only_other_accounts=true&page=true"
+      },
+      {
+        "subject": "numeric_scheme_note",
+        "value": "https://cb6e6126.ngrok.io/ap/users/2/statuses/1002/replies"
+      },
+      {
+        "subject": "numeric_scheme_note/min_id",
+        "value": "https://cb6e6126.ngrok.io/ap/users/2/statuses/1002/replies?min_id=99&page=true"
+      },
+      {
+        "subject": "numeric_scheme_note/only_other_accounts",
+        "value": "https://cb6e6126.ngrok.io/ap/users/2/statuses/1002/replies?only_other_accounts=true&page=true"
+      },
+      {
+        "subject": "username_scheme_reblog",
+        "value": "https://cb6e6126.ngrok.io/users/alice/statuses/1003/replies"
+      },
+      {
+        "subject": "username_scheme_reblog/min_id",
+        "value": "https://cb6e6126.ngrok.io/users/alice/statuses/1003/replies?min_id=99&page=true"
+      },
+      {
+        "subject": "username_scheme_reblog/only_other_accounts",
+        "value": "https://cb6e6126.ngrok.io/users/alice/statuses/1003/replies?only_other_accounts=true&page=true"
+      },
+      {
+        "subject": "numeric_scheme_reblog",
+        "value": "https://cb6e6126.ngrok.io/ap/users/2/statuses/1004/replies"
+      },
+      {
+        "subject": "numeric_scheme_reblog/min_id",
+        "value": "https://cb6e6126.ngrok.io/ap/users/2/statuses/1004/replies?min_id=99&page=true"
+      },
+      {
+        "subject": "numeric_scheme_reblog/only_other_accounts",
+        "value": "https://cb6e6126.ngrok.io/ap/users/2/statuses/1004/replies?only_other_accounts=true&page=true"
+      },
+      {
+        "subject": "comment",
+        "value": "https://cb6e6126.ngrok.io/users/alice/statuses/1005/replies"
+      },
+      {
+        "subject": "comment/min_id",
+        "value": "https://cb6e6126.ngrok.io/users/alice/statuses/1005/replies?min_id=99&page=true"
+      },
+      {
+        "subject": "comment/only_other_accounts",
+        "value": "https://cb6e6126.ngrok.io/users/alice/statuses/1005/replies?only_other_accounts=true&page=true"
+      },
+      {
+        "subject": "activity",
+        "value": "https://cb6e6126.ngrok.io/users/alice/statuses/1006/replies"
+      },
+      {
+        "subject": "activity/min_id",
+        "value": "https://cb6e6126.ngrok.io/users/alice/statuses/1006/replies?min_id=99&page=true"
+      },
+      {
+        "subject": "activity/only_other_accounts",
+        "value": "https://cb6e6126.ngrok.io/users/alice/statuses/1006/replies?only_other_accounts=true&page=true"
+      },
+      {
+        "subject": "remote_status",
+        "crash": "ArgumentError"
+      },
+      {
+        "subject": "remote_status/min_id",
+        "crash": "ArgumentError"
+      },
+      {
+        "subject": "remote_status/only_other_accounts",
+        "crash": "ArgumentError"
+      }
+    ],
+    "likes_uri_for": [
+      {
+        "subject": "username_scheme_note",
+        "value": "https://cb6e6126.ngrok.io/users/alice/statuses/1001/likes"
+      },
+      {
+        "subject": "numeric_scheme_note",
+        "value": "https://cb6e6126.ngrok.io/ap/users/2/statuses/1002/likes"
+      },
+      {
+        "subject": "username_scheme_reblog",
+        "value": "https://cb6e6126.ngrok.io/users/alice/statuses/1003/likes"
+      },
+      {
+        "subject": "numeric_scheme_reblog",
+        "value": "https://cb6e6126.ngrok.io/ap/users/2/statuses/1004/likes"
+      },
+      {
+        "subject": "comment",
+        "value": "https://cb6e6126.ngrok.io/users/alice/statuses/1005/likes"
+      },
+      {
+        "subject": "activity",
+        "value": "https://cb6e6126.ngrok.io/users/alice/statuses/1006/likes"
+      },
+      {
+        "subject": "remote_status",
+        "crash": "ArgumentError"
+      }
+    ],
+    "shares_uri_for": [
+      {
+        "subject": "username_scheme_note",
+        "value": "https://cb6e6126.ngrok.io/users/alice/statuses/1001/shares"
+      },
+      {
+        "subject": "numeric_scheme_note",
+        "value": "https://cb6e6126.ngrok.io/ap/users/2/statuses/1002/shares"
+      },
+      {
+        "subject": "username_scheme_reblog",
+        "value": "https://cb6e6126.ngrok.io/users/alice/statuses/1003/shares"
+      },
+      {
+        "subject": "numeric_scheme_reblog",
+        "value": "https://cb6e6126.ngrok.io/ap/users/2/statuses/1004/shares"
+      },
+      {
+        "subject": "comment",
+        "value": "https://cb6e6126.ngrok.io/users/alice/statuses/1005/shares"
+      },
+      {
+        "subject": "activity",
+        "value": "https://cb6e6126.ngrok.io/users/alice/statuses/1006/shares"
+      },
+      {
+        "subject": "remote_status",
+        "crash": "ArgumentError"
+      }
+    ],
+    "context_uri_for": [
+      {
+        "subject": "username_scheme_note",
+        "value": "https://cb6e6126.ngrok.io/contexts/1-900/items"
+      },
+      {
+        "subject": "numeric_scheme_note",
+        "value": "https://cb6e6126.ngrok.io/contexts/1-900/items"
+      },
+      {
+        "subject": "username_scheme_reblog",
+        "value": "https://cb6e6126.ngrok.io/contexts/1-900/items"
+      },
+      {
+        "subject": "numeric_scheme_reblog",
+        "value": "https://cb6e6126.ngrok.io/contexts/1-900/items"
+      },
+      {
+        "subject": "comment",
+        "value": "https://cb6e6126.ngrok.io/contexts/1-900/items"
+      },
+      {
+        "subject": "activity",
+        "value": "https://cb6e6126.ngrok.io/contexts/1-900/items"
+      },
+      {
+        "subject": "remote_status",
+        "crash": "ArgumentError"
+      }
+    ],
+    "uri_for_username": [
+      {
+        "subject": "alice",
+        "value": "https://cb6e6126.ngrok.io/users/alice"
+      },
+      {
+        "subject": "unicode",
+        "value": "https://cb6e6126.ngrok.io/users/%C3%BCn%C3%AF"
+      }
+    ],
+    "uri_for_account_id": [
+      {
+        "subject": "7",
+        "value": "https://cb6e6126.ngrok.io/ap/users/7"
+      },
+      {
+        "subject": "-99",
+        "value": "https://cb6e6126.ngrok.io/ap/users/-99"
+      }
+    ],
+    "approval_uri_for": [
+      {
+        "subject": "local_username_accepted",
+        "value": "https://cb6e6126.ngrok.io/users/alice/quote_authorizations/81"
+      },
+      {
+        "subject": "local_username_accepted/unchecked",
+        "value": "https://cb6e6126.ngrok.io/users/alice/quote_authorizations/81"
+      },
+      {
+        "subject": "local_numeric_accepted",
+        "value": "https://cb6e6126.ngrok.io/ap/users/2/quote_authorizations/82"
+      },
+      {
+        "subject": "local_numeric_accepted/unchecked",
+        "value": "https://cb6e6126.ngrok.io/ap/users/2/quote_authorizations/82"
+      },
+      {
+        "subject": "local_not_accepted",
+        "value": null
+      },
+      {
+        "subject": "local_not_accepted/unchecked",
+        "value": "https://cb6e6126.ngrok.io/users/alice/quote_authorizations/83"
+      },
+      {
+        "subject": "remote_quoted_account",
+        "value": "https://remote.example/approvals/84"
+      },
+      {
+        "subject": "remote_quoted_account/unchecked",
+        "value": "https://remote.example/approvals/84"
+      },
+      {
+        "subject": "nil_quoted_account",
+        "value": "https://remote.example/approvals/85"
+      },
+      {
+        "subject": "nil_quoted_account/unchecked",
+        "value": "https://remote.example/approvals/85"
+      }
+    ]
+  }
+}

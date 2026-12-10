@@ -1,0 +1,82 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "singleQuote": true,
+  "jsxSingleQuote": true,
+  "printWidth": 80,
+  "ignorePatterns": [
+    "/tmp",
+    "/public/assets",
+    "/public/emoji",
+    "/public/packs",
+    "/public/packs-dev",
+    "/public/system",
+
+    // Recorded from upstream: the differential test fixtures and the JSON-LD contexts
+    "/crates/server/tests/fixtures",
+    "/crates/server/src/vendor/json_ld/preloaded_data.json",
+
+    "*.html",
+
+    // Vendored CSS
+    "app/styles/mastodon/reset.scss",
+
+    // Automatically generated
+    "/app/mastodon/features/emoji/emoji_map.json",
+    "/app/mastodon/features/emoji/emoji_data.json",
+    "/app/mastodon/locales/*.json",
+    "/config/locales",
+
+    // do not reformat JS files as this will change too many files and cause merge conflicts with open PRs and forks
+    "app/**/*.js",
+    "app/**/*.jsx"
+  ],
+  "experimentalSortPackageJson": false,
+  "experimentalSortImports": {
+    "groups": [
+      ["builtin"],
+      ["react"],
+      ["react-intl"],
+      ["react-utils"],
+      ["redux"],
+      ["external", "type-external"],
+      ["internal", "type-internal"],
+      ["mastodon-internals"],
+      ["parent", "type-parent"],
+      ["sibling", "type-sibling", "index", "type-index"],
+      ["side_effect"]
+    ],
+    "customGroups": [
+      {
+        "groupName": "react",
+        "elementNamePattern": [
+          "react",
+          "react-dom",
+          "react-dom/client",
+          "prop-types"
+        ]
+      },
+      {
+        "groupName": "react-intl",
+        "elementNamePattern": ["react-intl", "intl-messageformat"]
+      },
+      {
+        "groupName": "react-utils",
+        "elementNamePattern": ["classnames", "react-router"]
+      },
+      {
+        "groupName": "redux",
+        "elementNamePattern": [
+          "immutable",
+          "@reduxjs/toolkit",
+          "react-redux",
+          "react-immutable-proptypes",
+          "react-immutable-pure-component"
+        ]
+      },
+      {
+        "groupName": "mastodon-internals",
+        "elementNamePattern": ["mastodon/**", "@/**"]
+      }
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{"label":"bare_normal_clean","input":"example.com","limited":false,"allowed":false,"blocked":false,"seam_domain":"example.com","seam_called":true,"result":false}
+{"label":"bare_normal_blocked","input":"example.com","limited":false,"allowed":false,"blocked":true,"seam_domain":"example.com","seam_called":true,"result":true}
+{"label":"bare_limited_allowed","input":"example.com","limited":true,"allowed":true,"blocked":false,"seam_domain":"example.com","seam_called":true,"result":false}
+{"label":"bare_limited_denied","input":"example.com","limited":true,"allowed":false,"blocked":false,"seam_domain":"example.com","seam_called":true,"result":true}
+{"label":"uri_extracts_host","input":"https://example.com/path","limited":false,"allowed":false,"blocked":true,"seam_domain":"example.com","seam_called":true,"result":true}
+{"label":"uri_raw_host_case","input":"https://Example.COM/x","limited":false,"allowed":false,"blocked":false,"seam_domain":"Example.COM","seam_called":true,"result":false}
+{"label":"uri_hostless","input":"https:///path","limited":false,"allowed":false,"blocked":false,"seam_domain":"","seam_called":true,"result":false}
+{"label":"blank_empty","input":"","limited":true,"allowed":false,"blocked":false,"seam_domain":null,"seam_called":false,"result":false}
+{"label":"blank_whitespace","input":"   ","limited":false,"allowed":false,"blocked":true,"seam_domain":null,"seam_called":false,"result":false}
+{"label":"colon_no_scheme","input":"foo:bar","limited":false,"allowed":false,"blocked":false,"seam_domain":"foo:bar","seam_called":true,"result":false}
+{"label":"custom_scheme","input":"a://b.example","limited":false,"allowed":false,"blocked":true,"seam_domain":"b.example","seam_called":true,"result":true}
+{"label":"malformed_schemed","input":"https://[bad","limited":false,"allowed":false,"blocked":false,"seam_domain":null,"seam_called":false,"error":"Addressable::URI::InvalidURIError"}
+{"label":"uri_with_port","input":"https://example.com:8080/x","limited":false,"allowed":false,"blocked":true,"seam_domain":"example.com","seam_called":true,"result":true}
+{"label":"unicode_host","input":"https://exämple.com/x","limited":false,"allowed":false,"blocked":false,"seam_domain":"exämple.com","seam_called":true,"result":false}

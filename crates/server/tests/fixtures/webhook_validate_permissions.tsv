@@ -1,0 +1,9 @@
+events	allowed	lacks
+account.created	manage_users	false
+account.created		true
+account.created|report.created	manage_users|manage_reports	false
+account.created|report.created	manage_users	true
+status.created	view_devops	false
+account.created|bogus	manage_users|manage_reports|view_devops	!ERROR:ArgumentError
+account.created|bogus		true
+bogus	manage_users	!ERROR:ArgumentError

@@ -1,0 +1,27 @@
+truthy	null	false
+truthy	false	false
+truthy	true	true
+truthy	0	false
+truthy	1	true
+truthy	""	false
+truthy	"false"	false
+truthy	"False"	true
+truthy	[]	true
+truthy	{}	true
+first	"x"	"x"
+first	["x","y"]	"x"
+first	[]	null
+integer	"42abc"	42
+integer	"+7"	7
+integer	"1e3"	1
+integer	"﻿42"	42
+integer	"42"	{"error":"Invalid PORT environment variable: 42"}
+integer	"nope"	{"error":"Invalid PORT environment variable: nope"}
+integer	""	9
+fold	"àéîõü"	"aeiou"
+fold	"日本語"	"日本語"
+fold	""	""
+normalize	"Hashtag"	"hashtag"
+normalize	"Ｈａｓｈｔａｇ"	"hashtag"
+normalize	"with-punctuation!"	"withpunctuation"
+normalize	"日本語"	"日本語"

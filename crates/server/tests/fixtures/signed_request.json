@@ -1,0 +1,1061 @@
+{
+  "cases": [
+    {
+      "input": {
+        "signature_header": "keyId=\"https://k.example/actor#main-key\",algorithm=\"rsa-sha256\",headers=\"(request-target) host date\",signature=\"AAAA\"",
+        "method": "GET",
+        "original_fullpath": "/users/alice?page=true",
+        "path": "/users/alice",
+        "headers": {
+          "Host": "remote.example",
+          "Date": "Wed, 21 Jul 2026 00:00:00 GMT",
+          "Signature": "keyId=\"https://k.example/actor#main-key\",algorithm=\"rsa-sha256\",headers=\"(request-target) host date\",signature=\"AAAA\""
+        },
+        "body": ""
+      },
+      "signature_params": {
+        "ok": {
+          "keyId": "https://k.example/actor#main-key",
+          "algorithm": "rsa-sha256",
+          "headers": "(request-target) host date",
+          "signature": "AAAA"
+        }
+      },
+      "key_id": "https://k.example/actor#main-key",
+      "signature_algorithm": "rsa-sha256",
+      "algorithm_supported": true,
+      "missing_signature_parameters": null,
+      "signed_headers": [
+        "(request-target)",
+        "host",
+        "date"
+      ],
+      "body_digest": "47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=",
+      "build_with_query": {
+        "ok": "(request-target): get /users/alice?page=true\nhost: remote.example\ndate: Wed, 21 Jul 2026 00:00:00 GMT"
+      },
+      "build_without_query": {
+        "ok": "(request-target): get /users/alice\nhost: remote.example\ndate: Wed, 21 Jul 2026 00:00:00 GMT"
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "expires_time": {
+        "nil": true
+      },
+      "created_time": {
+        "ok": 1784592000
+      }
+    },
+    {
+      "input": {
+        "signature_header": "keyId=\"kid\",algorithm=\"hs2019\",headers=\"(request-target) (created) (expires) host digest\",created=\"1600000000\",expires=\"1600000300\",signature=\"AAAA\"",
+        "method": "POST",
+        "original_fullpath": "/inbox",
+        "path": "/inbox",
+        "headers": {
+          "Host": "remote.example",
+          "Digest": "SHA-256=JeE18werLvQnEoHViKDam+ZK1D8E27TBC2kIISI7pIY=",
+          "Signature": "keyId=\"kid\",algorithm=\"hs2019\",headers=\"(request-target) (created) (expires) host digest\",created=\"1600000000\",expires=\"1600000300\",signature=\"AAAA\""
+        },
+        "body": "{\"type\":\"Create\"}"
+      },
+      "signature_params": {
+        "ok": {
+          "keyId": "kid",
+          "algorithm": "hs2019",
+          "headers": "(request-target) (created) (expires) host digest",
+          "created": "1600000000",
+          "expires": "1600000300",
+          "signature": "AAAA"
+        }
+      },
+      "key_id": "kid",
+      "signature_algorithm": "hs2019",
+      "algorithm_supported": true,
+      "missing_signature_parameters": null,
+      "signed_headers": [
+        "(request-target)",
+        "(created)",
+        "(expires)",
+        "host",
+        "digest"
+      ],
+      "body_digest": "JeE18werLvQnEoHViKDam+ZK1D8E27TBC2kIISI7pIY=",
+      "build_with_query": {
+        "ok": "(request-target): post /inbox\n(created): 1600000000\n(expires): 1600000300\nhost: remote.example\ndigest: SHA-256=JeE18werLvQnEoHViKDam+ZK1D8E27TBC2kIISI7pIY="
+      },
+      "build_without_query": {
+        "ok": "(request-target): post /inbox\n(created): 1600000000\n(expires): 1600000300\nhost: remote.example\ndigest: SHA-256=JeE18werLvQnEoHViKDam+ZK1D8E27TBC2kIISI7pIY="
+      },
+      "verify_signature_strength": {
+        "ok": null
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "expires_time": {
+        "ok": 1600000300
+      },
+      "created_time": {
+        "ok": 1600000000
+      }
+    },
+    {
+      "input": {
+        "signature_header": "algorithm=\"rsa-sha256\",headers=\"host date\",signature=\"AAAA\"",
+        "method": "GET",
+        "original_fullpath": "/",
+        "path": "/",
+        "headers": {
+          "Host": "r.example",
+          "Date": "today",
+          "Signature": "algorithm=\"rsa-sha256\",headers=\"host date\",signature=\"AAAA\""
+        },
+        "body": ""
+      },
+      "signature_params": {
+        "ok": {
+          "algorithm": "rsa-sha256",
+          "headers": "host date",
+          "signature": "AAAA"
+        }
+      },
+      "key_id": null,
+      "signature_algorithm": "rsa-sha256",
+      "algorithm_supported": true,
+      "missing_signature_parameters": [
+        "keyId",
+        "signature"
+      ],
+      "signed_headers": [
+        "host",
+        "date"
+      ],
+      "body_digest": "47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=",
+      "build_with_query": {
+        "ok": "host: r.example\ndate: today"
+      },
+      "build_without_query": {
+        "ok": "host: r.example\ndate: today"
+      },
+      "verify_signature_strength": {
+        "error": "Mastodon requires the Digest header or (request-target) pseudo-header to be signed"
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "expires_time": {
+        "nil": true
+      },
+      "created_time": {
+        "error": "Invalid Date header: not RFC 2616 compliant date: \"today\""
+      }
+    },
+    {
+      "input": {
+        "signature_header": "keyId=\"a\",keyId=\"b\",signature=\"AAAA\"",
+        "method": "GET",
+        "original_fullpath": "/",
+        "path": "/",
+        "headers": {
+          "Signature": "keyId=\"a\",keyId=\"b\",signature=\"AAAA\""
+        },
+        "body": ""
+      },
+      "signature_params": {
+        "error": "Error parsing signature with duplicate keys"
+      }
+    },
+    {
+      "input": {
+        "signature_header": "this is not a signature",
+        "method": "GET",
+        "original_fullpath": "/",
+        "path": "/",
+        "headers": {
+          "Signature": "this is not a signature"
+        },
+        "body": ""
+      },
+      "signature_params": {
+        "error": "Error parsing signature parameters"
+      }
+    },
+    {
+      "input": {
+        "signature_header": "keyId=\"k\",created=\"1600000000\",signature=\"AAAA\"",
+        "method": "POST",
+        "original_fullpath": "/inbox",
+        "path": "/inbox",
+        "headers": {
+          "Signature": "keyId=\"k\",created=\"1600000000\",signature=\"AAAA\""
+        },
+        "body": ""
+      },
+      "signature_params": {
+        "ok": {
+          "keyId": "k",
+          "created": "1600000000",
+          "signature": "AAAA"
+        }
+      },
+      "key_id": "k",
+      "signature_algorithm": "hs2019",
+      "algorithm_supported": true,
+      "missing_signature_parameters": null,
+      "signed_headers": [
+        "(created)"
+      ],
+      "body_digest": "47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=",
+      "build_with_query": {
+        "ok": "(created): 1600000000"
+      },
+      "build_without_query": {
+        "ok": "(created): 1600000000"
+      },
+      "verify_signature_strength": {
+        "error": "Mastodon requires the Digest header or (request-target) pseudo-header to be signed"
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "expires_time": {
+        "nil": true
+      },
+      "created_time": {
+        "ok": 1600000000
+      }
+    },
+    {
+      "input": {
+        "signature_header": "keyId=\"k\",algorithm=\"rsa-sha256\",signature=\"AAAA\"",
+        "method": "GET",
+        "original_fullpath": "/x",
+        "path": "/x",
+        "headers": {
+          "Date": "today",
+          "Signature": "keyId=\"k\",algorithm=\"rsa-sha256\",signature=\"AAAA\""
+        },
+        "body": ""
+      },
+      "signature_params": {
+        "ok": {
+          "keyId": "k",
+          "algorithm": "rsa-sha256",
+          "signature": "AAAA"
+        }
+      },
+      "key_id": "k",
+      "signature_algorithm": "rsa-sha256",
+      "algorithm_supported": true,
+      "missing_signature_parameters": null,
+      "signed_headers": [
+        "date"
+      ],
+      "body_digest": "47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=",
+      "build_with_query": {
+        "ok": "date: today"
+      },
+      "build_without_query": {
+        "ok": "date: today"
+      },
+      "verify_signature_strength": {
+        "error": "Mastodon requires the Digest header or (request-target) pseudo-header to be signed"
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "expires_time": {
+        "nil": true
+      },
+      "created_time": {
+        "error": "Invalid Date header: not RFC 2616 compliant date: \"today\""
+      }
+    },
+    {
+      "input": {
+        "signature_header": "keyId=\"k\",algorithm=\"rsa-sha256\",headers=\"(request-target) date\",signature=\"AAAA\"",
+        "method": "GET",
+        "original_fullpath": "/x",
+        "path": "/x",
+        "headers": {
+          "Date": "today",
+          "Signature": "keyId=\"k\",algorithm=\"rsa-sha256\",headers=\"(request-target) date\",signature=\"AAAA\""
+        },
+        "body": ""
+      },
+      "signature_params": {
+        "ok": {
+          "keyId": "k",
+          "algorithm": "rsa-sha256",
+          "headers": "(request-target) date",
+          "signature": "AAAA"
+        }
+      },
+      "key_id": "k",
+      "signature_algorithm": "rsa-sha256",
+      "algorithm_supported": true,
+      "missing_signature_parameters": null,
+      "signed_headers": [
+        "(request-target)",
+        "date"
+      ],
+      "body_digest": "47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=",
+      "build_with_query": {
+        "ok": "(request-target): get /x\ndate: today"
+      },
+      "build_without_query": {
+        "ok": "(request-target): get /x\ndate: today"
+      },
+      "verify_signature_strength": {
+        "error": "Mastodon requires the Host header to be signed when doing a GET request"
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "expires_time": {
+        "nil": true
+      },
+      "created_time": {
+        "error": "Invalid Date header: not RFC 2616 compliant date: \"today\""
+      }
+    },
+    {
+      "input": {
+        "signature_header": "keyId=\"k\",algorithm=\"rsa-sha256\",headers=\"(request-target) date\",signature=\"AAAA\"",
+        "method": "POST",
+        "original_fullpath": "/x",
+        "path": "/x",
+        "headers": {
+          "Date": "today",
+          "Signature": "keyId=\"k\",algorithm=\"rsa-sha256\",headers=\"(request-target) date\",signature=\"AAAA\""
+        },
+        "body": ""
+      },
+      "signature_params": {
+        "ok": {
+          "keyId": "k",
+          "algorithm": "rsa-sha256",
+          "headers": "(request-target) date",
+          "signature": "AAAA"
+        }
+      },
+      "key_id": "k",
+      "signature_algorithm": "rsa-sha256",
+      "algorithm_supported": true,
+      "missing_signature_parameters": null,
+      "signed_headers": [
+        "(request-target)",
+        "date"
+      ],
+      "body_digest": "47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=",
+      "build_with_query": {
+        "ok": "(request-target): post /x\ndate: today"
+      },
+      "build_without_query": {
+        "ok": "(request-target): post /x\ndate: today"
+      },
+      "verify_signature_strength": {
+        "error": "Mastodon requires the Digest header to be signed when doing a POST request"
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "expires_time": {
+        "nil": true
+      },
+      "created_time": {
+        "error": "Invalid Date header: not RFC 2616 compliant date: \"today\""
+      }
+    },
+    {
+      "input": {
+        "signature_header": "keyId=\"k\",algorithm=\"rsa-sha256\",headers=\"date digest\",signature=\"AAAA\"",
+        "method": "GET",
+        "original_fullpath": "/x",
+        "path": "/x",
+        "headers": {
+          "Date": "today",
+          "Signature": "keyId=\"k\",algorithm=\"rsa-sha256\",headers=\"date digest\",signature=\"AAAA\""
+        },
+        "body": ""
+      },
+      "signature_params": {
+        "ok": {
+          "keyId": "k",
+          "algorithm": "rsa-sha256",
+          "headers": "date digest",
+          "signature": "AAAA"
+        }
+      },
+      "key_id": "k",
+      "signature_algorithm": "rsa-sha256",
+      "algorithm_supported": true,
+      "missing_signature_parameters": null,
+      "signed_headers": [
+        "date",
+        "digest"
+      ],
+      "body_digest": "47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=",
+      "build_with_query": {
+        "ok": "date: today\ndigest: "
+      },
+      "build_without_query": {
+        "ok": "date: today\ndigest: "
+      },
+      "verify_signature_strength": {
+        "error": "Mastodon requires the Host header to be signed when doing a GET request"
+      },
+      "verify_body_digest": {
+        "error": "Digest header missing"
+      },
+      "expires_time": {
+        "nil": true
+      },
+      "created_time": {
+        "error": "Invalid Date header: not RFC 2616 compliant date: \"today\""
+      }
+    },
+    {
+      "input": {
+        "signature_header": "keyId=\"k\",algorithm=\"rsa-sha256\",headers=\"date digest\",signature=\"AAAA\"",
+        "method": "GET",
+        "original_fullpath": "/x",
+        "path": "/x",
+        "headers": {
+          "Date": "today",
+          "Digest": "SHA-256=uU0nuZNNPgilLlLX2n2r+sSE7+N6U4DukIj3rOLvzek=",
+          "Signature": "keyId=\"k\",algorithm=\"rsa-sha256\",headers=\"date digest\",signature=\"AAAA\""
+        },
+        "body": "hello world"
+      },
+      "signature_params": {
+        "ok": {
+          "keyId": "k",
+          "algorithm": "rsa-sha256",
+          "headers": "date digest",
+          "signature": "AAAA"
+        }
+      },
+      "key_id": "k",
+      "signature_algorithm": "rsa-sha256",
+      "algorithm_supported": true,
+      "missing_signature_parameters": null,
+      "signed_headers": [
+        "date",
+        "digest"
+      ],
+      "body_digest": "uU0nuZNNPgilLlLX2n2r+sSE7+N6U4DukIj3rOLvzek=",
+      "build_with_query": {
+        "ok": "date: today\ndigest: SHA-256=uU0nuZNNPgilLlLX2n2r+sSE7+N6U4DukIj3rOLvzek="
+      },
+      "build_without_query": {
+        "ok": "date: today\ndigest: SHA-256=uU0nuZNNPgilLlLX2n2r+sSE7+N6U4DukIj3rOLvzek="
+      },
+      "verify_signature_strength": {
+        "error": "Mastodon requires the Host header to be signed when doing a GET request"
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "expires_time": {
+        "nil": true
+      },
+      "created_time": {
+        "error": "Invalid Date header: not RFC 2616 compliant date: \"today\""
+      }
+    },
+    {
+      "input": {
+        "signature_header": "keyId=\"k\",algorithm=\"rsa-sha256\",headers=\"date digest\",signature=\"AAAA\"",
+        "method": "GET",
+        "original_fullpath": "/x",
+        "path": "/x",
+        "headers": {
+          "Date": "today",
+          "Digest": "SHA-512=abc",
+          "Signature": "keyId=\"k\",algorithm=\"rsa-sha256\",headers=\"date digest\",signature=\"AAAA\""
+        },
+        "body": ""
+      },
+      "signature_params": {
+        "ok": {
+          "keyId": "k",
+          "algorithm": "rsa-sha256",
+          "headers": "date digest",
+          "signature": "AAAA"
+        }
+      },
+      "key_id": "k",
+      "signature_algorithm": "rsa-sha256",
+      "algorithm_supported": true,
+      "missing_signature_parameters": null,
+      "signed_headers": [
+        "date",
+        "digest"
+      ],
+      "body_digest": "47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=",
+      "build_with_query": {
+        "ok": "date: today\ndigest: SHA-512=abc"
+      },
+      "build_without_query": {
+        "ok": "date: today\ndigest: SHA-512=abc"
+      },
+      "verify_signature_strength": {
+        "error": "Mastodon requires the Host header to be signed when doing a GET request"
+      },
+      "verify_body_digest": {
+        "error": "Mastodon only supports SHA-256 in Digest header. Offered algorithms: sha-512"
+      },
+      "expires_time": {
+        "nil": true
+      },
+      "created_time": {
+        "error": "Invalid Date header: not RFC 2616 compliant date: \"today\""
+      }
+    },
+    {
+      "input": {
+        "signature_header": "keyId=\"k\",algorithm=\"rsa-sha256\",headers=\"date digest\",signature=\"AAAA\"",
+        "method": "GET",
+        "original_fullpath": "/x",
+        "path": "/x",
+        "headers": {
+          "Date": "today",
+          "Digest": "sha-256",
+          "Signature": "keyId=\"k\",algorithm=\"rsa-sha256\",headers=\"date digest\",signature=\"AAAA\""
+        },
+        "body": "x"
+      },
+      "signature_params": {
+        "ok": {
+          "keyId": "k",
+          "algorithm": "rsa-sha256",
+          "headers": "date digest",
+          "signature": "AAAA"
+        }
+      },
+      "key_id": "k",
+      "signature_algorithm": "rsa-sha256",
+      "algorithm_supported": true,
+      "missing_signature_parameters": null,
+      "signed_headers": [
+        "date",
+        "digest"
+      ],
+      "body_digest": "LXEWQrcmsEQBYnyp+6wy9chTD7GQPMTbAiWHF5IaSIE=",
+      "build_with_query": {
+        "ok": "date: today\ndigest: sha-256"
+      },
+      "build_without_query": {
+        "ok": "date: today\ndigest: sha-256"
+      },
+      "verify_signature_strength": {
+        "error": "Mastodon requires the Host header to be signed when doing a GET request"
+      },
+      "verify_body_digest": {
+        "crash": "NoMethodError"
+      },
+      "expires_time": {
+        "nil": true
+      },
+      "created_time": {
+        "error": "Invalid Date header: not RFC 2616 compliant date: \"today\""
+      }
+    },
+    {
+      "input": {
+        "signature_header": "keyId=\"k\",algorithm=\"rsa-sha256\",headers=\"date digest\",signature=\"AAAA\"",
+        "method": "GET",
+        "original_fullpath": "/x",
+        "path": "/x",
+        "headers": {
+          "Date": "today",
+          "Digest": "SHA-256=!!!!",
+          "Signature": "keyId=\"k\",algorithm=\"rsa-sha256\",headers=\"date digest\",signature=\"AAAA\""
+        },
+        "body": "x"
+      },
+      "signature_params": {
+        "ok": {
+          "keyId": "k",
+          "algorithm": "rsa-sha256",
+          "headers": "date digest",
+          "signature": "AAAA"
+        }
+      },
+      "key_id": "k",
+      "signature_algorithm": "rsa-sha256",
+      "algorithm_supported": true,
+      "missing_signature_parameters": null,
+      "signed_headers": [
+        "date",
+        "digest"
+      ],
+      "body_digest": "LXEWQrcmsEQBYnyp+6wy9chTD7GQPMTbAiWHF5IaSIE=",
+      "build_with_query": {
+        "ok": "date: today\ndigest: SHA-256=!!!!"
+      },
+      "build_without_query": {
+        "ok": "date: today\ndigest: SHA-256=!!!!"
+      },
+      "verify_signature_strength": {
+        "error": "Mastodon requires the Host header to be signed when doing a GET request"
+      },
+      "verify_body_digest": {
+        "error": "Invalid Digest value. The provided Digest value is not a valid base64 string. Given digest: !!!!"
+      },
+      "expires_time": {
+        "nil": true
+      },
+      "created_time": {
+        "error": "Invalid Date header: not RFC 2616 compliant date: \"today\""
+      }
+    },
+    {
+      "input": {
+        "signature_header": "keyId=\"k\",algorithm=\"rsa-sha256\",headers=\"date digest\",signature=\"AAAA\"",
+        "method": "GET",
+        "original_fullpath": "/x",
+        "path": "/x",
+        "headers": {
+          "Date": "today",
+          "Digest": "SHA-256=YWJj",
+          "Signature": "keyId=\"k\",algorithm=\"rsa-sha256\",headers=\"date digest\",signature=\"AAAA\""
+        },
+        "body": "x"
+      },
+      "signature_params": {
+        "ok": {
+          "keyId": "k",
+          "algorithm": "rsa-sha256",
+          "headers": "date digest",
+          "signature": "AAAA"
+        }
+      },
+      "key_id": "k",
+      "signature_algorithm": "rsa-sha256",
+      "algorithm_supported": true,
+      "missing_signature_parameters": null,
+      "signed_headers": [
+        "date",
+        "digest"
+      ],
+      "body_digest": "LXEWQrcmsEQBYnyp+6wy9chTD7GQPMTbAiWHF5IaSIE=",
+      "build_with_query": {
+        "ok": "date: today\ndigest: SHA-256=YWJj"
+      },
+      "build_without_query": {
+        "ok": "date: today\ndigest: SHA-256=YWJj"
+      },
+      "verify_signature_strength": {
+        "error": "Mastodon requires the Host header to be signed when doing a GET request"
+      },
+      "verify_body_digest": {
+        "error": "Invalid Digest value. The provided Digest value is not a SHA-256 digest. Given digest: YWJj"
+      },
+      "expires_time": {
+        "nil": true
+      },
+      "created_time": {
+        "error": "Invalid Date header: not RFC 2616 compliant date: \"today\""
+      }
+    },
+    {
+      "input": {
+        "signature_header": "keyId=\"k\",algorithm=\"rsa-sha256\",headers=\"date digest\",signature=\"AAAA\"",
+        "method": "GET",
+        "original_fullpath": "/x",
+        "path": "/x",
+        "headers": {
+          "Date": "today",
+          "Digest": "SHA-256=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+          "Signature": "keyId=\"k\",algorithm=\"rsa-sha256\",headers=\"date digest\",signature=\"AAAA\""
+        },
+        "body": "not empty"
+      },
+      "signature_params": {
+        "ok": {
+          "keyId": "k",
+          "algorithm": "rsa-sha256",
+          "headers": "date digest",
+          "signature": "AAAA"
+        }
+      },
+      "key_id": "k",
+      "signature_algorithm": "rsa-sha256",
+      "algorithm_supported": true,
+      "missing_signature_parameters": null,
+      "signed_headers": [
+        "date",
+        "digest"
+      ],
+      "body_digest": "WoAPxm+0QAwjiINfdagxp5S2Qo11tcw4VoOVjktFkU8=",
+      "build_with_query": {
+        "ok": "date: today\ndigest: SHA-256=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+      },
+      "build_without_query": {
+        "ok": "date: today\ndigest: SHA-256=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+      },
+      "verify_signature_strength": {
+        "error": "Mastodon requires the Host header to be signed when doing a GET request"
+      },
+      "verify_body_digest": {
+        "error": "Invalid Digest value. Computed SHA-256 digest: WoAPxm+0QAwjiINfdagxp5S2Qo11tcw4VoOVjktFkU8=; given: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+      },
+      "expires_time": {
+        "nil": true
+      },
+      "created_time": {
+        "error": "Invalid Date header: not RFC 2616 compliant date: \"today\""
+      }
+    },
+    {
+      "input": {
+        "signature_header": "keyId=\"k\",algorithm=\"rsa-sha256\",headers=\"(created) host\",created=\"1600000000\",signature=\"AAAA\"",
+        "method": "GET",
+        "original_fullpath": "/x",
+        "path": "/x",
+        "headers": {
+          "Host": "r.example",
+          "Signature": "keyId=\"k\",algorithm=\"rsa-sha256\",headers=\"(created) host\",created=\"1600000000\",signature=\"AAAA\""
+        },
+        "body": ""
+      },
+      "signature_params": {
+        "ok": {
+          "keyId": "k",
+          "algorithm": "rsa-sha256",
+          "headers": "(created) host",
+          "created": "1600000000",
+          "signature": "AAAA"
+        }
+      },
+      "key_id": "k",
+      "signature_algorithm": "rsa-sha256",
+      "algorithm_supported": true,
+      "missing_signature_parameters": null,
+      "signed_headers": [
+        "(created)",
+        "host"
+      ],
+      "body_digest": "47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=",
+      "build_with_query": {
+        "error": "Invalid pseudo-header (created) for rsa-sha256"
+      },
+      "build_without_query": {
+        "error": "Invalid pseudo-header (created) for rsa-sha256"
+      },
+      "verify_signature_strength": {
+        "error": "Mastodon requires the Digest header or (request-target) pseudo-header to be signed"
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "expires_time": {
+        "nil": true
+      },
+      "created_time": {
+        "nil": true
+      }
+    },
+    {
+      "input": {
+        "signature_header": "keyId=\"k\",algorithm=\"hs2019\",headers=\"(created) host\",signature=\"AAAA\"",
+        "method": "GET",
+        "original_fullpath": "/x",
+        "path": "/x",
+        "headers": {
+          "Host": "r.example",
+          "Signature": "keyId=\"k\",algorithm=\"hs2019\",headers=\"(created) host\",signature=\"AAAA\""
+        },
+        "body": ""
+      },
+      "signature_params": {
+        "ok": {
+          "keyId": "k",
+          "algorithm": "hs2019",
+          "headers": "(created) host",
+          "signature": "AAAA"
+        }
+      },
+      "key_id": "k",
+      "signature_algorithm": "hs2019",
+      "algorithm_supported": true,
+      "missing_signature_parameters": null,
+      "signed_headers": [
+        "(created)",
+        "host"
+      ],
+      "body_digest": "47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=",
+      "build_with_query": {
+        "error": "Pseudo-header (created) used but corresponding argument missing"
+      },
+      "build_without_query": {
+        "error": "Pseudo-header (created) used but corresponding argument missing"
+      },
+      "verify_signature_strength": {
+        "error": "Mastodon requires the Digest header or (request-target) pseudo-header to be signed"
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "expires_time": {
+        "nil": true
+      },
+      "created_time": {
+        "nil": true
+      }
+    },
+    {
+      "input": {
+        "signature_header": "keyId=\"k\",algorithm=\"rsa-sha256\",headers=\"(request-target) host date content-type\",signature=\"AAAA\"",
+        "method": "POST",
+        "original_fullpath": "/inbox?a=1",
+        "path": "/inbox",
+        "headers": {
+          "Host": "r.example",
+          "Date": "today",
+          "Content-Type": "application/activity+json",
+          "Signature": "keyId=\"k\",algorithm=\"rsa-sha256\",headers=\"(request-target) host date content-type\",signature=\"AAAA\""
+        },
+        "body": ""
+      },
+      "signature_params": {
+        "ok": {
+          "keyId": "k",
+          "algorithm": "rsa-sha256",
+          "headers": "(request-target) host date content-type",
+          "signature": "AAAA"
+        }
+      },
+      "key_id": "k",
+      "signature_algorithm": "rsa-sha256",
+      "algorithm_supported": true,
+      "missing_signature_parameters": null,
+      "signed_headers": [
+        "(request-target)",
+        "host",
+        "date",
+        "content-type"
+      ],
+      "body_digest": "47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=",
+      "build_with_query": {
+        "ok": "(request-target): post /inbox?a=1\nhost: r.example\ndate: today\ncontent-type: application/activity+json"
+      },
+      "build_without_query": {
+        "ok": "(request-target): post /inbox\nhost: r.example\ndate: today\ncontent-type: application/activity+json"
+      },
+      "verify_signature_strength": {
+        "error": "Mastodon requires the Digest header to be signed when doing a POST request"
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "expires_time": {
+        "nil": true
+      },
+      "created_time": {
+        "error": "Invalid Date header: not RFC 2616 compliant date: \"today\""
+      }
+    },
+    {
+      "input": {
+        "signature_header": "keyId=\"k\",algorithm=\"rsa-sha256\",headers=\"  host\tdate \",signature=\"AAAA\"",
+        "method": "GET",
+        "original_fullpath": "/x",
+        "path": "/x",
+        "headers": {
+          "Host": "r.example",
+          "Date": "today",
+          "Signature": "keyId=\"k\",algorithm=\"rsa-sha256\",headers=\"  host\tdate \",signature=\"AAAA\""
+        },
+        "body": ""
+      },
+      "signature_params": {
+        "ok": {
+          "keyId": "k",
+          "algorithm": "rsa-sha256",
+          "headers": "  host\tdate ",
+          "signature": "AAAA"
+        }
+      },
+      "key_id": "k",
+      "signature_algorithm": "rsa-sha256",
+      "algorithm_supported": true,
+      "missing_signature_parameters": null,
+      "signed_headers": [
+        "host",
+        "date"
+      ],
+      "body_digest": "47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=",
+      "build_with_query": {
+        "ok": "host: r.example\ndate: today"
+      },
+      "build_without_query": {
+        "ok": "host: r.example\ndate: today"
+      },
+      "verify_signature_strength": {
+        "error": "Mastodon requires the Digest header or (request-target) pseudo-header to be signed"
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "expires_time": {
+        "nil": true
+      },
+      "created_time": {
+        "error": "Invalid Date header: not RFC 2616 compliant date: \"today\""
+      }
+    },
+    {
+      "input": {
+        "signature_header": "keyId=\"k\",algorithm=\"\",headers=\"host\",signature=\"AAAA\"",
+        "method": "GET",
+        "original_fullpath": "/x",
+        "path": "/x",
+        "headers": {
+          "Host": "r.example",
+          "Signature": "keyId=\"k\",algorithm=\"\",headers=\"host\",signature=\"AAAA\""
+        },
+        "body": ""
+      },
+      "signature_params": {
+        "ok": {
+          "keyId": "k",
+          "algorithm": "",
+          "headers": "host",
+          "signature": "AAAA"
+        }
+      },
+      "key_id": "k",
+      "signature_algorithm": "",
+      "algorithm_supported": false,
+      "missing_signature_parameters": null,
+      "signed_headers": [
+        "host"
+      ],
+      "body_digest": "47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=",
+      "build_with_query": {
+        "ok": "host: r.example"
+      },
+      "build_without_query": {
+        "ok": "host: r.example"
+      },
+      "verify_signature_strength": {
+        "error": "Mastodon requires the Date header or (created) pseudo-header to be signed"
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "expires_time": {
+        "nil": true
+      },
+      "created_time": {
+        "nil": true
+      }
+    },
+    {
+      "input": {
+        "signature_header": "keyId=\"k\",algorithm=\"hs2019\",headers=\"(created)\",created=\"1600000000\",expires=\"1600000600\",signature=\"AAAA\"",
+        "method": "GET",
+        "original_fullpath": "/x",
+        "path": "/x",
+        "headers": {
+          "Signature": "keyId=\"k\",algorithm=\"hs2019\",headers=\"(created)\",created=\"1600000000\",expires=\"1600000600\",signature=\"AAAA\""
+        },
+        "body": ""
+      },
+      "signature_params": {
+        "ok": {
+          "keyId": "k",
+          "algorithm": "hs2019",
+          "headers": "(created)",
+          "created": "1600000000",
+          "expires": "1600000600",
+          "signature": "AAAA"
+        }
+      },
+      "key_id": "k",
+      "signature_algorithm": "hs2019",
+      "algorithm_supported": true,
+      "missing_signature_parameters": null,
+      "signed_headers": [
+        "(created)"
+      ],
+      "body_digest": "47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=",
+      "build_with_query": {
+        "ok": "(created): 1600000000"
+      },
+      "build_without_query": {
+        "ok": "(created): 1600000000"
+      },
+      "verify_signature_strength": {
+        "error": "Mastodon requires the Digest header or (request-target) pseudo-header to be signed"
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "expires_time": {
+        "ok": 1600000600
+      },
+      "created_time": {
+        "ok": 1600000000
+      }
+    },
+    {
+      "input": {
+        "signature_header": "keyId=\"k\",algorithm=\"rsa-sha256\",headers=\"host x-custom date\",signature=\"AAAA\"",
+        "method": "GET",
+        "original_fullpath": "/x",
+        "path": "/x",
+        "headers": {
+          "Host": "r.example",
+          "Date": "today",
+          "Signature": "keyId=\"k\",algorithm=\"rsa-sha256\",headers=\"host x-custom date\",signature=\"AAAA\""
+        },
+        "body": ""
+      },
+      "signature_params": {
+        "ok": {
+          "keyId": "k",
+          "algorithm": "rsa-sha256",
+          "headers": "host x-custom date",
+          "signature": "AAAA"
+        }
+      },
+      "key_id": "k",
+      "signature_algorithm": "rsa-sha256",
+      "algorithm_supported": true,
+      "missing_signature_parameters": null,
+      "signed_headers": [
+        "host",
+        "x-custom",
+        "date"
+      ],
+      "body_digest": "47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=",
+      "build_with_query": {
+        "ok": "host: r.example\nx-custom: \ndate: today"
+      },
+      "build_without_query": {
+        "ok": "host: r.example\nx-custom: \ndate: today"
+      },
+      "verify_signature_strength": {
+        "error": "Mastodon requires the Digest header or (request-target) pseudo-header to be signed"
+      },
+      "verify_body_digest": {
+        "ok": null
+      },
+      "expires_time": {
+        "nil": true
+      },
+      "created_time": {
+        "error": "Invalid Date header: not RFC 2616 compliant date: \"today\""
+      }
+    }
+  ]
+}

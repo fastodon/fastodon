@@ -1,0 +1,5 @@
+input	normalized
+http://a.com| https://b.com |*.c.com|https://*.d.com||  |a.com|a.com|http://http://x|HTTP://y.com	a.com|b.com|c.com|d.com|http://x|HTTP://y.com
+ | |  spaced  	spaced
+*.|https://|http://	
+*.example.com|example.com	example.com

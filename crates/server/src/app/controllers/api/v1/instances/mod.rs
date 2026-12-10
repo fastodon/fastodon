@@ -1,0 +1,10 @@
+pub mod activity_controller;
+pub mod base_controller;
+pub mod domain_blocks_controller;
+pub mod extended_descriptions_controller;
+pub mod languages_controller;
+pub mod peers_controller;
+pub mod privacy_policies_controller;
+pub mod rules_controller;
+pub mod terms_of_service_controller;
+pub mod translation_languages_controller;

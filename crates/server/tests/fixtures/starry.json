@@ -1,0 +1,3510 @@
+{
+  "cases": [
+    {
+      "input": "sig1=(\"@method\" \"@target-uri\");created=1618884473;keyid=\"test\"",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "sig1",
+              {
+                "inner_list": [
+                  {
+                    "item": {
+                      "s": "@method"
+                    },
+                    "params": []
+                  },
+                  {
+                    "item": {
+                      "s": "@target-uri"
+                    },
+                    "params": []
+                  }
+                ],
+                "params": [
+                  [
+                    "created",
+                    {
+                      "i": "1618884473"
+                    }
+                  ],
+                  [
+                    "keyid",
+                    {
+                      "s": "test"
+                    }
+                  ]
+                ]
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "sig1=(\"@method\" \"@target-uri\");created=1618884473;keyid=\"test\""
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "sig1=:dGVzdA==:",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "sig1",
+              {
+                "item": {
+                  "b": "dGVzdA=="
+                },
+                "params": []
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "sig1=:dGVzdA==:"
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "sha-256=:47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=:",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "sha-256",
+              {
+                "item": {
+                  "b": "47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU="
+                },
+                "params": []
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "sha-256=:47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=:"
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "sha-512=:abc:, sha-256=:YWJj:",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "sha-512",
+              {
+                "item": {
+                  "b": "abc="
+                },
+                "params": []
+              }
+            ],
+            [
+              "sha-256",
+              {
+                "item": {
+                  "b": "YWJj"
+                },
+                "params": []
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "sha-512=:abc=:, sha-256=:YWJj:"
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "sig1=(\"@method\" \"@path\" \"content-digest\" \"date\");created=1700000000;keyid=\"https://k.example/actor#main-key\";alg=\"rsa-v1_5-sha256\";expires=1700000300;nonce=\"abc\";tag=\"t\"",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "sig1",
+              {
+                "inner_list": [
+                  {
+                    "item": {
+                      "s": "@method"
+                    },
+                    "params": []
+                  },
+                  {
+                    "item": {
+                      "s": "@path"
+                    },
+                    "params": []
+                  },
+                  {
+                    "item": {
+                      "s": "content-digest"
+                    },
+                    "params": []
+                  },
+                  {
+                    "item": {
+                      "s": "date"
+                    },
+                    "params": []
+                  }
+                ],
+                "params": [
+                  [
+                    "created",
+                    {
+                      "i": "1700000000"
+                    }
+                  ],
+                  [
+                    "keyid",
+                    {
+                      "s": "https://k.example/actor#main-key"
+                    }
+                  ],
+                  [
+                    "alg",
+                    {
+                      "s": "rsa-v1_5-sha256"
+                    }
+                  ],
+                  [
+                    "expires",
+                    {
+                      "i": "1700000300"
+                    }
+                  ],
+                  [
+                    "nonce",
+                    {
+                      "s": "abc"
+                    }
+                  ],
+                  [
+                    "tag",
+                    {
+                      "s": "t"
+                    }
+                  ]
+                ]
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "sig1=(\"@method\" \"@path\" \"content-digest\" \"date\");created=1700000000;keyid=\"https://k.example/actor#main-key\";alg=\"rsa-v1_5-sha256\";expires=1700000300;nonce=\"abc\";tag=\"t\""
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "sig1=(\"@method\");created=1618884473, sig2=(\"@path\");created=1618884474",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "sig1",
+              {
+                "inner_list": [
+                  {
+                    "item": {
+                      "s": "@method"
+                    },
+                    "params": []
+                  }
+                ],
+                "params": [
+                  [
+                    "created",
+                    {
+                      "i": "1618884473"
+                    }
+                  ]
+                ]
+              }
+            ],
+            [
+              "sig2",
+              {
+                "inner_list": [
+                  {
+                    "item": {
+                      "s": "@path"
+                    },
+                    "params": []
+                  }
+                ],
+                "params": [
+                  [
+                    "created",
+                    {
+                      "i": "1618884474"
+                    }
+                  ]
+                ]
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "sig1=(\"@method\");created=1618884473, sig2=(\"@path\");created=1618884474"
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "",
+      "dictionary": {
+        "parsed": {
+          "dictionary": []
+        },
+        "serialized": {
+          "nil": true
+        }
+      },
+      "list": {
+        "parsed": {
+          "list": []
+        },
+        "serialized": {
+          "nil": true
+        }
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": " ",
+      "dictionary": {
+        "parsed": {
+          "dictionary": []
+        },
+        "serialized": {
+          "nil": true
+        }
+      },
+      "list": {
+        "parsed": {
+          "list": []
+        },
+        "serialized": {
+          "nil": true
+        }
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "   ",
+      "dictionary": {
+        "parsed": {
+          "dictionary": []
+        },
+        "serialized": {
+          "nil": true
+        }
+      },
+      "list": {
+        "parsed": {
+          "list": []
+        },
+        "serialized": {
+          "nil": true
+        }
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "\t",
+      "dictionary": {
+        "parse_error": true
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": " a=1 ",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "item": {
+                  "i": "1"
+                },
+                "params": []
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a=1"
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=1 ,  b=2",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "item": {
+                  "i": "1"
+                },
+                "params": []
+              }
+            ],
+            [
+              "b",
+              {
+                "item": {
+                  "i": "2"
+                },
+                "params": []
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a=1, b=2"
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=1,",
+      "dictionary": {
+        "parse_error": true
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=1, ",
+      "dictionary": {
+        "parse_error": true
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": ",a=1",
+      "dictionary": {
+        "parse_error": true
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=1,,b=2",
+      "dictionary": {
+        "parse_error": true
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "item": {
+                  "q": true
+                },
+                "params": []
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a"
+        }
+      },
+      "list": {
+        "parsed": {
+          "list": [
+            {
+              "item": {
+                "t": "a"
+              },
+              "params": []
+            }
+          ]
+        },
+        "serialized": {
+          "ok": "a"
+        }
+      },
+      "item": {
+        "parsed": {
+          "item": {
+            "t": "a"
+          },
+          "params": []
+        },
+        "serialized": {
+          "ok": "a"
+        }
+      }
+    },
+    {
+      "input": "a;b",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "item": {
+                  "q": true
+                },
+                "params": [
+                  [
+                    "b",
+                    {
+                      "q": true
+                    }
+                  ]
+                ]
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a;b"
+        }
+      },
+      "list": {
+        "parsed": {
+          "list": [
+            {
+              "item": {
+                "t": "a"
+              },
+              "params": [
+                [
+                  "b",
+                  {
+                    "q": true
+                  }
+                ]
+              ]
+            }
+          ]
+        },
+        "serialized": {
+          "ok": "a;b"
+        }
+      },
+      "item": {
+        "parsed": {
+          "item": {
+            "t": "a"
+          },
+          "params": [
+            [
+              "b",
+              {
+                "q": true
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a;b"
+        }
+      }
+    },
+    {
+      "input": "a;b=1",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "item": {
+                  "q": true
+                },
+                "params": [
+                  [
+                    "b",
+                    {
+                      "i": "1"
+                    }
+                  ]
+                ]
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a;b=1"
+        }
+      },
+      "list": {
+        "parsed": {
+          "list": [
+            {
+              "item": {
+                "t": "a"
+              },
+              "params": [
+                [
+                  "b",
+                  {
+                    "i": "1"
+                  }
+                ]
+              ]
+            }
+          ]
+        },
+        "serialized": {
+          "ok": "a;b=1"
+        }
+      },
+      "item": {
+        "parsed": {
+          "item": {
+            "t": "a"
+          },
+          "params": [
+            [
+              "b",
+              {
+                "i": "1"
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a;b=1"
+        }
+      }
+    },
+    {
+      "input": "A=1",
+      "dictionary": {
+        "parse_error": true
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "*=1",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "*",
+              {
+                "item": {
+                  "i": "1"
+                },
+                "params": []
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "*=1"
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "*a.b-c_1=1",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "*a.b-c_1",
+              {
+                "item": {
+                  "i": "1"
+                },
+                "params": []
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "*a.b-c_1=1"
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a-=1",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a-",
+              {
+                "item": {
+                  "i": "1"
+                },
+                "params": []
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a-=1"
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "9=1",
+      "dictionary": {
+        "parse_error": true
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a b=1",
+      "dictionary": {
+        "parse_error": true
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=1, a=2, b=3, a=4",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "item": {
+                  "i": "4"
+                },
+                "params": []
+              }
+            ],
+            [
+              "b",
+              {
+                "item": {
+                  "i": "3"
+                },
+                "params": []
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a=4, b=3"
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a;x=1;x=2",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "item": {
+                  "q": true
+                },
+                "params": [
+                  [
+                    "x",
+                    {
+                      "i": "2"
+                    }
+                  ]
+                ]
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a;x=2"
+        }
+      },
+      "list": {
+        "parsed": {
+          "list": [
+            {
+              "item": {
+                "t": "a"
+              },
+              "params": [
+                [
+                  "x",
+                  {
+                    "i": "2"
+                  }
+                ]
+              ]
+            }
+          ]
+        },
+        "serialized": {
+          "ok": "a;x=2"
+        }
+      },
+      "item": {
+        "parsed": {
+          "item": {
+            "t": "a"
+          },
+          "params": [
+            [
+              "x",
+              {
+                "i": "2"
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a;x=2"
+        }
+      }
+    },
+    {
+      "input": "a=0",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "item": {
+                  "i": "0"
+                },
+                "params": []
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a=0"
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=-0",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "item": {
+                  "i": "0"
+                },
+                "params": []
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a=0"
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=1",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "item": {
+                  "i": "1"
+                },
+                "params": []
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a=1"
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=-1",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "item": {
+                  "i": "-1"
+                },
+                "params": []
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a=-1"
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=999999999999999",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "item": {
+                  "i": "999999999999999"
+                },
+                "params": []
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a=999999999999999"
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=1000000000000000",
+      "dictionary": {
+        "parse_error": true
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=-999999999999999",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "item": {
+                  "i": "-999999999999999"
+                },
+                "params": []
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a=-999999999999999"
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=-1000000000000000",
+      "dictionary": {
+        "parse_error": true
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=1.0",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "item": {
+                  "f": "1.0"
+                },
+                "params": []
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a=1.0"
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=1.5",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "item": {
+                  "f": "1.5"
+                },
+                "params": []
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a=1.5"
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=-1.5",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "item": {
+                  "f": "-1.5"
+                },
+                "params": []
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a=-1.5"
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=0.0625",
+      "dictionary": {
+        "parse_error": true
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=0.0635",
+      "dictionary": {
+        "parse_error": true
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=1.125",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "item": {
+                  "f": "1.125"
+                },
+                "params": []
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a=1.125"
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=1.123",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "item": {
+                  "f": "1.123"
+                },
+                "params": []
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a=1.123"
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=1.1234",
+      "dictionary": {
+        "parse_error": true
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=123456789012.1",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "item": {
+                  "f": "123456789012.1"
+                },
+                "params": []
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a=123456789012.1"
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=1234567890123.1",
+      "dictionary": {
+        "parse_error": true
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=1.",
+      "dictionary": {
+        "parse_error": true
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=.1",
+      "dictionary": {
+        "parse_error": true
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=-",
+      "dictionary": {
+        "parse_error": true
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=--1",
+      "dictionary": {
+        "parse_error": true
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=1e5",
+      "dictionary": {
+        "parse_error": true
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=00000000000000000001",
+      "dictionary": {
+        "parse_error": true
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=\"\"",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "item": {
+                  "s": ""
+                },
+                "params": []
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a=\"\""
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=\"x\"",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "item": {
+                  "s": "x"
+                },
+                "params": []
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a=\"x\""
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=\"a\\\"b\"",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "item": {
+                  "s": "a\"b"
+                },
+                "params": []
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a=\"a\\\"b\""
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=\"a\\\\b\"",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "item": {
+                  "s": "a\\b"
+                },
+                "params": []
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a=\"a\\\\b\""
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=\"a\\nb\"",
+      "dictionary": {
+        "parse_error": true
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=\"a b\"",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "item": {
+                  "s": "a b"
+                },
+                "params": []
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a=\"a b\""
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=\"tab\\there\"",
+      "dictionary": {
+        "parse_error": true
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=\"unterminated",
+      "dictionary": {
+        "parse_error": true
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=\"\\\"",
+      "dictionary": {
+        "parse_error": true
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=\";\"",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "item": {
+                  "s": ";"
+                },
+                "params": []
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a=\";\""
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=\"(a b)\"",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "item": {
+                  "s": "(a b)"
+                },
+                "params": []
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a=\"(a b)\""
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=\"é\"",
+      "dictionary": {
+        "parse_error": true
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=foo",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "item": {
+                  "t": "foo"
+                },
+                "params": []
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a=foo"
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=*",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "item": {
+                  "t": "*"
+                },
+                "params": []
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a=*"
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=foo123",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "item": {
+                  "t": "foo123"
+                },
+                "params": []
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a=foo123"
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=foo:bar/baz",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "item": {
+                  "t": "foo:bar/baz"
+                },
+                "params": []
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a=foo:bar/baz"
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=foo!#$%&'*+-.^_`|~",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "item": {
+                  "t": "foo!#$%&'*+-.^_`|~"
+                },
+                "params": []
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a=foo!#$%&'*+-.^_`|~"
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=Foo",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "item": {
+                  "t": "Foo"
+                },
+                "params": []
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a=Foo"
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=foo bar",
+      "dictionary": {
+        "parse_error": true
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=::",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "item": {
+                  "b": ""
+                },
+                "params": []
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a=::"
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=:YWJj:",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "item": {
+                  "b": "YWJj"
+                },
+                "params": []
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a=:YWJj:"
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=:YWJ:",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "item": {
+                  "b": "YWI="
+                },
+                "params": []
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a=:YWI=:"
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=:AB==:",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "item": {
+                  "b": "AA=="
+                },
+                "params": []
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a=:AA==:"
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=:YWJ=jZA:",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "item": {
+                  "b": "YWI="
+                },
+                "params": []
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a=:YWI=:"
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=:!!!:",
+      "dictionary": {
+        "parse_error": true
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=:YWJj",
+      "dictionary": {
+        "parse_error": true
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=:YWJj::",
+      "dictionary": {
+        "parse_error": true
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=?0",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "item": {
+                  "q": false
+                },
+                "params": []
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a=?0"
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=?1",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "item": {
+                  "q": true
+                },
+                "params": []
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a"
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=?2",
+      "dictionary": {
+        "parse_error": true
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=?",
+      "dictionary": {
+        "parse_error": true
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=?11",
+      "dictionary": {
+        "parse_error": true
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=()",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "inner_list": [],
+                "params": []
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a=()"
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=();x=1",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "inner_list": [],
+                "params": [
+                  [
+                    "x",
+                    {
+                      "i": "1"
+                    }
+                  ]
+                ]
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a=();x=1"
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=(1)",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "inner_list": [
+                  {
+                    "item": {
+                      "i": "1"
+                    },
+                    "params": []
+                  }
+                ],
+                "params": []
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a=(1)"
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=(1 2)",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "inner_list": [
+                  {
+                    "item": {
+                      "i": "1"
+                    },
+                    "params": []
+                  },
+                  {
+                    "item": {
+                      "i": "2"
+                    },
+                    "params": []
+                  }
+                ],
+                "params": []
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a=(1 2)"
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=(1  2)",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "inner_list": [
+                  {
+                    "item": {
+                      "i": "1"
+                    },
+                    "params": []
+                  },
+                  {
+                    "item": {
+                      "i": "2"
+                    },
+                    "params": []
+                  }
+                ],
+                "params": []
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a=(1 2)"
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=( 1 2 )",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "inner_list": [
+                  {
+                    "item": {
+                      "i": "1"
+                    },
+                    "params": []
+                  },
+                  {
+                    "item": {
+                      "i": "2"
+                    },
+                    "params": []
+                  }
+                ],
+                "params": []
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a=(1 2)"
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=(1 2);x=1",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "inner_list": [
+                  {
+                    "item": {
+                      "i": "1"
+                    },
+                    "params": []
+                  },
+                  {
+                    "item": {
+                      "i": "2"
+                    },
+                    "params": []
+                  }
+                ],
+                "params": [
+                  [
+                    "x",
+                    {
+                      "i": "1"
+                    }
+                  ]
+                ]
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a=(1 2);x=1"
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=(1;p=2 3);x=1",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "inner_list": [
+                  {
+                    "item": {
+                      "i": "1"
+                    },
+                    "params": [
+                      [
+                        "p",
+                        {
+                          "i": "2"
+                        }
+                      ]
+                    ]
+                  },
+                  {
+                    "item": {
+                      "i": "3"
+                    },
+                    "params": []
+                  }
+                ],
+                "params": [
+                  [
+                    "x",
+                    {
+                      "i": "1"
+                    }
+                  ]
+                ]
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a=(1;p=2 3);x=1"
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=(1,2)",
+      "dictionary": {
+        "parse_error": true
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=(1",
+      "dictionary": {
+        "parse_error": true
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=((\"x\"))",
+      "dictionary": {
+        "parse_error": true
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=(1 2))",
+      "dictionary": {
+        "parse_error": true
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=(1\"x\")",
+      "dictionary": {
+        "parse_error": true
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=(1;p=2\"x\")",
+      "dictionary": {
+        "parse_error": true
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=(1;p=2 3\"x\")",
+      "dictionary": {
+        "parse_error": true
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=1,\tb=2",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "item": {
+                  "i": "1"
+                },
+                "params": []
+              }
+            ],
+            [
+              "b",
+              {
+                "item": {
+                  "i": "2"
+                },
+                "params": []
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a=1, b=2"
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=1\t, b=2",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "item": {
+                  "i": "1"
+                },
+                "params": []
+              }
+            ],
+            [
+              "b",
+              {
+                "item": {
+                  "i": "2"
+                },
+                "params": []
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a=1, b=2"
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=1\t,\tb=2",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "item": {
+                  "i": "1"
+                },
+                "params": []
+              }
+            ],
+            [
+              "b",
+              {
+                "item": {
+                  "i": "2"
+                },
+                "params": []
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a=1, b=2"
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=(1 2)\t, b=2",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "inner_list": [
+                  {
+                    "item": {
+                      "i": "1"
+                    },
+                    "params": []
+                  },
+                  {
+                    "item": {
+                      "i": "2"
+                    },
+                    "params": []
+                  }
+                ],
+                "params": []
+              }
+            ],
+            [
+              "b",
+              {
+                "item": {
+                  "i": "2"
+                },
+                "params": []
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a=(1 2), b=2"
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=1;",
+      "dictionary": {
+        "parse_error": true
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=1; x=2",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "item": {
+                  "i": "1"
+                },
+                "params": [
+                  [
+                    "x",
+                    {
+                      "i": "2"
+                    }
+                  ]
+                ]
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a=1;x=2"
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=1;x =2",
+      "dictionary": {
+        "parse_error": true
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=1;x= 2",
+      "dictionary": {
+        "parse_error": true
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=1;x",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "item": {
+                  "i": "1"
+                },
+                "params": [
+                  [
+                    "x",
+                    {
+                      "q": true
+                    }
+                  ]
+                ]
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a=1;x"
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=1;x=?1",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "item": {
+                  "i": "1"
+                },
+                "params": [
+                  [
+                    "x",
+                    {
+                      "q": true
+                    }
+                  ]
+                ]
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a=1;x"
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=1;x=\"y\";z=:YWJj:",
+      "dictionary": {
+        "parsed": {
+          "dictionary": [
+            [
+              "a",
+              {
+                "item": {
+                  "i": "1"
+                },
+                "params": [
+                  [
+                    "x",
+                    {
+                      "s": "y"
+                    }
+                  ],
+                  [
+                    "z",
+                    {
+                      "b": "YWJj"
+                    }
+                  ]
+                ]
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "a=1;x=\"y\";z=:YWJj:"
+        }
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=1;X=2",
+      "dictionary": {
+        "parse_error": true
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "\"@method\"",
+      "dictionary": {
+        "parse_error": true
+      },
+      "list": {
+        "parsed": {
+          "list": [
+            {
+              "item": {
+                "s": "@method"
+              },
+              "params": []
+            }
+          ]
+        },
+        "serialized": {
+          "ok": "\"@method\""
+        }
+      },
+      "item": {
+        "parsed": {
+          "item": {
+            "s": "@method"
+          },
+          "params": []
+        },
+        "serialized": {
+          "ok": "\"@method\""
+        }
+      }
+    },
+    {
+      "input": "\"content-type\";bs",
+      "dictionary": {
+        "parse_error": true
+      },
+      "list": {
+        "parsed": {
+          "list": [
+            {
+              "item": {
+                "s": "content-type"
+              },
+              "params": [
+                [
+                  "bs",
+                  {
+                    "q": true
+                  }
+                ]
+              ]
+            }
+          ]
+        },
+        "serialized": {
+          "ok": "\"content-type\";bs"
+        }
+      },
+      "item": {
+        "parsed": {
+          "item": {
+            "s": "content-type"
+          },
+          "params": [
+            [
+              "bs",
+              {
+                "q": true
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "\"content-type\";bs"
+        }
+      }
+    },
+    {
+      "input": "\"example-dict\";key=\"a\"",
+      "dictionary": {
+        "parse_error": true
+      },
+      "list": {
+        "parsed": {
+          "list": [
+            {
+              "item": {
+                "s": "example-dict"
+              },
+              "params": [
+                [
+                  "key",
+                  {
+                    "s": "a"
+                  }
+                ]
+              ]
+            }
+          ]
+        },
+        "serialized": {
+          "ok": "\"example-dict\";key=\"a\""
+        }
+      },
+      "item": {
+        "parsed": {
+          "item": {
+            "s": "example-dict"
+          },
+          "params": [
+            [
+              "key",
+              {
+                "s": "a"
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "\"example-dict\";key=\"a\""
+        }
+      }
+    },
+    {
+      "input": "\"@query-param\";name=\"q\"",
+      "dictionary": {
+        "parse_error": true
+      },
+      "list": {
+        "parsed": {
+          "list": [
+            {
+              "item": {
+                "s": "@query-param"
+              },
+              "params": [
+                [
+                  "name",
+                  {
+                    "s": "q"
+                  }
+                ]
+              ]
+            }
+          ]
+        },
+        "serialized": {
+          "ok": "\"@query-param\";name=\"q\""
+        }
+      },
+      "item": {
+        "parsed": {
+          "item": {
+            "s": "@query-param"
+          },
+          "params": [
+            [
+              "name",
+              {
+                "s": "q"
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "\"@query-param\";name=\"q\""
+        }
+      }
+    },
+    {
+      "input": "\"date\";req",
+      "dictionary": {
+        "parse_error": true
+      },
+      "list": {
+        "parsed": {
+          "list": [
+            {
+              "item": {
+                "s": "date"
+              },
+              "params": [
+                [
+                  "req",
+                  {
+                    "q": true
+                  }
+                ]
+              ]
+            }
+          ]
+        },
+        "serialized": {
+          "ok": "\"date\";req"
+        }
+      },
+      "item": {
+        "parsed": {
+          "item": {
+            "s": "date"
+          },
+          "params": [
+            [
+              "req",
+              {
+                "q": true
+              }
+            ]
+          ]
+        },
+        "serialized": {
+          "ok": "\"date\";req"
+        }
+      }
+    },
+    {
+      "input": "\"@signature-params\"",
+      "dictionary": {
+        "parse_error": true
+      },
+      "list": {
+        "parsed": {
+          "list": [
+            {
+              "item": {
+                "s": "@signature-params"
+              },
+              "params": []
+            }
+          ]
+        },
+        "serialized": {
+          "ok": "\"@signature-params\""
+        }
+      },
+      "item": {
+        "parsed": {
+          "item": {
+            "s": "@signature-params"
+          },
+          "params": []
+        },
+        "serialized": {
+          "ok": "\"@signature-params\""
+        }
+      }
+    },
+    {
+      "input": "a=1\n",
+      "dictionary": {
+        "parse_error": true
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=1\r\n",
+      "dictionary": {
+        "parse_error": true
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "aé=1",
+      "dictionary": {
+        "parse_error": true
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    },
+    {
+      "input": "a=\"\u0000\"",
+      "dictionary": {
+        "parse_error": true
+      },
+      "list": {
+        "parse_error": true
+      },
+      "item": {
+        "parse_error": true
+      }
+    }
+  ],
+  "serialize": {
+    "floats": [
+      {
+        "bits": "0000000000000000",
+        "literal": "0.0",
+        "result": {
+          "ok": "0.0"
+        }
+      },
+      {
+        "bits": "8000000000000000",
+        "literal": "-0.0",
+        "result": {
+          "ok": "-0.0"
+        }
+      },
+      {
+        "bits": "3ff0000000000000",
+        "literal": "1.0",
+        "result": {
+          "ok": "1.0"
+        }
+      },
+      {
+        "bits": "bff0000000000000",
+        "literal": "-1.0",
+        "result": {
+          "ok": "-1.0"
+        }
+      },
+      {
+        "bits": "3fe0000000000000",
+        "literal": "0.5",
+        "result": {
+          "ok": "0.5"
+        }
+      },
+      {
+        "bits": "3ff8000000000000",
+        "literal": "1.5",
+        "result": {
+          "ok": "1.5"
+        }
+      },
+      {
+        "bits": "4004000000000000",
+        "literal": "2.5",
+        "result": {
+          "ok": "2.5"
+        }
+      },
+      {
+        "bits": "bff8000000000000",
+        "literal": "-1.5",
+        "result": {
+          "ok": "-1.5"
+        }
+      },
+      {
+        "bits": "c004000000000000",
+        "literal": "-2.5",
+        "result": {
+          "ok": "-2.5"
+        }
+      },
+      {
+        "bits": "3fb0000000000000",
+        "literal": "0.0625",
+        "result": {
+          "ok": "0.062"
+        }
+      },
+      {
+        "bits": "3fb04189374bc6a8",
+        "literal": "0.0635",
+        "result": {
+          "ok": "0.064"
+        }
+      },
+      {
+        "bits": "bfb0000000000000",
+        "literal": "-0.0625",
+        "result": {
+          "ok": "-0.062"
+        }
+      },
+      {
+        "bits": "3ff0020c49ba5e35",
+        "literal": "1.0005",
+        "result": {
+          "ok": "1.0"
+        }
+      },
+      {
+        "bits": "4000010624dd2f1b",
+        "literal": "2.0005",
+        "result": {
+          "ok": "2.001"
+        }
+      },
+      {
+        "bits": "3fbf9db22d0e5604",
+        "literal": "0.1235",
+        "result": {
+          "ok": "0.124"
+        }
+      },
+      {
+        "bits": "3fbfdf3b645a1cac",
+        "literal": "0.1245",
+        "result": {
+          "ok": "0.124"
+        }
+      },
+      {
+        "bits": "3f50624dd2f1a9fc",
+        "literal": "0.001",
+        "result": {
+          "ok": "0.001"
+        }
+      },
+      {
+        "bits": "3f1a36e2eb1c432d",
+        "literal": "0.0001",
+        "result": {
+          "ok": "0.0"
+        }
+      },
+      {
+        "bits": "3ee4f8b588e368f1",
+        "literal": "1.0e-05",
+        "result": {
+          "ok": "0.0"
+        }
+      },
+      {
+        "bits": "3fbf7ced916872b0",
+        "literal": "0.123",
+        "result": {
+          "ok": "0.123"
+        }
+      },
+      {
+        "bits": "3ff2000000000000",
+        "literal": "1.125",
+        "result": {
+          "ok": "1.125"
+        }
+      },
+      {
+        "bits": "3ff1f9db22d0e560",
+        "literal": "1.1235",
+        "result": {
+          "ok": "1.124"
+        }
+      },
+      {
+        "bits": "426d1a94a1ffe000",
+        "literal": "999999999999.0",
+        "result": {
+          "ok": "999999999999.0"
+        }
+      },
+      {
+        "bits": "426d1a94a1ffdffc",
+        "literal": "999999999998.9995",
+        "result": {
+          "ok": "999999999999.0"
+        }
+      },
+      {
+        "bits": "426d1a94a2000000",
+        "literal": "1000000000000.0",
+        "result": {
+          "serialize_error": true
+        }
+      },
+      {
+        "bits": "c26d1a94a2000000",
+        "literal": "-1000000000000.0",
+        "result": {
+          "serialize_error": true
+        }
+      },
+      {
+        "bits": "42374876e7ffffd9",
+        "literal": "99999999999.9994",
+        "result": {
+          "ok": "99999999999.999"
+        }
+      },
+      {
+        "bits": "40c81cd6d916872b",
+        "literal": "12345.6785",
+        "result": {
+          "ok": "12345.678"
+        }
+      },
+      {
+        "bits": "40c81cd6f9db22d1",
+        "literal": "12345.6795",
+        "result": {
+          "ok": "12345.68"
+        }
+      },
+      {
+        "bits": "42374876e8008000",
+        "literal": "100000000000.5",
+        "result": {
+          "ok": "100000000000.5"
+        }
+      },
+      {
+        "bits": "bfb04189374bc6a8",
+        "literal": "-0.0635",
+        "result": {
+          "ok": "-0.064"
+        }
+      },
+      {
+        "bits": "bff0020c49ba5e35",
+        "literal": "-1.0005",
+        "result": {
+          "ok": "-1.0"
+        }
+      },
+      {
+        "bits": "c000010624dd2f1b",
+        "literal": "-2.0005",
+        "result": {
+          "ok": "-2.001"
+        }
+      },
+      {
+        "bits": "bfbf9db22d0e5604",
+        "literal": "-0.1235",
+        "result": {
+          "ok": "-0.124"
+        }
+      },
+      {
+        "bits": "bfbfdf3b645a1cac",
+        "literal": "-0.1245",
+        "result": {
+          "ok": "-0.124"
+        }
+      },
+      {
+        "bits": "bfbf7ced916872b0",
+        "literal": "-0.123",
+        "result": {
+          "ok": "-0.123"
+        }
+      },
+      {
+        "bits": "bff2000000000000",
+        "literal": "-1.125",
+        "result": {
+          "ok": "-1.125"
+        }
+      },
+      {
+        "bits": "bff1f9db22d0e560",
+        "literal": "-1.1235",
+        "result": {
+          "ok": "-1.124"
+        }
+      },
+      {
+        "bits": "c0c81cd6d916872b",
+        "literal": "-12345.6785",
+        "result": {
+          "ok": "-12345.678"
+        }
+      },
+      {
+        "bits": "c0c81cd6f9db22d1",
+        "literal": "-12345.6795",
+        "result": {
+          "ok": "-12345.68"
+        }
+      },
+      {
+        "bits": "c2374876e7ffffd9",
+        "literal": "-99999999999.9994",
+        "result": {
+          "ok": "-99999999999.999"
+        }
+      },
+      {
+        "bits": "c26d1a94a1ffdffc",
+        "literal": "-999999999998.9995",
+        "result": {
+          "ok": "-999999999999.0"
+        }
+      }
+    ],
+    "symbols": [
+      {
+        "input": "foo",
+        "result": {
+          "ok": "foo"
+        }
+      },
+      {
+        "input": "Foo",
+        "result": {
+          "ok": "Foo"
+        }
+      },
+      {
+        "input": "*",
+        "result": {
+          "ok": "*"
+        }
+      },
+      {
+        "input": "a:b/c",
+        "result": {
+          "ok": "a:b/c"
+        }
+      },
+      {
+        "input": "a b",
+        "result": {
+          "serialize_error": true
+        }
+      },
+      {
+        "input": "1foo",
+        "result": {
+          "serialize_error": true
+        }
+      },
+      {
+        "input": "",
+        "result": {
+          "serialize_error": true
+        }
+      },
+      {
+        "input": "foo\n",
+        "result": {
+          "serialize_error": true
+        }
+      }
+    ],
+    "integers": [
+      {
+        "input": "0",
+        "result": {
+          "ok": "0"
+        }
+      },
+      {
+        "input": "1",
+        "result": {
+          "ok": "1"
+        }
+      },
+      {
+        "input": "-1",
+        "result": {
+          "ok": "-1"
+        }
+      },
+      {
+        "input": "999999999999999",
+        "result": {
+          "ok": "999999999999999"
+        }
+      },
+      {
+        "input": "-999999999999999",
+        "result": {
+          "ok": "-999999999999999"
+        }
+      },
+      {
+        "input": "1000000000000000",
+        "result": {
+          "serialize_error": true
+        }
+      },
+      {
+        "input": "-1000000000000000",
+        "result": {
+          "serialize_error": true
+        }
+      }
+    ],
+    "keys": [
+      {
+        "input": "a",
+        "result": {
+          "ok": "a"
+        }
+      },
+      {
+        "input": "A",
+        "result": {
+          "serialize_error": true
+        }
+      },
+      {
+        "input": "1a",
+        "result": {
+          "serialize_error": true
+        }
+      },
+      {
+        "input": "a b",
+        "result": {
+          "serialize_error": true
+        }
+      },
+      {
+        "input": "",
+        "result": {
+          "serialize_error": true
+        }
+      },
+      {
+        "input": "*a",
+        "result": {
+          "ok": "*a"
+        }
+      },
+      {
+        "input": "a*",
+        "result": {
+          "ok": "a*"
+        }
+      },
+      {
+        "input": "a-b.c_1",
+        "result": {
+          "ok": "a-b.c_1"
+        }
+      },
+      {
+        "input": "a;b",
+        "result": {
+          "serialize_error": true
+        }
+      }
+    ]
+  }
+}

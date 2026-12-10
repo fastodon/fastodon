@@ -1,0 +1,3 @@
+{
+  "show": "<div class=\"simple_form\">\n<h1 class=\"title\">\nYou&#39;re signed up\n</h1>\n<p class=\"lead\">\nYou'll now start receiving emails when <strong>Alice &lt;Admin&gt;</strong> publishes new posts. Add <strong>sender@example.test</strong> to your contacts so these posts don't end up in your Spam folder.\n</p>\n<p class=\"lead\">\nChanged your mind?\n<a href=\"https://example.test/unsubscribe?token=signed-unsubscribe\">Unsubscribe</a>\n</p>\n</div>\n"
+}

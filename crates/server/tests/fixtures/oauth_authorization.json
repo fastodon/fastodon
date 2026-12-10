@@ -1,0 +1,26 @@
+{
+  "new": {
+    "body": "<div class=\"form-container simple_form\">\n<div class=\"oauth-prompt\">\n<h3>Authorization required</h3>\n<p><strong>Calendar &amp; Notes</strong> would like permission to access your account. <strong>Only approve this request if you recognize and trust this source.</strong></p>\n<h3>Review permissions</h3>\n<ul class=\"permissions-list\">\n<li class=\"permissions-list__item\">\n<div class=\"permissions-list__item__icon\">\n<svg role=\"img\" class=\"icon material-check\"></svg> \n</div>\n<div class=\"permissions-list__item__text\">\n<div class=\"permissions-list__item__text__title\">\nAccounts\n</div>\n<div class=\"permissions-list__item__text__type\">\nRead and write access\n</div>\n</div>\n</li>\n<li class=\"permissions-list__item\">\n<div class=\"permissions-list__item__icon\">\n<svg role=\"img\" class=\"icon material-check\"></svg> \n</div>\n<div class=\"permissions-list__item__text\">\n<div class=\"permissions-list__item__text__title\">\nPosts\n</div>\n<div class=\"permissions-list__item__text__type\">\nRead-only access\n</div>\n</div>\n</li>\n</ul>\n<div class=\"actions\">\n<form action=\"/oauth/authorize\" accept-charset=\"UTF-8\" method=\"post\"><input value=\"client-uid\" type=\"hidden\" name=\"client_id\" id=\"client_id\" />\n<input value=\"https://client.example/callback\" type=\"hidden\" name=\"redirect_uri\" id=\"redirect_uri\" />\n<input value=\"challenge\" type=\"hidden\" name=\"code_challenge\" id=\"code_challenge\" />\n<input value=\"S256\" type=\"hidden\" name=\"code_challenge_method\" id=\"code_challenge_method\" />\n<input value=\"state-value\" type=\"hidden\" name=\"state\" id=\"state\" />\n<input value=\"code\" type=\"hidden\" name=\"response_type\" id=\"response_type\" />\n<input value=\"read read:accounts\" type=\"hidden\" name=\"scope\" id=\"scope\" />\n<button name=\"button\" type=\"submit\" class=\"btn\">Authorize</button>\n</form><form action=\"/oauth/authorize\" accept-charset=\"UTF-8\" method=\"post\"><input type=\"hidden\" name=\"_method\" value=\"delete\" /><input value=\"client-uid\" type=\"hidden\" name=\"client_id\" id=\"client_id\" />\n<input value=\"https://client.example/callback\" type=\"hidden\" name=\"redirect_uri\" id=\"redirect_uri\" />\n<input value=\"challenge\" type=\"hidden\" name=\"code_challenge\" id=\"code_challenge\" />\n<input value=\"S256\" type=\"hidden\" name=\"code_challenge_method\" id=\"code_challenge_method\" />\n<input value=\"state-value\" type=\"hidden\" name=\"state\" id=\"state\" />\n<input value=\"code\" type=\"hidden\" name=\"response_type\" id=\"response_type\" />\n<input value=\"read read:accounts\" type=\"hidden\" name=\"scope\" id=\"scope\" />\n<button name=\"button\" type=\"submit\" class=\"btn negative\">Deny</button>\n</form></div>\n</div>\n</div>\n",
+    "page_title": "Authorization required\n"
+  },
+  "require_reauth": {
+    "body": "<div class=\"form-container simple_form\">\n<div class=\"oauth-prompt\">\n<h3>Re-authentication required</h3>\n<p>You are currently logged in as <strong>alice@cb6e6126.ngrok.io</strong>, but to continue, you will have to log out.</p>\n<div class=\"actions\">\n<a class=\"button\" rel=\"nofollow\" data-method=\"delete\" href=\"/auth/sign_out?continue_to_stored_location=true\">Log out and continue</a>\n</div>\n</div>\n</div>\n",
+    "page_title": "Re-authentication required\n",
+    "handle": "alice@cb6e6126.ngrok.io"
+  },
+  "form_post": {
+    "body": "<header class=\"page-header\">\n  <h1>Submit this form</h1>\n</header>\n\n<form name=\"redirect_form\" action=\"https://client.example/callback?app=1&amp;mode=&lt;post&gt;\" accept-charset=\"UTF-8\" method=\"post\">\n    <input type=\"hidden\" name=\"code\" id=\"code\" value=\"grant-code\" />\n    <input type=\"hidden\" name=\"state\" id=\"state\" value=\"a &quot;b&quot; &amp; &lt;c&gt;\" />\n</form>\n<script>\n  window.onload = function () {\n    document.forms['redirect_form'].submit();\n  };\n</script>\n",
+    "page_title": "",
+    "redirect_uri": "https://client.example/callback?app=1&mode=<post>",
+    "fields": [
+      [
+        "code",
+        "grant-code"
+      ],
+      [
+        "state",
+        "a \"b\" & <c>"
+      ]
+    ]
+  }
+}

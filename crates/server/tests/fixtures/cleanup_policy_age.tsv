@@ -1,0 +1,15 @@
+min_status_age	valid
+604800	true
+1209600	true
+2629746	true
+5259492	true
+7889238	true
+15778476	true
+31556952	true
+63113904	true
+0	false
+1	false
+100	false
+86400	false
+94670856	false
+<nil>	false

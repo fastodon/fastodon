@@ -1,0 +1,1388 @@
+{
+  "user_agent": "Mastodon/5.0.0 (http.rb/5.3.1; +https://cb6e6126.ngrok.io/)",
+  "timeout": {
+    "connect_timeout": 5,
+    "read_timeout": 10,
+    "write_timeout": 10,
+    "read_deadline": 30
+  },
+  "safe_preserved_chars": "+,",
+  "read_deadline": 30,
+  "wire_urls": [
+    {
+      "url": "https://example.com",
+      "valid": true,
+      "normalized": "https://example.com/"
+    },
+    {
+      "url": "https://example.com/",
+      "valid": true,
+      "normalized": "https://example.com/"
+    },
+    {
+      "url": "https://example.com/path",
+      "valid": true,
+      "normalized": "https://example.com/path"
+    },
+    {
+      "url": "https://EXAMPLE.COM/Path",
+      "valid": true,
+      "normalized": "https://example.com/Path"
+    },
+    {
+      "url": "https://example.com:443/x",
+      "valid": true,
+      "normalized": "https://example.com/x"
+    },
+    {
+      "url": "https://example.com:8443/x",
+      "valid": true,
+      "normalized": "https://example.com:8443/x"
+    },
+    {
+      "url": "http://example.com:80/x",
+      "valid": true,
+      "normalized": "http://example.com/x"
+    },
+    {
+      "url": "https://example.com/a/../b",
+      "valid": true,
+      "normalized": "https://example.com/b"
+    },
+    {
+      "url": "https://example.com/a/./b",
+      "valid": true,
+      "normalized": "https://example.com/a/b"
+    },
+    {
+      "url": "https://example.com/a//b",
+      "valid": true,
+      "normalized": "https://example.com/a//b"
+    },
+    {
+      "url": "https://example.com/%41",
+      "valid": true,
+      "normalized": "https://example.com/A"
+    },
+    {
+      "url": "https://example.com/a%2Fb",
+      "valid": true,
+      "normalized": "https://example.com/a%2Fb"
+    },
+    {
+      "url": "https://example.com/~user",
+      "valid": true,
+      "normalized": "https://example.com/~user"
+    },
+    {
+      "url": "https://example.com/a b",
+      "valid": true,
+      "normalized": "https://example.com/a%20b"
+    },
+    {
+      "url": "https://example.com/ünï",
+      "valid": true,
+      "normalized": "https://example.com/%C3%BCn%C3%AF"
+    },
+    {
+      "url": "https://xn--bcher-kva.example/x",
+      "valid": true,
+      "normalized": "https://xn--bcher-kva.example/x"
+    },
+    {
+      "url": "https://bücher.example/x",
+      "valid": true,
+      "normalized": "https://xn--bcher-kva.example/x"
+    },
+    {
+      "url": "https://user:pw@example.com/x",
+      "valid": true,
+      "normalized": "https://user:pw@example.com/x"
+    },
+    {
+      "url": "https://example.com/x#frag",
+      "valid": true,
+      "normalized": "https://example.com/x#frag"
+    },
+    {
+      "url": "https://example.com/x#a b",
+      "valid": true,
+      "normalized": "https://example.com/x#a%20b"
+    },
+    {
+      "url": "https://example.com/?a=1",
+      "valid": true,
+      "normalized": "https://example.com/?a=1"
+    },
+    {
+      "url": "https://example.com/?a=1&b=2",
+      "valid": true,
+      "normalized": "https://example.com/?a=1&b=2"
+    },
+    {
+      "url": "https://example.com/?a=1;b=2",
+      "valid": true,
+      "normalized": "https://example.com/?a=1%3Bb=2"
+    },
+    {
+      "url": "https://example.com/?a=%2B",
+      "valid": true,
+      "normalized": "https://example.com/?a=%2B"
+    },
+    {
+      "url": "https://example.com/?a=%2b",
+      "valid": true,
+      "normalized": "https://example.com/?a=%2B"
+    },
+    {
+      "url": "https://example.com/?a=%252b",
+      "valid": true,
+      "normalized": "https://example.com/?a=%252b"
+    },
+    {
+      "url": "https://example.com/?a=+",
+      "valid": true,
+      "normalized": "https://example.com/?a=+"
+    },
+    {
+      "url": "https://example.com/?a=%2C",
+      "valid": true,
+      "normalized": "https://example.com/?a=%2C"
+    },
+    {
+      "url": "https://example.com/?a=%2c",
+      "valid": true,
+      "normalized": "https://example.com/?a=%2C"
+    },
+    {
+      "url": "https://example.com/?a=,",
+      "valid": true,
+      "normalized": "https://example.com/?a=,"
+    },
+    {
+      "url": "https://example.com/?a=%41",
+      "valid": true,
+      "normalized": "https://example.com/?a=A"
+    },
+    {
+      "url": "https://example.com/?a=%",
+      "valid": true,
+      "normalized": "https://example.com/?a=%25"
+    },
+    {
+      "url": "https://example.com/?a=%25",
+      "valid": true,
+      "normalized": "https://example.com/?a=%25"
+    },
+    {
+      "url": "https://example.com/?a=%zz",
+      "valid": true,
+      "normalized": "https://example.com/?a=%25zz"
+    },
+    {
+      "url": "https://example.com/?a=1&a=1",
+      "valid": true,
+      "normalized": "https://example.com/?a=1&a=1"
+    },
+    {
+      "url": "https://example.com/?a=1&&b=2",
+      "valid": true,
+      "normalized": "https://example.com/?a=1&&b=2"
+    },
+    {
+      "url": "https://example.com/?&",
+      "valid": true,
+      "normalized": "https://example.com/?&"
+    },
+    {
+      "url": "https://example.com/?",
+      "valid": true,
+      "normalized": "https://example.com/"
+    },
+    {
+      "url": "https://example.com/?a=b c",
+      "valid": true,
+      "normalized": "https://example.com/?a=b%20c"
+    },
+    {
+      "url": "https://example.com/?a=ü",
+      "valid": true,
+      "normalized": "https://example.com/?a=%C3%BC"
+    },
+    {
+      "url": "https://example.com/?a=&b=;",
+      "valid": true,
+      "normalized": "https://example.com/?a=&b=%3B"
+    },
+    {
+      "url": "https://example.com/?a[]=1",
+      "valid": true,
+      "normalized": "https://example.com/?a%5B%5D=1"
+    },
+    {
+      "url": "https://example.com/?a=1#f",
+      "valid": true,
+      "normalized": "https://example.com/?a=1#f"
+    },
+    {
+      "url": "https://example.com/?a=1\nb",
+      "valid": true,
+      "normalized": "https://example.com/?a=1%0Ab"
+    },
+    {
+      "url": "https://example.com/.well-known/webfinger?resource=acct:user@example.com",
+      "valid": true,
+      "normalized": "https://example.com/.well-known/webfinger?resource=acct:user@example.com"
+    },
+    {
+      "url": "https://example.com/.well-known/webfinger?resource=acct:user+tag@example.com",
+      "valid": true,
+      "normalized": "https://example.com/.well-known/webfinger?resource=acct:user+tag@example.com"
+    },
+    {
+      "url": "",
+      "valid": false,
+      "normalized": {
+        "raise": "ArgumentError: ArgumentError"
+      }
+    },
+    {
+      "url": "   ",
+      "valid": false,
+      "normalized": {
+        "raise": "ArgumentError: ArgumentError"
+      }
+    },
+    {
+      "url": "example.com",
+      "valid": false,
+      "normalized": "example.com"
+    },
+    {
+      "url": "ftp://example.com/x",
+      "valid": false,
+      "normalized": "ftp://example.com/x"
+    },
+    {
+      "url": "javascript:alert(1)",
+      "valid": false,
+      "normalized": "javascript:alert(1)"
+    },
+    {
+      "url": "https://",
+      "valid": false,
+      "normalized": {
+        "raise": "Addressable::URI::InvalidURIError: Absolute URI missing hierarchical segment: 'https://'"
+      }
+    },
+    {
+      "url": "https:///x",
+      "valid": false,
+      "normalized": "https:///x"
+    },
+    {
+      "url": "http://",
+      "valid": false,
+      "normalized": {
+        "raise": "Addressable::URI::InvalidURIError: Absolute URI missing hierarchical segment: 'http://'"
+      }
+    },
+    {
+      "url": "://example.com",
+      "valid": false,
+      "normalized": {
+        "raise": "Addressable::URI::InvalidURIError: Cannot assemble URI string with ambiguous path: '://example.com'"
+      }
+    },
+    {
+      "url": "https://exa mple.com/x",
+      "valid": false,
+      "normalized": {
+        "raise": "Addressable::URI::InvalidURIError: Invalid character in host: 'exa mple.com'"
+      }
+    },
+    {
+      "url": "https://[::1]/x",
+      "valid": true,
+      "normalized": "https://[::1]/x"
+    },
+    {
+      "url": "https://127.0.0.1/x",
+      "valid": true,
+      "normalized": "https://127.0.0.1/x"
+    }
+  ],
+  "headers": [
+    {
+      "name": "get_no_body",
+      "verb": "get",
+      "url": "https://example.com/x",
+      "body": null,
+      "headers": {
+        "User-Agent": "Mastodon/5.0.0 (http.rb/5.3.1; +https://cb6e6126.ngrok.io/)",
+        "Host": "example.com",
+        "Accept-Encoding": "gzip",
+        "Accept": "application/jrd+json, application/json"
+      },
+      "date_header_present": true
+    },
+    {
+      "name": "head_no_encoding",
+      "verb": "head",
+      "url": "https://example.com/x",
+      "body": null,
+      "headers": {
+        "User-Agent": "Mastodon/5.0.0 (http.rb/5.3.1; +https://cb6e6126.ngrok.io/)",
+        "Host": "example.com",
+        "Accept": "application/jrd+json, application/json"
+      },
+      "date_header_present": true
+    },
+    {
+      "name": "post_with_body",
+      "verb": "post",
+      "url": "https://example.com/x",
+      "body": "{\"a\":1}",
+      "headers": {
+        "User-Agent": "Mastodon/5.0.0 (http.rb/5.3.1; +https://cb6e6126.ngrok.io/)",
+        "Host": "example.com",
+        "Accept-Encoding": "gzip",
+        "Accept": "application/jrd+json, application/json"
+      },
+      "date_header_present": true
+    },
+    {
+      "name": "post_empty_body",
+      "verb": "post",
+      "url": "https://example.com/x",
+      "body": "",
+      "headers": {
+        "User-Agent": "Mastodon/5.0.0 (http.rb/5.3.1; +https://cb6e6126.ngrok.io/)",
+        "Host": "example.com",
+        "Accept-Encoding": "gzip",
+        "Accept": "application/jrd+json, application/json"
+      },
+      "date_header_present": true
+    },
+    {
+      "name": "post_utf8_body",
+      "verb": "post",
+      "url": "https://example.com/x",
+      "body": "ünï",
+      "headers": {
+        "User-Agent": "Mastodon/5.0.0 (http.rb/5.3.1; +https://cb6e6126.ngrok.io/)",
+        "Host": "example.com",
+        "Accept-Encoding": "gzip",
+        "Accept": "application/jrd+json, application/json"
+      },
+      "date_header_present": true
+    },
+    {
+      "name": "get_with_port",
+      "verb": "get",
+      "url": "https://example.com:8443/x",
+      "body": null,
+      "headers": {
+        "User-Agent": "Mastodon/5.0.0 (http.rb/5.3.1; +https://cb6e6126.ngrok.io/)",
+        "Host": "example.com",
+        "Accept-Encoding": "gzip",
+        "Accept": "application/jrd+json, application/json"
+      },
+      "date_header_present": true
+    },
+    {
+      "name": "get_idn_host",
+      "verb": "get",
+      "url": "https://bücher.example/x",
+      "body": null,
+      "headers": {
+        "User-Agent": "Mastodon/5.0.0 (http.rb/5.3.1; +https://cb6e6126.ngrok.io/)",
+        "Host": "xn--bcher-kva.example",
+        "Accept-Encoding": "gzip",
+        "Accept": "application/jrd+json, application/json"
+      },
+      "date_header_present": true
+    }
+  ],
+  "signature": {
+    "get": [
+      {
+        "header_names": [
+          "User-Agent",
+          "Host",
+          "Date",
+          "Accept-Encoding",
+          "Accept",
+          "Connection",
+          "Signature"
+        ],
+        "cavage_signed": [
+          "host",
+          "date",
+          "(request-target)"
+        ],
+        "rfc9421_components": null
+      },
+      {
+        "header_names": [
+          "User-Agent",
+          "Host",
+          "Date",
+          "Accept-Encoding",
+          "Accept",
+          "Connection",
+          "signature",
+          "signature-input"
+        ],
+        "cavage_signed": null,
+        "rfc9421_components": [
+          "@method",
+          "@target-uri"
+        ]
+      }
+    ],
+    "post": [
+      {
+        "header_names": [
+          "User-Agent",
+          "Host",
+          "Date",
+          "Accept-Encoding",
+          "Accept",
+          "Digest",
+          "Connection",
+          "Signature"
+        ],
+        "cavage_signed": [
+          "host",
+          "date",
+          "digest",
+          "(request-target)"
+        ],
+        "rfc9421_components": null
+      },
+      {
+        "header_names": [
+          "User-Agent",
+          "Host",
+          "Date",
+          "Accept-Encoding",
+          "Accept",
+          "content-digest",
+          "Connection",
+          "signature",
+          "signature-input"
+        ],
+        "cavage_signed": null,
+        "rfc9421_components": [
+          "@method",
+          "@target-uri",
+          "content-digest"
+        ]
+      }
+    ],
+    "get_accepted": [
+      {
+        "header_names": [
+          "User-Agent",
+          "Host",
+          "Date",
+          "Accept-Encoding",
+          "Accept",
+          "Connection",
+          "Signature"
+        ],
+        "cavage_signed": [
+          "host",
+          "date",
+          "(request-target)"
+        ],
+        "rfc9421_components": null
+      }
+    ]
+  },
+  "gates": [
+    {
+      "name": "no_proxy_no_access",
+      "access_to_hidden_service": false,
+      "proxy": {},
+      "hidden_proxy": {},
+      "rows": [
+        {
+          "url": "https://example.com/x",
+          "hidden_service": false,
+          "use_proxy": false,
+          "proxy_url": null
+        },
+        {
+          "url": "https://example.onion/x",
+          "construct": {
+            "raise": "Mastodon::HostValidationError: Instance does not support hidden service connections"
+          }
+        },
+        {
+          "url": "https://sub.example.onion/x",
+          "construct": {
+            "raise": "Mastodon::HostValidationError: Instance does not support hidden service connections"
+          }
+        },
+        {
+          "url": "https://example.i2p/x",
+          "construct": {
+            "raise": "Mastodon::HostValidationError: Instance does not support hidden service connections"
+          }
+        },
+        {
+          "url": "https://example.onion.example/x",
+          "hidden_service": false,
+          "use_proxy": false,
+          "proxy_url": null
+        },
+        {
+          "url": "https://EXAMPLE.ONION/x",
+          "construct": {
+            "raise": "Mastodon::HostValidationError: Instance does not support hidden service connections"
+          }
+        },
+        {
+          "url": "https://example.onion:8080/x",
+          "construct": {
+            "raise": "Mastodon::HostValidationError: Instance does not support hidden service connections"
+          }
+        }
+      ]
+    },
+    {
+      "name": "no_proxy_with_access",
+      "access_to_hidden_service": true,
+      "proxy": {},
+      "hidden_proxy": {},
+      "rows": [
+        {
+          "url": "https://example.com/x",
+          "hidden_service": false,
+          "use_proxy": false,
+          "proxy_url": null
+        },
+        {
+          "url": "https://example.onion/x",
+          "hidden_service": true,
+          "use_proxy": false,
+          "proxy_url": null
+        },
+        {
+          "url": "https://sub.example.onion/x",
+          "hidden_service": true,
+          "use_proxy": false,
+          "proxy_url": null
+        },
+        {
+          "url": "https://example.i2p/x",
+          "hidden_service": true,
+          "use_proxy": false,
+          "proxy_url": null
+        },
+        {
+          "url": "https://example.onion.example/x",
+          "hidden_service": false,
+          "use_proxy": false,
+          "proxy_url": null
+        },
+        {
+          "url": "https://EXAMPLE.ONION/x",
+          "hidden_service": true,
+          "use_proxy": false,
+          "proxy_url": null
+        },
+        {
+          "url": "https://example.onion:8080/x",
+          "hidden_service": true,
+          "use_proxy": false,
+          "proxy_url": null
+        }
+      ]
+    },
+    {
+      "name": "proxy",
+      "access_to_hidden_service": false,
+      "proxy": {
+        "proxy_address": "proxy.example",
+        "proxy_port": 3128
+      },
+      "hidden_proxy": {},
+      "rows": [
+        {
+          "url": "https://example.com/x",
+          "hidden_service": false,
+          "use_proxy": true,
+          "proxy_url": {
+            "proxy_address": "proxy.example",
+            "proxy_port": 3128
+          }
+        },
+        {
+          "url": "https://example.onion/x",
+          "construct": {
+            "raise": "Mastodon::HostValidationError: Instance does not support hidden service connections"
+          }
+        },
+        {
+          "url": "https://sub.example.onion/x",
+          "construct": {
+            "raise": "Mastodon::HostValidationError: Instance does not support hidden service connections"
+          }
+        },
+        {
+          "url": "https://example.i2p/x",
+          "construct": {
+            "raise": "Mastodon::HostValidationError: Instance does not support hidden service connections"
+          }
+        },
+        {
+          "url": "https://example.onion.example/x",
+          "hidden_service": false,
+          "use_proxy": true,
+          "proxy_url": {
+            "proxy_address": "proxy.example",
+            "proxy_port": 3128
+          }
+        },
+        {
+          "url": "https://EXAMPLE.ONION/x",
+          "construct": {
+            "raise": "Mastodon::HostValidationError: Instance does not support hidden service connections"
+          }
+        },
+        {
+          "url": "https://example.onion:8080/x",
+          "construct": {
+            "raise": "Mastodon::HostValidationError: Instance does not support hidden service connections"
+          }
+        }
+      ]
+    },
+    {
+      "name": "hidden_proxy_with_access",
+      "access_to_hidden_service": true,
+      "proxy": {},
+      "hidden_proxy": {
+        "proxy_address": "tor.example",
+        "proxy_port": 9050
+      },
+      "rows": [
+        {
+          "url": "https://example.com/x",
+          "hidden_service": false,
+          "use_proxy": false,
+          "proxy_url": null
+        },
+        {
+          "url": "https://example.onion/x",
+          "hidden_service": true,
+          "use_proxy": true,
+          "proxy_url": {
+            "proxy_address": "tor.example",
+            "proxy_port": 9050
+          }
+        },
+        {
+          "url": "https://sub.example.onion/x",
+          "hidden_service": true,
+          "use_proxy": true,
+          "proxy_url": {
+            "proxy_address": "tor.example",
+            "proxy_port": 9050
+          }
+        },
+        {
+          "url": "https://example.i2p/x",
+          "hidden_service": true,
+          "use_proxy": true,
+          "proxy_url": {
+            "proxy_address": "tor.example",
+            "proxy_port": 9050
+          }
+        },
+        {
+          "url": "https://example.onion.example/x",
+          "hidden_service": false,
+          "use_proxy": false,
+          "proxy_url": null
+        },
+        {
+          "url": "https://EXAMPLE.ONION/x",
+          "hidden_service": true,
+          "use_proxy": true,
+          "proxy_url": {
+            "proxy_address": "tor.example",
+            "proxy_port": 9050
+          }
+        },
+        {
+          "url": "https://example.onion:8080/x",
+          "hidden_service": true,
+          "use_proxy": true,
+          "proxy_url": {
+            "proxy_address": "tor.example",
+            "proxy_port": 9050
+          }
+        }
+      ]
+    },
+    {
+      "name": "both_with_access",
+      "access_to_hidden_service": true,
+      "proxy": {
+        "proxy_address": "proxy.example",
+        "proxy_port": 3128
+      },
+      "hidden_proxy": {
+        "proxy_address": "tor.example",
+        "proxy_port": 9050
+      },
+      "rows": [
+        {
+          "url": "https://example.com/x",
+          "hidden_service": false,
+          "use_proxy": true,
+          "proxy_url": {
+            "proxy_address": "proxy.example",
+            "proxy_port": 3128
+          }
+        },
+        {
+          "url": "https://example.onion/x",
+          "hidden_service": true,
+          "use_proxy": true,
+          "proxy_url": {
+            "proxy_address": "tor.example",
+            "proxy_port": 9050
+          }
+        },
+        {
+          "url": "https://sub.example.onion/x",
+          "hidden_service": true,
+          "use_proxy": true,
+          "proxy_url": {
+            "proxy_address": "tor.example",
+            "proxy_port": 9050
+          }
+        },
+        {
+          "url": "https://example.i2p/x",
+          "hidden_service": true,
+          "use_proxy": true,
+          "proxy_url": {
+            "proxy_address": "tor.example",
+            "proxy_port": 9050
+          }
+        },
+        {
+          "url": "https://example.onion.example/x",
+          "hidden_service": false,
+          "use_proxy": true,
+          "proxy_url": {
+            "proxy_address": "proxy.example",
+            "proxy_port": 3128
+          }
+        },
+        {
+          "url": "https://EXAMPLE.ONION/x",
+          "hidden_service": true,
+          "use_proxy": true,
+          "proxy_url": {
+            "proxy_address": "tor.example",
+            "proxy_port": 9050
+          }
+        },
+        {
+          "url": "https://example.onion:8080/x",
+          "hidden_service": true,
+          "use_proxy": true,
+          "proxy_url": {
+            "proxy_address": "tor.example",
+            "proxy_port": 9050
+          }
+        }
+      ]
+    }
+  ],
+  "ssrf": [
+    {
+      "name": "no_exceptions",
+      "exceptions": [],
+      "rows": [
+        {
+          "address": "1.1.1.1",
+          "result": "allowed"
+        },
+        {
+          "address": "8.8.8.8",
+          "result": "allowed"
+        },
+        {
+          "address": "127.0.0.1",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "127.1.2.3",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "0.0.0.0",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "10.0.0.1",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "172.16.0.1",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "172.31.255.255",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "172.32.0.1",
+          "result": "allowed"
+        },
+        {
+          "address": "192.168.1.1",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "169.254.169.254",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "100.64.0.1",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "192.0.2.1",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "198.18.0.1",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "224.0.0.1",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "255.255.255.255",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "::1",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "::",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "fe80::1",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "fc00::1",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "fd00::1",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "2001:db8::1",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "2606:4700:4700::1111",
+          "result": "allowed"
+        },
+        {
+          "address": "::ffff:127.0.0.1",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "::ffff:8.8.8.8",
+          "result": "allowed"
+        },
+        {
+          "address": "64:ff9b::7f00:1",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        }
+      ]
+    },
+    {
+      "name": "loopback_excepted",
+      "exceptions": [
+        "127.0.0.0"
+      ],
+      "rows": [
+        {
+          "address": "1.1.1.1",
+          "result": "allowed"
+        },
+        {
+          "address": "8.8.8.8",
+          "result": "allowed"
+        },
+        {
+          "address": "127.0.0.1",
+          "result": "allowed"
+        },
+        {
+          "address": "127.1.2.3",
+          "result": "allowed"
+        },
+        {
+          "address": "0.0.0.0",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "10.0.0.1",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "172.16.0.1",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "172.31.255.255",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "172.32.0.1",
+          "result": "allowed"
+        },
+        {
+          "address": "192.168.1.1",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "169.254.169.254",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "100.64.0.1",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "192.0.2.1",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "198.18.0.1",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "224.0.0.1",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "255.255.255.255",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "::1",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "::",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "fe80::1",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "fc00::1",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "fd00::1",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "2001:db8::1",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "2606:4700:4700::1111",
+          "result": "allowed"
+        },
+        {
+          "address": "::ffff:127.0.0.1",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "::ffff:8.8.8.8",
+          "result": "allowed"
+        },
+        {
+          "address": "64:ff9b::7f00:1",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        }
+      ]
+    },
+    {
+      "name": "metadata_excepted",
+      "exceptions": [
+        "169.254.169.254"
+      ],
+      "rows": [
+        {
+          "address": "1.1.1.1",
+          "result": "allowed"
+        },
+        {
+          "address": "8.8.8.8",
+          "result": "allowed"
+        },
+        {
+          "address": "127.0.0.1",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "127.1.2.3",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "0.0.0.0",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "10.0.0.1",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "172.16.0.1",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "172.31.255.255",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "172.32.0.1",
+          "result": "allowed"
+        },
+        {
+          "address": "192.168.1.1",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "169.254.169.254",
+          "result": "allowed"
+        },
+        {
+          "address": "100.64.0.1",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "192.0.2.1",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "198.18.0.1",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "224.0.0.1",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "255.255.255.255",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "::1",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "::",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "fe80::1",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "fc00::1",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "fd00::1",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "2001:db8::1",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "2606:4700:4700::1111",
+          "result": "allowed"
+        },
+        {
+          "address": "::ffff:127.0.0.1",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        },
+        {
+          "address": "::ffff:8.8.8.8",
+          "result": "allowed"
+        },
+        {
+          "address": "64:ff9b::7f00:1",
+          "result": {
+            "raise": "Mastodon::PrivateNetworkAddressError: Mastodon::PrivateNetworkAddressError"
+          }
+        }
+      ]
+    }
+  ],
+  "client_limit": [
+    {
+      "name": "empty",
+      "chunks": [],
+      "charset": null,
+      "content_length": null,
+      "limit": 16,
+      "truncated_body": "",
+      "body_with_limit": ""
+    },
+    {
+      "name": "single_chunk",
+      "chunks": [
+        "hello"
+      ],
+      "charset": null,
+      "content_length": null,
+      "limit": 16,
+      "truncated_body": "hello",
+      "body_with_limit": "hello"
+    },
+    {
+      "name": "exact_limit",
+      "chunks": [
+        "0123456789abcdef"
+      ],
+      "charset": null,
+      "content_length": null,
+      "limit": 16,
+      "truncated_body": "0123456789abcdef",
+      "body_with_limit": "0123456789abcdef"
+    },
+    {
+      "name": "one_over",
+      "chunks": [
+        "0123456789abcdefg"
+      ],
+      "charset": null,
+      "content_length": null,
+      "limit": 16,
+      "truncated_body": "0123456789abcdefg",
+      "body_with_limit": {
+        "raise": "Mastodon::LengthValidationError: Body size exceeds limit of 16"
+      }
+    },
+    {
+      "name": "many_chunks",
+      "chunks": [
+        "aaaa",
+        "bbbb",
+        "cccc",
+        "dddd",
+        "eeee"
+      ],
+      "charset": null,
+      "content_length": null,
+      "limit": 16,
+      "truncated_body": "aaaabbbbccccddddeeee",
+      "body_with_limit": {
+        "raise": "Mastodon::LengthValidationError: Body size exceeds limit of 16"
+      }
+    },
+    {
+      "name": "content_length_over",
+      "chunks": [
+        "x"
+      ],
+      "charset": null,
+      "content_length": 99,
+      "limit": 16,
+      "truncated_body": "x",
+      "body_with_limit": {
+        "raise": "Mastodon::LengthValidationError: Content-Length 99 exceeds limit of 16"
+      }
+    },
+    {
+      "name": "content_length_exact",
+      "chunks": [
+        "x"
+      ],
+      "charset": null,
+      "content_length": 16,
+      "limit": 16,
+      "truncated_body": "x",
+      "body_with_limit": "x"
+    },
+    {
+      "name": "utf8_charset",
+      "chunks": [
+        "ünï"
+      ],
+      "charset": "utf-8",
+      "content_length": null,
+      "limit": 16,
+      "truncated_body": "ünï",
+      "body_with_limit": "ünï"
+    },
+    {
+      "name": "unknown_charset",
+      "chunks": [
+        "ünï"
+      ],
+      "charset": "x-not-a-charset",
+      "content_length": null,
+      "limit": 16,
+      "truncated_body": "ünï",
+      "body_with_limit": "ünï"
+    },
+    {
+      "name": "multibyte_over",
+      "chunks": [
+        "üüüüüüüüü"
+      ],
+      "charset": "utf-8",
+      "content_length": null,
+      "limit": 16,
+      "truncated_body": "üüüüüüüüü",
+      "body_with_limit": {
+        "raise": "Mastodon::LengthValidationError: Body size exceeds limit of 16"
+      }
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+key	value
+max_characters_local	255
+max_characters_compat	2047
+accepted_schemes	https

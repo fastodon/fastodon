@@ -1,0 +1,19 @@
+url	valid
+https://example.com	true
+http://example.com	true
+HTTPS://example.com	false
+ftp://example.com	false
+javascript:alert(1)	false
+mailto:a@b.test	false
+https://	false
+http:///path	false
+//example.com	false
+example.com	false
+	false
+ 	false
+https://example.com/path?query=1#frag	true
+https://user:pass@example.com	true
+https://exämple.com	true
+not a url	false
+https://[::1]/	true
+https://例え.jp	true

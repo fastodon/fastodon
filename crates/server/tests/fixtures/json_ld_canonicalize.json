@@ -1,0 +1,194 @@
+{
+  "create_note": {
+    "error": "JsonLdError"
+  },
+  "actor": {
+    "ok": "<https://a.example/users/alice#main-key> <https://w3id.org/security#owner> <https://a.example/users/alice> .\n<https://a.example/users/alice#main-key> <https://w3id.org/security#publicKeyPem> \"-----BEGIN PUBLIC KEY-----\\nAAAA\\n-----END PUBLIC KEY-----\\n\" .\n<https://a.example/users/alice> <http://joinmastodon.org/ns#discoverable> \"true\"^^<http://www.w3.org/2001/XMLSchema#boolean> .\n<https://a.example/users/alice> <http://joinmastodon.org/ns#featured> <https://a.example/users/alice/collections/featured> .\n<https://a.example/users/alice> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Person> .\n<https://a.example/users/alice> <http://www.w3.org/ns/ldp#inbox> <https://a.example/users/alice/inbox> .\n<https://a.example/users/alice> <https://w3id.org/security#publicKey> <https://a.example/users/alice#main-key> .\n<https://a.example/users/alice> <https://www.w3.org/ns/activitystreams#attachment> _:c14n1 .\n<https://a.example/users/alice> <https://www.w3.org/ns/activitystreams#endpoints> _:c14n0 .\n<https://a.example/users/alice> <https://www.w3.org/ns/activitystreams#movedTo> <https://c.example/users/alice> .\n<https://a.example/users/alice> <https://www.w3.org/ns/activitystreams#name> \"Alice\" .\n<https://a.example/users/alice> <https://www.w3.org/ns/activitystreams#outbox> <https://a.example/users/alice/outbox> .\n<https://a.example/users/alice> <https://www.w3.org/ns/activitystreams#preferredUsername> \"alice\" .\n<https://a.example/users/alice> <https://www.w3.org/ns/activitystreams#summary> \"<p>hi</p>\" .\n_:c14n0 <https://www.w3.org/ns/activitystreams#sharedInbox> <https://a.example/inbox> .\n_:c14n1 <http://schema.org#value> \"<a href=\\\"https://x.example\\\">x</a>\" .\n_:c14n1 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://schema.org#PropertyValue> .\n_:c14n1 <https://www.w3.org/ns/activitystreams#name> \"Site\" .\n"
+  },
+  "signed": {
+    "ok": "<https://a.example/act/1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Follow> .\n<https://a.example/act/1> <https://w3id.org/security#signature> _:c14n0 .\n<https://a.example/act/1> <https://www.w3.org/ns/activitystreams#actor> <https://a.example/users/alice> .\n<https://a.example/act/1> <https://www.w3.org/ns/activitystreams#object> <https://b.example/users/bob> .\n_:c14n0 <http://purl.org/dc/terms/created> \"2026-01-01T00:00:00Z\"^^<http://www.w3.org/2001/XMLSchema#dateTime> .\n_:c14n0 <http://purl.org/dc/terms/creator> <https://a.example/users/alice#main-key> .\n_:c14n0 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> _:c14n1 .\n_:c14n0 <https://w3id.org/security#signatureValue> \"AAAA\" .\n"
+  },
+  "plain_string_context": {
+    "ok": "_:c14n0 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Note> .\n_:c14n0 <https://www.w3.org/ns/activitystreams#content> \"x\" .\n"
+  },
+  "no_context": {
+    "ok": ""
+  },
+  "unknown_terms": {
+    "error": "JsonLdError"
+  },
+  "array_type": {
+    "ok": "<https://a.example/1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Note> .\n<https://a.example/1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Object> .\n"
+  },
+  "nested_arrays": {
+    "ok": "<https://a.example/1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Note> .\n<https://a.example/1> <https://www.w3.org/ns/activitystreams#to> <https://x.example/a> .\n<https://a.example/1> <https://www.w3.org/ns/activitystreams#to> <https://x.example/b> .\n"
+  },
+  "language_map": {
+    "ok": "<https://a.example/1> <https://www.w3.org/ns/activitystreams#name> \"Hi\"@en .\n<https://a.example/1> <https://www.w3.org/ns/activitystreams#name> \"Salut\"@fr .\n<https://a.example/1> <https://www.w3.org/ns/activitystreams#name> \"Yo\" .\n"
+  },
+  "index_map": {
+    "ok": "<https://a.example/1> <https://www.w3.org/ns/activitystreams#items> \"plain\" .\n<https://a.example/1> <https://www.w3.org/ns/activitystreams#items> <https://a.example/2> .\n"
+  },
+  "id_map": {
+    "ok": "<https://a.example/1> <https://www.w3.org/ns/activitystreams#items> <https://a.example/2> .\n<https://a.example/2> <https://www.w3.org/ns/activitystreams#name> \"x\" .\n"
+  },
+  "type_map": {
+    "ok": "<https://a.example/1> <https://www.w3.org/ns/activitystreams#items> _:c14n0 .\n_:c14n0 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Note> .\n_:c14n0 <https://www.w3.org/ns/activitystreams#name> \"x\" .\n"
+  },
+  "list_container": {
+    "ok": "<https://a.example/1> <http://joinmastodon.org/ns#focalPoint> _:c14n1 .\n_:c14n0 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> \"2.0E-1\"^^<http://www.w3.org/2001/XMLSchema#double> .\n_:c14n0 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> <http://www.w3.org/1999/02/22-rdf-syntax-ns#nil> .\n_:c14n1 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> \"1.0E-1\"^^<http://www.w3.org/2001/XMLSchema#double> .\n_:c14n1 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:c14n0 .\n"
+  },
+  "set_and_list": {
+    "ok": "<https://a.example/1> <https://www.w3.org/ns/activitystreams#items> _:c14n0 .\n_:c14n0 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> \"1\"^^<http://www.w3.org/2001/XMLSchema#integer> .\n_:c14n0 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:c14n2 .\n_:c14n1 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> \"3\"^^<http://www.w3.org/2001/XMLSchema#integer> .\n_:c14n1 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> <http://www.w3.org/1999/02/22-rdf-syntax-ns#nil> .\n_:c14n2 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> \"2\"^^<http://www.w3.org/2001/XMLSchema#integer> .\n_:c14n2 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:c14n1 .\n"
+  },
+  "reverse": {
+    "error": "InvalidIRIMapping"
+  },
+  "reverse_keyword": {
+    "ok": "<https://a.example/2> <https://www.w3.org/ns/activitystreams#attributedTo> <https://a.example/1> .\n"
+  },
+  "graph": {
+    "ok": "<https://a.example/1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Note> .\n"
+  },
+  "blank_nodes": {
+    "ok": "_:c14n0 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Note> .\n_:c14n0 <https://www.w3.org/ns/activitystreams#attributedTo> _:c14n1 .\n"
+  },
+  "typed_values": {
+    "ok": "<https://a.example/1> <https://www.w3.org/ns/activitystreams#num> \"42\"^^<http://www.w3.org/2001/XMLSchema#integer> .\n<https://a.example/1> <https://www.w3.org/ns/activitystreams#published> \"2026-01-01T00:00:00Z\"^^<http://www.w3.org/2001/XMLSchema#dateTime> .\n"
+  },
+  "value_object": {
+    "ok": "<https://a.example/1> <https://www.w3.org/ns/activitystreams#name> \"x\"@en .\n"
+  },
+  "native_values": {
+    "ok": "<https://a.example/1> <https://www.w3.org/ns/activitystreams#b> \"true\"^^<http://www.w3.org/2001/XMLSchema#boolean> .\n<https://a.example/1> <https://www.w3.org/ns/activitystreams#f> \"1.5E0\"^^<http://www.w3.org/2001/XMLSchema#double> .\n<https://a.example/1> <https://www.w3.org/ns/activitystreams#n> \"1\"^^<http://www.w3.org/2001/XMLSchema#integer> .\n"
+  },
+  "vocab_override": {
+    "ok": "<https://a.example/1> <http://example.com/zzz> \"v\" .\n"
+  },
+  "base_override": {
+    "ok": "<https://base.example/x/rel> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Note> .\n"
+  },
+  "language_default": {
+    "ok": "<https://a.example/1> <https://www.w3.org/ns/activitystreams#name> \"Hallo\"@de .\n"
+  },
+  "protected_term": {
+    "ok": "<https://a.example/1> <https://www.w3.org/ns/activitystreams#name> \"x\" .\n"
+  },
+  "scoped_context": {
+    "ok": "<https://a.example/1> <https://www.w3.org/ns/activitystreams#name> _:c14n0 .\n_:c14n0 <https://www.w3.org/ns/activitystreams#summary> \"x\" .\n"
+  },
+  "nest": {
+    "ok": "<https://a.example/1> <https://www.w3.org/ns/activitystreams#name> \"x\" .\n"
+  },
+  "null_context": {
+    "ok": ""
+  },
+  "json_literal": {
+    "ok": "<https://a.example/1> <https://www.w3.org/ns/activitystreams#j> \"{\\\"a\\\":[1,2],\\\"b\\\":null}\"^^<http://www.w3.org/1999/02/22-rdf-syntax-ns#JSON> .\n"
+  },
+  "compact_iri": {
+    "ok": "<https://a.example/1> <https://www.w3.org/ns/activitystreams#name> \"x\" .\n<https://a.example/1> <schema:name> \"y\" .\n"
+  },
+  "weird_keys": {
+    "error": "JsonLdError"
+  },
+  "relative_id": {
+    "error": "JsonLdError"
+  },
+  "bad_id_type": {
+    "error": "InvalidIdValue"
+  },
+  "bad_type_type": {
+    "error": "InvalidTypeValue"
+  },
+  "bad_value_object": {
+    "ok": "<https://a.example/1> <https://www.w3.org/ns/activitystreams#name> \"x\" .\n"
+  },
+  "value_with_type_and_language": {
+    "error": "InvalidValueObject"
+  },
+  "bad_language": {
+    "error": "InvalidLanguageTaggedString"
+  },
+  "bad_direction": {
+    "error": "InvalidBaseDirection"
+  },
+  "bad_index": {
+    "error": "InvalidIndexValue"
+  },
+  "bad_reverse": {
+    "error": "InvalidReverseValue"
+  },
+  "bad_context_type": {
+    "error": "InvalidLocalContext"
+  },
+  "unknown_remote_context": {
+    "error": "LoadingRemoteContextFailed"
+  },
+  "cyclic_terms": {
+    "error": "CyclicIRIMapping"
+  },
+  "container_conflict": {
+    "error": "InvalidContainerMapping"
+  },
+  "colliding_keywords": {
+    "error": "CollidingKeywords"
+  },
+  "empty_object": {
+    "ok": ""
+  },
+  "empty_context": {
+    "ok": ""
+  },
+  "literal_escapes": {
+    "ok": "<https://a.example/1> <https://www.w3.org/ns/activitystreams#content> \"a\\\"b\\\\c\\nd\\te\\rf\\bg\\fh\\u0001i\\u007Fj héllo → 𝄞 ünïcode\" .\n"
+  },
+  "iri_escapes": {
+    "error": "JsonLdError"
+  },
+  "non_ascii_iri": {
+    "ok": "<https://exämple.example/ünï> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Note> .\n"
+  },
+  "numbers": {
+    "ok": "<https://a.example/1> <https://www.w3.org/ns/activitystreams#n> \"-1\"^^<http://www.w3.org/2001/XMLSchema#integer> .\n<https://a.example/1> <https://www.w3.org/ns/activitystreams#n> \"-2.5E-1\"^^<http://www.w3.org/2001/XMLSchema#double> .\n<https://a.example/1> <https://www.w3.org/ns/activitystreams#n> \"0\"^^<http://www.w3.org/2001/XMLSchema#integer> .\n<https://a.example/1> <https://www.w3.org/ns/activitystreams#n> \"1\"^^<http://www.w3.org/2001/XMLSchema#integer> .\n<https://a.example/1> <https://www.w3.org/ns/activitystreams#n> \"1.0E-1\"^^<http://www.w3.org/2001/XMLSchema#double> .\n<https://a.example/1> <https://www.w3.org/ns/activitystreams#n> \"1.0E-7\"^^<http://www.w3.org/2001/XMLSchema#double> .\n<https://a.example/1> <https://www.w3.org/ns/activitystreams#n> \"1.0E21\"^^<http://www.w3.org/2001/XMLSchema#double> .\n<https://a.example/1> <https://www.w3.org/ns/activitystreams#n> \"1.234567890123457E29\"^^<http://www.w3.org/2001/XMLSchema#double> .\n<https://a.example/1> <https://www.w3.org/ns/activitystreams#n> \"1.797693134862316E308\"^^<http://www.w3.org/2001/XMLSchema#double> .\n<https://a.example/1> <https://www.w3.org/ns/activitystreams#n> \"100000000000000000000\"^^<http://www.w3.org/2001/XMLSchema#integer> .\n<https://a.example/1> <https://www.w3.org/ns/activitystreams#n> \"2.5E-10\"^^<http://www.w3.org/2001/XMLSchema#double> .\n<https://a.example/1> <https://www.w3.org/ns/activitystreams#n> \"3.141592653589793E0\"^^<http://www.w3.org/2001/XMLSchema#double> .\n<https://a.example/1> <https://www.w3.org/ns/activitystreams#n> \"5.0E-1\"^^<http://www.w3.org/2001/XMLSchema#double> .\n"
+  },
+  "isomorphic_bnodes": {
+    "ok": "_:c14n0 <https://www.w3.org/ns/activitystreams#p> _:c14n1 .\n_:c14n1 <https://www.w3.org/ns/activitystreams#p> _:c14n0 .\n_:c14n2 <https://www.w3.org/ns/activitystreams#p> _:c14n3 .\n_:c14n3 <https://www.w3.org/ns/activitystreams#p> _:c14n2 .\n"
+  },
+  "bnode_chain": {
+    "ok": "_:c14n1 <https://www.w3.org/ns/activitystreams#p> _:c14n3 .\n_:c14n2 <https://www.w3.org/ns/activitystreams#p> _:c14n4 .\n_:c14n3 <https://www.w3.org/ns/activitystreams#p> _:c14n2 .\n_:c14n4 <https://www.w3.org/ns/activitystreams#p> _:c14n5 .\n_:c14n5 <https://www.w3.org/ns/activitystreams#p> _:c14n6 .\n_:c14n6 <https://www.w3.org/ns/activitystreams#p> _:c14n7 .\n_:c14n7 <https://www.w3.org/ns/activitystreams#p> _:c14n0 .\n"
+  },
+  "bnode_star": {
+    "ok": "_:c14n0 <https://www.w3.org/ns/activitystreams#p> _:c14n1 .\n_:c14n0 <https://www.w3.org/ns/activitystreams#p> _:c14n2 .\n_:c14n0 <https://www.w3.org/ns/activitystreams#p> _:c14n3 .\n"
+  },
+  "duplicate_statements": {
+    "ok": "<https://a.example/1> <https://www.w3.org/ns/activitystreams#to> <https://x.example/a> .\n"
+  },
+  "named_graph": {
+    "ok": "<https://a.example/1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Note> .\n<https://a.example/1> <https://www.w3.org/ns/activitystreams#name> \"x\" .\n"
+  },
+  "nested_lists": {
+    "ok": "<https://a.example/1> <https://www.w3.org/ns/activitystreams#l> <http://www.w3.org/1999/02/22-rdf-syntax-ns#nil> .\n"
+  },
+  "list_of_nodes": {
+    "ok": "<https://a.example/1> <https://www.w3.org/ns/activitystreams#l> _:c14n2 .\n_:c14n1 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> \"plain\" .\n_:c14n1 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> <http://www.w3.org/1999/02/22-rdf-syntax-ns#nil> .\n_:c14n2 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://a.example/2> .\n_:c14n2 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:c14n3 .\n_:c14n3 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> _:c14n0 .\n_:c14n3 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:c14n1 .\n"
+  },
+  "bnode_predicate": {
+    "error": "JsonLdError"
+  },
+  "invalid_iri_statement": {
+    "error": "JsonLdError"
+  },
+  "json_literal_nested": {
+    "ok": "<https://a.example/1> <https://www.w3.org/ns/activitystreams#j> \"{\\\"a\\\":[true,null,1.5,\\\"ü\\\"],\\\"z\\\":1,\\\"ä\\\":{}}\"^^<http://www.w3.org/1999/02/22-rdf-syntax-ns#JSON> .\n"
+  },
+  "lexically_invalid_typed_literal": {
+    "error": "WriterError"
+  },
+  "long_language_subtag": {
+    "error": "WriterError"
+  },
+  "invalid_datatype_iri": {
+    "error": "JsonLdError"
+  }
+}

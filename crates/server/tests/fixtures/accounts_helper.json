@@ -1,0 +1,292 @@
+{
+  "display_name": [
+    {
+      "display_name": "",
+      "username": "fallback",
+      "custom_emojify": false,
+      "renderer_input": null,
+      "output": "fallback",
+      "output_html_safe": false
+    },
+    {
+      "display_name": "",
+      "username": "fallback",
+      "custom_emojify": true,
+      "renderer_input": "fallback",
+      "renderer_input_html_safe": true,
+      "output": "rendered(fallback)",
+      "output_html_safe": true
+    },
+    {
+      "display_name": null,
+      "username": "fallback",
+      "custom_emojify": false,
+      "renderer_input": null,
+      "output": "fallback",
+      "output_html_safe": false
+    },
+    {
+      "display_name": null,
+      "username": "fallback",
+      "custom_emojify": true,
+      "renderer_input": "fallback",
+      "renderer_input_html_safe": true,
+      "output": "rendered(fallback)",
+      "output_html_safe": true
+    },
+    {
+      "display_name": " ",
+      "username": "fallback",
+      "custom_emojify": false,
+      "renderer_input": null,
+      "output": "fallback",
+      "output_html_safe": false
+    },
+    {
+      "display_name": " ",
+      "username": "fallback",
+      "custom_emojify": true,
+      "renderer_input": "fallback",
+      "renderer_input_html_safe": true,
+      "output": "rendered(fallback)",
+      "output_html_safe": true
+    },
+    {
+      "display_name": " ",
+      "username": "fallback",
+      "custom_emojify": false,
+      "renderer_input": null,
+      "output": "fallback",
+      "output_html_safe": false
+    },
+    {
+      "display_name": " ",
+      "username": "fallback",
+      "custom_emojify": true,
+      "renderer_input": "fallback",
+      "renderer_input_html_safe": true,
+      "output": "rendered(fallback)",
+      "output_html_safe": true
+    },
+    {
+      "display_name": "​",
+      "username": "fallback",
+      "custom_emojify": false,
+      "renderer_input": null,
+      "output": "​",
+      "output_html_safe": false
+    },
+    {
+      "display_name": "​",
+      "username": "fallback",
+      "custom_emojify": true,
+      "renderer_input": "​",
+      "renderer_input_html_safe": true,
+      "output": "rendered(​)",
+      "output_html_safe": true
+    },
+    {
+      "display_name": "Display",
+      "username": "Username",
+      "custom_emojify": false,
+      "renderer_input": null,
+      "output": "Display",
+      "output_html_safe": false
+    },
+    {
+      "display_name": "Display",
+      "username": "Username",
+      "custom_emojify": true,
+      "renderer_input": "Display",
+      "renderer_input_html_safe": true,
+      "output": "rendered(Display)",
+      "output_html_safe": true
+    },
+    {
+      "display_name": "<b>Alice & Bob</b>",
+      "username": "Username",
+      "custom_emojify": false,
+      "renderer_input": null,
+      "output": "<b>Alice & Bob</b>",
+      "output_html_safe": false
+    },
+    {
+      "display_name": "<b>Alice & Bob</b>",
+      "username": "Username",
+      "custom_emojify": true,
+      "renderer_input": "&lt;b&gt;Alice &amp; Bob&lt;/b&gt;",
+      "renderer_input_html_safe": true,
+      "output": "rendered(&lt;b&gt;Alice &amp; Bob&lt;/b&gt;)",
+      "output_html_safe": true
+    },
+    {
+      "display_name": "O'Reilly \"quoted\"",
+      "username": "Username",
+      "custom_emojify": false,
+      "renderer_input": null,
+      "output": "O'Reilly \"quoted\"",
+      "output_html_safe": false
+    },
+    {
+      "display_name": "O'Reilly \"quoted\"",
+      "username": "Username",
+      "custom_emojify": true,
+      "renderer_input": "O&#39;Reilly &quot;quoted&quot;",
+      "renderer_input_html_safe": true,
+      "output": "rendered(O&#39;Reilly &quot;quoted&quot;)",
+      "output_html_safe": true
+    }
+  ],
+  "acct": [
+    {
+      "local": true,
+      "username": "alice",
+      "acct": "alice",
+      "pretty_acct": "alice",
+      "hostname": "example.test",
+      "output": "@alice@example.test"
+    },
+    {
+      "local": true,
+      "username": "a.b",
+      "acct": "a.b",
+      "pretty_acct": "a.b",
+      "hostname": "xn--bcher-kva.example",
+      "output": "@a.b@xn--bcher-kva.example"
+    },
+    {
+      "local": false,
+      "username": "alice",
+      "acct": "alice@remote.test",
+      "pretty_acct": "Alice@remote.test",
+      "hostname": "ignored.test",
+      "output": "@Alice@remote.test"
+    },
+    {
+      "local": false,
+      "username": "u",
+      "acct": "u@xn--bcher-kva.example",
+      "pretty_acct": "u@bücher.example",
+      "hostname": "ignored.test",
+      "output": "@u@bücher.example"
+    }
+  ],
+  "human_options": {
+    "precision": 3,
+    "significant": true,
+    "strip_insignificant_zeros": true,
+    "format": "%n%u",
+    "separator": ".",
+    "delimiter": "",
+    "units": {
+      "0": "",
+      "3": "K",
+      "6": "M",
+      "9": "B",
+      "12": "T",
+      "15": "Q"
+    }
+  },
+  "formatted_stat": [
+    {
+      "value": 0,
+      "output": "0"
+    },
+    {
+      "value": 1,
+      "output": "1"
+    },
+    {
+      "value": 2,
+      "output": "2"
+    },
+    {
+      "value": 42,
+      "output": "42"
+    },
+    {
+      "value": 999,
+      "output": "999"
+    },
+    {
+      "value": 1000,
+      "output": "1K"
+    },
+    {
+      "value": 1234,
+      "output": "1.23K"
+    },
+    {
+      "value": 999499,
+      "output": "999K"
+    },
+    {
+      "value": 999500,
+      "output": "1M"
+    },
+    {
+      "value": 1000000,
+      "output": "1M"
+    },
+    {
+      "value": 1234567,
+      "output": "1.23M"
+    },
+    {
+      "value": 9223372036854775807,
+      "output": "9220Q"
+    }
+  ],
+  "description": [
+    {
+      "statuses": 0,
+      "following": 0,
+      "followers": 0,
+      "note": "",
+      "posts_label": "Posts",
+      "following_label": "Following",
+      "followers_label": "Followers",
+      "output": "0 Posts, 0 Following, 0 Followers · "
+    },
+    {
+      "statuses": 1,
+      "following": 1,
+      "followers": 1,
+      "note": "note",
+      "posts_label": "Post",
+      "following_label": "Following",
+      "followers_label": "Follower",
+      "output": "1 Post, 1 Following, 1 Follower · note"
+    },
+    {
+      "statuses": 2,
+      "following": 42,
+      "followers": 999,
+      "note": "<p>remote & unescaped</p>",
+      "posts_label": "Posts",
+      "following_label": "Following",
+      "followers_label": "Followers",
+      "output": "2 Posts, 42 Following, 999 Followers · <p>remote & unescaped</p>"
+    },
+    {
+      "statuses": 1000,
+      "following": 1234,
+      "followers": 999500,
+      "note": "line 1\nline 2",
+      "posts_label": "Posts",
+      "following_label": "Following",
+      "followers_label": "Followers",
+      "output": "1K Posts, 1.23K Following, 1M Followers · line 1\nline 2"
+    },
+    {
+      "statuses": 9223372036854775807,
+      "following": 0,
+      "followers": 1000000,
+      "note": " ",
+      "posts_label": "Posts",
+      "following_label": "Following",
+      "followers_label": "Followers",
+      "output": "9220Q Posts, 0 Following, 1M Followers ·  "
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+input	relationship	order
+{}	following	recent
+{"relationship" => ""}	following	recent
+{"order" => ""}	following	recent
+{"relationship" => "mutual"}	mutual	recent
+{"order" => "active"}	following	active

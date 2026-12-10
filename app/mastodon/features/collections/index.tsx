@@ -1,0 +1,105 @@
+import type { MessageValue, NoMessageValues } from 'react-intl';
+import { defineMessages, useIntl } from 'react-intl';
+
+import classNames from 'classnames';
+import { Route, Routes } from 'react-router';
+
+import { Helmet } from '@unhead/react/helmet';
+
+import { Column } from '@/mastodon/components/column';
+import { ColumnHeader } from '@/mastodon/components/column_header';
+import { DisplayNameSimple } from 'mastodon/components/display_name/simple';
+import { Scrollable } from 'mastodon/components/scrollable_list/components';
+import { TabLink, TabList } from 'mastodon/components/tab_list';
+import { useAccount } from 'mastodon/hooks/useAccount';
+import { useAccountId, useCurrentAccountId } from 'mastodon/hooks/useAccountId';
+
+import { CollectionsCreatedByAccount } from './overview/created_by_account';
+import { CollectionsFeaturingYou } from './overview/featuring_you';
+import classes from './styles.module.scss';
+
+// The page picks one of each pair and formats it with the account's name, which the messages about
+// you leave out.
+const messages = defineMessages<{
+  headingMe: { name: MessageValue };
+  headingOther: { name: MessageValue };
+  createdByYou: { name: MessageValue };
+  createdByAuthor: { name: MessageValue };
+  featuringYou: NoMessageValues;
+}>({
+  headingMe: {
+    id: 'column.your_collections',
+    defaultMessage: 'Your Collections',
+  },
+  headingOther: {
+    id: 'column.other_collections',
+    defaultMessage: "{name}'s Collections",
+  },
+  createdByYou: {
+    id: 'collections.list.created_by_you',
+    defaultMessage: 'Created by you',
+  },
+  createdByAuthor: {
+    id: 'collections.list.created_by_author',
+    defaultMessage: 'Created by {name}',
+  },
+  featuringYou: {
+    id: 'collections.list.featuring_you',
+    defaultMessage: 'Featuring you',
+  },
+});
+
+export const Collections: React.FC<{
+  multiColumn?: boolean;
+}> = ({ multiColumn }) => {
+  const intl = useIntl();
+  const me = useCurrentAccountId();
+  const accountId = useAccountId();
+  const account = useAccount(accountId);
+
+  const isOwnCollectionsPage = accountId === me;
+
+  const titleMessage = isOwnCollectionsPage
+    ? messages.headingMe
+    : messages.headingOther;
+
+  const pageTitle = intl.formatMessage(titleMessage, {
+    name: account?.get('display_name'),
+  });
+
+  const createdByTabMessage = isOwnCollectionsPage
+    ? messages.createdByYou
+    : messages.createdByAuthor;
+
+  return (
+    <Column bindToDocument={!multiColumn} label={pageTitle}>
+      <ColumnHeader title={pageTitle} />
+
+      <Scrollable>
+        <header className={classNames(classes.header, classes.headerRedesign)}>
+          <TabList plain>
+            <TabLink end to={`/@${account?.acct}/collections`}>
+              {intl.formatMessage(createdByTabMessage, {
+                name: <DisplayNameSimple account={account} />,
+              })}
+            </TabLink>
+            {isOwnCollectionsPage && (
+              <TabLink end to={`/@${account?.acct}/collections/featuring-you`}>
+                {intl.formatMessage(messages.featuringYou)}
+              </TabLink>
+            )}
+          </TabList>
+        </header>
+        <Routes>
+          <Route index element={<CollectionsCreatedByAccount />} />
+          <Route path='featuring-you' element={<CollectionsFeaturingYou />} />
+        </Routes>
+      </Scrollable>
+
+      <Helmet>
+        <title>{pageTitle}</title>
+        <meta name='robots' content='noindex' />
+      </Helmet>
+    </Column>
+  );
+};

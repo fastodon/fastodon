@@ -1,0 +1,560 @@
+{
+  "cases": [
+    {
+      "mode": "none",
+      "omniauth_env": null,
+      "open_registrations": false,
+      "approved_registrations": false,
+      "closed_registrations": true,
+      "registrations_open": false,
+      "omniauth_only": false
+    },
+    {
+      "mode": "none",
+      "omniauth_env": "true",
+      "open_registrations": false,
+      "approved_registrations": false,
+      "closed_registrations": true,
+      "registrations_open": false,
+      "omniauth_only": true
+    },
+    {
+      "mode": "none",
+      "omniauth_env": "false",
+      "open_registrations": false,
+      "approved_registrations": false,
+      "closed_registrations": true,
+      "registrations_open": false,
+      "omniauth_only": false
+    },
+    {
+      "mode": "none",
+      "omniauth_env": "",
+      "open_registrations": false,
+      "approved_registrations": false,
+      "closed_registrations": true,
+      "registrations_open": false,
+      "omniauth_only": false
+    },
+    {
+      "mode": "open",
+      "omniauth_env": null,
+      "open_registrations": true,
+      "approved_registrations": false,
+      "closed_registrations": false,
+      "registrations_open": true,
+      "omniauth_only": false
+    },
+    {
+      "mode": "open",
+      "omniauth_env": "true",
+      "open_registrations": true,
+      "approved_registrations": false,
+      "closed_registrations": false,
+      "registrations_open": true,
+      "omniauth_only": true
+    },
+    {
+      "mode": "open",
+      "omniauth_env": "false",
+      "open_registrations": true,
+      "approved_registrations": false,
+      "closed_registrations": false,
+      "registrations_open": true,
+      "omniauth_only": false
+    },
+    {
+      "mode": "open",
+      "omniauth_env": "",
+      "open_registrations": true,
+      "approved_registrations": false,
+      "closed_registrations": false,
+      "registrations_open": true,
+      "omniauth_only": false
+    },
+    {
+      "mode": "approved",
+      "omniauth_env": null,
+      "open_registrations": false,
+      "approved_registrations": true,
+      "closed_registrations": false,
+      "registrations_open": true,
+      "omniauth_only": false
+    },
+    {
+      "mode": "approved",
+      "omniauth_env": "true",
+      "open_registrations": false,
+      "approved_registrations": true,
+      "closed_registrations": false,
+      "registrations_open": true,
+      "omniauth_only": true
+    },
+    {
+      "mode": "approved",
+      "omniauth_env": "false",
+      "open_registrations": false,
+      "approved_registrations": true,
+      "closed_registrations": false,
+      "registrations_open": true,
+      "omniauth_only": false
+    },
+    {
+      "mode": "approved",
+      "omniauth_env": "",
+      "open_registrations": false,
+      "approved_registrations": true,
+      "closed_registrations": false,
+      "registrations_open": true,
+      "omniauth_only": false
+    }
+  ],
+  "allowed_cases": [
+    {
+      "single_user_mode": false,
+      "omniauth_env": null,
+      "mode": "none",
+      "invite_valid": null,
+      "remote_ip": "198.51.100.42",
+      "ip_blocked": true,
+      "allowed": null
+    },
+    {
+      "single_user_mode": false,
+      "omniauth_env": null,
+      "mode": "none",
+      "invite_valid": null,
+      "remote_ip": "203.0.113.42",
+      "ip_blocked": false,
+      "allowed": null
+    },
+    {
+      "single_user_mode": false,
+      "omniauth_env": null,
+      "mode": "none",
+      "invite_valid": false,
+      "remote_ip": "198.51.100.42",
+      "ip_blocked": true,
+      "allowed": false
+    },
+    {
+      "single_user_mode": false,
+      "omniauth_env": null,
+      "mode": "none",
+      "invite_valid": false,
+      "remote_ip": "203.0.113.42",
+      "ip_blocked": false,
+      "allowed": false
+    },
+    {
+      "single_user_mode": false,
+      "omniauth_env": null,
+      "mode": "none",
+      "invite_valid": true,
+      "remote_ip": "198.51.100.42",
+      "ip_blocked": true,
+      "allowed": false
+    },
+    {
+      "single_user_mode": false,
+      "omniauth_env": null,
+      "mode": "none",
+      "invite_valid": true,
+      "remote_ip": "203.0.113.42",
+      "ip_blocked": false,
+      "allowed": true
+    },
+    {
+      "single_user_mode": false,
+      "omniauth_env": null,
+      "mode": "open",
+      "invite_valid": null,
+      "remote_ip": "198.51.100.42",
+      "ip_blocked": true,
+      "allowed": false
+    },
+    {
+      "single_user_mode": false,
+      "omniauth_env": null,
+      "mode": "open",
+      "invite_valid": null,
+      "remote_ip": "203.0.113.42",
+      "ip_blocked": false,
+      "allowed": true
+    },
+    {
+      "single_user_mode": false,
+      "omniauth_env": null,
+      "mode": "open",
+      "invite_valid": false,
+      "remote_ip": "198.51.100.42",
+      "ip_blocked": true,
+      "allowed": false
+    },
+    {
+      "single_user_mode": false,
+      "omniauth_env": null,
+      "mode": "open",
+      "invite_valid": false,
+      "remote_ip": "203.0.113.42",
+      "ip_blocked": false,
+      "allowed": true
+    },
+    {
+      "single_user_mode": false,
+      "omniauth_env": null,
+      "mode": "open",
+      "invite_valid": true,
+      "remote_ip": "198.51.100.42",
+      "ip_blocked": true,
+      "allowed": false
+    },
+    {
+      "single_user_mode": false,
+      "omniauth_env": null,
+      "mode": "open",
+      "invite_valid": true,
+      "remote_ip": "203.0.113.42",
+      "ip_blocked": false,
+      "allowed": true
+    },
+    {
+      "single_user_mode": false,
+      "omniauth_env": "true",
+      "mode": "none",
+      "invite_valid": null,
+      "remote_ip": "198.51.100.42",
+      "ip_blocked": true,
+      "allowed": false
+    },
+    {
+      "single_user_mode": false,
+      "omniauth_env": "true",
+      "mode": "none",
+      "invite_valid": null,
+      "remote_ip": "203.0.113.42",
+      "ip_blocked": false,
+      "allowed": false
+    },
+    {
+      "single_user_mode": false,
+      "omniauth_env": "true",
+      "mode": "none",
+      "invite_valid": false,
+      "remote_ip": "198.51.100.42",
+      "ip_blocked": true,
+      "allowed": false
+    },
+    {
+      "single_user_mode": false,
+      "omniauth_env": "true",
+      "mode": "none",
+      "invite_valid": false,
+      "remote_ip": "203.0.113.42",
+      "ip_blocked": false,
+      "allowed": false
+    },
+    {
+      "single_user_mode": false,
+      "omniauth_env": "true",
+      "mode": "none",
+      "invite_valid": true,
+      "remote_ip": "198.51.100.42",
+      "ip_blocked": true,
+      "allowed": false
+    },
+    {
+      "single_user_mode": false,
+      "omniauth_env": "true",
+      "mode": "none",
+      "invite_valid": true,
+      "remote_ip": "203.0.113.42",
+      "ip_blocked": false,
+      "allowed": false
+    },
+    {
+      "single_user_mode": false,
+      "omniauth_env": "true",
+      "mode": "open",
+      "invite_valid": null,
+      "remote_ip": "198.51.100.42",
+      "ip_blocked": true,
+      "allowed": false
+    },
+    {
+      "single_user_mode": false,
+      "omniauth_env": "true",
+      "mode": "open",
+      "invite_valid": null,
+      "remote_ip": "203.0.113.42",
+      "ip_blocked": false,
+      "allowed": false
+    },
+    {
+      "single_user_mode": false,
+      "omniauth_env": "true",
+      "mode": "open",
+      "invite_valid": false,
+      "remote_ip": "198.51.100.42",
+      "ip_blocked": true,
+      "allowed": false
+    },
+    {
+      "single_user_mode": false,
+      "omniauth_env": "true",
+      "mode": "open",
+      "invite_valid": false,
+      "remote_ip": "203.0.113.42",
+      "ip_blocked": false,
+      "allowed": false
+    },
+    {
+      "single_user_mode": false,
+      "omniauth_env": "true",
+      "mode": "open",
+      "invite_valid": true,
+      "remote_ip": "198.51.100.42",
+      "ip_blocked": true,
+      "allowed": false
+    },
+    {
+      "single_user_mode": false,
+      "omniauth_env": "true",
+      "mode": "open",
+      "invite_valid": true,
+      "remote_ip": "203.0.113.42",
+      "ip_blocked": false,
+      "allowed": false
+    },
+    {
+      "single_user_mode": true,
+      "omniauth_env": null,
+      "mode": "none",
+      "invite_valid": null,
+      "remote_ip": "198.51.100.42",
+      "ip_blocked": true,
+      "allowed": false
+    },
+    {
+      "single_user_mode": true,
+      "omniauth_env": null,
+      "mode": "none",
+      "invite_valid": null,
+      "remote_ip": "203.0.113.42",
+      "ip_blocked": false,
+      "allowed": false
+    },
+    {
+      "single_user_mode": true,
+      "omniauth_env": null,
+      "mode": "none",
+      "invite_valid": false,
+      "remote_ip": "198.51.100.42",
+      "ip_blocked": true,
+      "allowed": false
+    },
+    {
+      "single_user_mode": true,
+      "omniauth_env": null,
+      "mode": "none",
+      "invite_valid": false,
+      "remote_ip": "203.0.113.42",
+      "ip_blocked": false,
+      "allowed": false
+    },
+    {
+      "single_user_mode": true,
+      "omniauth_env": null,
+      "mode": "none",
+      "invite_valid": true,
+      "remote_ip": "198.51.100.42",
+      "ip_blocked": true,
+      "allowed": false
+    },
+    {
+      "single_user_mode": true,
+      "omniauth_env": null,
+      "mode": "none",
+      "invite_valid": true,
+      "remote_ip": "203.0.113.42",
+      "ip_blocked": false,
+      "allowed": false
+    },
+    {
+      "single_user_mode": true,
+      "omniauth_env": null,
+      "mode": "open",
+      "invite_valid": null,
+      "remote_ip": "198.51.100.42",
+      "ip_blocked": true,
+      "allowed": false
+    },
+    {
+      "single_user_mode": true,
+      "omniauth_env": null,
+      "mode": "open",
+      "invite_valid": null,
+      "remote_ip": "203.0.113.42",
+      "ip_blocked": false,
+      "allowed": false
+    },
+    {
+      "single_user_mode": true,
+      "omniauth_env": null,
+      "mode": "open",
+      "invite_valid": false,
+      "remote_ip": "198.51.100.42",
+      "ip_blocked": true,
+      "allowed": false
+    },
+    {
+      "single_user_mode": true,
+      "omniauth_env": null,
+      "mode": "open",
+      "invite_valid": false,
+      "remote_ip": "203.0.113.42",
+      "ip_blocked": false,
+      "allowed": false
+    },
+    {
+      "single_user_mode": true,
+      "omniauth_env": null,
+      "mode": "open",
+      "invite_valid": true,
+      "remote_ip": "198.51.100.42",
+      "ip_blocked": true,
+      "allowed": false
+    },
+    {
+      "single_user_mode": true,
+      "omniauth_env": null,
+      "mode": "open",
+      "invite_valid": true,
+      "remote_ip": "203.0.113.42",
+      "ip_blocked": false,
+      "allowed": false
+    },
+    {
+      "single_user_mode": true,
+      "omniauth_env": "true",
+      "mode": "none",
+      "invite_valid": null,
+      "remote_ip": "198.51.100.42",
+      "ip_blocked": true,
+      "allowed": false
+    },
+    {
+      "single_user_mode": true,
+      "omniauth_env": "true",
+      "mode": "none",
+      "invite_valid": null,
+      "remote_ip": "203.0.113.42",
+      "ip_blocked": false,
+      "allowed": false
+    },
+    {
+      "single_user_mode": true,
+      "omniauth_env": "true",
+      "mode": "none",
+      "invite_valid": false,
+      "remote_ip": "198.51.100.42",
+      "ip_blocked": true,
+      "allowed": false
+    },
+    {
+      "single_user_mode": true,
+      "omniauth_env": "true",
+      "mode": "none",
+      "invite_valid": false,
+      "remote_ip": "203.0.113.42",
+      "ip_blocked": false,
+      "allowed": false
+    },
+    {
+      "single_user_mode": true,
+      "omniauth_env": "true",
+      "mode": "none",
+      "invite_valid": true,
+      "remote_ip": "198.51.100.42",
+      "ip_blocked": true,
+      "allowed": false
+    },
+    {
+      "single_user_mode": true,
+      "omniauth_env": "true",
+      "mode": "none",
+      "invite_valid": true,
+      "remote_ip": "203.0.113.42",
+      "ip_blocked": false,
+      "allowed": false
+    },
+    {
+      "single_user_mode": true,
+      "omniauth_env": "true",
+      "mode": "open",
+      "invite_valid": null,
+      "remote_ip": "198.51.100.42",
+      "ip_blocked": true,
+      "allowed": false
+    },
+    {
+      "single_user_mode": true,
+      "omniauth_env": "true",
+      "mode": "open",
+      "invite_valid": null,
+      "remote_ip": "203.0.113.42",
+      "ip_blocked": false,
+      "allowed": false
+    },
+    {
+      "single_user_mode": true,
+      "omniauth_env": "true",
+      "mode": "open",
+      "invite_valid": false,
+      "remote_ip": "198.51.100.42",
+      "ip_blocked": true,
+      "allowed": false
+    },
+    {
+      "single_user_mode": true,
+      "omniauth_env": "true",
+      "mode": "open",
+      "invite_valid": false,
+      "remote_ip": "203.0.113.42",
+      "ip_blocked": false,
+      "allowed": false
+    },
+    {
+      "single_user_mode": true,
+      "omniauth_env": "true",
+      "mode": "open",
+      "invite_valid": true,
+      "remote_ip": "198.51.100.42",
+      "ip_blocked": true,
+      "allowed": false
+    },
+    {
+      "single_user_mode": true,
+      "omniauth_env": "true",
+      "mode": "open",
+      "invite_valid": true,
+      "remote_ip": "203.0.113.42",
+      "ip_blocked": false,
+      "allowed": false
+    }
+  ],
+  "terms_cases": [
+    {
+      "live": false,
+      "label": "I have read and agree to the <a href=\"/privacy-policy\" target=\"_blank\">privacy policy</a>"
+    },
+    {
+      "live": false,
+      "label": "I have read and agree to the <a href=\"/privacy-policy\" target=\"_blank\">privacy policy</a>"
+    },
+    {
+      "live": true,
+      "label": "I have read and agree to the <a href=\"/terms-of-service\" target=\"_blank\">terms of service</a> and <a href=\"/privacy-policy\" target=\"_blank\">privacy policy</a>"
+    }
+  ]
+}

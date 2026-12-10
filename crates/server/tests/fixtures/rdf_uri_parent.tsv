@@ -1,0 +1,10 @@
+input	chain
+http://example.com/a/b/c	http://example.com/a/b/c | http://example.com/a/b/ | http://example.com/a/ | http://example.com/
+http://example.com/a/b/	http://example.com/a/b/ | http://example.com/a/ | http://example.com/
+http://example.com/a	http://example.com/a | http://example.com/
+http://example.com/	http://example.com/
+http://example.com	http://example.com
+urn:example:x	urn:example:x
+mailto:a@b	mailto:a@b
+/a/b/c	/a/b/c | /a/b/ | /a/ | /
+a/b/c	a/b/c | a/b/ | a/ | ./ | ../ | ../../ | ../../../ | ../../../../

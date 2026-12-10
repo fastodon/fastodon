@@ -1,0 +1,5 @@
+value	countable	too_long_10
+short	short	false
+exactly ten	exactly ten	true
+https://example.com	xxxxxxxxxxxxxxxxxxxxxxx	true
+@a@b.example xyz	@a xyz	false

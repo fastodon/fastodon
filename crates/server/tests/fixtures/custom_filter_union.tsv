@@ -1,0 +1,85 @@
+index	keywords	text	matched	match_text
+0	cat:true dog:false	cat	true	cat
+0	cat:true dog:false	the cat	true	cat
+0	cat:true dog:false	concatenate	false	
+0	cat:true dog:false	DOGMA	true	DOG
+0	cat:true dog:false	a dog and a cat	true	dog
+0	cat:true dog:false	ß	false	
+0	cat:true dog:false	ss	false	
+0	cat:true dog:false	ab	false	
+0	cat:true dog:false	a b	false	
+0	cat:true dog:false	кот	false	
+0	cat:true dog:false	котёнок	false	
+0	cat:true dog:false		false	
+1	cat:false cat:true	cat	true	cat
+1	cat:false cat:true	the cat	true	cat
+1	cat:false cat:true	concatenate	true	cat
+1	cat:false cat:true	DOGMA	false	
+1	cat:false cat:true	a dog and a cat	true	cat
+1	cat:false cat:true	ß	false	
+1	cat:false cat:true	ss	false	
+1	cat:false cat:true	ab	false	
+1	cat:false cat:true	a b	false	
+1	cat:false cat:true	кот	false	
+1	cat:false cat:true	котёнок	false	
+1	cat:false cat:true		false	
+2	ss:true ß:false	cat	false	
+2	ss:true ß:false	the cat	false	
+2	ss:true ß:false	concatenate	false	
+2	ss:true ß:false	DOGMA	false	
+2	ss:true ß:false	a dog and a cat	false	
+2	ss:true ß:false	ß	true	ß
+2	ss:true ß:false	ss	true	ss
+2	ss:true ß:false	ab	false	
+2	ss:true ß:false	a b	false	
+2	ss:true ß:false	кот	false	
+2	ss:true ß:false	котёнок	false	
+2	ss:true ß:false		false	
+3	a:true ab:true	cat	false	
+3	a:true ab:true	the cat	false	
+3	a:true ab:true	concatenate	false	
+3	a:true ab:true	DOGMA	false	
+3	a:true ab:true	a dog and a cat	true	a
+3	a:true ab:true	ß	false	
+3	a:true ab:true	ss	false	
+3	a:true ab:true	ab	true	ab
+3	a:true ab:true	a b	true	a
+3	a:true ab:true	кот	false	
+3	a:true ab:true	котёнок	false	
+3	a:true ab:true		false	
+4	ab:true a:true	cat	false	
+4	ab:true a:true	the cat	false	
+4	ab:true a:true	concatenate	false	
+4	ab:true a:true	DOGMA	false	
+4	ab:true a:true	a dog and a cat	true	a
+4	ab:true a:true	ß	false	
+4	ab:true a:true	ss	false	
+4	ab:true a:true	ab	true	ab
+4	ab:true a:true	a b	true	a
+4	ab:true a:true	кот	false	
+4	ab:true a:true	котёнок	false	
+4	ab:true a:true		false	
+5	кот:true cat:true	cat	true	cat
+5	кот:true cat:true	the cat	true	cat
+5	кот:true cat:true	concatenate	false	
+5	кот:true cat:true	DOGMA	false	
+5	кот:true cat:true	a dog and a cat	true	cat
+5	кот:true cat:true	ß	false	
+5	кот:true cat:true	ss	false	
+5	кот:true cat:true	ab	false	
+5	кот:true cat:true	a b	false	
+5	кот:true cat:true	кот	true	кот
+5	кот:true cat:true	котёнок	false	
+5	кот:true cat:true		false	
+6	:false cat:true	cat	true	
+6	:false cat:true	the cat	true	
+6	:false cat:true	concatenate	true	
+6	:false cat:true	DOGMA	true	
+6	:false cat:true	a dog and a cat	true	
+6	:false cat:true	ß	true	
+6	:false cat:true	ss	true	
+6	:false cat:true	ab	true	
+6	:false cat:true	a b	true	
+6	:false cat:true	кот	true	
+6	:false cat:true	котёнок	true	
+6	:false cat:true		true	

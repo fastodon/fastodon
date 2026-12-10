@@ -1,0 +1,1461 @@
+{
+  "web_domain": "cb6e6126.ngrok.io",
+  "route_count": 827,
+  "corpus": [
+    {
+      "path": "/",
+      "method": "get",
+      "params": {
+        "controller": "home",
+        "action": "index"
+      }
+    },
+    {
+      "path": "/",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found"
+      }
+    },
+    {
+      "path": "/users/alice",
+      "method": "get",
+      "params": {
+        "controller": "accounts",
+        "action": "show",
+        "username": "alice"
+      }
+    },
+    {
+      "path": "/users/alice",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "users/alice"
+      }
+    },
+    {
+      "path": "/users/alice/",
+      "method": "get",
+      "params": {
+        "controller": "accounts",
+        "action": "show",
+        "username": "alice"
+      }
+    },
+    {
+      "path": "/users/alice/",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "users/alice"
+      }
+    },
+    {
+      "path": "/users/alice.json",
+      "method": "get",
+      "params": {
+        "controller": "accounts",
+        "action": "show",
+        "username": "alice",
+        "format": "json"
+      }
+    },
+    {
+      "path": "/users/alice.json",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "users/alice.json"
+      }
+    },
+    {
+      "path": "/users/Bob_Smith",
+      "method": "get",
+      "params": {
+        "controller": "accounts",
+        "action": "show",
+        "username": "Bob_Smith"
+      }
+    },
+    {
+      "path": "/users/Bob_Smith",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "users/Bob_Smith"
+      }
+    },
+    {
+      "path": "/users/has%20space",
+      "method": "get",
+      "params": {
+        "controller": "accounts",
+        "action": "show",
+        "username": "has space"
+      }
+    },
+    {
+      "path": "/users/has%20space",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "users/has space"
+      }
+    },
+    {
+      "path": "/users/unicode_%C3%BCn%C3%AF",
+      "method": "get",
+      "params": {
+        "controller": "accounts",
+        "action": "show",
+        "username": "unicode_ünï"
+      }
+    },
+    {
+      "path": "/users/unicode_%C3%BCn%C3%AF",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "users/unicode_ünï"
+      }
+    },
+    {
+      "path": "/users/alice/followers",
+      "method": "get",
+      "params": {
+        "controller": "follower_accounts",
+        "action": "index",
+        "account_username": "alice"
+      }
+    },
+    {
+      "path": "/users/alice/followers",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "users/alice/followers"
+      }
+    },
+    {
+      "path": "/users/alice/following",
+      "method": "get",
+      "params": {
+        "controller": "following_accounts",
+        "action": "index",
+        "account_username": "alice"
+      }
+    },
+    {
+      "path": "/users/alice/following",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "users/alice/following"
+      }
+    },
+    {
+      "path": "/users/alice/inbox",
+      "method": "get",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "users/alice/inbox"
+      }
+    },
+    {
+      "path": "/users/alice/inbox",
+      "method": "post",
+      "params": {
+        "format": "json",
+        "controller": "activitypub/inboxes",
+        "action": "create",
+        "account_username": "alice"
+      }
+    },
+    {
+      "path": "/users/alice/outbox",
+      "method": "get",
+      "params": {
+        "format": "json",
+        "controller": "activitypub/outboxes",
+        "action": "show",
+        "account_username": "alice"
+      }
+    },
+    {
+      "path": "/users/alice/outbox",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "users/alice/outbox"
+      }
+    },
+    {
+      "path": "/users/alice/collections/featured",
+      "method": "get",
+      "params": {
+        "format": "json",
+        "controller": "activitypub/collections",
+        "action": "show",
+        "account_username": "alice",
+        "id": "featured"
+      }
+    },
+    {
+      "path": "/users/alice/collections/featured",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "users/alice/collections/featured"
+      }
+    },
+    {
+      "path": "/users/alice/collections/tags",
+      "method": "get",
+      "params": {
+        "format": "json",
+        "controller": "activitypub/collections",
+        "action": "show",
+        "account_username": "alice",
+        "id": "tags"
+      }
+    },
+    {
+      "path": "/users/alice/collections/tags",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "users/alice/collections/tags"
+      }
+    },
+    {
+      "path": "/users/alice/collections/nope",
+      "method": "get",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "users/alice/collections/nope"
+      }
+    },
+    {
+      "path": "/users/alice/collections/nope",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "users/alice/collections/nope"
+      }
+    },
+    {
+      "path": "/users/alice/statuses/1",
+      "method": "get",
+      "params": {
+        "controller": "statuses",
+        "action": "show",
+        "account_username": "alice",
+        "id": "1"
+      }
+    },
+    {
+      "path": "/users/alice/statuses/1",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "users/alice/statuses/1"
+      }
+    },
+    {
+      "path": "/users/alice/statuses/1/activity",
+      "method": "get",
+      "params": {
+        "controller": "statuses",
+        "action": "activity",
+        "account_username": "alice",
+        "id": "1"
+      }
+    },
+    {
+      "path": "/users/alice/statuses/1/activity",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "users/alice/statuses/1/activity"
+      }
+    },
+    {
+      "path": "/users/alice/statuses/1/embed",
+      "method": "get",
+      "params": {
+        "format": "html",
+        "controller": "statuses",
+        "action": "embed",
+        "account_username": "alice",
+        "id": "1"
+      }
+    },
+    {
+      "path": "/users/alice/statuses/1/embed",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "users/alice/statuses/1/embed"
+      }
+    },
+    {
+      "path": "/users/alice/statuses/1/replies",
+      "method": "get",
+      "params": {
+        "controller": "activitypub/replies",
+        "action": "index",
+        "account_username": "alice",
+        "status_id": "1"
+      }
+    },
+    {
+      "path": "/users/alice/statuses/1/replies",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "users/alice/statuses/1/replies"
+      }
+    },
+    {
+      "path": "/users/alice/statuses/1/likes",
+      "method": "get",
+      "params": {
+        "controller": "activitypub/likes",
+        "action": "index",
+        "account_username": "alice",
+        "status_id": "1"
+      }
+    },
+    {
+      "path": "/users/alice/statuses/1/likes",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "users/alice/statuses/1/likes"
+      }
+    },
+    {
+      "path": "/users/alice/statuses/1/shares",
+      "method": "get",
+      "params": {
+        "controller": "activitypub/shares",
+        "action": "index",
+        "account_username": "alice",
+        "status_id": "1"
+      }
+    },
+    {
+      "path": "/users/alice/statuses/1/shares",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "users/alice/statuses/1/shares"
+      }
+    },
+    {
+      "path": "/users/alice/quote_authorizations/5",
+      "method": "get",
+      "params": {
+        "format": "json",
+        "controller": "activitypub/quote_authorizations",
+        "action": "show",
+        "account_username": "alice",
+        "id": "5"
+      }
+    },
+    {
+      "path": "/users/alice/quote_authorizations/5",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "users/alice/quote_authorizations/5"
+      }
+    },
+    {
+      "path": "/@alice",
+      "method": "get",
+      "params": {
+        "controller": "accounts",
+        "action": "show",
+        "username": "alice"
+      }
+    },
+    {
+      "path": "/@alice",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "@alice"
+      }
+    },
+    {
+      "path": "/@alice/",
+      "method": "get",
+      "params": {
+        "controller": "accounts",
+        "action": "show",
+        "username": "alice"
+      }
+    },
+    {
+      "path": "/@alice/",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "@alice"
+      }
+    },
+    {
+      "path": "/@alice/123",
+      "method": "get",
+      "params": {
+        "controller": "statuses",
+        "action": "show",
+        "account_username": "alice",
+        "id": "123"
+      }
+    },
+    {
+      "path": "/@alice/123",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "@alice/123"
+      }
+    },
+    {
+      "path": "/@alice/123/embed",
+      "method": "get",
+      "params": {
+        "controller": "statuses",
+        "action": "embed",
+        "account_username": "alice",
+        "id": "123"
+      }
+    },
+    {
+      "path": "/@alice/123/embed",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "@alice/123/embed"
+      }
+    },
+    {
+      "path": "/@alice/with_replies",
+      "method": "get",
+      "params": {
+        "controller": "accounts",
+        "action": "show",
+        "username": "alice"
+      }
+    },
+    {
+      "path": "/@alice/with_replies",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "@alice/with_replies"
+      }
+    },
+    {
+      "path": "/@alice/media",
+      "method": "get",
+      "params": {
+        "controller": "accounts",
+        "action": "show",
+        "username": "alice"
+      }
+    },
+    {
+      "path": "/@alice/media",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "@alice/media"
+      }
+    },
+    {
+      "path": "/@alice/featured",
+      "method": "get",
+      "params": {
+        "controller": "accounts",
+        "action": "show",
+        "username": "alice"
+      }
+    },
+    {
+      "path": "/@alice/featured",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "@alice/featured"
+      }
+    },
+    {
+      "path": "/@alice/collections",
+      "method": "get",
+      "params": {
+        "controller": "accounts",
+        "action": "show",
+        "username": "alice"
+      }
+    },
+    {
+      "path": "/@alice/collections",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "@alice/collections"
+      }
+    },
+    {
+      "path": "/@alice/tagged/x",
+      "method": "get",
+      "params": {
+        "controller": "accounts",
+        "action": "show",
+        "username": "alice",
+        "tag": "x"
+      }
+    },
+    {
+      "path": "/@alice/tagged/x",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "@alice/tagged/x"
+      }
+    },
+    {
+      "path": "/@alice/following",
+      "method": "get",
+      "params": {
+        "controller": "following_accounts",
+        "action": "index",
+        "account_username": "alice"
+      }
+    },
+    {
+      "path": "/@alice/following",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "@alice/following"
+      }
+    },
+    {
+      "path": "/@alice/followers",
+      "method": "get",
+      "params": {
+        "controller": "follower_accounts",
+        "action": "index",
+        "account_username": "alice"
+      }
+    },
+    {
+      "path": "/@alice/followers",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "@alice/followers"
+      }
+    },
+    {
+      "path": "/@alice/wrapstodon/2024/key",
+      "method": "get",
+      "params": {
+        "controller": "wrapstodon",
+        "action": "show",
+        "account_username": "alice",
+        "year": "2024",
+        "share_key": "key"
+      }
+    },
+    {
+      "path": "/@alice/wrapstodon/2024/key",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "@alice/wrapstodon/2024/key"
+      }
+    },
+    {
+      "path": "/@alice@remote.example",
+      "method": "get",
+      "params": {
+        "controller": "remote_accounts",
+        "action": "index",
+        "username_with_domain": "alice@remote.example"
+      }
+    },
+    {
+      "path": "/@alice@remote.example",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "@alice@remote.example"
+      }
+    },
+    {
+      "path": "/@alice@remote.example/123",
+      "method": "get",
+      "params": {
+        "controller": "remote_accounts",
+        "action": "index",
+        "username_with_domain": "alice@remote.example",
+        "any": "123"
+      }
+    },
+    {
+      "path": "/@alice@remote.example/123",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "@alice@remote.example/123"
+      }
+    },
+    {
+      "path": "/actor",
+      "method": "get",
+      "params": {
+        "controller": "instance_actors",
+        "action": "show"
+      }
+    },
+    {
+      "path": "/actor",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "actor"
+      }
+    },
+    {
+      "path": "/actor/inbox",
+      "method": "get",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "actor/inbox"
+      }
+    },
+    {
+      "path": "/actor/inbox",
+      "method": "post",
+      "params": {
+        "controller": "activitypub/inboxes",
+        "action": "create"
+      }
+    },
+    {
+      "path": "/actor/outbox",
+      "method": "get",
+      "params": {
+        "controller": "activitypub/outboxes",
+        "action": "show"
+      }
+    },
+    {
+      "path": "/actor/outbox",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "actor/outbox"
+      }
+    },
+    {
+      "path": "/inbox",
+      "method": "get",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "inbox"
+      }
+    },
+    {
+      "path": "/inbox",
+      "method": "post",
+      "params": {
+        "controller": "activitypub/inboxes",
+        "action": "create"
+      }
+    },
+    {
+      "path": "/ap/users/5",
+      "method": "get",
+      "params": {
+        "controller": "accounts",
+        "action": "show",
+        "id": "5"
+      }
+    },
+    {
+      "path": "/ap/users/5",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "ap/users/5"
+      }
+    },
+    {
+      "path": "/ap/users/-99",
+      "method": "get",
+      "params": {
+        "controller": "accounts",
+        "action": "show",
+        "id": "-99"
+      }
+    },
+    {
+      "path": "/ap/users/-99",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "ap/users/-99"
+      }
+    },
+    {
+      "path": "/ap/users/5/inbox",
+      "method": "get",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "ap/users/5/inbox"
+      }
+    },
+    {
+      "path": "/ap/users/5/inbox",
+      "method": "post",
+      "params": {
+        "format": "json",
+        "controller": "activitypub/inboxes",
+        "action": "create",
+        "account_id": "5"
+      }
+    },
+    {
+      "path": "/ap/users/5/outbox",
+      "method": "get",
+      "params": {
+        "format": "json",
+        "controller": "activitypub/outboxes",
+        "action": "show",
+        "account_id": "5"
+      }
+    },
+    {
+      "path": "/ap/users/5/outbox",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "ap/users/5/outbox"
+      }
+    },
+    {
+      "path": "/ap/users/5/followers",
+      "method": "get",
+      "params": {
+        "controller": "follower_accounts",
+        "action": "index",
+        "account_id": "5"
+      }
+    },
+    {
+      "path": "/ap/users/5/followers",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "ap/users/5/followers"
+      }
+    },
+    {
+      "path": "/ap/users/5/following",
+      "method": "get",
+      "params": {
+        "controller": "following_accounts",
+        "action": "index",
+        "account_id": "5"
+      }
+    },
+    {
+      "path": "/ap/users/5/following",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "ap/users/5/following"
+      }
+    },
+    {
+      "path": "/ap/users/5/statuses/9",
+      "method": "get",
+      "params": {
+        "controller": "statuses",
+        "action": "show",
+        "account_id": "5",
+        "id": "9"
+      }
+    },
+    {
+      "path": "/ap/users/5/statuses/9",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "ap/users/5/statuses/9"
+      }
+    },
+    {
+      "path": "/ap/users/5/statuses/9/activity",
+      "method": "get",
+      "params": {
+        "controller": "statuses",
+        "action": "activity",
+        "account_id": "5",
+        "id": "9"
+      }
+    },
+    {
+      "path": "/ap/users/5/statuses/9/activity",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "ap/users/5/statuses/9/activity"
+      }
+    },
+    {
+      "path": "/ap/users/5/statuses/9/replies",
+      "method": "get",
+      "params": {
+        "controller": "activitypub/replies",
+        "action": "index",
+        "account_id": "5",
+        "status_id": "9"
+      }
+    },
+    {
+      "path": "/ap/users/5/statuses/9/replies",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "ap/users/5/statuses/9/replies"
+      }
+    },
+    {
+      "path": "/ap/users/5/collections/7",
+      "method": "get",
+      "params": {
+        "controller": "collections",
+        "action": "show",
+        "account_id": "5",
+        "id": "7"
+      }
+    },
+    {
+      "path": "/ap/users/5/collections/7",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "ap/users/5/collections/7"
+      }
+    },
+    {
+      "path": "/ap/users/5/collections/featured",
+      "method": "get",
+      "params": {
+        "format": "json",
+        "controller": "activitypub/collections",
+        "action": "show",
+        "account_id": "5",
+        "id": "featured"
+      }
+    },
+    {
+      "path": "/ap/users/5/collections/featured",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "ap/users/5/collections/featured"
+      }
+    },
+    {
+      "path": "/ap/users/5/collection_items/7",
+      "method": "get",
+      "params": {
+        "controller": "collection_items",
+        "action": "show",
+        "account_id": "5",
+        "id": "7"
+      }
+    },
+    {
+      "path": "/ap/users/5/collection_items/7",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "ap/users/5/collection_items/7"
+      }
+    },
+    {
+      "path": "/ap/users/5/feature_authorizations/7",
+      "method": "get",
+      "params": {
+        "controller": "activitypub/feature_authorizations",
+        "action": "show",
+        "account_id": "5",
+        "id": "7"
+      }
+    },
+    {
+      "path": "/ap/users/5/feature_authorizations/7",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "ap/users/5/feature_authorizations/7"
+      }
+    },
+    {
+      "path": "/ap/users/5/featured_collections",
+      "method": "get",
+      "params": {
+        "controller": "activitypub/featured_collections",
+        "action": "index",
+        "account_id": "5"
+      }
+    },
+    {
+      "path": "/ap/users/5/featured_collections",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "ap/users/5/featured_collections"
+      }
+    },
+    {
+      "path": "/ap/users/5/quote_authorizations/7",
+      "method": "get",
+      "params": {
+        "format": "json",
+        "controller": "activitypub/quote_authorizations",
+        "action": "show",
+        "account_id": "5",
+        "id": "7"
+      }
+    },
+    {
+      "path": "/ap/users/5/quote_authorizations/7",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "ap/users/5/quote_authorizations/7"
+      }
+    },
+    {
+      "path": "/ap/users/notanumber",
+      "method": "get",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "ap/users/notanumber"
+      }
+    },
+    {
+      "path": "/ap/users/notanumber",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "ap/users/notanumber"
+      }
+    },
+    {
+      "path": "/collections/3",
+      "method": "get",
+      "params": {
+        "controller": "collections",
+        "action": "show",
+        "id": "3"
+      }
+    },
+    {
+      "path": "/collections/3",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "collections/3"
+      }
+    },
+    {
+      "path": "/collections/abc",
+      "method": "get",
+      "params": {
+        "controller": "home",
+        "action": "index",
+        "any": "abc"
+      }
+    },
+    {
+      "path": "/collections/abc",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "collections/abc"
+      }
+    },
+    {
+      "path": "/contexts/1-2",
+      "method": "get",
+      "params": {
+        "controller": "activitypub/contexts",
+        "action": "show",
+        "id": "1-2"
+      }
+    },
+    {
+      "path": "/contexts/1-2",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "contexts/1-2"
+      }
+    },
+    {
+      "path": "/contexts/1-2/items",
+      "method": "get",
+      "params": {
+        "controller": "activitypub/contexts",
+        "action": "items",
+        "id": "1-2"
+      }
+    },
+    {
+      "path": "/contexts/1-2/items",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "contexts/1-2/items"
+      }
+    },
+    {
+      "path": "/contexts/abc",
+      "method": "get",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "contexts/abc"
+      }
+    },
+    {
+      "path": "/contexts/abc",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "contexts/abc"
+      }
+    },
+    {
+      "path": "/tags/x",
+      "method": "get",
+      "params": {
+        "controller": "tags",
+        "action": "show",
+        "id": "x"
+      }
+    },
+    {
+      "path": "/tags/x",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "tags/x"
+      }
+    },
+    {
+      "path": "/emojis/4",
+      "method": "get",
+      "params": {
+        "controller": "emojis",
+        "action": "show",
+        "id": "4"
+      }
+    },
+    {
+      "path": "/emojis/4",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "emojis/4"
+      }
+    },
+    {
+      "path": "/media/9",
+      "method": "get",
+      "params": {
+        "controller": "media",
+        "action": "show",
+        "id": "9"
+      }
+    },
+    {
+      "path": "/media/9",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "media/9"
+      }
+    },
+    {
+      "path": "/media_proxy/9",
+      "method": "get",
+      "params": {
+        "controller": "media_proxy",
+        "action": "show",
+        "id": "9"
+      }
+    },
+    {
+      "path": "/media_proxy/9",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "media_proxy/9"
+      }
+    },
+    {
+      "path": "/about",
+      "method": "get",
+      "params": {
+        "controller": "about",
+        "action": "show"
+      }
+    },
+    {
+      "path": "/about",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "about"
+      }
+    },
+    {
+      "path": "/about/more",
+      "method": "get",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "about/more"
+      }
+    },
+    {
+      "path": "/about/more",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "about/more"
+      }
+    },
+    {
+      "path": "/share",
+      "method": "get",
+      "params": {
+        "controller": "shares",
+        "action": "show"
+      }
+    },
+    {
+      "path": "/share",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "share"
+      }
+    },
+    {
+      "path": "/.well-known/webfinger",
+      "method": "get",
+      "params": {
+        "format": "json",
+        "controller": "well_known/webfinger",
+        "action": "show"
+      }
+    },
+    {
+      "path": "/.well-known/webfinger",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": ".well-known/webfinger"
+      }
+    },
+    {
+      "path": "/.well-known/host-meta",
+      "method": "get",
+      "params": {
+        "controller": "well_known/host_meta",
+        "action": "show"
+      }
+    },
+    {
+      "path": "/.well-known/host-meta",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": ".well-known/host-meta"
+      }
+    },
+    {
+      "path": "/.well-known/nodeinfo",
+      "method": "get",
+      "params": {
+        "format": "json",
+        "controller": "well_known/node_info",
+        "action": "index"
+      }
+    },
+    {
+      "path": "/.well-known/nodeinfo",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": ".well-known/nodeinfo"
+      }
+    },
+    {
+      "path": "/nodeinfo/2.0",
+      "method": "get",
+      "params": {
+        "controller": "well_known/node_info",
+        "action": "show"
+      }
+    },
+    {
+      "path": "/nodeinfo/2.0",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "nodeinfo/2.0"
+      }
+    },
+    {
+      "path": "/health",
+      "method": "get",
+      "params": {
+        "controller": "health",
+        "action": "show"
+      }
+    },
+    {
+      "path": "/health",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "health"
+      }
+    },
+    {
+      "path": "/invite/abc",
+      "method": "get",
+      "params": {
+        "controller": "auth/registrations",
+        "action": "new",
+        "invite_code": "abc"
+      }
+    },
+    {
+      "path": "/invite/abc",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "invite/abc"
+      }
+    },
+    {
+      "path": "/nope/nope",
+      "method": "get",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "nope/nope"
+      }
+    },
+    {
+      "path": "/nope/nope",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "nope/nope"
+      }
+    },
+    {
+      "path": "/users",
+      "method": "get",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "users"
+      }
+    },
+    {
+      "path": "/users",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "users"
+      }
+    },
+    {
+      "path": "/users/alice/statuses",
+      "method": "get",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "users/alice/statuses"
+      }
+    },
+    {
+      "path": "/users/alice/statuses",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "users/alice/statuses"
+      }
+    },
+    {
+      "path": "/users/alice/statuses/1/nope",
+      "method": "get",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "users/alice/statuses/1/nope"
+      }
+    },
+    {
+      "path": "/users/alice/statuses/1/nope",
+      "method": "post",
+      "params": {
+        "controller": "application",
+        "action": "raise_not_found",
+        "unmatched_route": "users/alice/statuses/1/nope"
+      }
+    },
+    {
+      "path": "https://cb6e6126.ngrok.io/users/alice",
+      "method": "get",
+      "params": {
+        "controller": "accounts",
+        "action": "show",
+        "username": "alice"
+      }
+    },
+    {
+      "path": "https://cb6e6126.ngrok.io/@alice/123",
+      "method": "get",
+      "params": {
+        "controller": "statuses",
+        "action": "show",
+        "account_username": "alice",
+        "id": "123"
+      }
+    },
+    {
+      "path": "https://cb6e6126.ngrok.io/users/alice?x=1",
+      "method": "get",
+      "params": {
+        "controller": "accounts",
+        "action": "show",
+        "username": "alice"
+      }
+    },
+    {
+      "path": "https://cb6e6126.ngrok.io/users/alice#frag",
+      "method": "get",
+      "params": {
+        "controller": "accounts",
+        "action": "show",
+        "username": "alice"
+      }
+    },
+    {
+      "path": "http://other.example/users/alice",
+      "method": "get",
+      "params": {
+        "controller": "accounts",
+        "action": "show",
+        "username": "alice"
+      }
+    }
+  ]
+}

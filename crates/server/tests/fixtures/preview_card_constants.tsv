@@ -1,0 +1,10 @@
+key	value
+image_mime_types	image/jpeg,image/png,image/gif,image/webp
+limit	8388608
+url_character_limit	2692
+type_link	0
+type_photo	1
+type_video	2
+type_rich	3
+link_type_unknown	0
+link_type_article	1

@@ -1,0 +1,38 @@
+[
+  {
+    "kind": "response",
+    "provider": "deepl",
+    "input": "{}",
+    "error": "NoMethodError"
+  },
+  {
+    "kind": "response",
+    "provider": "deepl",
+    "input": "{\"translations\":null}",
+    "error": "NoMethodError"
+  },
+  {
+    "kind": "response",
+    "provider": "libre",
+    "input": "{}",
+    "error": "NoMethodError"
+  },
+  {
+    "kind": "response",
+    "provider": "libre",
+    "input": "{\"translatedText\":null}",
+    "error": "NoMethodError"
+  },
+  {
+    "kind": "language",
+    "provider": "deepl",
+    "input": "",
+    "error": "NoMethodError"
+  },
+  {
+    "kind": "language",
+    "provider": "deepl",
+    "input": "-",
+    "error": "NoMethodError"
+  }
+]

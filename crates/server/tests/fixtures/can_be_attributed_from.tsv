@@ -1,0 +1,8 @@
+domain	result
+b.com	true
+a.b.com	true
+sub.a.b.com	true
+com	false
+example.org	true
+other.com	false
+EXAMPLE.ORG	false

@@ -1,0 +1,97 @@
+type	link_type	title	has_image	provider_name	appropriate
+link	unknown	T	true	P	false
+link	unknown	T	true	<blank>	false
+link	unknown	T	false	P	false
+link	unknown	T	false	<blank>	false
+link	unknown	<blank>	true	P	false
+link	unknown	<blank>	true	<blank>	false
+link	unknown	<blank>	false	P	false
+link	unknown	<blank>	false	<blank>	false
+link	unknown	  	true	P	false
+link	unknown	  	true	<blank>	false
+link	unknown	  	false	P	false
+link	unknown	  	false	<blank>	false
+link	article	T	true	P	true
+link	article	T	true	<blank>	false
+link	article	T	false	P	false
+link	article	T	false	<blank>	false
+link	article	<blank>	true	P	false
+link	article	<blank>	true	<blank>	false
+link	article	<blank>	false	P	false
+link	article	<blank>	false	<blank>	false
+link	article	  	true	P	false
+link	article	  	true	<blank>	false
+link	article	  	false	P	false
+link	article	  	false	<blank>	false
+photo	unknown	T	true	P	false
+photo	unknown	T	true	<blank>	false
+photo	unknown	T	false	P	false
+photo	unknown	T	false	<blank>	false
+photo	unknown	<blank>	true	P	false
+photo	unknown	<blank>	true	<blank>	false
+photo	unknown	<blank>	false	P	false
+photo	unknown	<blank>	false	<blank>	false
+photo	unknown	  	true	P	false
+photo	unknown	  	true	<blank>	false
+photo	unknown	  	false	P	false
+photo	unknown	  	false	<blank>	false
+photo	article	T	true	P	false
+photo	article	T	true	<blank>	false
+photo	article	T	false	P	false
+photo	article	T	false	<blank>	false
+photo	article	<blank>	true	P	false
+photo	article	<blank>	true	<blank>	false
+photo	article	<blank>	false	P	false
+photo	article	<blank>	false	<blank>	false
+photo	article	  	true	P	false
+photo	article	  	true	<blank>	false
+photo	article	  	false	P	false
+photo	article	  	false	<blank>	false
+video	unknown	T	true	P	false
+video	unknown	T	true	<blank>	false
+video	unknown	T	false	P	false
+video	unknown	T	false	<blank>	false
+video	unknown	<blank>	true	P	false
+video	unknown	<blank>	true	<blank>	false
+video	unknown	<blank>	false	P	false
+video	unknown	<blank>	false	<blank>	false
+video	unknown	  	true	P	false
+video	unknown	  	true	<blank>	false
+video	unknown	  	false	P	false
+video	unknown	  	false	<blank>	false
+video	article	T	true	P	false
+video	article	T	true	<blank>	false
+video	article	T	false	P	false
+video	article	T	false	<blank>	false
+video	article	<blank>	true	P	false
+video	article	<blank>	true	<blank>	false
+video	article	<blank>	false	P	false
+video	article	<blank>	false	<blank>	false
+video	article	  	true	P	false
+video	article	  	true	<blank>	false
+video	article	  	false	P	false
+video	article	  	false	<blank>	false
+rich	unknown	T	true	P	false
+rich	unknown	T	true	<blank>	false
+rich	unknown	T	false	P	false
+rich	unknown	T	false	<blank>	false
+rich	unknown	<blank>	true	P	false
+rich	unknown	<blank>	true	<blank>	false
+rich	unknown	<blank>	false	P	false
+rich	unknown	<blank>	false	<blank>	false
+rich	unknown	  	true	P	false
+rich	unknown	  	true	<blank>	false
+rich	unknown	  	false	P	false
+rich	unknown	  	false	<blank>	false
+rich	article	T	true	P	false
+rich	article	T	true	<blank>	false
+rich	article	T	false	P	false
+rich	article	T	false	<blank>	false
+rich	article	<blank>	true	P	false
+rich	article	<blank>	true	<blank>	false
+rich	article	<blank>	false	P	false
+rich	article	<blank>	false	<blank>	false
+rich	article	  	true	P	false
+rich	article	  	true	<blank>	false
+rich	article	  	false	P	false
+rich	article	  	false	<blank>	false

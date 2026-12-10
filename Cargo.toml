@@ -1,0 +1,26 @@
+[workspace]
+members = ["crates/core", "crates/data", "crates/server", "crates/streaming"]
+resolver = "2"
+
+[workspace.package]
+version = "5.0.0"
+edition = "2021"
+rust-version = "1.94"
+license = "AGPL-3.0-or-later"
+
+[workspace.dependencies]
+mastodon-core = { path = "crates/core" }
+mastodon-data = { path = "crates/data" }
+mastodon-streaming = { path = "crates/streaming" }
+
+[profile.dev]
+# No debug info. On macOS, debug info stays in the per-codegen-unit object files
+# (split-debuginfo = "unpacked"), so every rebuild left ~48 MB objects behind in
+# target/: 19 GB of them. Panic messages keep their file:line; only RUST_BACKTRACE
+# output loses line numbers.
+debug = false
+
+[profile.release]
+codegen-units = 1
+lto = "fat"
+strip = "symbols"

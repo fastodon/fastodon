@@ -1,0 +1,10 @@
+pub mod acceptances_controller;
+pub mod challenges_controller;
+pub mod confirmations_controller;
+pub mod omniauth_callbacks_controller;
+pub mod passwords_controller;
+pub mod registrations_controller;
+pub mod sessions;
+pub mod sessions_controller;
+pub mod setup_controller;
+pub mod shared;

@@ -1,0 +1,17 @@
+input	output
+<nil>	null
+	""
+https://example.com/a	"https://example.com/a"
+bear:?t=token&u=https://example.com/a	"https://example.com/a"
+bear:?u=https://example.com/a	"https://example.com/a"
+bear:?u=	""
+bear:?t=token	null
+bear:	"<NoMethodError>"
+bear:?	null
+bear:#frag	"<NoMethodError>"
+bear:#f?u=x	"<NoMethodError>"
+bear:?u=https%3A%2F%2Fexample.com%2Fa	"https://example.com/a"
+bear:?u=a&u=b	"b"
+bear:?u=https://example.com/a#frag	"https://example.com/a"
+bear:?u=a#frag&t=1	"a"
+BEAR:?u=https://example.com/a	"BEAR:?u=https://example.com/a"

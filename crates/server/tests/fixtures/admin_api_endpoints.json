@@ -1,0 +1,946 @@
+{
+  "cases": [
+    {
+      "name": "domain_allows_index",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": "<http://www.example.com/api/v1/admin/domain_allows?min_id=3>; rel=\"prev\"",
+      "body": "[{\"id\":\"3\",\"domain\":\"allow-c.example\",\"created_at\":\"2026-12-07T19:20:34.091Z\"},{\"id\":\"2\",\"domain\":\"allow-b.example\",\"created_at\":\"2026-12-07T19:20:34.090Z\"},{\"id\":\"1\",\"domain\":\"allow-a.example\",\"created_at\":\"2026-12-07T19:20:34.088Z\"}]"
+    },
+    {
+      "name": "domain_allows_index_limit",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": "<http://www.example.com/api/v1/admin/domain_allows?limit=2&max_id=2>; rel=\"next\", <http://www.example.com/api/v1/admin/domain_allows?limit=2&min_id=3>; rel=\"prev\"",
+      "body": "[{\"id\":\"3\",\"domain\":\"allow-c.example\",\"created_at\":\"2026-12-07T19:20:34.091Z\"},{\"id\":\"2\",\"domain\":\"allow-b.example\",\"created_at\":\"2026-12-07T19:20:34.090Z\"}]"
+    },
+    {
+      "name": "domain_allows_show",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"id\":\"1\",\"domain\":\"allow-a.example\",\"created_at\":\"2026-12-07T19:20:34.088Z\"}"
+    },
+    {
+      "name": "domain_allows_missing",
+      "status": 404,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"error\":\"Record not found\"}"
+    },
+    {
+      "name": "domain_allows_unauthenticated",
+      "status": 403,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"error\":\"Forbidden\"}"
+    },
+    {
+      "name": "domain_allows_create",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"id\":\"4\",\"domain\":\"created.example\",\"created_at\":\"2026-12-07T19:20:34.285Z\"}"
+    },
+    {
+      "name": "domain_allows_create_existing",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"id\":\"1\",\"domain\":\"allow-a.example\",\"created_at\":\"2026-12-07T19:20:34.088Z\"}"
+    },
+    {
+      "name": "domain_allows_destroy",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{}"
+    },
+    {
+      "name": "canonical_email_blocks_index",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": "<http://www.example.com/api/v1/admin/canonical_email_blocks?min_id=3>; rel=\"prev\"",
+      "body": "[{\"id\":\"3\",\"canonical_email_hash\":\"5626eaf0da7a6ea56b4ceb5d9b18b3fb8ed2f503d95e346aded70c41ae7ccb0d\"},{\"id\":\"2\",\"canonical_email_hash\":\"bcd76a3ef7e609b8e841370fc3a511f1c5f56955d889beb44032536f15e6508f\"},{\"id\":\"1\",\"canonical_email_hash\":\"18168b370f3593cf585f5a938912a4aa302808b779aa87f159954a2405726e13\"}]"
+    },
+    {
+      "name": "canonical_email_blocks_index_limit",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": "<http://www.example.com/api/v1/admin/canonical_email_blocks?limit=2&max_id=2>; rel=\"next\", <http://www.example.com/api/v1/admin/canonical_email_blocks?limit=2&min_id=3>; rel=\"prev\"",
+      "body": "[{\"id\":\"3\",\"canonical_email_hash\":\"5626eaf0da7a6ea56b4ceb5d9b18b3fb8ed2f503d95e346aded70c41ae7ccb0d\"},{\"id\":\"2\",\"canonical_email_hash\":\"bcd76a3ef7e609b8e841370fc3a511f1c5f56955d889beb44032536f15e6508f\"}]"
+    },
+    {
+      "name": "canonical_email_blocks_show",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"id\":\"1\",\"canonical_email_hash\":\"18168b370f3593cf585f5a938912a4aa302808b779aa87f159954a2405726e13\"}"
+    },
+    {
+      "name": "canonical_email_blocks_missing",
+      "status": 404,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"error\":\"Record not found\"}"
+    },
+    {
+      "name": "canonical_email_blocks_test",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "[{\"id\":\"1\",\"canonical_email_hash\":\"18168b370f3593cf585f5a938912a4aa302808b779aa87f159954a2405726e13\"}]"
+    },
+    {
+      "name": "canonical_email_blocks_test_missing_param",
+      "status": 400,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"error\":\"param is missing or the value is empty or invalid: email\"}"
+    },
+    {
+      "name": "canonical_email_blocks_create_email",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"id\":\"4\",\"canonical_email_hash\":\"6dff699288c331798b2029960bf043310f5c76c67b719228dc84f59a9bee766b\"}"
+    },
+    {
+      "name": "canonical_email_blocks_create_hash",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"id\":\"5\",\"canonical_email_hash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}"
+    },
+    {
+      "name": "canonical_email_blocks_destroy",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{}"
+    },
+    {
+      "name": "email_domain_blocks_index",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": "<http://www.example.com/api/v1/admin/email_domain_blocks?min_id=3>; rel=\"prev\"",
+      "body": "[{\"id\":\"3\",\"domain\":\"edb-c.example\",\"created_at\":\"2026-12-07T19:20:34.325Z\",\"history\":[{\"day\":\"1796601600\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796515200\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796428800\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796342400\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796256000\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796169600\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796083200\",\"accounts\":\"0\",\"uses\":\"0\"}],\"allow_with_approval\":false},{\"id\":\"2\",\"domain\":\"edb-b.example\",\"created_at\":\"2026-12-07T19:20:34.324Z\",\"history\":[{\"day\":\"1796601600\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796515200\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796428800\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796342400\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796256000\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796169600\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796083200\",\"accounts\":\"0\",\"uses\":\"0\"}],\"allow_with_approval\":false},{\"id\":\"1\",\"domain\":\"edb-a.example\",\"created_at\":\"2026-12-07T19:20:34.324Z\",\"history\":[{\"day\":\"1796601600\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796515200\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796428800\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796342400\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796256000\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796169600\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796083200\",\"accounts\":\"0\",\"uses\":\"0\"}],\"allow_with_approval\":false}]"
+    },
+    {
+      "name": "email_domain_blocks_index_limit",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": "<http://www.example.com/api/v1/admin/email_domain_blocks?limit=2&max_id=2>; rel=\"next\", <http://www.example.com/api/v1/admin/email_domain_blocks?limit=2&min_id=3>; rel=\"prev\"",
+      "body": "[{\"id\":\"3\",\"domain\":\"edb-c.example\",\"created_at\":\"2026-12-07T19:20:34.325Z\",\"history\":[{\"day\":\"1796601600\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796515200\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796428800\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796342400\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796256000\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796169600\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796083200\",\"accounts\":\"0\",\"uses\":\"0\"}],\"allow_with_approval\":false},{\"id\":\"2\",\"domain\":\"edb-b.example\",\"created_at\":\"2026-12-07T19:20:34.324Z\",\"history\":[{\"day\":\"1796601600\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796515200\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796428800\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796342400\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796256000\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796169600\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796083200\",\"accounts\":\"0\",\"uses\":\"0\"}],\"allow_with_approval\":false}]"
+    },
+    {
+      "name": "email_domain_blocks_show",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"id\":\"1\",\"domain\":\"edb-a.example\",\"created_at\":\"2026-12-07T19:20:34.324Z\",\"history\":[{\"day\":\"1796601600\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796515200\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796428800\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796342400\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796256000\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796169600\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796083200\",\"accounts\":\"0\",\"uses\":\"0\"}],\"allow_with_approval\":false}"
+    },
+    {
+      "name": "email_domain_blocks_missing",
+      "status": 404,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"error\":\"Record not found\"}"
+    },
+    {
+      "name": "email_domain_blocks_create",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"id\":\"4\",\"domain\":\"edb-new.example\",\"created_at\":\"2026-12-07T19:20:34.357Z\",\"history\":[{\"day\":\"1796601600\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796515200\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796428800\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796342400\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796256000\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796169600\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796083200\",\"accounts\":\"0\",\"uses\":\"0\"}],\"allow_with_approval\":true}"
+    },
+    {
+      "name": "email_domain_blocks_create_duplicate",
+      "status": 422,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"error\":\"Validation failed: Domain has already been taken\"}"
+    },
+    {
+      "name": "email_domain_blocks_destroy",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{}"
+    },
+    {
+      "name": "ip_blocks_index",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": "<http://www.example.com/api/v1/admin/ip_blocks?min_id=3>; rel=\"prev\"",
+      "body": "[{\"id\":\"3\",\"ip\":\"10.9.6.0/24\",\"severity\":\"sign_up_requires_approval\",\"comment\":\"c10.9.6.0/24\",\"created_at\":\"2026-12-07T19:20:34.328Z\",\"expires_at\":null},{\"id\":\"2\",\"ip\":\"10.9.7.0/24\",\"severity\":\"sign_up_requires_approval\",\"comment\":\"c10.9.7.0/24\",\"created_at\":\"2026-12-07T19:20:34.328Z\",\"expires_at\":null},{\"id\":\"1\",\"ip\":\"10.9.8.0/24\",\"severity\":\"sign_up_requires_approval\",\"comment\":\"c10.9.8.0/24\",\"created_at\":\"2026-12-07T19:20:34.327Z\",\"expires_at\":null}]"
+    },
+    {
+      "name": "ip_blocks_index_limit",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": "<http://www.example.com/api/v1/admin/ip_blocks?limit=2&max_id=2>; rel=\"next\", <http://www.example.com/api/v1/admin/ip_blocks?limit=2&min_id=3>; rel=\"prev\"",
+      "body": "[{\"id\":\"3\",\"ip\":\"10.9.6.0/24\",\"severity\":\"sign_up_requires_approval\",\"comment\":\"c10.9.6.0/24\",\"created_at\":\"2026-12-07T19:20:34.328Z\",\"expires_at\":null},{\"id\":\"2\",\"ip\":\"10.9.7.0/24\",\"severity\":\"sign_up_requires_approval\",\"comment\":\"c10.9.7.0/24\",\"created_at\":\"2026-12-07T19:20:34.328Z\",\"expires_at\":null}]"
+    },
+    {
+      "name": "ip_blocks_show",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"id\":\"1\",\"ip\":\"10.9.8.0/24\",\"severity\":\"sign_up_requires_approval\",\"comment\":\"c10.9.8.0/24\",\"created_at\":\"2026-12-07T19:20:34.327Z\",\"expires_at\":null}"
+    },
+    {
+      "name": "ip_blocks_missing",
+      "status": 404,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"error\":\"Record not found\"}"
+    },
+    {
+      "name": "ip_blocks_create",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"id\":\"4\",\"ip\":\"10.9.5.0/24\",\"severity\":\"no_access\",\"comment\":\"created\",\"created_at\":\"2026-12-07T19:20:34.842Z\",\"expires_at\":null}"
+    },
+    {
+      "name": "ip_blocks_create_invalid",
+      "status": 422,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"error\":\"Validation failed: Ip has already been taken\"}"
+    },
+    {
+      "name": "ip_blocks_update",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"id\":\"1\",\"ip\":\"10.9.8.0/24\",\"severity\":\"sign_up_block\",\"comment\":\"updated\",\"created_at\":\"2026-12-07T19:20:34.327Z\",\"expires_at\":null}"
+    },
+    {
+      "name": "ip_blocks_destroy",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{}"
+    },
+    {
+      "name": "tags_index",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": "<http://www.example.com/api/v1/admin/tags?min_id=3>; rel=\"prev\"",
+      "body": "[{\"id\":\"3\",\"name\":\"admintagc\",\"url\":\"https://cb6e6126.ngrok.io/tags/admintagc\",\"history\":[{\"day\":\"1796601600\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796515200\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796428800\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796342400\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796256000\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796169600\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796083200\",\"accounts\":\"0\",\"uses\":\"0\"}],\"following\":false,\"featuring\":false,\"trendable\":false,\"usable\":true,\"requires_review\":true,\"listable\":true},{\"id\":\"2\",\"name\":\"admintagb\",\"url\":\"https://cb6e6126.ngrok.io/tags/admintagb\",\"history\":[{\"day\":\"1796601600\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796515200\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796428800\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796342400\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796256000\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796169600\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796083200\",\"accounts\":\"0\",\"uses\":\"0\"}],\"following\":false,\"featuring\":false,\"trendable\":false,\"usable\":true,\"requires_review\":true,\"listable\":true},{\"id\":\"1\",\"name\":\"admintaga\",\"url\":\"https://cb6e6126.ngrok.io/tags/admintaga\",\"history\":[{\"day\":\"1796601600\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796515200\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796428800\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796342400\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796256000\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796169600\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796083200\",\"accounts\":\"0\",\"uses\":\"0\"}],\"following\":false,\"featuring\":false,\"trendable\":false,\"usable\":true,\"requires_review\":true,\"listable\":true}]"
+    },
+    {
+      "name": "tags_index_limit",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": "<http://www.example.com/api/v1/admin/tags?limit=2&max_id=2>; rel=\"next\", <http://www.example.com/api/v1/admin/tags?limit=2&min_id=3>; rel=\"prev\"",
+      "body": "[{\"id\":\"3\",\"name\":\"admintagc\",\"url\":\"https://cb6e6126.ngrok.io/tags/admintagc\",\"history\":[{\"day\":\"1796601600\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796515200\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796428800\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796342400\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796256000\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796169600\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796083200\",\"accounts\":\"0\",\"uses\":\"0\"}],\"following\":false,\"featuring\":false,\"trendable\":false,\"usable\":true,\"requires_review\":true,\"listable\":true},{\"id\":\"2\",\"name\":\"admintagb\",\"url\":\"https://cb6e6126.ngrok.io/tags/admintagb\",\"history\":[{\"day\":\"1796601600\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796515200\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796428800\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796342400\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796256000\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796169600\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796083200\",\"accounts\":\"0\",\"uses\":\"0\"}],\"following\":false,\"featuring\":false,\"trendable\":false,\"usable\":true,\"requires_review\":true,\"listable\":true}]"
+    },
+    {
+      "name": "tags_show",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"id\":\"1\",\"name\":\"admintaga\",\"url\":\"https://cb6e6126.ngrok.io/tags/admintaga\",\"history\":[{\"day\":\"1796601600\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796515200\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796428800\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796342400\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796256000\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796169600\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796083200\",\"accounts\":\"0\",\"uses\":\"0\"}],\"following\":false,\"featuring\":false,\"trendable\":false,\"usable\":true,\"requires_review\":true,\"listable\":true}"
+    },
+    {
+      "name": "tags_missing",
+      "status": 404,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"error\":\"Record not found\"}"
+    },
+    {
+      "name": "tags_update",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"id\":\"1\",\"name\":\"admintaga\",\"url\":\"https://cb6e6126.ngrok.io/tags/admintaga\",\"history\":[{\"day\":\"1796601600\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796515200\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796428800\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796342400\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796256000\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796169600\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796083200\",\"accounts\":\"0\",\"uses\":\"0\"}],\"following\":false,\"featuring\":false,\"trendable\":true,\"usable\":false,\"requires_review\":false,\"listable\":false}"
+    },
+    {
+      "name": "tags_update_bad_display_name",
+      "status": 422,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"error\":\"Validation failed: Display name does not match the previous name\"}"
+    },
+    {
+      "name": "tags_update_display_name",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"id\":\"3\",\"name\":\"AdminTagC\",\"url\":\"https://cb6e6126.ngrok.io/tags/admintagc\",\"history\":[{\"day\":\"1796601600\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796515200\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796428800\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796342400\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796256000\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796169600\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796083200\",\"accounts\":\"0\",\"uses\":\"0\"}],\"following\":false,\"featuring\":false,\"trendable\":false,\"usable\":true,\"requires_review\":false,\"listable\":true}"
+    },
+    {
+      "name": "measures_create",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "[{\"key\":\"new_users\",\"unit\":null,\"total\":\"0\",\"previous_total\":\"0\",\"data\":[{\"date\":\"2026-07-01\",\"value\":\"0\"},{\"date\":\"2026-07-02\",\"value\":\"0\"},{\"date\":\"2026-07-03\",\"value\":\"0\"},{\"date\":\"2026-07-04\",\"value\":\"0\"},{\"date\":\"2026-07-05\",\"value\":\"0\"},{\"date\":\"2026-07-06\",\"value\":\"0\"},{\"date\":\"2026-07-07\",\"value\":\"0\"},{\"date\":\"2026-07-08\",\"value\":\"0\"},{\"date\":\"2026-07-09\",\"value\":\"0\"},{\"date\":\"2026-07-10\",\"value\":\"0\"},{\"date\":\"2026-07-11\",\"value\":\"0\"},{\"date\":\"2026-07-12\",\"value\":\"0\"},{\"date\":\"2026-07-13\",\"value\":\"0\"},{\"date\":\"2026-07-14\",\"value\":\"0\"},{\"date\":\"2026-07-15\",\"value\":\"0\"},{\"date\":\"2026-07-16\",\"value\":\"0\"},{\"date\":\"2026-07-17\",\"value\":\"0\"},{\"date\":\"2026-07-18\",\"value\":\"0\"},{\"date\":\"2026-07-19\",\"value\":\"0\"},{\"date\":\"2026-07-20\",\"value\":\"0\"},{\"date\":\"2026-07-21\",\"value\":\"0\"},{\"date\":\"2026-07-22\",\"value\":\"0\"},{\"date\":\"2026-07-23\",\"value\":\"0\"},{\"date\":\"2026-07-24\",\"value\":\"0\"},{\"date\":\"2026-07-25\",\"value\":\"0\"},{\"date\":\"2026-07-26\",\"value\":\"0\"},{\"date\":\"2026-07-27\",\"value\":\"0\"},{\"date\":\"2026-07-28\",\"value\":\"0\"},{\"date\":\"2026-07-29\",\"value\":\"0\"},{\"date\":\"2026-07-30\",\"value\":\"0\"},{\"date\":\"2026-07-31\",\"value\":\"0\"},{\"date\":\"2026-08-01\",\"value\":\"0\"}]},{\"key\":\"active_users\",\"unit\":null,\"total\":\"0\",\"previous_total\":\"0\",\"data\":[{\"date\":\"2026-07-01T00:00:00Z\",\"value\":\"0\"},{\"date\":\"2026-07-02T00:00:00Z\",\"value\":\"0\"},{\"date\":\"2026-07-03T00:00:00Z\",\"value\":\"0\"},{\"date\":\"2026-07-04T00:00:00Z\",\"value\":\"0\"},{\"date\":\"2026-07-05T00:00:00Z\",\"value\":\"0\"},{\"date\":\"2026-07-06T00:00:00Z\",\"value\":\"0\"},{\"date\":\"2026-07-07T00:00:00Z\",\"value\":\"0\"},{\"date\":\"2026-07-08T00:00:00Z\",\"value\":\"0\"},{\"date\":\"2026-07-09T00:00:00Z\",\"value\":\"0\"},{\"date\":\"2026-07-10T00:00:00Z\",\"value\":\"0\"},{\"date\":\"2026-07-11T00:00:00Z\",\"value\":\"0\"},{\"date\":\"2026-07-12T00:00:00Z\",\"value\":\"0\"},{\"date\":\"2026-07-13T00:00:00Z\",\"value\":\"0\"},{\"date\":\"2026-07-14T00:00:00Z\",\"value\":\"0\"},{\"date\":\"2026-07-15T00:00:00Z\",\"value\":\"0\"},{\"date\":\"2026-07-16T00:00:00Z\",\"value\":\"0\"},{\"date\":\"2026-07-17T00:00:00Z\",\"value\":\"0\"},{\"date\":\"2026-07-18T00:00:00Z\",\"value\":\"0\"},{\"date\":\"2026-07-19T00:00:00Z\",\"value\":\"0\"},{\"date\":\"2026-07-20T00:00:00Z\",\"value\":\"0\"},{\"date\":\"2026-07-21T00:00:00Z\",\"value\":\"0\"},{\"date\":\"2026-07-22T00:00:00Z\",\"value\":\"0\"},{\"date\":\"2026-07-23T00:00:00Z\",\"value\":\"0\"},{\"date\":\"2026-07-24T00:00:00Z\",\"value\":\"0\"},{\"date\":\"2026-07-25T00:00:00Z\",\"value\":\"0\"},{\"date\":\"2026-07-26T00:00:00Z\",\"value\":\"0\"},{\"date\":\"2026-07-27T00:00:00Z\",\"value\":\"0\"},{\"date\":\"2026-07-28T00:00:00Z\",\"value\":\"0\"},{\"date\":\"2026-07-29T00:00:00Z\",\"value\":\"0\"},{\"date\":\"2026-07-30T00:00:00Z\",\"value\":\"0\"},{\"date\":\"2026-07-31T00:00:00Z\",\"value\":\"0\"},{\"date\":\"2026-08-01T00:00:00Z\",\"value\":\"0\"}]}]"
+    },
+    {
+      "name": "measures_bad_date",
+      "status": 422,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"error\":\"Invalid date supplied\"}"
+    },
+    {
+      "name": "measures_missing_start",
+      "error": "NoMethodError: undefined method 'to_date' for nil"
+    },
+    {
+      "name": "dimensions_create",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "[{\"key\":\"languages\",\"data\":[]},{\"key\":\"sources\",\"data\":[]}]"
+    },
+    {
+      "name": "retention_create",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "[{\"period\":\"2026-06-01T00:00:00+00:00\",\"frequency\":\"month\",\"data\":[{\"date\":\"2026-06-01T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-01T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-08-01T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"}]},{\"period\":\"2026-07-01T00:00:00+00:00\",\"frequency\":\"month\",\"data\":[{\"date\":\"2026-07-01T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-08-01T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"}]},{\"period\":\"2026-08-01T00:00:00+00:00\",\"frequency\":\"month\",\"data\":[{\"date\":\"2026-08-01T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"}]}]"
+    },
+    {
+      "name": "retention_bad_frequency",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "[{\"period\":\"2026-07-01T00:00:00+00:00\",\"frequency\":\"day\",\"data\":[{\"date\":\"2026-07-01T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-02T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-03T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-04T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-05T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-06T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-07T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-08T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-09T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-10T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-11T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-12T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-13T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-14T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-15T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-16T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-17T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-18T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-19T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-20T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-21T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-22T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-23T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-24T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-25T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-26T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-27T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-28T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-29T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-30T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-31T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-08-01T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"}]},{\"period\":\"2026-07-02T00:00:00+00:00\",\"frequency\":\"day\",\"data\":[{\"date\":\"2026-07-02T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-03T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-04T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-05T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-06T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-07T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-08T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-09T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-10T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-11T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-12T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-13T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-14T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-15T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-16T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-17T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-18T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-19T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-20T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-21T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-22T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-23T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-24T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-25T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-26T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-27T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-28T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-29T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-30T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-31T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-08-01T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"}]},{\"period\":\"2026-07-03T00:00:00+00:00\",\"frequency\":\"day\",\"data\":[{\"date\":\"2026-07-03T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-04T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-05T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-06T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-07T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-08T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-09T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-10T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-11T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-12T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-13T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-14T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-15T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-16T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-17T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-18T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-19T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-20T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-21T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-22T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-23T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-24T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-25T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-26T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-27T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-28T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-29T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-30T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-31T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-08-01T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"}]},{\"period\":\"2026-07-04T00:00:00+00:00\",\"frequency\":\"day\",\"data\":[{\"date\":\"2026-07-04T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-05T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-06T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-07T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-08T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-09T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-10T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-11T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-12T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-13T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-14T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-15T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-16T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-17T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-18T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-19T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-20T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-21T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-22T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-23T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-24T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-25T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-26T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-27T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-28T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-29T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-30T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-31T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-08-01T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"}]},{\"period\":\"2026-07-05T00:00:00+00:00\",\"frequency\":\"day\",\"data\":[{\"date\":\"2026-07-05T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-06T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-07T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-08T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-09T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-10T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-11T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-12T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-13T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-14T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-15T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-16T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-17T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-18T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-19T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-20T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-21T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-22T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-23T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-24T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-25T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-26T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-27T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-28T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-29T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-30T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-31T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-08-01T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"}]},{\"period\":\"2026-07-06T00:00:00+00:00\",\"frequency\":\"day\",\"data\":[{\"date\":\"2026-07-06T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-07T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-08T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-09T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-10T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-11T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-12T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-13T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-14T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-15T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-16T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-17T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-18T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-19T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-20T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-21T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-22T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-23T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-24T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-25T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-26T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-27T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-28T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-29T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-30T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-31T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-08-01T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"}]},{\"period\":\"2026-07-07T00:00:00+00:00\",\"frequency\":\"day\",\"data\":[{\"date\":\"2026-07-07T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-08T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-09T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-10T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-11T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-12T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-13T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-14T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-15T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-16T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-17T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-18T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-19T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-20T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-21T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-22T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-23T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-24T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-25T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-26T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-27T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-28T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-29T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-30T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-31T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-08-01T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"}]},{\"period\":\"2026-07-08T00:00:00+00:00\",\"frequency\":\"day\",\"data\":[{\"date\":\"2026-07-08T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-09T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-10T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-11T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-12T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-13T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-14T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-15T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-16T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-17T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-18T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-19T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-20T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-21T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-22T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-23T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-24T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-25T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-26T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-27T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-28T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-29T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-30T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-31T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-08-01T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"}]},{\"period\":\"2026-07-09T00:00:00+00:00\",\"frequency\":\"day\",\"data\":[{\"date\":\"2026-07-09T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-10T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-11T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-12T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-13T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-14T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-15T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-16T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-17T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-18T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-19T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-20T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-21T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-22T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-23T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-24T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-25T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-26T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-27T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-28T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-29T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-30T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-31T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-08-01T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"}]},{\"period\":\"2026-07-10T00:00:00+00:00\",\"frequency\":\"day\",\"data\":[{\"date\":\"2026-07-10T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-11T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-12T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-13T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-14T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-15T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-16T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-17T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-18T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-19T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-20T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-21T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-22T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-23T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-24T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-25T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-26T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-27T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-28T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-29T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-30T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-31T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-08-01T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"}]},{\"period\":\"2026-07-11T00:00:00+00:00\",\"frequency\":\"day\",\"data\":[{\"date\":\"2026-07-11T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-12T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-13T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-14T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-15T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-16T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-17T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-18T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-19T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-20T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-21T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-22T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-23T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-24T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-25T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-26T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-27T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-28T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-29T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-30T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-31T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-08-01T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"}]},{\"period\":\"2026-07-12T00:00:00+00:00\",\"frequency\":\"day\",\"data\":[{\"date\":\"2026-07-12T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-13T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-14T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-15T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-16T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-17T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-18T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-19T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-20T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-21T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-22T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-23T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-24T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-25T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-26T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-27T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-28T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-29T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-30T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-31T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-08-01T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"}]},{\"period\":\"2026-07-13T00:00:00+00:00\",\"frequency\":\"day\",\"data\":[{\"date\":\"2026-07-13T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-14T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-15T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-16T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-17T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-18T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-19T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-20T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-21T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-22T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-23T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-24T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-25T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-26T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-27T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-28T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-29T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-30T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-31T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-08-01T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"}]},{\"period\":\"2026-07-14T00:00:00+00:00\",\"frequency\":\"day\",\"data\":[{\"date\":\"2026-07-14T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-15T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-16T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-17T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-18T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-19T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-20T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-21T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-22T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-23T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-24T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-25T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-26T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-27T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-28T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-29T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-30T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-31T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-08-01T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"}]},{\"period\":\"2026-07-15T00:00:00+00:00\",\"frequency\":\"day\",\"data\":[{\"date\":\"2026-07-15T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-16T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-17T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-18T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-19T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-20T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-21T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-22T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-23T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-24T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-25T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-26T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-27T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-28T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-29T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-30T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-31T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-08-01T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"}]},{\"period\":\"2026-07-16T00:00:00+00:00\",\"frequency\":\"day\",\"data\":[{\"date\":\"2026-07-16T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-17T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-18T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-19T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-20T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-21T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-22T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-23T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-24T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-25T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-26T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-27T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-28T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-29T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-30T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-31T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-08-01T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"}]},{\"period\":\"2026-07-17T00:00:00+00:00\",\"frequency\":\"day\",\"data\":[{\"date\":\"2026-07-17T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-18T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-19T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-20T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-21T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-22T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-23T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-24T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-25T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-26T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-27T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-28T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-29T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-30T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-31T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-08-01T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"}]},{\"period\":\"2026-07-18T00:00:00+00:00\",\"frequency\":\"day\",\"data\":[{\"date\":\"2026-07-18T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-19T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-20T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-21T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-22T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-23T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-24T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-25T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-26T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-27T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-28T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-29T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-30T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-31T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-08-01T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"}]},{\"period\":\"2026-07-19T00:00:00+00:00\",\"frequency\":\"day\",\"data\":[{\"date\":\"2026-07-19T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-20T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-21T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-22T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-23T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-24T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-25T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-26T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-27T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-28T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-29T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-30T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-31T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-08-01T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"}]},{\"period\":\"2026-07-20T00:00:00+00:00\",\"frequency\":\"day\",\"data\":[{\"date\":\"2026-07-20T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-21T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-22T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-23T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-24T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-25T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-26T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-27T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-28T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-29T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-30T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-31T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-08-01T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"}]},{\"period\":\"2026-07-21T00:00:00+00:00\",\"frequency\":\"day\",\"data\":[{\"date\":\"2026-07-21T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-22T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-23T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-24T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-25T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-26T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-27T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-28T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-29T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-30T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-31T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-08-01T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"}]},{\"period\":\"2026-07-22T00:00:00+00:00\",\"frequency\":\"day\",\"data\":[{\"date\":\"2026-07-22T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-23T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-24T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-25T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-26T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-27T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-28T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-29T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-30T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-31T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-08-01T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"}]},{\"period\":\"2026-07-23T00:00:00+00:00\",\"frequency\":\"day\",\"data\":[{\"date\":\"2026-07-23T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-24T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-25T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-26T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-27T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-28T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-29T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-30T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-31T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-08-01T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"}]},{\"period\":\"2026-07-24T00:00:00+00:00\",\"frequency\":\"day\",\"data\":[{\"date\":\"2026-07-24T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-25T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-26T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-27T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-28T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-29T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-30T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-31T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-08-01T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"}]},{\"period\":\"2026-07-25T00:00:00+00:00\",\"frequency\":\"day\",\"data\":[{\"date\":\"2026-07-25T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-26T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-27T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-28T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-29T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-30T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-31T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-08-01T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"}]},{\"period\":\"2026-07-26T00:00:00+00:00\",\"frequency\":\"day\",\"data\":[{\"date\":\"2026-07-26T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-27T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-28T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-29T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-30T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-31T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-08-01T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"}]},{\"period\":\"2026-07-27T00:00:00+00:00\",\"frequency\":\"day\",\"data\":[{\"date\":\"2026-07-27T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-28T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-29T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-30T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-31T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-08-01T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"}]},{\"period\":\"2026-07-28T00:00:00+00:00\",\"frequency\":\"day\",\"data\":[{\"date\":\"2026-07-28T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-29T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-30T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-31T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-08-01T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"}]},{\"period\":\"2026-07-29T00:00:00+00:00\",\"frequency\":\"day\",\"data\":[{\"date\":\"2026-07-29T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-30T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-31T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-08-01T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"}]},{\"period\":\"2026-07-30T00:00:00+00:00\",\"frequency\":\"day\",\"data\":[{\"date\":\"2026-07-30T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-07-31T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-08-01T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"}]},{\"period\":\"2026-07-31T00:00:00+00:00\",\"frequency\":\"day\",\"data\":[{\"date\":\"2026-07-31T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"},{\"date\":\"2026-08-01T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"}]},{\"period\":\"2026-08-01T00:00:00+00:00\",\"frequency\":\"day\",\"data\":[{\"date\":\"2026-08-01T00:00:00+00:00\",\"rate\":0.0,\"value\":\"0\"}]}]"
+    },
+    {
+      "name": "admin_trends_tags_index",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "[]"
+    },
+    {
+      "name": "admin_trends_tags_approve",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"id\":\"1\",\"name\":\"admintaga\",\"url\":\"https://cb6e6126.ngrok.io/tags/admintaga\",\"history\":[{\"day\":\"1796601600\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796515200\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796428800\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796342400\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796256000\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796169600\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796083200\",\"accounts\":\"0\",\"uses\":\"0\"}],\"following\":false,\"featuring\":false,\"trendable\":true,\"usable\":false,\"requires_review\":false,\"listable\":false}"
+    },
+    {
+      "name": "admin_trends_tags_reject",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"id\":\"2\",\"name\":\"admintagb\",\"url\":\"https://cb6e6126.ngrok.io/tags/admintagb\",\"history\":[{\"day\":\"1796601600\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796515200\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796428800\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796342400\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796256000\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796169600\",\"accounts\":\"0\",\"uses\":\"0\"},{\"day\":\"1796083200\",\"accounts\":\"0\",\"uses\":\"0\"}],\"following\":false,\"featuring\":false,\"trendable\":false,\"usable\":true,\"requires_review\":false,\"listable\":true}"
+    },
+    {
+      "name": "admin_trends_links_index",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "[]"
+    },
+    {
+      "name": "admin_trends_statuses_index",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "[]"
+    },
+    {
+      "name": "account_action_silence",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{}"
+    },
+    {
+      "name": "account_action_bad_type",
+      "status": 422,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"error\":\"Validation failed: Type is not included in the list\"}"
+    },
+    {
+      "name": "account_action_missing_account",
+      "status": 404,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"error\":\"Record not found\"}"
+    },
+    {
+      "name": "admin_domain_blocks_index",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": "<http://www.example.com/api/v1/admin/domain_blocks?min_id=2>; rel=\"prev\"",
+      "body": "[{\"id\":\"2\",\"domain\":\"dbtwo.example\",\"digest\":\"5033968f939aad3d3801562b8f96f2b89ec9d8899cebb0858da24eba00ecbdc5\",\"created_at\":\"2026-12-07T19:20:35.211Z\",\"severity\":\"silence\",\"reject_media\":false,\"reject_reports\":false,\"private_comment\":null,\"public_comment\":\"c\",\"obfuscate\":false},{\"id\":\"1\",\"domain\":\"dbone.example\",\"digest\":\"1004bb92130543c87aa3f24f5f9e9ddaa62f1974b4f90160f40c7309d42e33aa\",\"created_at\":\"2026-12-07T19:20:35.210Z\",\"severity\":\"silence\",\"reject_media\":false,\"reject_reports\":false,\"private_comment\":null,\"public_comment\":\"c\",\"obfuscate\":false}]"
+    },
+    {
+      "name": "admin_domain_blocks_show",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"id\":\"1\",\"domain\":\"dbone.example\",\"digest\":\"1004bb92130543c87aa3f24f5f9e9ddaa62f1974b4f90160f40c7309d42e33aa\",\"created_at\":\"2026-12-07T19:20:35.210Z\",\"severity\":\"silence\",\"reject_media\":false,\"reject_reports\":false,\"private_comment\":null,\"public_comment\":\"c\",\"obfuscate\":false}"
+    },
+    {
+      "name": "admin_domain_blocks_missing",
+      "status": 404,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"error\":\"Record not found\"}"
+    },
+    {
+      "name": "admin_domain_blocks_create",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"id\":\"3\",\"domain\":\"dbnew.example\",\"digest\":\"c236e16465ea40f721b9ef2860a9d6da6e2d31335a398287daff71a5a91bc86f\",\"created_at\":\"2026-12-07T19:20:35.223Z\",\"severity\":\"suspend\",\"reject_media\":false,\"reject_reports\":false,\"private_comment\":null,\"public_comment\":\"nope\",\"obfuscate\":false}"
+    },
+    {
+      "name": "admin_domain_blocks_conflict",
+      "status": 422,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"error\":\"You have already imposed stricter limits on dbone.example.\",\"existing_domain_block\":{\"id\":\"1\",\"domain\":\"dbone.example\",\"digest\":\"1004bb92130543c87aa3f24f5f9e9ddaa62f1974b4f90160f40c7309d42e33aa\",\"created_at\":\"2026-12-07T19:20:35.210Z\",\"severity\":\"silence\",\"reject_media\":false,\"reject_reports\":false,\"private_comment\":null,\"public_comment\":\"c\",\"obfuscate\":false}}"
+    },
+    {
+      "name": "admin_domain_blocks_update",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"id\":\"2\",\"domain\":\"dbtwo.example\",\"digest\":\"5033968f939aad3d3801562b8f96f2b89ec9d8899cebb0858da24eba00ecbdc5\",\"created_at\":\"2026-12-07T19:20:35.211Z\",\"severity\":\"suspend\",\"reject_media\":false,\"reject_reports\":false,\"private_comment\":null,\"public_comment\":\"c\",\"obfuscate\":true}"
+    },
+    {
+      "name": "admin_domain_blocks_destroy",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{}"
+    },
+    {
+      "name": "admin_pcp_index",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": "<http://www.example.com/api/v1/admin/trends/links/publishers?min_id=2>; rel=\"prev\"",
+      "body": "[{\"id\":2,\"domain\":\"pcptwo.example\",\"trendable\":null,\"reviewed_at\":null,\"requested_review_at\":null,\"requires_review\":true},{\"id\":1,\"domain\":\"pcpone.example\",\"trendable\":null,\"reviewed_at\":null,\"requested_review_at\":null,\"requires_review\":true}]"
+    },
+    {
+      "name": "admin_pcp_approve",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"id\":1,\"domain\":\"pcpone.example\",\"trendable\":true,\"reviewed_at\":\"2026-12-07T19:20:35.252Z\",\"requested_review_at\":null,\"requires_review\":false}"
+    },
+    {
+      "name": "admin_pcp_reject",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"id\":2,\"domain\":\"pcptwo.example\",\"trendable\":false,\"reviewed_at\":\"2026-12-07T19:20:35.255Z\",\"requested_review_at\":null,\"requires_review\":false}"
+    },
+    {
+      "name": "admin_reports_index",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": "<http://www.example.com/api/v1/admin/reports?min_id=3>; rel=\"prev\"",
+      "body": "[{\"id\":\"3\",\"action_taken\":false,\"action_taken_at\":null,\"category\":\"other\",\"comment\":\"bad\",\"forwarded\":null,\"created_at\":\"2026-12-07T19:20:35.206Z\",\"updated_at\":\"2026-12-07T19:20:35.206Z\",\"account\":{\"id\":\"117746645979158089\",\"username\":\"reportguy\",\"domain\":null,\"created_at\":\"2026-12-07T19:20:35.169Z\",\"email\":null,\"ip\":null,\"confirmed\":null,\"suspended\":false,\"silenced\":false,\"sensitized\":false,\"disabled\":null,\"approved\":null,\"locale\":null,\"invite_request\":null,\"ips\":null,\"account\":{\"id\":\"117746645979158089\",\"username\":\"reportguy\",\"acct\":\"reportguy\",\"display_name\":\"\",\"locked\":false,\"bot\":false,\"discoverable\":null,\"indexable\":false,\"group\":false,\"created_at\":\"2026-12-07T00:00:00.000Z\",\"note\":\"\",\"url\":\"https://cb6e6126.ngrok.io/@reportguy\",\"uri\":\"https://cb6e6126.ngrok.io/ap/users/117746645979158089\",\"avatar\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_static\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_description\":\"\",\"header\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_static\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_description\":\"\",\"followers_count\":0,\"following_count\":0,\"statuses_count\":0,\"last_status_at\":null,\"hide_collections\":null,\"show_media\":true,\"show_media_replies\":true,\"show_featured\":true,\"noindex\":null,\"feature_approval\":{\"automatic\":[],\"manual\":[],\"current_user\":\"denied\"},\"emojis\":[],\"roles\":[],\"fields\":[]},\"role\":null},\"target_account\":{\"id\":\"117746645979158088\",\"username\":\"actionvictim\",\"domain\":null,\"created_at\":\"2026-12-07T19:20:35.098Z\",\"email\":\"victim@example.test\",\"ip\":null,\"confirmed\":true,\"suspended\":false,\"silenced\":true,\"sensitized\":false,\"disabled\":false,\"approved\":false,\"locale\":null,\"invite_request\":null,\"ips\":[],\"account\":{\"id\":\"117746645979158088\",\"username\":\"actionvictim\",\"acct\":\"actionvictim\",\"display_name\":\"\",\"locked\":false,\"bot\":false,\"discoverable\":null,\"indexable\":false,\"group\":false,\"created_at\":\"2026-12-07T00:00:00.000Z\",\"note\":\"\",\"url\":\"https://cb6e6126.ngrok.io/@actionvictim\",\"uri\":\"https://cb6e6126.ngrok.io/ap/users/117746645979158088\",\"avatar\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_static\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_description\":\"\",\"header\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_static\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_description\":\"\",\"followers_count\":0,\"following_count\":0,\"statuses_count\":0,\"last_status_at\":null,\"hide_collections\":null,\"show_media\":true,\"show_media_replies\":true,\"show_featured\":true,\"limited\":true,\"noindex\":false,\"feature_approval\":{\"automatic\":[],\"manual\":[],\"current_user\":\"denied\"},\"emojis\":[],\"roles\":[],\"fields\":[]},\"role\":{\"id\":\"-99\",\"name\":\"\",\"permissions\":\"65536\",\"color\":\"\",\"highlighted\":false,\"collection_limit\":10}},\"assigned_account\":null,\"action_taken_by_account\":null,\"statuses\":[],\"rules\":[]},{\"id\":\"2\",\"action_taken\":false,\"action_taken_at\":null,\"category\":\"other\",\"comment\":\"bad\",\"forwarded\":null,\"created_at\":\"2026-12-07T19:20:35.205Z\",\"updated_at\":\"2026-12-07T19:20:35.205Z\",\"account\":{\"id\":\"117746645979158089\",\"username\":\"reportguy\",\"domain\":null,\"created_at\":\"2026-12-07T19:20:35.169Z\",\"email\":null,\"ip\":null,\"confirmed\":null,\"suspended\":false,\"silenced\":false,\"sensitized\":false,\"disabled\":null,\"approved\":null,\"locale\":null,\"invite_request\":null,\"ips\":null,\"account\":{\"id\":\"117746645979158089\",\"username\":\"reportguy\",\"acct\":\"reportguy\",\"display_name\":\"\",\"locked\":false,\"bot\":false,\"discoverable\":null,\"indexable\":false,\"group\":false,\"created_at\":\"2026-12-07T00:00:00.000Z\",\"note\":\"\",\"url\":\"https://cb6e6126.ngrok.io/@reportguy\",\"uri\":\"https://cb6e6126.ngrok.io/ap/users/117746645979158089\",\"avatar\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_static\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_description\":\"\",\"header\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_static\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_description\":\"\",\"followers_count\":0,\"following_count\":0,\"statuses_count\":0,\"last_status_at\":null,\"hide_collections\":null,\"show_media\":true,\"show_media_replies\":true,\"show_featured\":true,\"noindex\":null,\"feature_approval\":{\"automatic\":[],\"manual\":[],\"current_user\":\"denied\"},\"emojis\":[],\"roles\":[],\"fields\":[]},\"role\":null},\"target_account\":{\"id\":\"117746645979158088\",\"username\":\"actionvictim\",\"domain\":null,\"created_at\":\"2026-12-07T19:20:35.098Z\",\"email\":\"victim@example.test\",\"ip\":null,\"confirmed\":true,\"suspended\":false,\"silenced\":true,\"sensitized\":false,\"disabled\":false,\"approved\":false,\"locale\":null,\"invite_request\":null,\"ips\":[],\"account\":{\"id\":\"117746645979158088\",\"username\":\"actionvictim\",\"acct\":\"actionvictim\",\"display_name\":\"\",\"locked\":false,\"bot\":false,\"discoverable\":null,\"indexable\":false,\"group\":false,\"created_at\":\"2026-12-07T00:00:00.000Z\",\"note\":\"\",\"url\":\"https://cb6e6126.ngrok.io/@actionvictim\",\"uri\":\"https://cb6e6126.ngrok.io/ap/users/117746645979158088\",\"avatar\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_static\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_description\":\"\",\"header\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_static\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_description\":\"\",\"followers_count\":0,\"following_count\":0,\"statuses_count\":0,\"last_status_at\":null,\"hide_collections\":null,\"show_media\":true,\"show_media_replies\":true,\"show_featured\":true,\"limited\":true,\"noindex\":false,\"feature_approval\":{\"automatic\":[],\"manual\":[],\"current_user\":\"denied\"},\"emojis\":[],\"roles\":[],\"fields\":[]},\"role\":{\"id\":\"-99\",\"name\":\"\",\"permissions\":\"65536\",\"color\":\"\",\"highlighted\":false,\"collection_limit\":10}},\"assigned_account\":null,\"action_taken_by_account\":null,\"statuses\":[],\"rules\":[]},{\"id\":\"1\",\"action_taken\":false,\"action_taken_at\":null,\"category\":\"other\",\"comment\":\"bad\",\"forwarded\":null,\"created_at\":\"2026-12-07T19:20:35.203Z\",\"updated_at\":\"2026-12-07T19:20:35.203Z\",\"account\":{\"id\":\"117746645979158089\",\"username\":\"reportguy\",\"domain\":null,\"created_at\":\"2026-12-07T19:20:35.169Z\",\"email\":null,\"ip\":null,\"confirmed\":null,\"suspended\":false,\"silenced\":false,\"sensitized\":false,\"disabled\":null,\"approved\":null,\"locale\":null,\"invite_request\":null,\"ips\":null,\"account\":{\"id\":\"117746645979158089\",\"username\":\"reportguy\",\"acct\":\"reportguy\",\"display_name\":\"\",\"locked\":false,\"bot\":false,\"discoverable\":null,\"indexable\":false,\"group\":false,\"created_at\":\"2026-12-07T00:00:00.000Z\",\"note\":\"\",\"url\":\"https://cb6e6126.ngrok.io/@reportguy\",\"uri\":\"https://cb6e6126.ngrok.io/ap/users/117746645979158089\",\"avatar\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_static\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_description\":\"\",\"header\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_static\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_description\":\"\",\"followers_count\":0,\"following_count\":0,\"statuses_count\":0,\"last_status_at\":null,\"hide_collections\":null,\"show_media\":true,\"show_media_replies\":true,\"show_featured\":true,\"noindex\":null,\"feature_approval\":{\"automatic\":[],\"manual\":[],\"current_user\":\"denied\"},\"emojis\":[],\"roles\":[],\"fields\":[]},\"role\":null},\"target_account\":{\"id\":\"117746645979158088\",\"username\":\"actionvictim\",\"domain\":null,\"created_at\":\"2026-12-07T19:20:35.098Z\",\"email\":\"victim@example.test\",\"ip\":null,\"confirmed\":true,\"suspended\":false,\"silenced\":true,\"sensitized\":false,\"disabled\":false,\"approved\":false,\"locale\":null,\"invite_request\":null,\"ips\":[],\"account\":{\"id\":\"117746645979158088\",\"username\":\"actionvictim\",\"acct\":\"actionvictim\",\"display_name\":\"\",\"locked\":false,\"bot\":false,\"discoverable\":null,\"indexable\":false,\"group\":false,\"created_at\":\"2026-12-07T00:00:00.000Z\",\"note\":\"\",\"url\":\"https://cb6e6126.ngrok.io/@actionvictim\",\"uri\":\"https://cb6e6126.ngrok.io/ap/users/117746645979158088\",\"avatar\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_static\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_description\":\"\",\"header\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_static\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_description\":\"\",\"followers_count\":0,\"following_count\":0,\"statuses_count\":0,\"last_status_at\":null,\"hide_collections\":null,\"show_media\":true,\"show_media_replies\":true,\"show_featured\":true,\"limited\":true,\"noindex\":false,\"feature_approval\":{\"automatic\":[],\"manual\":[],\"current_user\":\"denied\"},\"emojis\":[],\"roles\":[],\"fields\":[]},\"role\":{\"id\":\"-99\",\"name\":\"\",\"permissions\":\"65536\",\"color\":\"\",\"highlighted\":false,\"collection_limit\":10}},\"assigned_account\":null,\"action_taken_by_account\":null,\"statuses\":[],\"rules\":[]}]"
+    },
+    {
+      "name": "admin_reports_index_limit",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": "<http://www.example.com/api/v1/admin/reports?limit=2&max_id=2>; rel=\"next\", <http://www.example.com/api/v1/admin/reports?limit=2&min_id=3>; rel=\"prev\"",
+      "body": "[{\"id\":\"3\",\"action_taken\":false,\"action_taken_at\":null,\"category\":\"other\",\"comment\":\"bad\",\"forwarded\":null,\"created_at\":\"2026-12-07T19:20:35.206Z\",\"updated_at\":\"2026-12-07T19:20:35.206Z\",\"account\":{\"id\":\"117746645979158089\",\"username\":\"reportguy\",\"domain\":null,\"created_at\":\"2026-12-07T19:20:35.169Z\",\"email\":null,\"ip\":null,\"confirmed\":null,\"suspended\":false,\"silenced\":false,\"sensitized\":false,\"disabled\":null,\"approved\":null,\"locale\":null,\"invite_request\":null,\"ips\":null,\"account\":{\"id\":\"117746645979158089\",\"username\":\"reportguy\",\"acct\":\"reportguy\",\"display_name\":\"\",\"locked\":false,\"bot\":false,\"discoverable\":null,\"indexable\":false,\"group\":false,\"created_at\":\"2026-12-07T00:00:00.000Z\",\"note\":\"\",\"url\":\"https://cb6e6126.ngrok.io/@reportguy\",\"uri\":\"https://cb6e6126.ngrok.io/ap/users/117746645979158089\",\"avatar\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_static\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_description\":\"\",\"header\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_static\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_description\":\"\",\"followers_count\":0,\"following_count\":0,\"statuses_count\":0,\"last_status_at\":null,\"hide_collections\":null,\"show_media\":true,\"show_media_replies\":true,\"show_featured\":true,\"noindex\":null,\"feature_approval\":{\"automatic\":[],\"manual\":[],\"current_user\":\"denied\"},\"emojis\":[],\"roles\":[],\"fields\":[]},\"role\":null},\"target_account\":{\"id\":\"117746645979158088\",\"username\":\"actionvictim\",\"domain\":null,\"created_at\":\"2026-12-07T19:20:35.098Z\",\"email\":\"victim@example.test\",\"ip\":null,\"confirmed\":true,\"suspended\":false,\"silenced\":true,\"sensitized\":false,\"disabled\":false,\"approved\":false,\"locale\":null,\"invite_request\":null,\"ips\":[],\"account\":{\"id\":\"117746645979158088\",\"username\":\"actionvictim\",\"acct\":\"actionvictim\",\"display_name\":\"\",\"locked\":false,\"bot\":false,\"discoverable\":null,\"indexable\":false,\"group\":false,\"created_at\":\"2026-12-07T00:00:00.000Z\",\"note\":\"\",\"url\":\"https://cb6e6126.ngrok.io/@actionvictim\",\"uri\":\"https://cb6e6126.ngrok.io/ap/users/117746645979158088\",\"avatar\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_static\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_description\":\"\",\"header\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_static\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_description\":\"\",\"followers_count\":0,\"following_count\":0,\"statuses_count\":0,\"last_status_at\":null,\"hide_collections\":null,\"show_media\":true,\"show_media_replies\":true,\"show_featured\":true,\"limited\":true,\"noindex\":false,\"feature_approval\":{\"automatic\":[],\"manual\":[],\"current_user\":\"denied\"},\"emojis\":[],\"roles\":[],\"fields\":[]},\"role\":{\"id\":\"-99\",\"name\":\"\",\"permissions\":\"65536\",\"color\":\"\",\"highlighted\":false,\"collection_limit\":10}},\"assigned_account\":null,\"action_taken_by_account\":null,\"statuses\":[],\"rules\":[]},{\"id\":\"2\",\"action_taken\":false,\"action_taken_at\":null,\"category\":\"other\",\"comment\":\"bad\",\"forwarded\":null,\"created_at\":\"2026-12-07T19:20:35.205Z\",\"updated_at\":\"2026-12-07T19:20:35.205Z\",\"account\":{\"id\":\"117746645979158089\",\"username\":\"reportguy\",\"domain\":null,\"created_at\":\"2026-12-07T19:20:35.169Z\",\"email\":null,\"ip\":null,\"confirmed\":null,\"suspended\":false,\"silenced\":false,\"sensitized\":false,\"disabled\":null,\"approved\":null,\"locale\":null,\"invite_request\":null,\"ips\":null,\"account\":{\"id\":\"117746645979158089\",\"username\":\"reportguy\",\"acct\":\"reportguy\",\"display_name\":\"\",\"locked\":false,\"bot\":false,\"discoverable\":null,\"indexable\":false,\"group\":false,\"created_at\":\"2026-12-07T00:00:00.000Z\",\"note\":\"\",\"url\":\"https://cb6e6126.ngrok.io/@reportguy\",\"uri\":\"https://cb6e6126.ngrok.io/ap/users/117746645979158089\",\"avatar\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_static\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_description\":\"\",\"header\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_static\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_description\":\"\",\"followers_count\":0,\"following_count\":0,\"statuses_count\":0,\"last_status_at\":null,\"hide_collections\":null,\"show_media\":true,\"show_media_replies\":true,\"show_featured\":true,\"noindex\":null,\"feature_approval\":{\"automatic\":[],\"manual\":[],\"current_user\":\"denied\"},\"emojis\":[],\"roles\":[],\"fields\":[]},\"role\":null},\"target_account\":{\"id\":\"117746645979158088\",\"username\":\"actionvictim\",\"domain\":null,\"created_at\":\"2026-12-07T19:20:35.098Z\",\"email\":\"victim@example.test\",\"ip\":null,\"confirmed\":true,\"suspended\":false,\"silenced\":true,\"sensitized\":false,\"disabled\":false,\"approved\":false,\"locale\":null,\"invite_request\":null,\"ips\":[],\"account\":{\"id\":\"117746645979158088\",\"username\":\"actionvictim\",\"acct\":\"actionvictim\",\"display_name\":\"\",\"locked\":false,\"bot\":false,\"discoverable\":null,\"indexable\":false,\"group\":false,\"created_at\":\"2026-12-07T00:00:00.000Z\",\"note\":\"\",\"url\":\"https://cb6e6126.ngrok.io/@actionvictim\",\"uri\":\"https://cb6e6126.ngrok.io/ap/users/117746645979158088\",\"avatar\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_static\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_description\":\"\",\"header\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_static\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_description\":\"\",\"followers_count\":0,\"following_count\":0,\"statuses_count\":0,\"last_status_at\":null,\"hide_collections\":null,\"show_media\":true,\"show_media_replies\":true,\"show_featured\":true,\"limited\":true,\"noindex\":false,\"feature_approval\":{\"automatic\":[],\"manual\":[],\"current_user\":\"denied\"},\"emojis\":[],\"roles\":[],\"fields\":[]},\"role\":{\"id\":\"-99\",\"name\":\"\",\"permissions\":\"65536\",\"color\":\"\",\"highlighted\":false,\"collection_limit\":10}},\"assigned_account\":null,\"action_taken_by_account\":null,\"statuses\":[],\"rules\":[]}]"
+    },
+    {
+      "name": "admin_reports_show",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"id\":\"1\",\"action_taken\":false,\"action_taken_at\":null,\"category\":\"other\",\"comment\":\"bad\",\"forwarded\":null,\"created_at\":\"2026-12-07T19:20:35.203Z\",\"updated_at\":\"2026-12-07T19:20:35.203Z\",\"account\":{\"id\":\"117746645979158089\",\"username\":\"reportguy\",\"domain\":null,\"created_at\":\"2026-12-07T19:20:35.169Z\",\"email\":null,\"ip\":null,\"confirmed\":null,\"suspended\":false,\"silenced\":false,\"sensitized\":false,\"disabled\":null,\"approved\":null,\"locale\":null,\"invite_request\":null,\"ips\":null,\"account\":{\"id\":\"117746645979158089\",\"username\":\"reportguy\",\"acct\":\"reportguy\",\"display_name\":\"\",\"locked\":false,\"bot\":false,\"discoverable\":null,\"indexable\":false,\"group\":false,\"created_at\":\"2026-12-07T00:00:00.000Z\",\"note\":\"\",\"url\":\"https://cb6e6126.ngrok.io/@reportguy\",\"uri\":\"https://cb6e6126.ngrok.io/ap/users/117746645979158089\",\"avatar\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_static\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_description\":\"\",\"header\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_static\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_description\":\"\",\"followers_count\":0,\"following_count\":0,\"statuses_count\":0,\"last_status_at\":null,\"hide_collections\":null,\"show_media\":true,\"show_media_replies\":true,\"show_featured\":true,\"noindex\":null,\"feature_approval\":{\"automatic\":[],\"manual\":[],\"current_user\":\"denied\"},\"emojis\":[],\"roles\":[],\"fields\":[]},\"role\":null},\"target_account\":{\"id\":\"117746645979158088\",\"username\":\"actionvictim\",\"domain\":null,\"created_at\":\"2026-12-07T19:20:35.098Z\",\"email\":\"victim@example.test\",\"ip\":null,\"confirmed\":true,\"suspended\":false,\"silenced\":true,\"sensitized\":false,\"disabled\":false,\"approved\":false,\"locale\":null,\"invite_request\":null,\"ips\":[],\"account\":{\"id\":\"117746645979158088\",\"username\":\"actionvictim\",\"acct\":\"actionvictim\",\"display_name\":\"\",\"locked\":false,\"bot\":false,\"discoverable\":null,\"indexable\":false,\"group\":false,\"created_at\":\"2026-12-07T00:00:00.000Z\",\"note\":\"\",\"url\":\"https://cb6e6126.ngrok.io/@actionvictim\",\"uri\":\"https://cb6e6126.ngrok.io/ap/users/117746645979158088\",\"avatar\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_static\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_description\":\"\",\"header\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_static\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_description\":\"\",\"followers_count\":0,\"following_count\":0,\"statuses_count\":0,\"last_status_at\":null,\"hide_collections\":null,\"show_media\":true,\"show_media_replies\":true,\"show_featured\":true,\"limited\":true,\"noindex\":false,\"feature_approval\":{\"automatic\":[],\"manual\":[],\"current_user\":\"denied\"},\"emojis\":[],\"roles\":[],\"fields\":[]},\"role\":{\"id\":\"-99\",\"name\":\"\",\"permissions\":\"65536\",\"color\":\"\",\"highlighted\":false,\"collection_limit\":10}},\"assigned_account\":null,\"action_taken_by_account\":null,\"statuses\":[],\"rules\":[]}"
+    },
+    {
+      "name": "admin_reports_missing",
+      "status": 404,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"error\":\"Record not found\"}"
+    },
+    {
+      "name": "admin_reports_update",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"id\":\"1\",\"action_taken\":false,\"action_taken_at\":null,\"category\":\"violation\",\"comment\":\"bad\",\"forwarded\":null,\"created_at\":\"2026-12-07T19:20:35.203Z\",\"updated_at\":\"2026-12-07T19:20:35.303Z\",\"account\":{\"id\":\"117746645979158089\",\"username\":\"reportguy\",\"domain\":null,\"created_at\":\"2026-12-07T19:20:35.169Z\",\"email\":null,\"ip\":null,\"confirmed\":null,\"suspended\":false,\"silenced\":false,\"sensitized\":false,\"disabled\":null,\"approved\":null,\"locale\":null,\"invite_request\":null,\"ips\":null,\"account\":{\"id\":\"117746645979158089\",\"username\":\"reportguy\",\"acct\":\"reportguy\",\"display_name\":\"\",\"locked\":false,\"bot\":false,\"discoverable\":null,\"indexable\":false,\"group\":false,\"created_at\":\"2026-12-07T00:00:00.000Z\",\"note\":\"\",\"url\":\"https://cb6e6126.ngrok.io/@reportguy\",\"uri\":\"https://cb6e6126.ngrok.io/ap/users/117746645979158089\",\"avatar\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_static\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_description\":\"\",\"header\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_static\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_description\":\"\",\"followers_count\":0,\"following_count\":0,\"statuses_count\":0,\"last_status_at\":null,\"hide_collections\":null,\"show_media\":true,\"show_media_replies\":true,\"show_featured\":true,\"noindex\":null,\"feature_approval\":{\"automatic\":[],\"manual\":[],\"current_user\":\"denied\"},\"emojis\":[],\"roles\":[],\"fields\":[]},\"role\":null},\"target_account\":{\"id\":\"117746645979158088\",\"username\":\"actionvictim\",\"domain\":null,\"created_at\":\"2026-12-07T19:20:35.098Z\",\"email\":\"victim@example.test\",\"ip\":null,\"confirmed\":true,\"suspended\":false,\"silenced\":true,\"sensitized\":false,\"disabled\":false,\"approved\":false,\"locale\":null,\"invite_request\":null,\"ips\":[],\"account\":{\"id\":\"117746645979158088\",\"username\":\"actionvictim\",\"acct\":\"actionvictim\",\"display_name\":\"\",\"locked\":false,\"bot\":false,\"discoverable\":null,\"indexable\":false,\"group\":false,\"created_at\":\"2026-12-07T00:00:00.000Z\",\"note\":\"\",\"url\":\"https://cb6e6126.ngrok.io/@actionvictim\",\"uri\":\"https://cb6e6126.ngrok.io/ap/users/117746645979158088\",\"avatar\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_static\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_description\":\"\",\"header\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_static\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_description\":\"\",\"followers_count\":0,\"following_count\":0,\"statuses_count\":0,\"last_status_at\":null,\"hide_collections\":null,\"show_media\":true,\"show_media_replies\":true,\"show_featured\":true,\"limited\":true,\"noindex\":false,\"feature_approval\":{\"automatic\":[],\"manual\":[],\"current_user\":\"denied\"},\"emojis\":[],\"roles\":[],\"fields\":[]},\"role\":{\"id\":\"-99\",\"name\":\"\",\"permissions\":\"65536\",\"color\":\"\",\"highlighted\":false,\"collection_limit\":10}},\"assigned_account\":null,\"action_taken_by_account\":null,\"statuses\":[],\"rules\":[{\"id\":\"1\",\"text\":\"no spam\",\"hint\":\"\",\"translations\":{}}]}"
+    },
+    {
+      "name": "admin_reports_update_bad_rules",
+      "status": 422,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"error\":\"Validation failed: Rule ids does not reference valid rules\"}"
+    },
+    {
+      "name": "admin_reports_assign",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"id\":\"1\",\"action_taken\":false,\"action_taken_at\":null,\"category\":\"violation\",\"comment\":\"bad\",\"forwarded\":null,\"created_at\":\"2026-12-07T19:20:35.203Z\",\"updated_at\":\"2026-12-07T19:20:35.316Z\",\"account\":{\"id\":\"117746645979158089\",\"username\":\"reportguy\",\"domain\":null,\"created_at\":\"2026-12-07T19:20:35.169Z\",\"email\":null,\"ip\":null,\"confirmed\":null,\"suspended\":false,\"silenced\":false,\"sensitized\":false,\"disabled\":null,\"approved\":null,\"locale\":null,\"invite_request\":null,\"ips\":null,\"account\":{\"id\":\"117746645979158089\",\"username\":\"reportguy\",\"acct\":\"reportguy\",\"display_name\":\"\",\"locked\":false,\"bot\":false,\"discoverable\":null,\"indexable\":false,\"group\":false,\"created_at\":\"2026-12-07T00:00:00.000Z\",\"note\":\"\",\"url\":\"https://cb6e6126.ngrok.io/@reportguy\",\"uri\":\"https://cb6e6126.ngrok.io/ap/users/117746645979158089\",\"avatar\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_static\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_description\":\"\",\"header\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_static\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_description\":\"\",\"followers_count\":0,\"following_count\":0,\"statuses_count\":0,\"last_status_at\":null,\"hide_collections\":null,\"show_media\":true,\"show_media_replies\":true,\"show_featured\":true,\"noindex\":null,\"feature_approval\":{\"automatic\":[],\"manual\":[],\"current_user\":\"denied\"},\"emojis\":[],\"roles\":[],\"fields\":[]},\"role\":null},\"target_account\":{\"id\":\"117746645979158088\",\"username\":\"actionvictim\",\"domain\":null,\"created_at\":\"2026-12-07T19:20:35.098Z\",\"email\":\"victim@example.test\",\"ip\":null,\"confirmed\":true,\"suspended\":false,\"silenced\":true,\"sensitized\":false,\"disabled\":false,\"approved\":false,\"locale\":null,\"invite_request\":null,\"ips\":[],\"account\":{\"id\":\"117746645979158088\",\"username\":\"actionvictim\",\"acct\":\"actionvictim\",\"display_name\":\"\",\"locked\":false,\"bot\":false,\"discoverable\":null,\"indexable\":false,\"group\":false,\"created_at\":\"2026-12-07T00:00:00.000Z\",\"note\":\"\",\"url\":\"https://cb6e6126.ngrok.io/@actionvictim\",\"uri\":\"https://cb6e6126.ngrok.io/ap/users/117746645979158088\",\"avatar\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_static\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_description\":\"\",\"header\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_static\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_description\":\"\",\"followers_count\":0,\"following_count\":0,\"statuses_count\":0,\"last_status_at\":null,\"hide_collections\":null,\"show_media\":true,\"show_media_replies\":true,\"show_featured\":true,\"limited\":true,\"noindex\":false,\"feature_approval\":{\"automatic\":[],\"manual\":[],\"current_user\":\"denied\"},\"emojis\":[],\"roles\":[],\"fields\":[]},\"role\":{\"id\":\"-99\",\"name\":\"\",\"permissions\":\"65536\",\"color\":\"\",\"highlighted\":false,\"collection_limit\":10}},\"assigned_account\":{\"id\":\"9699000001\",\"username\":\"fixture-admin\",\"domain\":null,\"created_at\":\"2026-12-07T19:20:33.910Z\",\"email\":\"fixture-admin@example.test\",\"ip\":null,\"confirmed\":true,\"suspended\":false,\"silenced\":false,\"sensitized\":false,\"disabled\":false,\"approved\":false,\"locale\":null,\"invite_request\":null,\"ips\":[],\"account\":{\"id\":\"9699000001\",\"username\":\"fixture-admin\",\"acct\":\"fixture-admin\",\"display_name\":\"\",\"locked\":false,\"bot\":false,\"discoverable\":null,\"indexable\":false,\"group\":false,\"created_at\":\"2026-12-07T00:00:00.000Z\",\"note\":\"\",\"url\":\"https://cb6e6126.ngrok.io/@fixture-admin\",\"uri\":\"https://cb6e6126.ngrok.io/ap/users/9699000001\",\"avatar\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_static\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_description\":\"\",\"header\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_static\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_description\":\"\",\"followers_count\":0,\"following_count\":0,\"statuses_count\":0,\"last_status_at\":null,\"hide_collections\":null,\"show_media\":true,\"show_media_replies\":true,\"show_featured\":true,\"noindex\":false,\"feature_approval\":{\"automatic\":[],\"manual\":[],\"current_user\":\"denied\"},\"emojis\":[],\"roles\":[],\"fields\":[]},\"role\":{\"id\":\"9699200001\",\"name\":\"fixture-admin\",\"permissions\":\"8388607\",\"color\":\"\",\"highlighted\":false,\"collection_limit\":10}},\"action_taken_by_account\":null,\"statuses\":[],\"rules\":[{\"id\":\"1\",\"text\":\"no spam\",\"hint\":\"\",\"translations\":{}}]}"
+    },
+    {
+      "name": "admin_reports_unassign",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"id\":\"1\",\"action_taken\":false,\"action_taken_at\":null,\"category\":\"violation\",\"comment\":\"bad\",\"forwarded\":null,\"created_at\":\"2026-12-07T19:20:35.203Z\",\"updated_at\":\"2026-12-07T19:20:35.327Z\",\"account\":{\"id\":\"117746645979158089\",\"username\":\"reportguy\",\"domain\":null,\"created_at\":\"2026-12-07T19:20:35.169Z\",\"email\":null,\"ip\":null,\"confirmed\":null,\"suspended\":false,\"silenced\":false,\"sensitized\":false,\"disabled\":null,\"approved\":null,\"locale\":null,\"invite_request\":null,\"ips\":null,\"account\":{\"id\":\"117746645979158089\",\"username\":\"reportguy\",\"acct\":\"reportguy\",\"display_name\":\"\",\"locked\":false,\"bot\":false,\"discoverable\":null,\"indexable\":false,\"group\":false,\"created_at\":\"2026-12-07T00:00:00.000Z\",\"note\":\"\",\"url\":\"https://cb6e6126.ngrok.io/@reportguy\",\"uri\":\"https://cb6e6126.ngrok.io/ap/users/117746645979158089\",\"avatar\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_static\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_description\":\"\",\"header\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_static\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_description\":\"\",\"followers_count\":0,\"following_count\":0,\"statuses_count\":0,\"last_status_at\":null,\"hide_collections\":null,\"show_media\":true,\"show_media_replies\":true,\"show_featured\":true,\"noindex\":null,\"feature_approval\":{\"automatic\":[],\"manual\":[],\"current_user\":\"denied\"},\"emojis\":[],\"roles\":[],\"fields\":[]},\"role\":null},\"target_account\":{\"id\":\"117746645979158088\",\"username\":\"actionvictim\",\"domain\":null,\"created_at\":\"2026-12-07T19:20:35.098Z\",\"email\":\"victim@example.test\",\"ip\":null,\"confirmed\":true,\"suspended\":false,\"silenced\":true,\"sensitized\":false,\"disabled\":false,\"approved\":false,\"locale\":null,\"invite_request\":null,\"ips\":[],\"account\":{\"id\":\"117746645979158088\",\"username\":\"actionvictim\",\"acct\":\"actionvictim\",\"display_name\":\"\",\"locked\":false,\"bot\":false,\"discoverable\":null,\"indexable\":false,\"group\":false,\"created_at\":\"2026-12-07T00:00:00.000Z\",\"note\":\"\",\"url\":\"https://cb6e6126.ngrok.io/@actionvictim\",\"uri\":\"https://cb6e6126.ngrok.io/ap/users/117746645979158088\",\"avatar\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_static\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_description\":\"\",\"header\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_static\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_description\":\"\",\"followers_count\":0,\"following_count\":0,\"statuses_count\":0,\"last_status_at\":null,\"hide_collections\":null,\"show_media\":true,\"show_media_replies\":true,\"show_featured\":true,\"limited\":true,\"noindex\":false,\"feature_approval\":{\"automatic\":[],\"manual\":[],\"current_user\":\"denied\"},\"emojis\":[],\"roles\":[],\"fields\":[]},\"role\":{\"id\":\"-99\",\"name\":\"\",\"permissions\":\"65536\",\"color\":\"\",\"highlighted\":false,\"collection_limit\":10}},\"assigned_account\":null,\"action_taken_by_account\":null,\"statuses\":[],\"rules\":[{\"id\":\"1\",\"text\":\"no spam\",\"hint\":\"\",\"translations\":{}}]}"
+    },
+    {
+      "name": "admin_reports_resolve",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"id\":\"1\",\"action_taken\":true,\"action_taken_at\":\"2026-12-07T19:20:35.334Z\",\"category\":\"violation\",\"comment\":\"bad\",\"forwarded\":null,\"created_at\":\"2026-12-07T19:20:35.203Z\",\"updated_at\":\"2026-12-07T19:20:35.334Z\",\"account\":{\"id\":\"117746645979158089\",\"username\":\"reportguy\",\"domain\":null,\"created_at\":\"2026-12-07T19:20:35.169Z\",\"email\":null,\"ip\":null,\"confirmed\":null,\"suspended\":false,\"silenced\":false,\"sensitized\":false,\"disabled\":null,\"approved\":null,\"locale\":null,\"invite_request\":null,\"ips\":null,\"account\":{\"id\":\"117746645979158089\",\"username\":\"reportguy\",\"acct\":\"reportguy\",\"display_name\":\"\",\"locked\":false,\"bot\":false,\"discoverable\":null,\"indexable\":false,\"group\":false,\"created_at\":\"2026-12-07T00:00:00.000Z\",\"note\":\"\",\"url\":\"https://cb6e6126.ngrok.io/@reportguy\",\"uri\":\"https://cb6e6126.ngrok.io/ap/users/117746645979158089\",\"avatar\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_static\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_description\":\"\",\"header\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_static\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_description\":\"\",\"followers_count\":0,\"following_count\":0,\"statuses_count\":0,\"last_status_at\":null,\"hide_collections\":null,\"show_media\":true,\"show_media_replies\":true,\"show_featured\":true,\"noindex\":null,\"feature_approval\":{\"automatic\":[],\"manual\":[],\"current_user\":\"denied\"},\"emojis\":[],\"roles\":[],\"fields\":[]},\"role\":null},\"target_account\":{\"id\":\"117746645979158088\",\"username\":\"actionvictim\",\"domain\":null,\"created_at\":\"2026-12-07T19:20:35.098Z\",\"email\":\"victim@example.test\",\"ip\":null,\"confirmed\":true,\"suspended\":false,\"silenced\":true,\"sensitized\":false,\"disabled\":false,\"approved\":false,\"locale\":null,\"invite_request\":null,\"ips\":[],\"account\":{\"id\":\"117746645979158088\",\"username\":\"actionvictim\",\"acct\":\"actionvictim\",\"display_name\":\"\",\"locked\":false,\"bot\":false,\"discoverable\":null,\"indexable\":false,\"group\":false,\"created_at\":\"2026-12-07T00:00:00.000Z\",\"note\":\"\",\"url\":\"https://cb6e6126.ngrok.io/@actionvictim\",\"uri\":\"https://cb6e6126.ngrok.io/ap/users/117746645979158088\",\"avatar\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_static\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_description\":\"\",\"header\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_static\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_description\":\"\",\"followers_count\":0,\"following_count\":0,\"statuses_count\":0,\"last_status_at\":null,\"hide_collections\":null,\"show_media\":true,\"show_media_replies\":true,\"show_featured\":true,\"limited\":true,\"noindex\":false,\"feature_approval\":{\"automatic\":[],\"manual\":[],\"current_user\":\"denied\"},\"emojis\":[],\"roles\":[],\"fields\":[]},\"role\":{\"id\":\"-99\",\"name\":\"\",\"permissions\":\"65536\",\"color\":\"\",\"highlighted\":false,\"collection_limit\":10}},\"assigned_account\":null,\"action_taken_by_account\":{\"id\":\"9699000001\",\"username\":\"fixture-admin\",\"domain\":null,\"created_at\":\"2026-12-07T19:20:33.910Z\",\"email\":\"fixture-admin@example.test\",\"ip\":null,\"confirmed\":true,\"suspended\":false,\"silenced\":false,\"sensitized\":false,\"disabled\":false,\"approved\":false,\"locale\":null,\"invite_request\":null,\"ips\":[],\"account\":{\"id\":\"9699000001\",\"username\":\"fixture-admin\",\"acct\":\"fixture-admin\",\"display_name\":\"\",\"locked\":false,\"bot\":false,\"discoverable\":null,\"indexable\":false,\"group\":false,\"created_at\":\"2026-12-07T00:00:00.000Z\",\"note\":\"\",\"url\":\"https://cb6e6126.ngrok.io/@fixture-admin\",\"uri\":\"https://cb6e6126.ngrok.io/ap/users/9699000001\",\"avatar\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_static\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_description\":\"\",\"header\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_static\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_description\":\"\",\"followers_count\":0,\"following_count\":0,\"statuses_count\":0,\"last_status_at\":null,\"hide_collections\":null,\"show_media\":true,\"show_media_replies\":true,\"show_featured\":true,\"noindex\":false,\"feature_approval\":{\"automatic\":[],\"manual\":[],\"current_user\":\"denied\"},\"emojis\":[],\"roles\":[],\"fields\":[]},\"role\":{\"id\":\"9699200001\",\"name\":\"fixture-admin\",\"permissions\":\"8388607\",\"color\":\"\",\"highlighted\":false,\"collection_limit\":10}},\"statuses\":[],\"rules\":[{\"id\":\"1\",\"text\":\"no spam\",\"hint\":\"\",\"translations\":{}}]}"
+    },
+    {
+      "name": "admin_reports_reopen",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"id\":\"1\",\"action_taken\":false,\"action_taken_at\":null,\"category\":\"violation\",\"comment\":\"bad\",\"forwarded\":null,\"created_at\":\"2026-12-07T19:20:35.203Z\",\"updated_at\":\"2026-12-07T19:20:35.345Z\",\"account\":{\"id\":\"117746645979158089\",\"username\":\"reportguy\",\"domain\":null,\"created_at\":\"2026-12-07T19:20:35.169Z\",\"email\":null,\"ip\":null,\"confirmed\":null,\"suspended\":false,\"silenced\":false,\"sensitized\":false,\"disabled\":null,\"approved\":null,\"locale\":null,\"invite_request\":null,\"ips\":null,\"account\":{\"id\":\"117746645979158089\",\"username\":\"reportguy\",\"acct\":\"reportguy\",\"display_name\":\"\",\"locked\":false,\"bot\":false,\"discoverable\":null,\"indexable\":false,\"group\":false,\"created_at\":\"2026-12-07T00:00:00.000Z\",\"note\":\"\",\"url\":\"https://cb6e6126.ngrok.io/@reportguy\",\"uri\":\"https://cb6e6126.ngrok.io/ap/users/117746645979158089\",\"avatar\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_static\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_description\":\"\",\"header\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_static\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_description\":\"\",\"followers_count\":0,\"following_count\":0,\"statuses_count\":0,\"last_status_at\":null,\"hide_collections\":null,\"show_media\":true,\"show_media_replies\":true,\"show_featured\":true,\"noindex\":null,\"feature_approval\":{\"automatic\":[],\"manual\":[],\"current_user\":\"denied\"},\"emojis\":[],\"roles\":[],\"fields\":[]},\"role\":null},\"target_account\":{\"id\":\"117746645979158088\",\"username\":\"actionvictim\",\"domain\":null,\"created_at\":\"2026-12-07T19:20:35.098Z\",\"email\":\"victim@example.test\",\"ip\":null,\"confirmed\":true,\"suspended\":false,\"silenced\":true,\"sensitized\":false,\"disabled\":false,\"approved\":false,\"locale\":null,\"invite_request\":null,\"ips\":[],\"account\":{\"id\":\"117746645979158088\",\"username\":\"actionvictim\",\"acct\":\"actionvictim\",\"display_name\":\"\",\"locked\":false,\"bot\":false,\"discoverable\":null,\"indexable\":false,\"group\":false,\"created_at\":\"2026-12-07T00:00:00.000Z\",\"note\":\"\",\"url\":\"https://cb6e6126.ngrok.io/@actionvictim\",\"uri\":\"https://cb6e6126.ngrok.io/ap/users/117746645979158088\",\"avatar\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_static\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_description\":\"\",\"header\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_static\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_description\":\"\",\"followers_count\":0,\"following_count\":0,\"statuses_count\":0,\"last_status_at\":null,\"hide_collections\":null,\"show_media\":true,\"show_media_replies\":true,\"show_featured\":true,\"limited\":true,\"noindex\":false,\"feature_approval\":{\"automatic\":[],\"manual\":[],\"current_user\":\"denied\"},\"emojis\":[],\"roles\":[],\"fields\":[]},\"role\":{\"id\":\"-99\",\"name\":\"\",\"permissions\":\"65536\",\"color\":\"\",\"highlighted\":false,\"collection_limit\":10}},\"assigned_account\":null,\"action_taken_by_account\":null,\"statuses\":[],\"rules\":[{\"id\":\"1\",\"text\":\"no spam\",\"hint\":\"\",\"translations\":{}}]}"
+    },
+    {
+      "name": "admin_accounts_index",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": "<http://www.example.com/api/v1/admin/accounts?min_id=117746645979158089>; rel=\"prev\"",
+      "body": "[{\"id\":\"117746645979158089\",\"username\":\"reportguy\",\"domain\":null,\"created_at\":\"2026-12-07T19:20:35.169Z\",\"email\":null,\"ip\":null,\"confirmed\":null,\"suspended\":false,\"silenced\":false,\"sensitized\":false,\"disabled\":null,\"approved\":null,\"locale\":null,\"invite_request\":null,\"ips\":null,\"account\":{\"id\":\"117746645979158089\",\"username\":\"reportguy\",\"acct\":\"reportguy\",\"display_name\":\"\",\"locked\":false,\"bot\":false,\"discoverable\":null,\"indexable\":false,\"group\":false,\"created_at\":\"2026-12-07T00:00:00.000Z\",\"note\":\"\",\"url\":\"https://cb6e6126.ngrok.io/@reportguy\",\"uri\":\"https://cb6e6126.ngrok.io/ap/users/117746645979158089\",\"avatar\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_static\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_description\":\"\",\"header\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_static\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_description\":\"\",\"followers_count\":0,\"following_count\":0,\"statuses_count\":0,\"last_status_at\":null,\"hide_collections\":null,\"show_media\":true,\"show_media_replies\":true,\"show_featured\":true,\"noindex\":null,\"feature_approval\":{\"automatic\":[],\"manual\":[],\"current_user\":\"denied\"},\"emojis\":[],\"roles\":[],\"fields\":[]},\"role\":null},{\"id\":\"117746645979158088\",\"username\":\"actionvictim\",\"domain\":null,\"created_at\":\"2026-12-07T19:20:35.098Z\",\"email\":\"victim@example.test\",\"ip\":null,\"confirmed\":true,\"suspended\":false,\"silenced\":true,\"sensitized\":false,\"disabled\":false,\"approved\":false,\"locale\":null,\"invite_request\":null,\"ips\":[],\"account\":{\"id\":\"117746645979158088\",\"username\":\"actionvictim\",\"acct\":\"actionvictim\",\"display_name\":\"\",\"locked\":false,\"bot\":false,\"discoverable\":null,\"indexable\":false,\"group\":false,\"created_at\":\"2026-12-07T00:00:00.000Z\",\"note\":\"\",\"url\":\"https://cb6e6126.ngrok.io/@actionvictim\",\"uri\":\"https://cb6e6126.ngrok.io/ap/users/117746645979158088\",\"avatar\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_static\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_description\":\"\",\"header\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_static\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_description\":\"\",\"followers_count\":0,\"following_count\":0,\"statuses_count\":0,\"last_status_at\":null,\"hide_collections\":null,\"show_media\":true,\"show_media_replies\":true,\"show_featured\":true,\"limited\":true,\"noindex\":false,\"feature_approval\":{\"automatic\":[],\"manual\":[],\"current_user\":\"denied\"},\"emojis\":[],\"roles\":[],\"fields\":[]},\"role\":{\"id\":\"-99\",\"name\":\"\",\"permissions\":\"65536\",\"color\":\"\",\"highlighted\":false,\"collection_limit\":10}},{\"id\":\"9699000001\",\"username\":\"fixture-admin\",\"domain\":null,\"created_at\":\"2026-12-07T19:20:33.910Z\",\"email\":\"fixture-admin@example.test\",\"ip\":null,\"confirmed\":true,\"suspended\":false,\"silenced\":false,\"sensitized\":false,\"disabled\":false,\"approved\":false,\"locale\":null,\"invite_request\":null,\"ips\":[],\"account\":{\"id\":\"9699000001\",\"username\":\"fixture-admin\",\"acct\":\"fixture-admin\",\"display_name\":\"\",\"locked\":false,\"bot\":false,\"discoverable\":null,\"indexable\":false,\"group\":false,\"created_at\":\"2026-12-07T00:00:00.000Z\",\"note\":\"\",\"url\":\"https://cb6e6126.ngrok.io/@fixture-admin\",\"uri\":\"https://cb6e6126.ngrok.io/ap/users/9699000001\",\"avatar\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_static\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_description\":\"\",\"header\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_static\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_description\":\"\",\"followers_count\":0,\"following_count\":0,\"statuses_count\":0,\"last_status_at\":null,\"hide_collections\":null,\"show_media\":true,\"show_media_replies\":true,\"show_featured\":true,\"noindex\":false,\"feature_approval\":{\"automatic\":[],\"manual\":[],\"current_user\":\"denied\"},\"emojis\":[],\"roles\":[],\"fields\":[]},\"role\":{\"id\":\"9699200001\",\"name\":\"fixture-admin\",\"permissions\":\"8388607\",\"color\":\"\",\"highlighted\":false,\"collection_limit\":10}}]"
+    },
+    {
+      "name": "admin_accounts_index_limit",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": "<http://www.example.com/api/v1/admin/accounts?limit=2&max_id=117746645979158088>; rel=\"next\", <http://www.example.com/api/v1/admin/accounts?limit=2&min_id=117746645979158089>; rel=\"prev\"",
+      "body": "[{\"id\":\"117746645979158089\",\"username\":\"reportguy\",\"domain\":null,\"created_at\":\"2026-12-07T19:20:35.169Z\",\"email\":null,\"ip\":null,\"confirmed\":null,\"suspended\":false,\"silenced\":false,\"sensitized\":false,\"disabled\":null,\"approved\":null,\"locale\":null,\"invite_request\":null,\"ips\":null,\"account\":{\"id\":\"117746645979158089\",\"username\":\"reportguy\",\"acct\":\"reportguy\",\"display_name\":\"\",\"locked\":false,\"bot\":false,\"discoverable\":null,\"indexable\":false,\"group\":false,\"created_at\":\"2026-12-07T00:00:00.000Z\",\"note\":\"\",\"url\":\"https://cb6e6126.ngrok.io/@reportguy\",\"uri\":\"https://cb6e6126.ngrok.io/ap/users/117746645979158089\",\"avatar\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_static\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_description\":\"\",\"header\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_static\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_description\":\"\",\"followers_count\":0,\"following_count\":0,\"statuses_count\":0,\"last_status_at\":null,\"hide_collections\":null,\"show_media\":true,\"show_media_replies\":true,\"show_featured\":true,\"noindex\":null,\"feature_approval\":{\"automatic\":[],\"manual\":[],\"current_user\":\"denied\"},\"emojis\":[],\"roles\":[],\"fields\":[]},\"role\":null},{\"id\":\"117746645979158088\",\"username\":\"actionvictim\",\"domain\":null,\"created_at\":\"2026-12-07T19:20:35.098Z\",\"email\":\"victim@example.test\",\"ip\":null,\"confirmed\":true,\"suspended\":false,\"silenced\":true,\"sensitized\":false,\"disabled\":false,\"approved\":false,\"locale\":null,\"invite_request\":null,\"ips\":[],\"account\":{\"id\":\"117746645979158088\",\"username\":\"actionvictim\",\"acct\":\"actionvictim\",\"display_name\":\"\",\"locked\":false,\"bot\":false,\"discoverable\":null,\"indexable\":false,\"group\":false,\"created_at\":\"2026-12-07T00:00:00.000Z\",\"note\":\"\",\"url\":\"https://cb6e6126.ngrok.io/@actionvictim\",\"uri\":\"https://cb6e6126.ngrok.io/ap/users/117746645979158088\",\"avatar\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_static\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_description\":\"\",\"header\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_static\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_description\":\"\",\"followers_count\":0,\"following_count\":0,\"statuses_count\":0,\"last_status_at\":null,\"hide_collections\":null,\"show_media\":true,\"show_media_replies\":true,\"show_featured\":true,\"limited\":true,\"noindex\":false,\"feature_approval\":{\"automatic\":[],\"manual\":[],\"current_user\":\"denied\"},\"emojis\":[],\"roles\":[],\"fields\":[]},\"role\":{\"id\":\"-99\",\"name\":\"\",\"permissions\":\"65536\",\"color\":\"\",\"highlighted\":false,\"collection_limit\":10}}]"
+    },
+    {
+      "name": "admin_accounts_index_remote",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "[]"
+    },
+    {
+      "name": "admin_accounts_index_staff",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": "<http://www.example.com/api/v1/admin/accounts?min_id=9699000001&staff=1>; rel=\"prev\"",
+      "body": "[{\"id\":\"9699000001\",\"username\":\"fixture-admin\",\"domain\":null,\"created_at\":\"2026-12-07T19:20:33.910Z\",\"email\":\"fixture-admin@example.test\",\"ip\":null,\"confirmed\":true,\"suspended\":false,\"silenced\":false,\"sensitized\":false,\"disabled\":false,\"approved\":false,\"locale\":null,\"invite_request\":null,\"ips\":[],\"account\":{\"id\":\"9699000001\",\"username\":\"fixture-admin\",\"acct\":\"fixture-admin\",\"display_name\":\"\",\"locked\":false,\"bot\":false,\"discoverable\":null,\"indexable\":false,\"group\":false,\"created_at\":\"2026-12-07T00:00:00.000Z\",\"note\":\"\",\"url\":\"https://cb6e6126.ngrok.io/@fixture-admin\",\"uri\":\"https://cb6e6126.ngrok.io/ap/users/9699000001\",\"avatar\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_static\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_description\":\"\",\"header\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_static\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_description\":\"\",\"followers_count\":0,\"following_count\":0,\"statuses_count\":0,\"last_status_at\":null,\"hide_collections\":null,\"show_media\":true,\"show_media_replies\":true,\"show_featured\":true,\"noindex\":false,\"feature_approval\":{\"automatic\":[],\"manual\":[],\"current_user\":\"denied\"},\"emojis\":[],\"roles\":[],\"fields\":[]},\"role\":{\"id\":\"9699200001\",\"name\":\"fixture-admin\",\"permissions\":\"8388607\",\"color\":\"\",\"highlighted\":false,\"collection_limit\":10}}]"
+    },
+    {
+      "name": "admin_accounts_show",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"id\":\"117746645979158088\",\"username\":\"actionvictim\",\"domain\":null,\"created_at\":\"2026-12-07T19:20:35.098Z\",\"email\":\"victim@example.test\",\"ip\":null,\"confirmed\":true,\"suspended\":false,\"silenced\":true,\"sensitized\":false,\"disabled\":false,\"approved\":false,\"locale\":null,\"invite_request\":null,\"ips\":[],\"account\":{\"id\":\"117746645979158088\",\"username\":\"actionvictim\",\"acct\":\"actionvictim\",\"display_name\":\"\",\"locked\":false,\"bot\":false,\"discoverable\":null,\"indexable\":false,\"group\":false,\"created_at\":\"2026-12-07T00:00:00.000Z\",\"note\":\"\",\"url\":\"https://cb6e6126.ngrok.io/@actionvictim\",\"uri\":\"https://cb6e6126.ngrok.io/ap/users/117746645979158088\",\"avatar\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_static\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_description\":\"\",\"header\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_static\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_description\":\"\",\"followers_count\":0,\"following_count\":0,\"statuses_count\":0,\"last_status_at\":null,\"hide_collections\":null,\"show_media\":true,\"show_media_replies\":true,\"show_featured\":true,\"limited\":true,\"noindex\":false,\"feature_approval\":{\"automatic\":[],\"manual\":[],\"current_user\":\"denied\"},\"emojis\":[],\"roles\":[],\"fields\":[]},\"role\":{\"id\":\"-99\",\"name\":\"\",\"permissions\":\"65536\",\"color\":\"\",\"highlighted\":false,\"collection_limit\":10}}"
+    },
+    {
+      "name": "admin_accounts_missing",
+      "status": 404,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"error\":\"Record not found\"}"
+    },
+    {
+      "name": "admin_accounts_unsilence",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"id\":\"117746645979158088\",\"username\":\"actionvictim\",\"domain\":null,\"created_at\":\"2026-12-07T19:20:35.098Z\",\"email\":\"victim@example.test\",\"ip\":null,\"confirmed\":true,\"suspended\":false,\"silenced\":false,\"sensitized\":false,\"disabled\":false,\"approved\":false,\"locale\":null,\"invite_request\":null,\"ips\":[],\"account\":{\"id\":\"117746645979158088\",\"username\":\"actionvictim\",\"acct\":\"actionvictim\",\"display_name\":\"\",\"locked\":false,\"bot\":false,\"discoverable\":null,\"indexable\":false,\"group\":false,\"created_at\":\"2026-12-07T00:00:00.000Z\",\"note\":\"\",\"url\":\"https://cb6e6126.ngrok.io/@actionvictim\",\"uri\":\"https://cb6e6126.ngrok.io/ap/users/117746645979158088\",\"avatar\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_static\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_description\":\"\",\"header\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_static\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_description\":\"\",\"followers_count\":0,\"following_count\":0,\"statuses_count\":0,\"last_status_at\":null,\"hide_collections\":null,\"show_media\":true,\"show_media_replies\":true,\"show_featured\":true,\"noindex\":false,\"feature_approval\":{\"automatic\":[],\"manual\":[],\"current_user\":\"denied\"},\"emojis\":[],\"roles\":[],\"fields\":[]},\"role\":{\"id\":\"-99\",\"name\":\"\",\"permissions\":\"65536\",\"color\":\"\",\"highlighted\":false,\"collection_limit\":10}}"
+    },
+    {
+      "name": "admin_accounts_v2_index",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": "<http://www.example.com/api/v2/admin/accounts?min_id=117746645979158089>; rel=\"prev\"",
+      "body": "[{\"id\":\"117746645979158089\",\"username\":\"reportguy\",\"domain\":null,\"created_at\":\"2026-12-07T19:20:35.169Z\",\"email\":null,\"ip\":null,\"confirmed\":null,\"suspended\":false,\"silenced\":false,\"sensitized\":false,\"disabled\":null,\"approved\":null,\"locale\":null,\"invite_request\":null,\"ips\":null,\"account\":{\"id\":\"117746645979158089\",\"username\":\"reportguy\",\"acct\":\"reportguy\",\"display_name\":\"\",\"locked\":false,\"bot\":false,\"discoverable\":null,\"indexable\":false,\"group\":false,\"created_at\":\"2026-12-07T00:00:00.000Z\",\"note\":\"\",\"url\":\"https://cb6e6126.ngrok.io/@reportguy\",\"uri\":\"https://cb6e6126.ngrok.io/ap/users/117746645979158089\",\"avatar\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_static\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_description\":\"\",\"header\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_static\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_description\":\"\",\"followers_count\":0,\"following_count\":0,\"statuses_count\":0,\"last_status_at\":null,\"hide_collections\":null,\"show_media\":true,\"show_media_replies\":true,\"show_featured\":true,\"noindex\":null,\"feature_approval\":{\"automatic\":[],\"manual\":[],\"current_user\":\"denied\"},\"emojis\":[],\"roles\":[],\"fields\":[]},\"role\":null},{\"id\":\"117746645979158088\",\"username\":\"actionvictim\",\"domain\":null,\"created_at\":\"2026-12-07T19:20:35.098Z\",\"email\":\"victim@example.test\",\"ip\":null,\"confirmed\":true,\"suspended\":false,\"silenced\":false,\"sensitized\":false,\"disabled\":false,\"approved\":false,\"locale\":null,\"invite_request\":null,\"ips\":[],\"account\":{\"id\":\"117746645979158088\",\"username\":\"actionvictim\",\"acct\":\"actionvictim\",\"display_name\":\"\",\"locked\":false,\"bot\":false,\"discoverable\":null,\"indexable\":false,\"group\":false,\"created_at\":\"2026-12-07T00:00:00.000Z\",\"note\":\"\",\"url\":\"https://cb6e6126.ngrok.io/@actionvictim\",\"uri\":\"https://cb6e6126.ngrok.io/ap/users/117746645979158088\",\"avatar\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_static\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_description\":\"\",\"header\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_static\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_description\":\"\",\"followers_count\":0,\"following_count\":0,\"statuses_count\":0,\"last_status_at\":null,\"hide_collections\":null,\"show_media\":true,\"show_media_replies\":true,\"show_featured\":true,\"noindex\":false,\"feature_approval\":{\"automatic\":[],\"manual\":[],\"current_user\":\"denied\"},\"emojis\":[],\"roles\":[],\"fields\":[]},\"role\":{\"id\":\"-99\",\"name\":\"\",\"permissions\":\"65536\",\"color\":\"\",\"highlighted\":false,\"collection_limit\":10}},{\"id\":\"9699000001\",\"username\":\"fixture-admin\",\"domain\":null,\"created_at\":\"2026-12-07T19:20:33.910Z\",\"email\":\"fixture-admin@example.test\",\"ip\":null,\"confirmed\":true,\"suspended\":false,\"silenced\":false,\"sensitized\":false,\"disabled\":false,\"approved\":false,\"locale\":null,\"invite_request\":null,\"ips\":[],\"account\":{\"id\":\"9699000001\",\"username\":\"fixture-admin\",\"acct\":\"fixture-admin\",\"display_name\":\"\",\"locked\":false,\"bot\":false,\"discoverable\":null,\"indexable\":false,\"group\":false,\"created_at\":\"2026-12-07T00:00:00.000Z\",\"note\":\"\",\"url\":\"https://cb6e6126.ngrok.io/@fixture-admin\",\"uri\":\"https://cb6e6126.ngrok.io/ap/users/9699000001\",\"avatar\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_static\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_description\":\"\",\"header\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_static\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_description\":\"\",\"followers_count\":0,\"following_count\":0,\"statuses_count\":0,\"last_status_at\":null,\"hide_collections\":null,\"show_media\":true,\"show_media_replies\":true,\"show_featured\":true,\"noindex\":false,\"feature_approval\":{\"automatic\":[],\"manual\":[],\"current_user\":\"denied\"},\"emojis\":[],\"roles\":[],\"fields\":[]},\"role\":{\"id\":\"9699200001\",\"name\":\"fixture-admin\",\"permissions\":\"8388607\",\"color\":\"\",\"highlighted\":false,\"collection_limit\":10}}]"
+    },
+    {
+      "name": "admin_accounts_v2_staff",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": "<http://www.example.com/api/v2/admin/accounts?min_id=9699000001&permissions=staff>; rel=\"prev\"",
+      "body": "[{\"id\":\"9699000001\",\"username\":\"fixture-admin\",\"domain\":null,\"created_at\":\"2026-12-07T19:20:33.910Z\",\"email\":\"fixture-admin@example.test\",\"ip\":null,\"confirmed\":true,\"suspended\":false,\"silenced\":false,\"sensitized\":false,\"disabled\":false,\"approved\":false,\"locale\":null,\"invite_request\":null,\"ips\":[],\"account\":{\"id\":\"9699000001\",\"username\":\"fixture-admin\",\"acct\":\"fixture-admin\",\"display_name\":\"\",\"locked\":false,\"bot\":false,\"discoverable\":null,\"indexable\":false,\"group\":false,\"created_at\":\"2026-12-07T00:00:00.000Z\",\"note\":\"\",\"url\":\"https://cb6e6126.ngrok.io/@fixture-admin\",\"uri\":\"https://cb6e6126.ngrok.io/ap/users/9699000001\",\"avatar\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_static\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_description\":\"\",\"header\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_static\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_description\":\"\",\"followers_count\":0,\"following_count\":0,\"statuses_count\":0,\"last_status_at\":null,\"hide_collections\":null,\"show_media\":true,\"show_media_replies\":true,\"show_featured\":true,\"noindex\":false,\"feature_approval\":{\"automatic\":[],\"manual\":[],\"current_user\":\"denied\"},\"emojis\":[],\"roles\":[],\"fields\":[]},\"role\":{\"id\":\"9699200001\",\"name\":\"fixture-admin\",\"permissions\":\"8388607\",\"color\":\"\",\"highlighted\":false,\"collection_limit\":10}}]"
+    },
+    {
+      "name": "v1_accounts_create",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"access_token\":\"WT_eq62qY-ObJ4CpORzOX3BrTshWUNp2DN5hWIzN_50\",\"token_type\":\"Bearer\",\"scope\":\"read write\",\"created_at\":1796671235}"
+    },
+    {
+      "name": "v1_accounts_create_invalid",
+      "status": 422,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"error\":\"Validation failed: E-mail address is invalid, Password is too short (minimum is 8 characters), Username can't be blank\",\"details\":{\"email\":[{\"error\":\"ERR_INVALID\",\"description\":\"is invalid\"}],\"password\":[{\"error\":\"ERR_TOO_SHORT\",\"description\":\"is too short (minimum is 8 characters)\"}],\"username\":[{\"error\":\"ERR_BLANK\",\"description\":\"can't be blank\"}]}}"
+    },
+    {
+      "name": "v1_accounts_create_with_user_token",
+      "status": 403,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"error\":\"This method requires an client credentials authentication\"}"
+    },
+    {
+      "name": "v1_accounts_show",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"id\":\"117746645979158092\",\"username\":\"followee\",\"acct\":\"followee\",\"display_name\":\"\",\"locked\":false,\"bot\":false,\"discoverable\":null,\"indexable\":false,\"group\":false,\"created_at\":\"2026-12-07T00:00:00.000Z\",\"note\":\"\",\"url\":\"https://cb6e6126.ngrok.io/@followee\",\"uri\":\"https://cb6e6126.ngrok.io/ap/users/117746645979158092\",\"avatar\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_static\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_description\":\"\",\"header\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_static\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_description\":\"\",\"followers_count\":0,\"following_count\":0,\"statuses_count\":0,\"last_status_at\":null,\"hide_collections\":null,\"show_media\":true,\"show_media_replies\":true,\"show_featured\":true,\"noindex\":false,\"feature_approval\":{\"automatic\":[],\"manual\":[],\"current_user\":\"denied\"},\"emojis\":[],\"roles\":[],\"fields\":[]}"
+    },
+    {
+      "name": "v1_accounts_show_pending",
+      "status": 404,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"error\":\"Record not found\"}"
+    },
+    {
+      "name": "v1_accounts_index",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "[{\"id\":\"117746645979158092\",\"username\":\"followee\",\"acct\":\"followee\",\"display_name\":\"\",\"locked\":false,\"bot\":false,\"discoverable\":null,\"indexable\":false,\"group\":false,\"created_at\":\"2026-12-07T00:00:00.000Z\",\"note\":\"\",\"url\":\"https://cb6e6126.ngrok.io/@followee\",\"uri\":\"https://cb6e6126.ngrok.io/ap/users/117746645979158092\",\"avatar\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_static\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_description\":\"\",\"header\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_static\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_description\":\"\",\"followers_count\":0,\"following_count\":0,\"statuses_count\":0,\"last_status_at\":null,\"hide_collections\":null,\"show_media\":true,\"show_media_replies\":true,\"show_featured\":true,\"noindex\":false,\"feature_approval\":{\"automatic\":[],\"manual\":[],\"current_user\":\"denied\"},\"emojis\":[],\"roles\":[],\"fields\":[]}]"
+    },
+    {
+      "name": "v1_accounts_follow_self",
+      "status": 403,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"error\":\"Following your own account is not allowed\"}"
+    },
+    {
+      "name": "v1_accounts_follow",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"id\":\"117746645979158092\",\"following\":true,\"showing_reblogs\":true,\"notifying\":false,\"languages\":null,\"followed_by\":false,\"blocking\":false,\"blocked_by\":false,\"muting\":false,\"muting_notifications\":false,\"muting_expires_at\":null,\"requested\":false,\"requested_by\":false,\"domain_blocking\":false,\"endorsed\":false,\"note\":\"\"}"
+    },
+    {
+      "name": "v1_accounts_mute",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"id\":\"117746645979158092\",\"following\":true,\"showing_reblogs\":true,\"notifying\":false,\"languages\":null,\"followed_by\":false,\"blocking\":false,\"blocked_by\":false,\"muting\":false,\"muting_notifications\":false,\"muting_expires_at\":null,\"requested\":false,\"requested_by\":false,\"domain_blocking\":false,\"endorsed\":false,\"note\":\"\"}"
+    },
+    {
+      "name": "v1_accounts_unmute",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"id\":\"117746645979158092\",\"following\":true,\"showing_reblogs\":true,\"notifying\":false,\"languages\":null,\"followed_by\":false,\"blocking\":false,\"blocked_by\":false,\"muting\":false,\"muting_notifications\":false,\"muting_expires_at\":null,\"requested\":false,\"requested_by\":false,\"domain_blocking\":false,\"endorsed\":false,\"note\":\"\"}"
+    },
+    {
+      "name": "v1_accounts_block",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"id\":\"117746645979158092\",\"following\":true,\"showing_reblogs\":true,\"notifying\":false,\"languages\":null,\"followed_by\":false,\"blocking\":false,\"blocked_by\":false,\"muting\":false,\"muting_notifications\":false,\"muting_expires_at\":null,\"requested\":false,\"requested_by\":false,\"domain_blocking\":false,\"endorsed\":false,\"note\":\"\"}"
+    },
+    {
+      "name": "v1_accounts_unblock",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"id\":\"117746645979158092\",\"following\":true,\"showing_reblogs\":true,\"notifying\":false,\"languages\":null,\"followed_by\":false,\"blocking\":false,\"blocked_by\":false,\"muting\":false,\"muting_notifications\":false,\"muting_expires_at\":null,\"requested\":false,\"requested_by\":false,\"domain_blocking\":false,\"endorsed\":false,\"note\":\"\"}"
+    },
+    {
+      "name": "v1_accounts_unfollow",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"id\":\"117746645979158092\",\"following\":true,\"showing_reblogs\":true,\"notifying\":false,\"languages\":null,\"followed_by\":false,\"blocking\":false,\"blocked_by\":false,\"muting\":false,\"muting_notifications\":false,\"muting_expires_at\":null,\"requested\":false,\"requested_by\":false,\"domain_blocking\":false,\"endorsed\":false,\"note\":\"\"}"
+    },
+    {
+      "name": "v2_notifications_index",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": "<http://www.example.com/api/v2/notifications?max_id=3>; rel=\"next\", <http://www.example.com/api/v2/notifications?min_id=3>; rel=\"prev\"",
+      "body": "{\"accounts\":[{\"id\":\"117746645979158091\",\"username\":\"notifierone\",\"acct\":\"notifierone\",\"display_name\":\"\",\"locked\":false,\"bot\":false,\"discoverable\":null,\"indexable\":false,\"group\":false,\"created_at\":\"2026-12-07T00:00:00.000Z\",\"note\":\"\",\"url\":\"https://cb6e6126.ngrok.io/@notifierone\",\"uri\":\"https://cb6e6126.ngrok.io/ap/users/117746645979158091\",\"avatar\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_static\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_description\":\"\",\"header\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_static\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_description\":\"\",\"followers_count\":0,\"following_count\":1,\"statuses_count\":0,\"last_status_at\":null,\"hide_collections\":null,\"show_media\":true,\"show_media_replies\":true,\"show_featured\":true,\"noindex\":null,\"feature_approval\":{\"automatic\":[],\"manual\":[],\"current_user\":\"denied\"},\"emojis\":[],\"roles\":[],\"fields\":[]}],\"statuses\":[],\"notification_groups\":[{\"group_key\":\"gk-1\",\"notifications_count\":3,\"type\":\"follow\",\"most_recent_notification_id\":3,\"page_min_id\":\"1\",\"page_max_id\":\"3\",\"latest_page_notification_at\":\"2026-12-07T19:20:35.499Z\",\"sample_account_ids\":[\"117746645979158091\",\"117746645979158091\",\"117746645979158091\"]}]}"
+    },
+    {
+      "name": "v2_notifications_show",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"accounts\":[{\"id\":\"117746645979158091\",\"username\":\"notifierone\",\"acct\":\"notifierone\",\"display_name\":\"\",\"locked\":false,\"bot\":false,\"discoverable\":null,\"indexable\":false,\"group\":false,\"created_at\":\"2026-12-07T00:00:00.000Z\",\"note\":\"\",\"url\":\"https://cb6e6126.ngrok.io/@notifierone\",\"uri\":\"https://cb6e6126.ngrok.io/ap/users/117746645979158091\",\"avatar\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_static\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_description\":\"\",\"header\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_static\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_description\":\"\",\"followers_count\":0,\"following_count\":1,\"statuses_count\":0,\"last_status_at\":null,\"hide_collections\":null,\"show_media\":true,\"show_media_replies\":true,\"show_featured\":true,\"noindex\":null,\"feature_approval\":{\"automatic\":[],\"manual\":[],\"current_user\":\"denied\"},\"emojis\":[],\"roles\":[],\"fields\":[]}],\"statuses\":[],\"notification_groups\":[{\"group_key\":\"gk-1\",\"notifications_count\":3,\"type\":\"follow\",\"most_recent_notification_id\":3,\"sample_account_ids\":[\"117746645979158091\",\"117746645979158091\",\"117746645979158091\"]}]}"
+    },
+    {
+      "name": "v2_notifications_accounts",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": "<http://www.example.com/api/v2/notifications/gk-1/accounts?min_id=3>; rel=\"prev\"",
+      "body": "[{\"id\":\"117746645979158091\",\"username\":\"notifierone\",\"acct\":\"notifierone\",\"display_name\":\"\",\"locked\":false,\"bot\":false,\"discoverable\":null,\"indexable\":false,\"group\":false,\"created_at\":\"2026-12-07T00:00:00.000Z\",\"note\":\"\",\"url\":\"https://cb6e6126.ngrok.io/@notifierone\",\"uri\":\"https://cb6e6126.ngrok.io/ap/users/117746645979158091\",\"avatar\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_static\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_description\":\"\",\"header\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_static\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_description\":\"\",\"followers_count\":0,\"following_count\":1,\"statuses_count\":0,\"last_status_at\":null,\"hide_collections\":null,\"show_media\":true,\"show_media_replies\":true,\"show_featured\":true,\"noindex\":null,\"feature_approval\":{\"automatic\":[],\"manual\":[],\"current_user\":\"denied\"},\"emojis\":[],\"roles\":[],\"fields\":[]},{\"id\":\"117746645979158091\",\"username\":\"notifierone\",\"acct\":\"notifierone\",\"display_name\":\"\",\"locked\":false,\"bot\":false,\"discoverable\":null,\"indexable\":false,\"group\":false,\"created_at\":\"2026-12-07T00:00:00.000Z\",\"note\":\"\",\"url\":\"https://cb6e6126.ngrok.io/@notifierone\",\"uri\":\"https://cb6e6126.ngrok.io/ap/users/117746645979158091\",\"avatar\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_static\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_description\":\"\",\"header\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_static\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_description\":\"\",\"followers_count\":0,\"following_count\":1,\"statuses_count\":0,\"last_status_at\":null,\"hide_collections\":null,\"show_media\":true,\"show_media_replies\":true,\"show_featured\":true,\"noindex\":null,\"feature_approval\":{\"automatic\":[],\"manual\":[],\"current_user\":\"denied\"},\"emojis\":[],\"roles\":[],\"fields\":[]},{\"id\":\"117746645979158091\",\"username\":\"notifierone\",\"acct\":\"notifierone\",\"display_name\":\"\",\"locked\":false,\"bot\":false,\"discoverable\":null,\"indexable\":false,\"group\":false,\"created_at\":\"2026-12-07T00:00:00.000Z\",\"note\":\"\",\"url\":\"https://cb6e6126.ngrok.io/@notifierone\",\"uri\":\"https://cb6e6126.ngrok.io/ap/users/117746645979158091\",\"avatar\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_static\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_description\":\"\",\"header\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_static\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_description\":\"\",\"followers_count\":0,\"following_count\":1,\"statuses_count\":0,\"last_status_at\":null,\"hide_collections\":null,\"show_media\":true,\"show_media_replies\":true,\"show_featured\":true,\"noindex\":null,\"feature_approval\":{\"automatic\":[],\"manual\":[],\"current_user\":\"denied\"},\"emojis\":[],\"roles\":[],\"fields\":[]}]"
+    },
+    {
+      "name": "v2_notifications_unread_count",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"count\":1}"
+    },
+    {
+      "name": "v2_notifications_severed",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"accounts\":[{\"id\":\"117746645979158090\",\"username\":\"notifiedone\",\"acct\":\"notifiedone\",\"display_name\":\"\",\"locked\":false,\"bot\":false,\"discoverable\":null,\"indexable\":false,\"group\":false,\"created_at\":\"2026-12-07T00:00:00.000Z\",\"note\":\"\",\"url\":\"https://cb6e6126.ngrok.io/@notifiedone\",\"uri\":\"https://cb6e6126.ngrok.io/ap/users/117746645979158090\",\"avatar\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_static\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_description\":\"\",\"header\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_static\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_description\":\"\",\"followers_count\":1,\"following_count\":0,\"statuses_count\":0,\"last_status_at\":null,\"hide_collections\":null,\"show_media\":true,\"show_media_replies\":true,\"show_featured\":true,\"noindex\":false,\"feature_approval\":{\"automatic\":[],\"manual\":[],\"current_user\":\"denied\"},\"emojis\":[],\"roles\":[],\"fields\":[]}],\"statuses\":[],\"notification_groups\":[{\"group_key\":\"ungrouped-4\",\"notifications_count\":1,\"type\":\"severed_relationships\",\"most_recent_notification_id\":4,\"fallback\":{\"title\":\"Lost connections with severed.example\",\"summary\":\"An admin from cb6e6126.ngrok.io has suspended severed.example, which means you can no longer receive updates from them or interact with them. <a href=\\\"https://cb6e6126.ngrok.io/severed_relationships\\\">Sign in to the Mastodon web app</a> to retrieve a list of the lost relationships.\",\"description\":null},\"sample_account_ids\":[\"117746645979158090\"],\"event\":{\"id\":\"1\",\"type\":\"domain_block\",\"purged\":false,\"target_name\":\"severed.example\",\"followers_count\":0,\"following_count\":0,\"created_at\":\"2026-12-07T19:20:35.775Z\"}}]}"
+    },
+    {
+      "name": "v2_notifications_warning",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"accounts\":[{\"id\":\"117746645979158090\",\"username\":\"notifiedone\",\"acct\":\"notifiedone\",\"display_name\":\"\",\"locked\":false,\"bot\":false,\"discoverable\":null,\"indexable\":false,\"group\":false,\"created_at\":\"2026-12-07T00:00:00.000Z\",\"note\":\"\",\"url\":\"https://cb6e6126.ngrok.io/@notifiedone\",\"uri\":\"https://cb6e6126.ngrok.io/ap/users/117746645979158090\",\"avatar\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_static\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_description\":\"\",\"header\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_static\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_description\":\"\",\"followers_count\":1,\"following_count\":0,\"statuses_count\":0,\"last_status_at\":null,\"hide_collections\":null,\"show_media\":true,\"show_media_replies\":true,\"show_featured\":true,\"noindex\":false,\"feature_approval\":{\"automatic\":[],\"manual\":[],\"current_user\":\"denied\"},\"emojis\":[],\"roles\":[],\"fields\":[]}],\"statuses\":[],\"notification_groups\":[{\"group_key\":\"ungrouped-5\",\"notifications_count\":1,\"type\":\"moderation_warning\",\"most_recent_notification_id\":5,\"fallback\":{\"title\":\"You have received a moderation warning.\",\"summary\":\"You're on an app that does not support the most recent version of Mastodon. <a href=\\\"https://cb6e6126.ngrok.io/disputes/strikes/2\\\">Sign in to the Mastodon web app</a>.\",\"description\":null},\"sample_account_ids\":[\"117746645979158090\"],\"moderation_warning\":{\"id\":\"2\",\"action\":\"none\",\"text\":\"careful\",\"status_ids\":null,\"created_at\":\"2026-12-07T19:20:35.778Z\",\"target_account\":{\"id\":\"117746645979158090\",\"username\":\"notifiedone\",\"acct\":\"notifiedone\",\"display_name\":\"\",\"locked\":false,\"bot\":false,\"discoverable\":null,\"indexable\":false,\"group\":false,\"created_at\":\"2026-12-07T00:00:00.000Z\",\"note\":\"\",\"url\":\"https://cb6e6126.ngrok.io/@notifiedone\",\"uri\":\"https://cb6e6126.ngrok.io/ap/users/117746645979158090\",\"avatar\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_static\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"avatar_description\":\"\",\"header\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_static\":\"https://cb6e6126.ngrok.io/headers/original/missing.png\",\"header_description\":\"\",\"followers_count\":1,\"following_count\":0,\"statuses_count\":0,\"last_status_at\":null,\"hide_collections\":null,\"show_media\":true,\"show_media_replies\":true,\"show_featured\":true,\"noindex\":false,\"feature_approval\":{\"automatic\":[],\"manual\":[],\"current_user\":\"denied\"},\"emojis\":[],\"roles\":[],\"fields\":[]},\"appeal\":null}}]}"
+    },
+    {
+      "name": "web_settings_update",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{}"
+    },
+    {
+      "name": "v2_notifications_bad_expand",
+      "status": 400,
+      "content_type": "application/json; charset=utf-8",
+      "link": null,
+      "body": "{\"error\":\"Invalid value for 'expand_accounts': 'nope', allowed values are 'full' and 'partial_avatars'\"}"
+    }
+  ],
+  "account_action_victim": {
+    "silenced": true,
+    "suspended": false
+  },
+  "account_action_warnings": [
+    {
+      "action": "silence",
+      "text": "behave"
+    }
+  ],
+  "report_ids": [
+    1,
+    2,
+    3
+  ],
+  "web_setting": {
+    "onboarded": "true"
+  },
+  "web_push_default_data": {
+    "mobile": {
+      "policy": "all",
+      "alerts": {
+        "mention": true,
+        "status": true,
+        "reblog": true,
+        "follow": true,
+        "follow_request": true,
+        "favourite": true,
+        "poll": true,
+        "update": true,
+        "severed_relationships": true,
+        "moderation_warning": true,
+        "annual_report": true,
+        "admin.sign_up": true,
+        "admin.report": true,
+        "quote": true,
+        "quoted_update": true,
+        "added_to_collection": true,
+        "collection_update": true
+      }
+    },
+    "desktop": {
+      "policy": "all",
+      "alerts": {
+        "mention": false,
+        "status": false,
+        "reblog": false,
+        "follow": false,
+        "follow_request": false,
+        "favourite": false,
+        "poll": false,
+        "update": false,
+        "severed_relationships": false,
+        "moderation_warning": false,
+        "annual_report": false,
+        "admin.sign_up": false,
+        "admin.report": false,
+        "quote": false,
+        "quoted_update": false,
+        "added_to_collection": false,
+        "collection_update": false
+      }
+    }
+  },
+  "tag_ids": [
+    1,
+    2,
+    3
+  ],
+  "web_domain": "cb6e6126.ngrok.io",
+  "use_https": true,
+  "email_domain_block_ids": [
+    1,
+    2,
+    3
+  ],
+  "ip_block_ids": [
+    1,
+    2,
+    3
+  ],
+  "domain_allow_ids": [
+    1,
+    2,
+    3
+  ],
+  "domain_allow_records": [
+    {
+      "id": 1,
+      "domain": "allow-a.example",
+      "created_at": "2026-12-07 19:20:34 UTC"
+    },
+    {
+      "id": 2,
+      "domain": "allow-b.example",
+      "created_at": "2026-12-07 19:20:34 UTC"
+    },
+    {
+      "id": 3,
+      "domain": "allow-c.example",
+      "created_at": "2026-12-07 19:20:34 UTC"
+    }
+  ],
+  "canonical_email_block_ids": [
+    1,
+    2,
+    3
+  ],
+  "canonical_email_block_records": [
+    {
+      "id": 1,
+      "canonical_email_hash": "18168b370f3593cf585f5a938912a4aa302808b779aa87f159954a2405726e13"
+    },
+    {
+      "id": 2,
+      "canonical_email_hash": "bcd76a3ef7e609b8e841370fc3a511f1c5f56955d889beb44032536f15e6508f"
+    },
+    {
+      "id": 3,
+      "canonical_email_hash": "5626eaf0da7a6ea56b4ceb5d9b18b3fb8ed2f503d95e346aded70c41ae7ccb0d"
+    }
+  ],
+  "action_logs": [
+    {
+      "action": "create",
+      "target_type": "DomainAllow",
+      "human_identifier": "created.example"
+    },
+    {
+      "action": "destroy",
+      "target_type": "DomainAllow",
+      "human_identifier": "allow-c.example"
+    },
+    {
+      "action": "create",
+      "target_type": "CanonicalEmailBlock",
+      "human_identifier": "6dff699288c331798b2029960bf043310f5c76c67b719228dc84f59a9bee766b"
+    },
+    {
+      "action": "create",
+      "target_type": "CanonicalEmailBlock",
+      "human_identifier": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "action": "destroy",
+      "target_type": "CanonicalEmailBlock",
+      "human_identifier": "5626eaf0da7a6ea56b4ceb5d9b18b3fb8ed2f503d95e346aded70c41ae7ccb0d"
+    },
+    {
+      "action": "create",
+      "target_type": "EmailDomainBlock",
+      "human_identifier": "edb-new.example"
+    },
+    {
+      "action": "destroy",
+      "target_type": "EmailDomainBlock",
+      "human_identifier": "edb-c.example"
+    },
+    {
+      "action": "create",
+      "target_type": "IpBlock",
+      "human_identifier": "10.9.5.0/24"
+    },
+    {
+      "action": "update",
+      "target_type": "IpBlock",
+      "human_identifier": "10.9.8.0/24"
+    },
+    {
+      "action": "destroy",
+      "target_type": "IpBlock",
+      "human_identifier": "10.9.6.0/24"
+    },
+    {
+      "action": "silence",
+      "target_type": "Account",
+      "human_identifier": "actionvictim"
+    },
+    {
+      "action": "create",
+      "target_type": "DomainBlock",
+      "human_identifier": "dbnew.example"
+    },
+    {
+      "action": "update",
+      "target_type": "DomainBlock",
+      "human_identifier": "dbtwo.example"
+    },
+    {
+      "action": "destroy",
+      "target_type": "DomainBlock",
+      "human_identifier": "dbtwo.example"
+    },
+    {
+      "action": "update",
+      "target_type": "Report",
+      "human_identifier": "1"
+    },
+    {
+      "action": "assigned_to_self",
+      "target_type": "Report",
+      "human_identifier": "1"
+    },
+    {
+      "action": "unassigned",
+      "target_type": "Report",
+      "human_identifier": "1"
+    },
+    {
+      "action": "resolve",
+      "target_type": "Report",
+      "human_identifier": "1"
+    },
+    {
+      "action": "reopen",
+      "target_type": "Report",
+      "human_identifier": "1"
+    },
+    {
+      "action": "unsilence",
+      "target_type": "Account",
+      "human_identifier": "actionvictim"
+    }
+  ]
+}

@@ -1,0 +1,717 @@
+{
+  "expires_in_seconds": 86400,
+  "url_regex": "(=(https?(%3A|:)(//|%2F%2F)))([^&]*)",
+  "xml": [
+    {
+      "name": "canonical",
+      "body": "<?xml version=\"1.0\"?><oembed><version>1.0</version><type>photo</type><url>https://h/i.png</url></oembed>",
+      "ox_load": {
+        "value": {
+          "oembed": {
+            "version": "1.0",
+            "type": "photo",
+            "url": "https://h/i.png"
+          }
+        }
+      },
+      "parsed": {
+        "value": {
+          "version": "1.0",
+          "type": "photo",
+          "url": "https://h/i.png"
+        }
+      },
+      "validated": {
+        "value": {
+          "version": "1.0",
+          "type": "photo",
+          "url": "https://h/i.png"
+        }
+      }
+    },
+    {
+      "name": "with_attrs",
+      "body": "<oembed a=\"1\"><version b=\"2\">1.0</version><type>photo</type></oembed>",
+      "ox_load": {
+        "value": {
+          "oembed": {
+            "version": "1.0",
+            "type": "photo"
+          }
+        }
+      },
+      "parsed": {
+        "value": {
+          "version": "1.0",
+          "type": "photo"
+        }
+      },
+      "validated": {
+        "value": {
+          "version": "1.0",
+          "type": "photo"
+        }
+      }
+    },
+    {
+      "name": "nested",
+      "body": "<oembed><version>1.0</version><type>photo</type><meta><x>1</x></meta></oembed>",
+      "ox_load": {
+        "value": {
+          "oembed": {
+            "version": "1.0",
+            "type": "photo",
+            "meta": {
+              "x": "1"
+            }
+          }
+        }
+      },
+      "parsed": {
+        "value": {
+          "version": "1.0",
+          "type": "photo",
+          "meta": {
+            "x": "1"
+          }
+        }
+      },
+      "validated": {
+        "value": {
+          "version": "1.0",
+          "type": "photo",
+          "meta": {
+            "x": "1"
+          }
+        }
+      }
+    },
+    {
+      "name": "empty_element",
+      "body": "<oembed><version>1.0</version><type>photo</type><title/></oembed>",
+      "ox_load": {
+        "value": {
+          "oembed": {
+            "version": "1.0",
+            "type": "photo",
+            "title": null
+          }
+        }
+      },
+      "parsed": {
+        "value": {
+          "version": "1.0",
+          "type": "photo",
+          "title": null
+        }
+      },
+      "validated": {
+        "value": {
+          "version": "1.0",
+          "type": "photo",
+          "title": null
+        }
+      }
+    },
+    {
+      "name": "repeated",
+      "body": "<oembed><version>1.0</version><type>photo</type><t>a</t><t>b</t></oembed>",
+      "ox_load": {
+        "value": {
+          "oembed": {
+            "version": "1.0",
+            "type": "photo",
+            "t": [
+              "a",
+              "b"
+            ]
+          }
+        }
+      },
+      "parsed": {
+        "value": {
+          "version": "1.0",
+          "type": "photo",
+          "t": [
+            "a",
+            "b"
+          ]
+        }
+      },
+      "validated": {
+        "value": {
+          "version": "1.0",
+          "type": "photo",
+          "t": [
+            "a",
+            "b"
+          ]
+        }
+      }
+    },
+    {
+      "name": "no_root_children",
+      "body": "<oembed/>",
+      "ox_load": {
+        "value": {
+          "oembed": null
+        }
+      },
+      "parsed": {
+        "value": null
+      },
+      "validated": {
+        "value": null
+      }
+    },
+    {
+      "name": "text_root",
+      "body": "<oembed>text</oembed>",
+      "ox_load": {
+        "value": {
+          "oembed": "text"
+        }
+      },
+      "parsed": {
+        "value": "text"
+      },
+      "validated": {
+        "raise": "TypeError",
+        "message": "no implicit conversion of Symbol into Integer"
+      }
+    },
+    {
+      "name": "mixed",
+      "body": "<oembed>lead<version>1.0</version>trail</oembed>",
+      "ox_load": {
+        "value": {
+          "oembed": [
+            "lead",
+            {
+              "version": "1.0"
+            },
+            "trail"
+          ]
+        }
+      },
+      "parsed": {
+        "value": [
+          "lead",
+          {
+            "version": "1.0"
+          },
+          "trail"
+        ]
+      },
+      "validated": {
+        "raise": "TypeError",
+        "message": "no implicit conversion of Symbol into Integer"
+      }
+    },
+    {
+      "name": "numeric_version",
+      "body": "<oembed><version>1</version><type>photo</type></oembed>",
+      "ox_load": {
+        "value": {
+          "oembed": {
+            "version": "1",
+            "type": "photo"
+          }
+        }
+      },
+      "parsed": {
+        "value": {
+          "version": "1",
+          "type": "photo"
+        }
+      },
+      "validated": {
+        "value": null
+      }
+    },
+    {
+      "name": "float_version",
+      "body": "<oembed><version>1.0</version><type>photo</type></oembed>",
+      "ox_load": {
+        "value": {
+          "oembed": {
+            "version": "1.0",
+            "type": "photo"
+          }
+        }
+      },
+      "parsed": {
+        "value": {
+          "version": "1.0",
+          "type": "photo"
+        }
+      },
+      "validated": {
+        "value": {
+          "version": "1.0",
+          "type": "photo"
+        }
+      }
+    },
+    {
+      "name": "missing_type",
+      "body": "<oembed><version>1.0</version></oembed>",
+      "ox_load": {
+        "value": {
+          "oembed": {
+            "version": "1.0"
+          }
+        }
+      },
+      "parsed": {
+        "value": {
+          "version": "1.0"
+        }
+      },
+      "validated": {
+        "value": null
+      }
+    },
+    {
+      "name": "blank_type",
+      "body": "<oembed><version>1.0</version><type></type></oembed>",
+      "ox_load": {
+        "value": {
+          "oembed": {
+            "version": "1.0",
+            "type": null
+          }
+        }
+      },
+      "parsed": {
+        "value": {
+          "version": "1.0",
+          "type": null
+        }
+      },
+      "validated": {
+        "value": null
+      }
+    },
+    {
+      "name": "wrong_version",
+      "body": "<oembed><version>2.0</version><type>photo</type></oembed>",
+      "ox_load": {
+        "value": {
+          "oembed": {
+            "version": "2.0",
+            "type": "photo"
+          }
+        }
+      },
+      "parsed": {
+        "value": {
+          "version": "2.0",
+          "type": "photo"
+        }
+      },
+      "validated": {
+        "value": null
+      }
+    },
+    {
+      "name": "entities",
+      "body": "<oembed><version>1.0</version><type>a &amp; b &lt;c&gt;</type></oembed>",
+      "ox_load": {
+        "value": {
+          "oembed": {
+            "version": "1.0",
+            "type": "a & b <c>"
+          }
+        }
+      },
+      "parsed": {
+        "value": {
+          "version": "1.0",
+          "type": "a & b <c>"
+        }
+      },
+      "validated": {
+        "value": {
+          "version": "1.0",
+          "type": "a & b <c>"
+        }
+      }
+    },
+    {
+      "name": "cdata",
+      "body": "<oembed><version>1.0</version><type><![CDATA[photo]]></type></oembed>",
+      "ox_load": {
+        "value": {
+          "oembed": {
+            "version": "1.0",
+            "type": null
+          }
+        }
+      },
+      "parsed": {
+        "value": {
+          "version": "1.0",
+          "type": null
+        }
+      },
+      "validated": {
+        "value": null
+      }
+    },
+    {
+      "name": "whitespace",
+      "body": "<oembed>\n  <version>1.0</version>\n  <type>photo</type>\n</oembed>",
+      "ox_load": {
+        "value": {
+          "oembed": {
+            "version": "1.0",
+            "type": "photo"
+          }
+        }
+      },
+      "parsed": {
+        "value": {
+          "version": "1.0",
+          "type": "photo"
+        }
+      },
+      "validated": {
+        "value": {
+          "version": "1.0",
+          "type": "photo"
+        }
+      }
+    },
+    {
+      "name": "comment",
+      "body": "<oembed><!-- c --><version>1.0</version><type>photo</type></oembed>",
+      "ox_load": {
+        "value": {
+          "oembed": {
+            "version": "1.0",
+            "type": "photo"
+          }
+        }
+      },
+      "parsed": {
+        "value": {
+          "version": "1.0",
+          "type": "photo"
+        }
+      },
+      "validated": {
+        "value": {
+          "version": "1.0",
+          "type": "photo"
+        }
+      }
+    },
+    {
+      "name": "not_oembed_root",
+      "body": "<other><version>1.0</version><type>photo</type></other>",
+      "ox_load": {
+        "value": {
+          "other": {
+            "version": "1.0",
+            "type": "photo"
+          }
+        }
+      },
+      "parsed": {
+        "value": null
+      },
+      "validated": {
+        "value": null
+      }
+    },
+    {
+      "name": "malformed",
+      "body": "<oembed><version>1.0</oembed>",
+      "ox_load": {
+        "raise": "Ox::ParseError",
+        "message": "invalid format, elements overlap at line 1, column 29 [parse.c:716]\n"
+      },
+      "parsed": {
+        "raise": "Ox::ParseError",
+        "message": "invalid format, elements overlap at line 1, column 29 [parse.c:716]\n"
+      },
+      "validated": {
+        "skipped": true
+      }
+    },
+    {
+      "name": "plain_text",
+      "body": "not xml",
+      "ox_load": {
+        "raise": "Ox::ParseError",
+        "message": "invalid format, expected < at line 1, column 1 [parse.c:181]\n"
+      },
+      "parsed": {
+        "raise": "Ox::ParseError",
+        "message": "invalid format, expected < at line 1, column 1 [parse.c:181]\n"
+      },
+      "validated": {
+        "skipped": true
+      }
+    },
+    {
+      "name": "empty",
+      "body": "",
+      "ox_load": {
+        "value": null
+      },
+      "parsed": {
+        "value": null
+      },
+      "validated": {
+        "value": null
+      }
+    },
+    {
+      "name": "json_body",
+      "body": "{\"version\":\"1.0\",\"type\":\"photo\"}",
+      "ox_load": {
+        "raise": "Ox::ParseError",
+        "message": "invalid format, expected < at line 1, column 1 [parse.c:181]\n"
+      },
+      "parsed": {
+        "raise": "Ox::ParseError",
+        "message": "invalid format, expected < at line 1, column 1 [parse.c:181]\n"
+      },
+      "validated": {
+        "skipped": true
+      }
+    },
+    {
+      "name": "namespaced",
+      "body": "<oembed xmlns=\"http://oembed.com/\"><version>1.0</version><type>photo</type></oembed>",
+      "ox_load": {
+        "value": {
+          "oembed": {
+            "version": "1.0",
+            "type": "photo"
+          }
+        }
+      },
+      "parsed": {
+        "value": {
+          "version": "1.0",
+          "type": "photo"
+        }
+      },
+      "validated": {
+        "value": {
+          "version": "1.0",
+          "type": "photo"
+        }
+      }
+    }
+  ],
+  "json": [
+    {
+      "body": "{\"version\":\"1.0\",\"type\":\"photo\"}",
+      "parsed": {
+        "value": {
+          "version": "1.0",
+          "type": "photo"
+        }
+      },
+      "validated": {
+        "value": {
+          "version": "1.0",
+          "type": "photo"
+        }
+      }
+    },
+    {
+      "body": "{\"version\":1.0,\"type\":\"photo\"}",
+      "parsed": {
+        "value": {
+          "version": 1.0,
+          "type": "photo"
+        }
+      },
+      "validated": {
+        "value": {
+          "version": 1.0,
+          "type": "photo"
+        }
+      }
+    },
+    {
+      "body": "{\"version\":1,\"type\":\"photo\"}",
+      "parsed": {
+        "value": {
+          "version": 1,
+          "type": "photo"
+        }
+      },
+      "validated": {
+        "value": null
+      }
+    },
+    {
+      "body": "{\"version\":\"1.0\"}",
+      "parsed": {
+        "value": {
+          "version": "1.0"
+        }
+      },
+      "validated": {
+        "value": null
+      }
+    },
+    {
+      "body": "{\"version\":\"1.0\",\"type\":\"\"}",
+      "parsed": {
+        "value": {
+          "version": "1.0",
+          "type": ""
+        }
+      },
+      "validated": {
+        "value": null
+      }
+    },
+    {
+      "body": "{\"version\":\"1.0\",\"type\":0}",
+      "parsed": {
+        "value": {
+          "version": "1.0",
+          "type": 0
+        }
+      },
+      "validated": {
+        "value": {
+          "version": "1.0",
+          "type": 0
+        }
+      }
+    },
+    {
+      "body": "{\"version\":\"1.0\",\"type\":false}",
+      "parsed": {
+        "value": {
+          "version": "1.0",
+          "type": false
+        }
+      },
+      "validated": {
+        "value": null
+      }
+    },
+    {
+      "body": "[]",
+      "parsed": {
+        "raise": "NoMethodError",
+        "message": "undefined method 'with_indifferent_access' for an instance of Array"
+      },
+      "validated": {
+        "skipped": true
+      }
+    },
+    {
+      "body": "null",
+      "parsed": {
+        "value": null
+      },
+      "validated": {
+        "value": null
+      }
+    },
+    {
+      "body": "not json",
+      "parsed": {
+        "raise": "JSON::ParserError",
+        "message": "unexpected token 'not' at line 1 column 1"
+      },
+      "validated": {
+        "skipped": true
+      }
+    }
+  ],
+  "cache": [
+    {
+      "endpoint": "https://h/oembed?url=https://example.com/a",
+      "url": "https://example.com/a",
+      "matches": true,
+      "template": "https://h/oembed?url={url}",
+      "cache_key": {
+        "value": "oembed_endpoint:example.com"
+      }
+    },
+    {
+      "endpoint": "https://h/oembed?url=https%3A%2F%2Fexample.com%2Fa",
+      "url": "https://example.com/a",
+      "matches": true,
+      "template": "https://h/oembed?url={url}",
+      "cache_key": {
+        "value": "oembed_endpoint:example.com"
+      }
+    },
+    {
+      "endpoint": "https://h/oembed?url=http://example.com/a&format=json",
+      "url": "http://example.com/a",
+      "matches": true,
+      "template": "https://h/oembed?url={url}&format=json",
+      "cache_key": {
+        "value": "oembed_endpoint:example.com"
+      }
+    },
+    {
+      "endpoint": "https://h/oembed?format=json&url=https://example.com/a",
+      "url": "https://example.com/a",
+      "matches": true,
+      "template": "https://h/oembed?format=json&url={url}",
+      "cache_key": {
+        "value": "oembed_endpoint:example.com"
+      }
+    },
+    {
+      "endpoint": "https://h/oembed?u=https://example.com/a",
+      "url": "https://example.com/a",
+      "matches": true,
+      "template": "https://h/oembed?u={url}",
+      "cache_key": {
+        "value": "oembed_endpoint:example.com"
+      }
+    },
+    {
+      "endpoint": "https://h/oembed",
+      "url": "https://example.com/a",
+      "matches": false,
+      "template": "https://h/oembed",
+      "cache_key": {
+        "value": "oembed_endpoint:example.com"
+      }
+    },
+    {
+      "endpoint": "https://h/oembed?url=ftp://example.com/a",
+      "url": "https://example.com/a",
+      "matches": false,
+      "template": "https://h/oembed?url=ftp://example.com/a",
+      "cache_key": {
+        "value": "oembed_endpoint:example.com"
+      }
+    },
+    {
+      "endpoint": "https://h/oembed?url=HTTPS://example.com/a",
+      "url": "https://example.com/a",
+      "matches": true,
+      "template": "https://h/oembed?url={url}",
+      "cache_key": {
+        "value": "oembed_endpoint:example.com"
+      }
+    },
+    {
+      "endpoint": "https://h/oembed?a=https://x/1&b=https://y/2",
+      "url": "https://example.com/a",
+      "matches": true,
+      "template": "https://h/oembed?a={url}&b={url}",
+      "cache_key": {
+        "value": "oembed_endpoint:example.com"
+      }
+    }
+  ]
+}

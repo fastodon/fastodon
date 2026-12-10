@@ -1,0 +1,298 @@
+{
+  "strings": [
+    {
+      "input": "context",
+      "output": "@context"
+    },
+    {
+      "input": "id",
+      "output": "@id"
+    },
+    {
+      "input": "type",
+      "output": "@type"
+    },
+    {
+      "input": "Context",
+      "output": "context"
+    },
+    {
+      "input": "ID",
+      "output": "id"
+    },
+    {
+      "input": "TYPE",
+      "output": "type"
+    },
+    {
+      "input": "contexts",
+      "output": "contexts"
+    },
+    {
+      "input": "id_",
+      "output": "id"
+    },
+    {
+      "input": "types",
+      "output": "types"
+    },
+    {
+      "input": "in_reply_to",
+      "output": "inReplyTo"
+    },
+    {
+      "input": "preferred_username",
+      "output": "preferredUsername"
+    },
+    {
+      "input": "manually_approves_followers",
+      "output": "manuallyApprovesFollowers"
+    },
+    {
+      "input": "also_known_as",
+      "output": "alsoKnownAs"
+    },
+    {
+      "input": "attribution_domains",
+      "output": "attributionDomains"
+    },
+    {
+      "input": "interaction_policy",
+      "output": "interactionPolicy"
+    },
+    {
+      "input": "automatic_approval",
+      "output": "automaticApproval"
+    },
+    {
+      "input": "voters_count",
+      "output": "votersCount"
+    },
+    {
+      "input": "focal_point",
+      "output": "focalPoint"
+    },
+    {
+      "input": "blurhash",
+      "output": "blurhash"
+    },
+    {
+      "input": "inReplyTo",
+      "output": "inReplyTo"
+    },
+    {
+      "input": "URL",
+      "output": "url"
+    },
+    {
+      "input": "HTMLElement",
+      "output": "htmlElement"
+    },
+    {
+      "input": "someURL",
+      "output": "someURL"
+    },
+    {
+      "input": "oauth_token",
+      "output": "oauthToken"
+    },
+    {
+      "input": "oauth2_token",
+      "output": "oauth2Token"
+    },
+    {
+      "input": "a_b_c",
+      "output": "aBC"
+    },
+    {
+      "input": "a1_b2",
+      "output": "a1B2"
+    },
+    {
+      "input": "x2",
+      "output": "x2"
+    },
+    {
+      "input": "2x",
+      "output": "2x"
+    },
+    {
+      "input": "http_url",
+      "output": "httpURL"
+    },
+    {
+      "input": "url_http",
+      "output": "urlHttp"
+    },
+    {
+      "input": "api_v1",
+      "output": "apiV1"
+    },
+    {
+      "input": "v1_api",
+      "output": "v1Api"
+    },
+    {
+      "input": "",
+      "output": ""
+    },
+    {
+      "input": "_",
+      "output": ""
+    },
+    {
+      "input": "__",
+      "output": ""
+    },
+    {
+      "input": "a__b",
+      "output": "aB"
+    },
+    {
+      "input": "_leading",
+      "output": "Leading"
+    },
+    {
+      "input": "trailing_",
+      "output": "trailing"
+    },
+    {
+      "input": "a-b",
+      "output": "aB"
+    },
+    {
+      "input": "a b",
+      "output": "a b"
+    },
+    {
+      "input": "a/b",
+      "output": "a::B"
+    },
+    {
+      "input": "a::b",
+      "output": "a::B"
+    },
+    {
+      "input": "_misskey_quote",
+      "output": "MisskeyQuote"
+    },
+    {
+      "input": "_misskey",
+      "output": "Misskey"
+    },
+    {
+      "input": "zh-CN",
+      "output": "zhCn"
+    },
+    {
+      "input": "zh-cn",
+      "output": "zhCn"
+    },
+    {
+      "input": "en-GB",
+      "output": "enGb"
+    },
+    {
+      "input": "É",
+      "output": "É"
+    },
+    {
+      "input": "ÉCOLE",
+      "output": "école"
+    },
+    {
+      "input": "café_É",
+      "output": "caféÉ"
+    },
+    {
+      "input": "Ünicode",
+      "output": "Ünicode"
+    },
+    {
+      "input": "日本",
+      "output": "日本"
+    },
+    {
+      "input": "é_thing",
+      "output": "éThing"
+    },
+    {
+      "input": "thing_É",
+      "output": "thingÉ"
+    },
+    {
+      "input": "a_ſb",
+      "output": "aSb"
+    },
+    {
+      "input": "a_Kelvin",
+      "output": "aKelvin"
+    },
+    {
+      "input": "ſomething",
+      "output": "ſomething"
+    },
+    {
+      "input": "x_K",
+      "output": "xK"
+    }
+  ],
+  "structures": [
+    {
+      "input": "{\"context\":\"https://schema.org\",\"type\":\"WebSite\",\"id\":1}",
+      "output": "{\"@context\":\"https://schema.org\",\"@type\":\"WebSite\",\"@id\":1}"
+    },
+    {
+      "input": "{\"in_reply_to\":\"a_value\",\"id\":5}",
+      "output": "{\"inReplyTo\":\"a_value\",\"@id\":5}"
+    },
+    {
+      "input": "{\"a_b\":{\"c_d\":\"e_f\"}}",
+      "output": "{\"aB\":{\"cD\":\"e_f\"}}"
+    },
+    {
+      "input": "{\"a_b\":[{\"c_d\":1},{\"type\":2}]}",
+      "output": "{\"aB\":[{\"cD\":1},{\"@type\":2}]}"
+    },
+    {
+      "input": "{\"zh-CN\":\"x\",\"_misskey_quote\":\"y\"}",
+      "output": "{\"zhCn\":\"x\",\"MisskeyQuote\":\"y\"}"
+    },
+    {
+      "input": "{\"outer_key\":{\"context\":{\"inner_key\":\"_misskey_quote\"}}}",
+      "output": "{\"outerKey\":{\"@context\":{\"innerKey\":\"_misskey_quote\"}}}"
+    },
+    {
+      "input": "[{\"a_b\":1},\"c_d\",2,null,true]",
+      "output": "[{\"aB\":1},\"cD\",2,null,true]"
+    },
+    {
+      "input": "{\"nil_value\":null,\"num_value\":42,\"bool_value\":true}",
+      "output": "{\"nilValue\":null,\"numValue\":42,\"boolValue\":true}"
+    },
+    {
+      "input": "{}",
+      "output": "{}"
+    },
+    {
+      "input": "[]",
+      "output": "[]"
+    },
+    {
+      "input": "\"bare_string\"",
+      "output": "\"bareString\""
+    },
+    {
+      "input": "\"type\"",
+      "output": "\"@type\""
+    },
+    {
+      "input": "42",
+      "output": "42"
+    },
+    {
+      "input": "null",
+      "output": "null"
+    }
+  ]
+}

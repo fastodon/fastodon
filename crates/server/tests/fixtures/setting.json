@@ -1,0 +1,4330 @@
+{
+  "default_settings_to_s": "{\"site_title\" => \"Mastodon\", \"site_short_description\" => \"\", \"site_description\" => \"\", \"site_extended_description\" => \"\", \"site_terms\" => \"\", \"site_contact_username\" => \"\", \"site_contact_email\" => \"\", \"registrations_mode\" => \"none\", \"profile_directory\" => true, \"closed_registrations_message\" => \"\", \"local_live_feed_access\" => \"public\", \"remote_live_feed_access\" => \"public\", \"local_topic_feed_access\" => \"public\", \"remote_topic_feed_access\" => \"public\", \"show_staff_badge\" => true, \"postpone_confirmation_emails\" => false, \"preview_sensitive_media\" => false, \"noindex\" => false, \"theme\" => \"default\", \"theme_color\" => \"indigo\", \"thumbnail_description\" => \"\", \"trends\" => true, \"trendable_by_default\" => false, \"disallowed_hashtags\" => nil, \"bootstrap_timeline_accounts\" => \"\", \"activity_api_enabled\" => true, \"peers_api_enabled\" => true, \"show_domain_blocks\" => \"disabled\", \"show_domain_blocks_rationale\" => \"disabled\", \"require_invite_text\" => false, \"backups_retention_period\" => 7, \"captcha_enabled\" => false, \"allow_referrer_origin\" => false, \"landing_page\" => \"trends\", \"opt_in_server_directory\" => false, \"opt_in_server_recommendation\" => false, \"wrapstodon\" => true}",
+  "cache_prefix_by_startup": "28af0ffaf4909ac2dbb9c1b4357e0b1d",
+  "cache_keys": {
+    "site_title": "rails_settings_cached/28af0ffaf4909ac2dbb9c1b4357e0b1d/site_title",
+    "theme": "rails_settings_cached/28af0ffaf4909ac2dbb9c1b4357e0b1d/theme",
+    "unknown": "rails_settings_cached/28af0ffaf4909ac2dbb9c1b4357e0b1d/unknown"
+  },
+  "default_settings": {
+    "t": "hash",
+    "v": [
+      [
+        {
+          "t": "str",
+          "v": "site_title"
+        },
+        {
+          "t": "str",
+          "v": "Mastodon"
+        }
+      ],
+      [
+        {
+          "t": "str",
+          "v": "site_short_description"
+        },
+        {
+          "t": "str",
+          "v": ""
+        }
+      ],
+      [
+        {
+          "t": "str",
+          "v": "site_description"
+        },
+        {
+          "t": "str",
+          "v": ""
+        }
+      ],
+      [
+        {
+          "t": "str",
+          "v": "site_extended_description"
+        },
+        {
+          "t": "str",
+          "v": ""
+        }
+      ],
+      [
+        {
+          "t": "str",
+          "v": "site_terms"
+        },
+        {
+          "t": "str",
+          "v": ""
+        }
+      ],
+      [
+        {
+          "t": "str",
+          "v": "site_contact_username"
+        },
+        {
+          "t": "str",
+          "v": ""
+        }
+      ],
+      [
+        {
+          "t": "str",
+          "v": "site_contact_email"
+        },
+        {
+          "t": "str",
+          "v": ""
+        }
+      ],
+      [
+        {
+          "t": "str",
+          "v": "registrations_mode"
+        },
+        {
+          "t": "str",
+          "v": "none"
+        }
+      ],
+      [
+        {
+          "t": "str",
+          "v": "profile_directory"
+        },
+        {
+          "t": "bool",
+          "v": true
+        }
+      ],
+      [
+        {
+          "t": "str",
+          "v": "closed_registrations_message"
+        },
+        {
+          "t": "str",
+          "v": ""
+        }
+      ],
+      [
+        {
+          "t": "str",
+          "v": "local_live_feed_access"
+        },
+        {
+          "t": "str",
+          "v": "public"
+        }
+      ],
+      [
+        {
+          "t": "str",
+          "v": "remote_live_feed_access"
+        },
+        {
+          "t": "str",
+          "v": "public"
+        }
+      ],
+      [
+        {
+          "t": "str",
+          "v": "local_topic_feed_access"
+        },
+        {
+          "t": "str",
+          "v": "public"
+        }
+      ],
+      [
+        {
+          "t": "str",
+          "v": "remote_topic_feed_access"
+        },
+        {
+          "t": "str",
+          "v": "public"
+        }
+      ],
+      [
+        {
+          "t": "str",
+          "v": "show_staff_badge"
+        },
+        {
+          "t": "bool",
+          "v": true
+        }
+      ],
+      [
+        {
+          "t": "str",
+          "v": "postpone_confirmation_emails"
+        },
+        {
+          "t": "bool",
+          "v": false
+        }
+      ],
+      [
+        {
+          "t": "str",
+          "v": "preview_sensitive_media"
+        },
+        {
+          "t": "bool",
+          "v": false
+        }
+      ],
+      [
+        {
+          "t": "str",
+          "v": "noindex"
+        },
+        {
+          "t": "bool",
+          "v": false
+        }
+      ],
+      [
+        {
+          "t": "str",
+          "v": "theme"
+        },
+        {
+          "t": "str",
+          "v": "default"
+        }
+      ],
+      [
+        {
+          "t": "str",
+          "v": "theme_color"
+        },
+        {
+          "t": "str",
+          "v": "indigo"
+        }
+      ],
+      [
+        {
+          "t": "str",
+          "v": "thumbnail_description"
+        },
+        {
+          "t": "str",
+          "v": ""
+        }
+      ],
+      [
+        {
+          "t": "str",
+          "v": "trends"
+        },
+        {
+          "t": "bool",
+          "v": true
+        }
+      ],
+      [
+        {
+          "t": "str",
+          "v": "trendable_by_default"
+        },
+        {
+          "t": "bool",
+          "v": false
+        }
+      ],
+      [
+        {
+          "t": "str",
+          "v": "disallowed_hashtags"
+        },
+        {
+          "t": "null"
+        }
+      ],
+      [
+        {
+          "t": "str",
+          "v": "bootstrap_timeline_accounts"
+        },
+        {
+          "t": "str",
+          "v": ""
+        }
+      ],
+      [
+        {
+          "t": "str",
+          "v": "activity_api_enabled"
+        },
+        {
+          "t": "bool",
+          "v": true
+        }
+      ],
+      [
+        {
+          "t": "str",
+          "v": "peers_api_enabled"
+        },
+        {
+          "t": "bool",
+          "v": true
+        }
+      ],
+      [
+        {
+          "t": "str",
+          "v": "show_domain_blocks"
+        },
+        {
+          "t": "str",
+          "v": "disabled"
+        }
+      ],
+      [
+        {
+          "t": "str",
+          "v": "show_domain_blocks_rationale"
+        },
+        {
+          "t": "str",
+          "v": "disabled"
+        }
+      ],
+      [
+        {
+          "t": "str",
+          "v": "require_invite_text"
+        },
+        {
+          "t": "bool",
+          "v": false
+        }
+      ],
+      [
+        {
+          "t": "str",
+          "v": "backups_retention_period"
+        },
+        {
+          "t": "int",
+          "v": "7"
+        }
+      ],
+      [
+        {
+          "t": "str",
+          "v": "captcha_enabled"
+        },
+        {
+          "t": "bool",
+          "v": false
+        }
+      ],
+      [
+        {
+          "t": "str",
+          "v": "allow_referrer_origin"
+        },
+        {
+          "t": "bool",
+          "v": false
+        }
+      ],
+      [
+        {
+          "t": "str",
+          "v": "landing_page"
+        },
+        {
+          "t": "str",
+          "v": "trends"
+        }
+      ],
+      [
+        {
+          "t": "str",
+          "v": "opt_in_server_directory"
+        },
+        {
+          "t": "bool",
+          "v": false
+        }
+      ],
+      [
+        {
+          "t": "str",
+          "v": "opt_in_server_recommendation"
+        },
+        {
+          "t": "bool",
+          "v": false
+        }
+      ],
+      [
+        {
+          "t": "str",
+          "v": "wrapstodon"
+        },
+        {
+          "t": "bool",
+          "v": true
+        }
+      ]
+    ]
+  },
+  "default_settings_by_env": {
+    "test": {
+      "t": "hash",
+      "v": [
+        [
+          {
+            "t": "str",
+            "v": "site_title"
+          },
+          {
+            "t": "str",
+            "v": "Mastodon"
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "site_short_description"
+          },
+          {
+            "t": "str",
+            "v": ""
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "site_description"
+          },
+          {
+            "t": "str",
+            "v": ""
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "site_extended_description"
+          },
+          {
+            "t": "str",
+            "v": ""
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "site_terms"
+          },
+          {
+            "t": "str",
+            "v": ""
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "site_contact_username"
+          },
+          {
+            "t": "str",
+            "v": ""
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "site_contact_email"
+          },
+          {
+            "t": "str",
+            "v": ""
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "registrations_mode"
+          },
+          {
+            "t": "str",
+            "v": "none"
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "profile_directory"
+          },
+          {
+            "t": "bool",
+            "v": true
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "closed_registrations_message"
+          },
+          {
+            "t": "str",
+            "v": ""
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "local_live_feed_access"
+          },
+          {
+            "t": "str",
+            "v": "public"
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "remote_live_feed_access"
+          },
+          {
+            "t": "str",
+            "v": "public"
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "local_topic_feed_access"
+          },
+          {
+            "t": "str",
+            "v": "public"
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "remote_topic_feed_access"
+          },
+          {
+            "t": "str",
+            "v": "public"
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "show_staff_badge"
+          },
+          {
+            "t": "bool",
+            "v": true
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "postpone_confirmation_emails"
+          },
+          {
+            "t": "bool",
+            "v": false
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "preview_sensitive_media"
+          },
+          {
+            "t": "bool",
+            "v": false
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "noindex"
+          },
+          {
+            "t": "bool",
+            "v": false
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "theme"
+          },
+          {
+            "t": "str",
+            "v": "default"
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "theme_color"
+          },
+          {
+            "t": "str",
+            "v": "indigo"
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "thumbnail_description"
+          },
+          {
+            "t": "str",
+            "v": ""
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "trends"
+          },
+          {
+            "t": "bool",
+            "v": true
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "trendable_by_default"
+          },
+          {
+            "t": "bool",
+            "v": false
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "disallowed_hashtags"
+          },
+          {
+            "t": "null"
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "bootstrap_timeline_accounts"
+          },
+          {
+            "t": "str",
+            "v": ""
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "activity_api_enabled"
+          },
+          {
+            "t": "bool",
+            "v": true
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "peers_api_enabled"
+          },
+          {
+            "t": "bool",
+            "v": true
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "show_domain_blocks"
+          },
+          {
+            "t": "str",
+            "v": "disabled"
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "show_domain_blocks_rationale"
+          },
+          {
+            "t": "str",
+            "v": "disabled"
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "require_invite_text"
+          },
+          {
+            "t": "bool",
+            "v": false
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "backups_retention_period"
+          },
+          {
+            "t": "int",
+            "v": "7"
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "captcha_enabled"
+          },
+          {
+            "t": "bool",
+            "v": false
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "allow_referrer_origin"
+          },
+          {
+            "t": "bool",
+            "v": false
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "landing_page"
+          },
+          {
+            "t": "str",
+            "v": "trends"
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "opt_in_server_directory"
+          },
+          {
+            "t": "bool",
+            "v": false
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "opt_in_server_recommendation"
+          },
+          {
+            "t": "bool",
+            "v": false
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "wrapstodon"
+          },
+          {
+            "t": "bool",
+            "v": true
+          }
+        ]
+      ]
+    },
+    "production": {
+      "t": "hash",
+      "v": [
+        [
+          {
+            "t": "str",
+            "v": "site_title"
+          },
+          {
+            "t": "str",
+            "v": "Mastodon"
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "site_short_description"
+          },
+          {
+            "t": "str",
+            "v": ""
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "site_description"
+          },
+          {
+            "t": "str",
+            "v": ""
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "site_extended_description"
+          },
+          {
+            "t": "str",
+            "v": ""
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "site_terms"
+          },
+          {
+            "t": "str",
+            "v": ""
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "site_contact_username"
+          },
+          {
+            "t": "str",
+            "v": ""
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "site_contact_email"
+          },
+          {
+            "t": "str",
+            "v": ""
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "registrations_mode"
+          },
+          {
+            "t": "str",
+            "v": "none"
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "profile_directory"
+          },
+          {
+            "t": "bool",
+            "v": true
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "closed_registrations_message"
+          },
+          {
+            "t": "str",
+            "v": ""
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "local_live_feed_access"
+          },
+          {
+            "t": "str",
+            "v": "public"
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "remote_live_feed_access"
+          },
+          {
+            "t": "str",
+            "v": "public"
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "local_topic_feed_access"
+          },
+          {
+            "t": "str",
+            "v": "public"
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "remote_topic_feed_access"
+          },
+          {
+            "t": "str",
+            "v": "public"
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "show_staff_badge"
+          },
+          {
+            "t": "bool",
+            "v": true
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "postpone_confirmation_emails"
+          },
+          {
+            "t": "bool",
+            "v": false
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "preview_sensitive_media"
+          },
+          {
+            "t": "bool",
+            "v": false
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "noindex"
+          },
+          {
+            "t": "bool",
+            "v": false
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "theme"
+          },
+          {
+            "t": "str",
+            "v": "default"
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "theme_color"
+          },
+          {
+            "t": "str",
+            "v": "indigo"
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "thumbnail_description"
+          },
+          {
+            "t": "str",
+            "v": ""
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "trends"
+          },
+          {
+            "t": "bool",
+            "v": true
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "trendable_by_default"
+          },
+          {
+            "t": "bool",
+            "v": false
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "disallowed_hashtags"
+          },
+          {
+            "t": "null"
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "bootstrap_timeline_accounts"
+          },
+          {
+            "t": "str",
+            "v": ""
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "activity_api_enabled"
+          },
+          {
+            "t": "bool",
+            "v": true
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "peers_api_enabled"
+          },
+          {
+            "t": "bool",
+            "v": true
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "show_domain_blocks"
+          },
+          {
+            "t": "str",
+            "v": "disabled"
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "show_domain_blocks_rationale"
+          },
+          {
+            "t": "str",
+            "v": "disabled"
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "require_invite_text"
+          },
+          {
+            "t": "bool",
+            "v": false
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "backups_retention_period"
+          },
+          {
+            "t": "int",
+            "v": "7"
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "captcha_enabled"
+          },
+          {
+            "t": "bool",
+            "v": false
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "allow_referrer_origin"
+          },
+          {
+            "t": "bool",
+            "v": false
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "landing_page"
+          },
+          {
+            "t": "str",
+            "v": "trends"
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "opt_in_server_directory"
+          },
+          {
+            "t": "bool",
+            "v": false
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "opt_in_server_recommendation"
+          },
+          {
+            "t": "bool",
+            "v": false
+          }
+        ],
+        [
+          {
+            "t": "str",
+            "v": "wrapstodon"
+          },
+          {
+            "t": "bool",
+            "v": true
+          }
+        ]
+      ]
+    }
+  },
+  "settings_yml_sha256": "9220592ed245d5db86bea8db9a5196bfd40675e8886377022e47cfe1aa1a8315",
+  "inspects": [
+    {
+      "input": {
+        "t": "str",
+        "v": ""
+      },
+      "inspect": "\"\""
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "plain"
+      },
+      "inspect": "\"plain\""
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "with \"quote\""
+      },
+      "inspect": "\"with \\\"quote\\\"\""
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "back\\slash"
+      },
+      "inspect": "\"back\\\\slash\""
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "tab\there"
+      },
+      "inspect": "\"tab\\there\""
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "new\nline"
+      },
+      "inspect": "\"new\\nline\""
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "ret\rurn"
+      },
+      "inspect": "\"ret\\rurn\""
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "form\ffeed"
+      },
+      "inspect": "\"form\\ffeed\""
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "vert\u000btab"
+      },
+      "inspect": "\"vert\\vtab\""
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "bell\u0007"
+      },
+      "inspect": "\"bell\\a\""
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "back\bspace"
+      },
+      "inspect": "\"back\\bspace\""
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "esc\u001b[0m"
+      },
+      "inspect": "\"esc\\e[0m\""
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "nul\u0000byte"
+      },
+      "inspect": "\"nul\\u0000byte\""
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "del"
+      },
+      "inspect": "\"del\\u007F\""
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "\u0001\u0002\u001f"
+      },
+      "inspect": "\"\\u0001\\u0002\\u001F\""
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "hash#{}"
+      },
+      "inspect": "\"hash\\#{}\""
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "hash#$x"
+      },
+      "inspect": "\"hash\\#$x\""
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "hash#@y"
+      },
+      "inspect": "\"hash\\#@y\""
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "plain#hash"
+      },
+      "inspect": "\"plain#hash\""
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "emoji 😀"
+      },
+      "inspect": "\"emoji 😀\""
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "ünïcödé"
+      },
+      "inspect": "\"ünïcödé\""
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "日本語"
+      },
+      "inspect": "\"日本語\""
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": ""
+      },
+      "inspect": "\"\\u0085\""
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": " "
+      },
+      "inspect": "\" \""
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "﻿"
+      },
+      "inspect": "\"﻿\""
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "space "
+      },
+      "inspect": "\"space \""
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": " space"
+      },
+      "inspect": "\" space\""
+    }
+  ],
+  "hash_to_s": [
+    {
+      "input": {
+        "t": "hash",
+        "v": []
+      },
+      "to_s": "{}"
+    },
+    {
+      "input": {
+        "t": "hash",
+        "v": [
+          [
+            {
+              "t": "str",
+              "v": "a"
+            },
+            {
+              "t": "int",
+              "v": "1"
+            }
+          ]
+        ]
+      },
+      "to_s": "{\"a\" => 1}"
+    },
+    {
+      "input": {
+        "t": "hash",
+        "v": [
+          [
+            {
+              "t": "str",
+              "v": "a"
+            },
+            {
+              "t": "null"
+            }
+          ],
+          [
+            {
+              "t": "str",
+              "v": "b"
+            },
+            {
+              "t": "bool",
+              "v": true
+            }
+          ],
+          [
+            {
+              "t": "str",
+              "v": "c"
+            },
+            {
+              "t": "bool",
+              "v": false
+            }
+          ],
+          [
+            {
+              "t": "str",
+              "v": "d"
+            },
+            {
+              "t": "str",
+              "v": "x"
+            }
+          ]
+        ]
+      },
+      "to_s": "{\"a\" => nil, \"b\" => true, \"c\" => false, \"d\" => \"x\"}"
+    },
+    {
+      "input": {
+        "t": "hash",
+        "v": [
+          [
+            {
+              "t": "str",
+              "v": "k"
+            },
+            {
+              "t": "arr",
+              "v": [
+                {
+                  "t": "int",
+                  "v": "1"
+                },
+                {
+                  "t": "int",
+                  "v": "2"
+                },
+                {
+                  "t": "str",
+                  "v": "three"
+                }
+              ]
+            }
+          ]
+        ]
+      },
+      "to_s": "{\"k\" => [1, 2, \"three\"]}"
+    },
+    {
+      "input": {
+        "t": "hash",
+        "v": [
+          [
+            {
+              "t": "str",
+              "v": "n"
+            },
+            {
+              "t": "hash",
+              "v": [
+                [
+                  {
+                    "t": "str",
+                    "v": "inner"
+                  },
+                  {
+                    "t": "str",
+                    "v": "v"
+                  }
+                ]
+              ]
+            }
+          ]
+        ]
+      },
+      "to_s": "{\"n\" => {\"inner\" => \"v\"}}"
+    },
+    {
+      "input": {
+        "t": "hash",
+        "v": [
+          [
+            {
+              "t": "str",
+              "v": "quote"
+            },
+            {
+              "t": "str",
+              "v": "say \"hi\""
+            }
+          ],
+          [
+            {
+              "t": "str",
+              "v": "empty"
+            },
+            {
+              "t": "str",
+              "v": ""
+            }
+          ]
+        ]
+      },
+      "to_s": "{\"quote\" => \"say \\\"hi\\\"\", \"empty\" => \"\"}"
+    },
+    {
+      "input": {
+        "t": "hash",
+        "v": [
+          [
+            {
+              "t": "str",
+              "v": "big"
+            },
+            {
+              "t": "int",
+              "v": "1180591620717411303424"
+            }
+          ],
+          [
+            {
+              "t": "str",
+              "v": "neg"
+            },
+            {
+              "t": "int",
+              "v": "-5"
+            }
+          ],
+          [
+            {
+              "t": "str",
+              "v": "float"
+            },
+            {
+              "t": "float",
+              "v": "1.5"
+            }
+          ]
+        ]
+      },
+      "to_s": "{\"big\" => 1180591620717411303424, \"neg\" => -5, \"float\" => 1.5}"
+    },
+    {
+      "input": {
+        "t": "hash",
+        "v": [
+          [
+            {
+              "t": "str",
+              "v": "sym"
+            },
+            {
+              "t": "sym",
+              "v": "value"
+            }
+          ]
+        ]
+      },
+      "to_s": "{\"sym\" => :value}"
+    }
+  ],
+  "dumps": [
+    {
+      "input": {
+        "t": "null"
+      },
+      "yaml": "---\n"
+    },
+    {
+      "input": {
+        "t": "bool",
+        "v": true
+      },
+      "yaml": "--- true\n"
+    },
+    {
+      "input": {
+        "t": "bool",
+        "v": false
+      },
+      "yaml": "--- false\n"
+    },
+    {
+      "input": {
+        "t": "int",
+        "v": "0"
+      },
+      "yaml": "--- 0\n"
+    },
+    {
+      "input": {
+        "t": "int",
+        "v": "7"
+      },
+      "yaml": "--- 7\n"
+    },
+    {
+      "input": {
+        "t": "int",
+        "v": "-3"
+      },
+      "yaml": "--- -3\n"
+    },
+    {
+      "input": {
+        "t": "int",
+        "v": "42"
+      },
+      "yaml": "--- 42\n"
+    },
+    {
+      "input": {
+        "t": "int",
+        "v": "1000000"
+      },
+      "yaml": "--- 1000000\n"
+    },
+    {
+      "input": {
+        "t": "int",
+        "v": "18446744073709551616"
+      },
+      "yaml": "--- 18446744073709551616\n"
+    },
+    {
+      "input": {
+        "t": "int",
+        "v": "-18446744073709551616"
+      },
+      "yaml": "--- -18446744073709551616\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": ""
+      },
+      "yaml": "--- ''\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "Mastodon"
+      },
+      "yaml": "--- Mastodon\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "none"
+      },
+      "yaml": "--- none\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "default"
+      },
+      "yaml": "--- default\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "disabled"
+      },
+      "yaml": "--- disabled\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "trends"
+      },
+      "yaml": "--- trends\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "y"
+      },
+      "yaml": "--- \"y\"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "Y"
+      },
+      "yaml": "--- \"Y\"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "n"
+      },
+      "yaml": "--- \"n\"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "N"
+      },
+      "yaml": "--- \"N\"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "<<"
+      },
+      "yaml": "--- !!str '<<'\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "yes"
+      },
+      "yaml": "--- 'yes'\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "no"
+      },
+      "yaml": "--- 'no'\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "on"
+      },
+      "yaml": "--- 'on'\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "off"
+      },
+      "yaml": "--- 'off'\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "true"
+      },
+      "yaml": "--- 'true'\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "false"
+      },
+      "yaml": "--- 'false'\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "null"
+      },
+      "yaml": "--- 'null'\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "Null"
+      },
+      "yaml": "--- 'Null'\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "NULL"
+      },
+      "yaml": "--- 'NULL'\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "~"
+      },
+      "yaml": "--- \"~\"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "123"
+      },
+      "yaml": "--- '123'\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "-17"
+      },
+      "yaml": "--- \"-17\"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "+5"
+      },
+      "yaml": "--- \"+5\"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "1.5"
+      },
+      "yaml": "--- '1.5'\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "0x10"
+      },
+      "yaml": "--- '0x10'\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "0b101"
+      },
+      "yaml": "--- '0b101'\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "0o17"
+      },
+      "yaml": "--- 0o17\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "017"
+      },
+      "yaml": "--- '017'\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "0779"
+      },
+      "yaml": "--- '0779'\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "1_000"
+      },
+      "yaml": "--- '1_000'\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "1,000"
+      },
+      "yaml": "--- '1,000'\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": ".inf"
+      },
+      "yaml": "--- \".inf\"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "-.inf"
+      },
+      "yaml": "--- \"-.inf\"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": ".nan"
+      },
+      "yaml": "--- \".nan\"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "."
+      },
+      "yaml": "--- \".\"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "-"
+      },
+      "yaml": "--- \"-\"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "--"
+      },
+      "yaml": "--- \"--\"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "---"
+      },
+      "yaml": "--- \"---\"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "2020-01-01"
+      },
+      "yaml": "--- '2020-01-01'\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "2020-01-01T10:00:00Z"
+      },
+      "yaml": "--- '2020-01-01T10:00:00Z'\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "12:30"
+      },
+      "yaml": "--- '12:30'\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "1:2:3"
+      },
+      "yaml": "--- '1:2:3'\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": " leading"
+      },
+      "yaml": "--- \" leading\"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "trailing "
+      },
+      "yaml": "--- 'trailing '\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "  "
+      },
+      "yaml": "--- \"  \"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "\t"
+      },
+      "yaml": "--- \"\\t\"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "tab\there"
+      },
+      "yaml": "--- \"tab\\there\"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "carriage\rreturn"
+      },
+      "yaml": "--- \"carriage\\rreturn\"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "quote\"d"
+      },
+      "yaml": "--- quote\"d\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "single'q"
+      },
+      "yaml": "--- single'q\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "back\\slash"
+      },
+      "yaml": "--- back\\slash\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "a: b"
+      },
+      "yaml": "--- 'a: b'\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "key: value"
+      },
+      "yaml": "--- 'key: value'\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "a:b"
+      },
+      "yaml": "--- a:b\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "#hash"
+      },
+      "yaml": "--- \"#hash\"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "- dash"
+      },
+      "yaml": "--- \"- dash\"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "@at"
+      },
+      "yaml": "--- \"@at\"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "%pct"
+      },
+      "yaml": "--- \"%pct\"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "*star"
+      },
+      "yaml": "--- \"*star\"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "&amp"
+      },
+      "yaml": "--- \"&amp\"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "!bang"
+      },
+      "yaml": "--- \"!bang\"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "[bracket]"
+      },
+      "yaml": "--- \"[bracket]\"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "{brace}"
+      },
+      "yaml": "--- \"{brace}\"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "|pipe"
+      },
+      "yaml": "--- \"|pipe\"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": ">gt"
+      },
+      "yaml": "--- \">gt\"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "?question"
+      },
+      "yaml": "--- \"?question\"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": ",comma"
+      },
+      "yaml": "--- \",comma\"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "`tick"
+      },
+      "yaml": "--- \"`tick\"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "\"quoted\""
+      },
+      "yaml": "--- '\"quoted\"'\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "'single'"
+      },
+      "yaml": "--- \"'single'\"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "#a\"b"
+      },
+      "yaml": "--- '#a\"b'\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": " a\"b"
+      },
+      "yaml": "--- ' a\"b'\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "emoji 😀"
+      },
+      "yaml": "--- \"emoji \\U0001F600\"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "ünïcödé"
+      },
+      "yaml": "--- ünïcödé\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "日本語"
+      },
+      "yaml": "--- 日本語\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "next-line"
+      },
+      "yaml": "--- \"\\Nnext-line\"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": " nbsp"
+      },
+      "yaml": "--- \" nbsp\"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "﻿bom"
+      },
+      "yaml": "--- \"\\uFEFFbom\"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "line one\nline two\n"
+      },
+      "yaml": "--- |\n  line one\n  line two\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "line one\nline two"
+      },
+      "yaml": "--- |-\n  line one\n  line two\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "trailing\n\n"
+      },
+      "yaml": "--- \"trailing\\n\\n\"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "\nleading break"
+      },
+      "yaml": "--- |2-\n\n  leading break\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "a\n\nb\n"
+      },
+      "yaml": "--- |\n  a\n\n  b\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "text\n  indented\n"
+      },
+      "yaml": "--- |\n  text\n    indented\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "a very long single line description that definitely exceeds eighty characters in width to see wrapping"
+      },
+      "yaml": "--- a very long single line description that definitely exceeds eighty characters\n  in width to see wrapping\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "shortwords shortwords shortwords shortwords shortwords shortwords shortwords shortwords shortwords shortwords shortwords shortwords "
+      },
+      "yaml": "--- 'shortwords shortwords shortwords shortwords shortwords shortwords shortwords\n  shortwords shortwords shortwords shortwords shortwords '\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "yaml": "--- aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word"
+      },
+      "yaml": "--- word word word word word word word word word word word word word word word word\n  word word word word word word word word word word word word word word\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "multi\nline that is also very long and should exceed the eighty column mark for sure\nsecond\n"
+      },
+      "yaml": "--- |\n  multi\n  line that is also very long and should exceed the eighty column mark for sure\n  second\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "abc\n"
+      },
+      "yaml": "--- 'abc\n\n  '\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "a\n"
+      },
+      "yaml": "--- 'a\n\n  '\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "a\nb"
+      },
+      "yaml": "--- |-\n  a\n  b\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "crlf\r\nline"
+      },
+      "yaml": "--- \"crlf\\r\\nline\"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "\u0000nul"
+      },
+      "yaml": "--- \"\\0nul\"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "\u0007bell"
+      },
+      "yaml": "--- \"\\abell\"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "\u000b\f\u001b"
+      },
+      "yaml": "--- \"\\v\\f\\e\"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "?"
+      },
+      "yaml": "--- \"?\"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "&"
+      },
+      "yaml": "--- \"&\"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "*"
+      },
+      "yaml": "--- \"*\"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "!"
+      },
+      "yaml": "--- \"!\"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "%"
+      },
+      "yaml": "--- \"%\"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "`"
+      },
+      "yaml": "--- \"`\"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "@"
+      },
+      "yaml": "--- \"@\"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": " "
+      },
+      "yaml": "--- \" \"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": ":"
+      },
+      "yaml": "--- \":\"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "::"
+      },
+      "yaml": "--- \"::\"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": ":notasymbol"
+      },
+      "yaml": "--- \":notasymbol\"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "!!str"
+      },
+      "yaml": "--- \"!!str\"\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "ends with colon:"
+      },
+      "yaml": "--- 'ends with colon:'\n"
+    },
+    {
+      "input": {
+        "t": "str",
+        "v": "ends with space and colon : "
+      },
+      "yaml": "--- 'ends with space and colon : '\n"
+    },
+    {
+      "input": {
+        "t": "arr",
+        "v": [
+          {
+            "t": "str",
+            "v": "a"
+          },
+          {
+            "t": "str",
+            "v": "b"
+          }
+        ]
+      },
+      "yaml": "---\n- a\n- b\n"
+    },
+    {
+      "input": {
+        "t": "hash",
+        "v": [
+          [
+            {
+              "t": "str",
+              "v": "a"
+            },
+            {
+              "t": "int",
+              "v": "1"
+            }
+          ]
+        ]
+      },
+      "yaml": "---\na: 1\n"
+    },
+    {
+      "input": {
+        "t": "hwia",
+        "v": [
+          [
+            {
+              "t": "str",
+              "v": "a"
+            },
+            {
+              "t": "int",
+              "v": "1"
+            }
+          ]
+        ]
+      },
+      "yaml": "--- !ruby/hash:ActiveSupport::HashWithIndifferentAccess\na: 1\n"
+    },
+    {
+      "input": {
+        "t": "arr",
+        "v": []
+      },
+      "yaml": "--- []\n"
+    },
+    {
+      "input": {
+        "t": "hash",
+        "v": []
+      },
+      "yaml": "--- {}\n"
+    },
+    {
+      "input": {
+        "t": "sym",
+        "v": "sym"
+      },
+      "yaml": "--- :sym\n"
+    },
+    {
+      "input": {
+        "t": "float",
+        "v": "1.5"
+      },
+      "yaml": "--- 1.5\n"
+    },
+    {
+      "input": {
+        "t": "float",
+        "v": "0.0"
+      },
+      "yaml": "--- 0.0\n"
+    },
+    {
+      "input": {
+        "t": "float",
+        "v": "-0.0"
+      },
+      "yaml": "--- -0.0\n"
+    },
+    {
+      "input": {
+        "t": "float",
+        "v": "1.0e+20"
+      },
+      "yaml": "--- 1.0e+20\n"
+    },
+    {
+      "input": {
+        "t": "float",
+        "v": "1.0e+15"
+      },
+      "yaml": "--- 1.0e+15\n"
+    },
+    {
+      "input": {
+        "t": "float",
+        "v": "1.0e+16"
+      },
+      "yaml": "--- 1.0e+16\n"
+    },
+    {
+      "input": {
+        "t": "float",
+        "v": "0.001"
+      },
+      "yaml": "--- 0.001\n"
+    },
+    {
+      "input": {
+        "t": "float",
+        "v": "0.0001"
+      },
+      "yaml": "--- 0.0001\n"
+    },
+    {
+      "input": {
+        "t": "float",
+        "v": "1.0e-05"
+      },
+      "yaml": "--- 1.0e-05\n"
+    },
+    {
+      "input": {
+        "t": "float",
+        "v": "123.456"
+      },
+      "yaml": "--- 123.456\n"
+    },
+    {
+      "input": {
+        "t": "float",
+        "v": "0.1"
+      },
+      "yaml": "--- 0.1\n"
+    },
+    {
+      "input": {
+        "t": "float",
+        "v": "0.3333333333333333"
+      },
+      "yaml": "--- 0.3333333333333333\n"
+    },
+    {
+      "input": {
+        "t": "float",
+        "v": "1.0e+100"
+      },
+      "yaml": "--- 1.0e+100\n"
+    },
+    {
+      "input": {
+        "t": "float",
+        "v": "1.0e-300"
+      },
+      "yaml": "--- 1.0e-300\n"
+    },
+    {
+      "input": {
+        "t": "float",
+        "v": "5.0e-324"
+      },
+      "yaml": "--- 5.0e-324\n"
+    },
+    {
+      "input": {
+        "t": "float",
+        "v": "1.7976931348623157e+308"
+      },
+      "yaml": "--- 1.7976931348623157e+308\n"
+    },
+    {
+      "input": {
+        "t": "float",
+        "v": "100.0"
+      },
+      "yaml": "--- 100.0\n"
+    },
+    {
+      "input": {
+        "t": "float",
+        "v": "-2.5"
+      },
+      "yaml": "--- -2.5\n"
+    },
+    {
+      "input": {
+        "t": "float",
+        "v": "inf"
+      },
+      "yaml": "--- .inf\n"
+    },
+    {
+      "input": {
+        "t": "float",
+        "v": "-inf"
+      },
+      "yaml": "--- -.inf\n"
+    },
+    {
+      "input": {
+        "t": "float",
+        "v": "nan"
+      },
+      "yaml": "--- .nan\n"
+    }
+  ],
+  "loads": [
+    {
+      "yaml": "",
+      "safe_load": {
+        "ok": true,
+        "value": {
+          "t": "null"
+        }
+      },
+      "safe_load_aliases": {
+        "ok": true,
+        "value": {
+          "t": "null"
+        }
+      }
+    },
+    {
+      "yaml": " ",
+      "safe_load": {
+        "ok": true,
+        "value": {
+          "t": "null"
+        }
+      },
+      "safe_load_aliases": {
+        "ok": true,
+        "value": {
+          "t": "null"
+        }
+      }
+    },
+    {
+      "yaml": "\n",
+      "safe_load": {
+        "ok": true,
+        "value": {
+          "t": "null"
+        }
+      },
+      "safe_load_aliases": {
+        "ok": true,
+        "value": {
+          "t": "null"
+        }
+      }
+    },
+    {
+      "yaml": "--- Mastodon",
+      "safe_load": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": "Mastodon"
+        }
+      },
+      "safe_load_aliases": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": "Mastodon"
+        }
+      }
+    },
+    {
+      "yaml": "--- Mastodon\n",
+      "safe_load": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": "Mastodon"
+        }
+      },
+      "safe_load_aliases": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": "Mastodon"
+        }
+      }
+    },
+    {
+      "yaml": "--- ''\n",
+      "safe_load": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": ""
+        }
+      },
+      "safe_load_aliases": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": ""
+        }
+      }
+    },
+    {
+      "yaml": "---\n",
+      "safe_load": {
+        "ok": true,
+        "value": {
+          "t": "null"
+        }
+      },
+      "safe_load_aliases": {
+        "ok": true,
+        "value": {
+          "t": "null"
+        }
+      }
+    },
+    {
+      "yaml": "--- true\n",
+      "safe_load": {
+        "ok": true,
+        "value": {
+          "t": "bool",
+          "v": true
+        }
+      },
+      "safe_load_aliases": {
+        "ok": true,
+        "value": {
+          "t": "bool",
+          "v": true
+        }
+      }
+    },
+    {
+      "yaml": "--- false\n",
+      "safe_load": {
+        "ok": true,
+        "value": {
+          "t": "bool",
+          "v": false
+        }
+      },
+      "safe_load_aliases": {
+        "ok": true,
+        "value": {
+          "t": "bool",
+          "v": false
+        }
+      }
+    },
+    {
+      "yaml": "--- 7\n",
+      "safe_load": {
+        "ok": true,
+        "value": {
+          "t": "int",
+          "v": "7"
+        }
+      },
+      "safe_load_aliases": {
+        "ok": true,
+        "value": {
+          "t": "int",
+          "v": "7"
+        }
+      }
+    },
+    {
+      "yaml": "--- -3\n",
+      "safe_load": {
+        "ok": true,
+        "value": {
+          "t": "int",
+          "v": "-3"
+        }
+      },
+      "safe_load_aliases": {
+        "ok": true,
+        "value": {
+          "t": "int",
+          "v": "-3"
+        }
+      }
+    },
+    {
+      "yaml": "--- 1.5\n",
+      "safe_load": {
+        "ok": true,
+        "value": {
+          "t": "float",
+          "v": "1.5"
+        }
+      },
+      "safe_load_aliases": {
+        "ok": true,
+        "value": {
+          "t": "float",
+          "v": "1.5"
+        }
+      }
+    },
+    {
+      "yaml": "--- 'yes'\n",
+      "safe_load": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": "yes"
+        }
+      },
+      "safe_load_aliases": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": "yes"
+        }
+      }
+    },
+    {
+      "yaml": "--- yes\n",
+      "safe_load": {
+        "ok": true,
+        "value": {
+          "t": "bool",
+          "v": true
+        }
+      },
+      "safe_load_aliases": {
+        "ok": true,
+        "value": {
+          "t": "bool",
+          "v": true
+        }
+      }
+    },
+    {
+      "yaml": "--- y\n",
+      "safe_load": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": "y"
+        }
+      },
+      "safe_load_aliases": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": "y"
+        }
+      }
+    },
+    {
+      "yaml": "--- n\n",
+      "safe_load": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": "n"
+        }
+      },
+      "safe_load_aliases": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": "n"
+        }
+      }
+    },
+    {
+      "yaml": "--- Y\n",
+      "safe_load": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": "Y"
+        }
+      },
+      "safe_load_aliases": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": "Y"
+        }
+      }
+    },
+    {
+      "yaml": "--- ~\n",
+      "safe_load": {
+        "ok": true,
+        "value": {
+          "t": "null"
+        }
+      },
+      "safe_load_aliases": {
+        "ok": true,
+        "value": {
+          "t": "null"
+        }
+      }
+    },
+    {
+      "yaml": "--- null\n",
+      "safe_load": {
+        "ok": true,
+        "value": {
+          "t": "null"
+        }
+      },
+      "safe_load_aliases": {
+        "ok": true,
+        "value": {
+          "t": "null"
+        }
+      }
+    },
+    {
+      "yaml": "--- 0x1f\n",
+      "safe_load": {
+        "ok": true,
+        "value": {
+          "t": "int",
+          "v": "31"
+        }
+      },
+      "safe_load_aliases": {
+        "ok": true,
+        "value": {
+          "t": "int",
+          "v": "31"
+        }
+      }
+    },
+    {
+      "yaml": "--- 017\n",
+      "safe_load": {
+        "ok": true,
+        "value": {
+          "t": "int",
+          "v": "15"
+        }
+      },
+      "safe_load_aliases": {
+        "ok": true,
+        "value": {
+          "t": "int",
+          "v": "15"
+        }
+      }
+    },
+    {
+      "yaml": "--- 1_000\n",
+      "safe_load": {
+        "ok": true,
+        "value": {
+          "t": "int",
+          "v": "1000"
+        }
+      },
+      "safe_load_aliases": {
+        "ok": true,
+        "value": {
+          "t": "int",
+          "v": "1000"
+        }
+      }
+    },
+    {
+      "yaml": "--- 1,000\n",
+      "safe_load": {
+        "ok": true,
+        "value": {
+          "t": "int",
+          "v": "1000"
+        }
+      },
+      "safe_load_aliases": {
+        "ok": true,
+        "value": {
+          "t": "int",
+          "v": "1000"
+        }
+      }
+    },
+    {
+      "yaml": "--- .inf\n",
+      "safe_load": {
+        "ok": true,
+        "value": {
+          "t": "float",
+          "v": "inf"
+        }
+      },
+      "safe_load_aliases": {
+        "ok": true,
+        "value": {
+          "t": "float",
+          "v": "inf"
+        }
+      }
+    },
+    {
+      "yaml": "--- -.inf\n",
+      "safe_load": {
+        "ok": true,
+        "value": {
+          "t": "float",
+          "v": "-inf"
+        }
+      },
+      "safe_load_aliases": {
+        "ok": true,
+        "value": {
+          "t": "float",
+          "v": "-inf"
+        }
+      }
+    },
+    {
+      "yaml": "--- .nan\n",
+      "safe_load": {
+        "ok": true,
+        "value": {
+          "t": "float",
+          "v": "nan"
+        }
+      },
+      "safe_load_aliases": {
+        "ok": true,
+        "value": {
+          "t": "float",
+          "v": "nan"
+        }
+      }
+    },
+    {
+      "yaml": "--- 12:30\n",
+      "safe_load": {
+        "ok": true,
+        "value": {
+          "t": "int",
+          "v": "45000"
+        }
+      },
+      "safe_load_aliases": {
+        "ok": true,
+        "value": {
+          "t": "int",
+          "v": "45000"
+        }
+      }
+    },
+    {
+      "yaml": "--- 2020-01-01\n",
+      "safe_load": {
+        "ok": false,
+        "error": "Psych::DisallowedClass",
+        "message": "Tried to load unspecified class: Date"
+      },
+      "safe_load_aliases": {
+        "ok": false,
+        "error": "Psych::DisallowedClass",
+        "message": "Tried to load unspecified class: Date"
+      }
+    },
+    {
+      "yaml": "--- 2020-01-01 10:00:00 Z\n",
+      "safe_load": {
+        "ok": false,
+        "error": "Psych::DisallowedClass",
+        "message": "Tried to load unspecified class: Time"
+      },
+      "safe_load_aliases": {
+        "ok": false,
+        "error": "Psych::DisallowedClass",
+        "message": "Tried to load unspecified class: Time"
+      }
+    },
+    {
+      "yaml": "--- :sym\n",
+      "safe_load": {
+        "ok": true,
+        "value": {
+          "t": "sym",
+          "v": "sym"
+        }
+      },
+      "safe_load_aliases": {
+        "ok": true,
+        "value": {
+          "t": "sym",
+          "v": "sym"
+        }
+      }
+    },
+    {
+      "yaml": "--- \":sym\"\n",
+      "safe_load": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": ":sym"
+        }
+      },
+      "safe_load_aliases": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": ":sym"
+        }
+      }
+    },
+    {
+      "yaml": "--- 'quoted 7'\n",
+      "safe_load": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": "quoted 7"
+        }
+      },
+      "safe_load_aliases": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": "quoted 7"
+        }
+      }
+    },
+    {
+      "yaml": "--- |\n  line one\n  line two\n",
+      "safe_load": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": "line one\nline two\n"
+        }
+      },
+      "safe_load_aliases": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": "line one\nline two\n"
+        }
+      }
+    },
+    {
+      "yaml": "--- |-\n  line one\n  line two\n",
+      "safe_load": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": "line one\nline two"
+        }
+      },
+      "safe_load_aliases": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": "line one\nline two"
+        }
+      }
+    },
+    {
+      "yaml": "--- >\n  folded one\n  folded two\n",
+      "safe_load": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": "folded one folded two\n"
+        }
+      },
+      "safe_load_aliases": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": "folded one folded two\n"
+        }
+      }
+    },
+    {
+      "yaml": "---\n- a\n- b\n",
+      "safe_load": {
+        "ok": true,
+        "value": {
+          "t": "arr",
+          "v": [
+            {
+              "t": "str",
+              "v": "a"
+            },
+            {
+              "t": "str",
+              "v": "b"
+            }
+          ]
+        }
+      },
+      "safe_load_aliases": {
+        "ok": true,
+        "value": {
+          "t": "arr",
+          "v": [
+            {
+              "t": "str",
+              "v": "a"
+            },
+            {
+              "t": "str",
+              "v": "b"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "yaml": "---\na: 1\nb: two\n",
+      "safe_load": {
+        "ok": true,
+        "value": {
+          "t": "hash",
+          "v": [
+            [
+              {
+                "t": "str",
+                "v": "a"
+              },
+              {
+                "t": "int",
+                "v": "1"
+              }
+            ],
+            [
+              {
+                "t": "str",
+                "v": "b"
+              },
+              {
+                "t": "str",
+                "v": "two"
+              }
+            ]
+          ]
+        }
+      },
+      "safe_load_aliases": {
+        "ok": true,
+        "value": {
+          "t": "hash",
+          "v": [
+            [
+              {
+                "t": "str",
+                "v": "a"
+              },
+              {
+                "t": "int",
+                "v": "1"
+              }
+            ],
+            [
+              {
+                "t": "str",
+                "v": "b"
+              },
+              {
+                "t": "str",
+                "v": "two"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "yaml": "--- !ruby/hash:ActiveSupport::HashWithIndifferentAccess\na: 1\n",
+      "safe_load": {
+        "ok": true,
+        "value": {
+          "t": "hwia",
+          "v": [
+            [
+              {
+                "t": "str",
+                "v": "a"
+              },
+              {
+                "t": "int",
+                "v": "1"
+              }
+            ]
+          ]
+        }
+      },
+      "safe_load_aliases": {
+        "ok": true,
+        "value": {
+          "t": "hwia",
+          "v": [
+            [
+              {
+                "t": "str",
+                "v": "a"
+              },
+              {
+                "t": "int",
+                "v": "1"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "yaml": "--- !ruby/object:Account\nid: 1\n",
+      "safe_load": {
+        "ok": false,
+        "error": "Psych::DisallowedClass",
+        "message": "Tried to load unspecified class: Account"
+      },
+      "safe_load_aliases": {
+        "ok": false,
+        "error": "Psych::DisallowedClass",
+        "message": "Tried to load unspecified class: Account"
+      }
+    },
+    {
+      "yaml": "--- !ruby/symbol foo\n",
+      "safe_load": {
+        "ok": true,
+        "value": {
+          "t": "sym",
+          "v": "foo"
+        }
+      },
+      "safe_load_aliases": {
+        "ok": true,
+        "value": {
+          "t": "sym",
+          "v": "foo"
+        }
+      }
+    },
+    {
+      "yaml": "--- !binary |-\n  aGVsbG8=\n",
+      "safe_load": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": "hello"
+        }
+      },
+      "safe_load_aliases": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": "hello"
+        }
+      }
+    },
+    {
+      "yaml": "--- !str 12\n",
+      "safe_load": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": "12"
+        }
+      },
+      "safe_load_aliases": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": "12"
+        }
+      }
+    },
+    {
+      "yaml": "--- &a 1\n",
+      "safe_load": {
+        "ok": true,
+        "value": {
+          "t": "int",
+          "v": "1"
+        }
+      },
+      "safe_load_aliases": {
+        "ok": true,
+        "value": {
+          "t": "int",
+          "v": "1"
+        }
+      }
+    },
+    {
+      "yaml": "---\n- &a 1\n- *a\n",
+      "safe_load": {
+        "ok": false,
+        "error": "Psych::AliasesNotEnabled",
+        "message": "Alias parsing was not enabled. To enable it, pass `aliases: true` to `Psych::load` or `Psych::safe_load`."
+      },
+      "safe_load_aliases": {
+        "ok": true,
+        "value": {
+          "t": "arr",
+          "v": [
+            {
+              "t": "int",
+              "v": "1"
+            },
+            {
+              "t": "int",
+              "v": "1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "yaml": "--- a: 1\n  b\n",
+      "safe_load": {
+        "ok": false,
+        "error": "Psych::SyntaxError",
+        "message": "(<unknown>): mapping values are not allowed in this context at line 1 column 6"
+      },
+      "safe_load_aliases": {
+        "ok": false,
+        "error": "Psych::SyntaxError",
+        "message": "(<unknown>): mapping values are not allowed in this context at line 1 column 6"
+      }
+    },
+    {
+      "yaml": "--- [\n",
+      "safe_load": {
+        "ok": false,
+        "error": "Psych::SyntaxError",
+        "message": "(<unknown>): did not find expected node content while parsing a flow node at line 2 column 1"
+      },
+      "safe_load_aliases": {
+        "ok": false,
+        "error": "Psych::SyntaxError",
+        "message": "(<unknown>): did not find expected node content while parsing a flow node at line 2 column 1"
+      }
+    },
+    {
+      "yaml": "--- \"unterminated\n",
+      "safe_load": {
+        "ok": false,
+        "error": "Psych::SyntaxError",
+        "message": "(<unknown>): found unexpected end of stream while scanning a quoted scalar at line 1 column 5"
+      },
+      "safe_load_aliases": {
+        "ok": false,
+        "error": "Psych::SyntaxError",
+        "message": "(<unknown>): found unexpected end of stream while scanning a quoted scalar at line 1 column 5"
+      }
+    },
+    {
+      "yaml": "--- a\n--- b\n",
+      "safe_load": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": "a"
+        }
+      },
+      "safe_load_aliases": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": "a"
+        }
+      }
+    },
+    {
+      "yaml": "%YAML 1.1\n--- a\n",
+      "safe_load": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": "a"
+        }
+      },
+      "safe_load_aliases": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": "a"
+        }
+      }
+    },
+    {
+      "yaml": "--- \"emoji \\U0001F600\"\n",
+      "safe_load": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": "emoji 😀"
+        }
+      },
+      "safe_load_aliases": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": "emoji 😀"
+        }
+      }
+    },
+    {
+      "yaml": "--- \"tab\\there\"\n",
+      "safe_load": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": "tab\there"
+        }
+      },
+      "safe_load_aliases": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": "tab\there"
+        }
+      }
+    },
+    {
+      "yaml": "--- 'trailing '\n",
+      "safe_load": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": "trailing "
+        }
+      },
+      "safe_load_aliases": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": "trailing "
+        }
+      }
+    },
+    {
+      "yaml": "--- \" leading\"\n",
+      "safe_load": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": " leading"
+        }
+      },
+      "safe_load_aliases": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": " leading"
+        }
+      }
+    }
+  ],
+  "column_reads": [
+    {
+      "column": "",
+      "read": {
+        "ok": true,
+        "value": {
+          "t": "null"
+        }
+      }
+    },
+    {
+      "column": " ",
+      "read": {
+        "ok": true,
+        "value": {
+          "t": "null"
+        }
+      }
+    },
+    {
+      "column": "\n",
+      "read": {
+        "ok": true,
+        "value": {
+          "t": "null"
+        }
+      }
+    },
+    {
+      "column": "--- Mastodon",
+      "read": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": "Mastodon"
+        }
+      }
+    },
+    {
+      "column": "--- Mastodon\n",
+      "read": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": "Mastodon"
+        }
+      }
+    },
+    {
+      "column": "--- ''\n",
+      "read": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": ""
+        }
+      }
+    },
+    {
+      "column": "---\n",
+      "read": {
+        "ok": true,
+        "value": {
+          "t": "null"
+        }
+      }
+    },
+    {
+      "column": "--- true\n",
+      "read": {
+        "ok": true,
+        "value": {
+          "t": "bool",
+          "v": true
+        }
+      }
+    },
+    {
+      "column": "--- false\n",
+      "read": {
+        "ok": true,
+        "value": {
+          "t": "bool",
+          "v": false
+        }
+      }
+    },
+    {
+      "column": "--- 7\n",
+      "read": {
+        "ok": true,
+        "value": {
+          "t": "int",
+          "v": "7"
+        }
+      }
+    },
+    {
+      "column": "--- -3\n",
+      "read": {
+        "ok": true,
+        "value": {
+          "t": "int",
+          "v": "-3"
+        }
+      }
+    },
+    {
+      "column": "--- 1.5\n",
+      "read": {
+        "ok": true,
+        "value": {
+          "t": "float",
+          "v": "1.5"
+        }
+      }
+    },
+    {
+      "column": "--- 'yes'\n",
+      "read": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": "yes"
+        }
+      }
+    },
+    {
+      "column": "--- yes\n",
+      "read": {
+        "ok": true,
+        "value": {
+          "t": "bool",
+          "v": true
+        }
+      }
+    },
+    {
+      "column": "--- y\n",
+      "read": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": "y"
+        }
+      }
+    },
+    {
+      "column": "--- n\n",
+      "read": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": "n"
+        }
+      }
+    },
+    {
+      "column": "--- Y\n",
+      "read": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": "Y"
+        }
+      }
+    },
+    {
+      "column": "--- ~\n",
+      "read": {
+        "ok": true,
+        "value": {
+          "t": "null"
+        }
+      }
+    },
+    {
+      "column": "--- null\n",
+      "read": {
+        "ok": true,
+        "value": {
+          "t": "null"
+        }
+      }
+    },
+    {
+      "column": "--- 0x1f\n",
+      "read": {
+        "ok": true,
+        "value": {
+          "t": "int",
+          "v": "31"
+        }
+      }
+    },
+    {
+      "column": "--- 017\n",
+      "read": {
+        "ok": true,
+        "value": {
+          "t": "int",
+          "v": "15"
+        }
+      }
+    },
+    {
+      "column": "--- 1_000\n",
+      "read": {
+        "ok": true,
+        "value": {
+          "t": "int",
+          "v": "1000"
+        }
+      }
+    },
+    {
+      "column": "--- 1,000\n",
+      "read": {
+        "ok": true,
+        "value": {
+          "t": "int",
+          "v": "1000"
+        }
+      }
+    },
+    {
+      "column": "--- .inf\n",
+      "read": {
+        "ok": true,
+        "value": {
+          "t": "float",
+          "v": "inf"
+        }
+      }
+    },
+    {
+      "column": "--- -.inf\n",
+      "read": {
+        "ok": true,
+        "value": {
+          "t": "float",
+          "v": "-inf"
+        }
+      }
+    },
+    {
+      "column": "--- .nan\n",
+      "read": {
+        "ok": true,
+        "value": {
+          "t": "float",
+          "v": "nan"
+        }
+      }
+    },
+    {
+      "column": "--- 12:30\n",
+      "read": {
+        "ok": true,
+        "value": {
+          "t": "int",
+          "v": "45000"
+        }
+      }
+    },
+    {
+      "column": "--- 2020-01-01\n",
+      "read": {
+        "ok": false,
+        "error": "Psych::DisallowedClass",
+        "message": "Tried to load unspecified class: Date"
+      }
+    },
+    {
+      "column": "--- 2020-01-01 10:00:00 Z\n",
+      "read": {
+        "ok": false,
+        "error": "Psych::DisallowedClass",
+        "message": "Tried to load unspecified class: Time"
+      }
+    },
+    {
+      "column": "--- :sym\n",
+      "read": {
+        "ok": true,
+        "value": {
+          "t": "sym",
+          "v": "sym"
+        }
+      }
+    },
+    {
+      "column": "--- \":sym\"\n",
+      "read": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": ":sym"
+        }
+      }
+    },
+    {
+      "column": "--- 'quoted 7'\n",
+      "read": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": "quoted 7"
+        }
+      }
+    },
+    {
+      "column": "--- |\n  line one\n  line two\n",
+      "read": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": "line one\nline two\n"
+        }
+      }
+    },
+    {
+      "column": "--- |-\n  line one\n  line two\n",
+      "read": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": "line one\nline two"
+        }
+      }
+    },
+    {
+      "column": "--- >\n  folded one\n  folded two\n",
+      "read": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": "folded one folded two\n"
+        }
+      }
+    },
+    {
+      "column": "---\n- a\n- b\n",
+      "read": {
+        "ok": true,
+        "value": {
+          "t": "arr",
+          "v": [
+            {
+              "t": "str",
+              "v": "a"
+            },
+            {
+              "t": "str",
+              "v": "b"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "column": "---\na: 1\nb: two\n",
+      "read": {
+        "ok": true,
+        "value": {
+          "t": "hash",
+          "v": [
+            [
+              {
+                "t": "str",
+                "v": "a"
+              },
+              {
+                "t": "int",
+                "v": "1"
+              }
+            ],
+            [
+              {
+                "t": "str",
+                "v": "b"
+              },
+              {
+                "t": "str",
+                "v": "two"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "column": "--- !ruby/hash:ActiveSupport::HashWithIndifferentAccess\na: 1\n",
+      "read": {
+        "ok": true,
+        "value": {
+          "t": "hwia",
+          "v": [
+            [
+              {
+                "t": "str",
+                "v": "a"
+              },
+              {
+                "t": "int",
+                "v": "1"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "column": "--- !ruby/object:Account\nid: 1\n",
+      "read": {
+        "ok": false,
+        "error": "Psych::DisallowedClass",
+        "message": "Tried to load unspecified class: Account"
+      }
+    },
+    {
+      "column": "--- !ruby/symbol foo\n",
+      "read": {
+        "ok": true,
+        "value": {
+          "t": "sym",
+          "v": "foo"
+        }
+      }
+    },
+    {
+      "column": "--- !binary |-\n  aGVsbG8=\n",
+      "read": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": "hello"
+        }
+      }
+    },
+    {
+      "column": "--- !str 12\n",
+      "read": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": "12"
+        }
+      }
+    },
+    {
+      "column": "--- &a 1\n",
+      "read": {
+        "ok": true,
+        "value": {
+          "t": "int",
+          "v": "1"
+        }
+      }
+    },
+    {
+      "column": "---\n- &a 1\n- *a\n",
+      "read": {
+        "ok": false,
+        "error": "Psych::AliasesNotEnabled",
+        "message": "Alias parsing was not enabled. To enable it, pass `aliases: true` to `Psych::load` or `Psych::safe_load`."
+      }
+    },
+    {
+      "column": "--- a: 1\n  b\n",
+      "read": {
+        "ok": false,
+        "error": "Psych::SyntaxError",
+        "message": "(<unknown>): mapping values are not allowed in this context at line 1 column 6"
+      }
+    },
+    {
+      "column": "--- [\n",
+      "read": {
+        "ok": false,
+        "error": "Psych::SyntaxError",
+        "message": "(<unknown>): did not find expected node content while parsing a flow node at line 2 column 1"
+      }
+    },
+    {
+      "column": "--- \"unterminated\n",
+      "read": {
+        "ok": false,
+        "error": "Psych::SyntaxError",
+        "message": "(<unknown>): found unexpected end of stream while scanning a quoted scalar at line 1 column 5"
+      }
+    },
+    {
+      "column": "--- a\n--- b\n",
+      "read": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": "a"
+        }
+      }
+    },
+    {
+      "column": "%YAML 1.1\n--- a\n",
+      "read": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": "a"
+        }
+      }
+    },
+    {
+      "column": "--- \"emoji \\U0001F600\"\n",
+      "read": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": "emoji 😀"
+        }
+      }
+    },
+    {
+      "column": "--- \"tab\\there\"\n",
+      "read": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": "tab\there"
+        }
+      }
+    },
+    {
+      "column": "--- 'trailing '\n",
+      "read": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": "trailing "
+        }
+      }
+    },
+    {
+      "column": "--- \" leading\"\n",
+      "read": {
+        "ok": true,
+        "value": {
+          "t": "str",
+          "v": " leading"
+        }
+      }
+    },
+    {
+      "column": "",
+      "read": {
+        "ok": true,
+        "value": {
+          "t": "null"
+        }
+      }
+    },
+    {
+      "column": null,
+      "read": {
+        "ok": true,
+        "value": {
+          "t": "null"
+        }
+      }
+    }
+  ],
+  "db": [
+    {
+      "var": "site_title",
+      "assigned": {
+        "t": "str",
+        "v": "My Instance"
+      },
+      "column": "--- My Instance\n",
+      "reader": {
+        "t": "str",
+        "v": "My Instance"
+      },
+      "cache_key": "rails_settings_cached/28af0ffaf4909ac2dbb9c1b4357e0b1d/site_title",
+      "cached": {
+        "t": "str",
+        "v": "My Instance"
+      },
+      "lookup": {
+        "t": "str",
+        "v": "My Instance"
+      }
+    },
+    {
+      "var": "site_title",
+      "assigned": {
+        "t": "str",
+        "v": ""
+      },
+      "column": "--- ''\n",
+      "reader": {
+        "t": "str",
+        "v": ""
+      },
+      "cache_key": "rails_settings_cached/28af0ffaf4909ac2dbb9c1b4357e0b1d/site_title",
+      "cached": {
+        "t": "str",
+        "v": ""
+      },
+      "lookup": {
+        "t": "str",
+        "v": ""
+      }
+    },
+    {
+      "var": "backups_retention_period",
+      "assigned": {
+        "t": "int",
+        "v": "14"
+      },
+      "column": "--- 14\n",
+      "reader": {
+        "t": "int",
+        "v": "14"
+      },
+      "cache_key": "rails_settings_cached/28af0ffaf4909ac2dbb9c1b4357e0b1d/backups_retention_period",
+      "cached": {
+        "t": "int",
+        "v": "14"
+      },
+      "lookup": {
+        "t": "int",
+        "v": "14"
+      }
+    },
+    {
+      "var": "backups_retention_period",
+      "assigned": {
+        "t": "str",
+        "v": ""
+      },
+      "column": "--- ''\n",
+      "reader": {
+        "t": "str",
+        "v": ""
+      },
+      "cache_key": "rails_settings_cached/28af0ffaf4909ac2dbb9c1b4357e0b1d/backups_retention_period",
+      "cached": {
+        "t": "str",
+        "v": ""
+      },
+      "lookup": {
+        "t": "str",
+        "v": ""
+      }
+    },
+    {
+      "var": "captcha_enabled",
+      "assigned": {
+        "t": "bool",
+        "v": true
+      },
+      "column": "--- true\n",
+      "reader": {
+        "t": "bool",
+        "v": true
+      },
+      "cache_key": "rails_settings_cached/28af0ffaf4909ac2dbb9c1b4357e0b1d/captcha_enabled",
+      "cached": {
+        "t": "bool",
+        "v": true
+      },
+      "lookup": {
+        "t": "bool",
+        "v": true
+      }
+    },
+    {
+      "var": "captcha_enabled",
+      "assigned": {
+        "t": "bool",
+        "v": false
+      },
+      "column": "--- false\n",
+      "reader": {
+        "t": "bool",
+        "v": false
+      },
+      "cache_key": "rails_settings_cached/28af0ffaf4909ac2dbb9c1b4357e0b1d/captcha_enabled",
+      "cached": {
+        "t": "bool",
+        "v": false
+      },
+      "lookup": {
+        "t": "bool",
+        "v": false
+      }
+    },
+    {
+      "var": "closed_registrations_message",
+      "assigned": {
+        "t": "str",
+        "v": "line one\nline two"
+      },
+      "column": "--- |-\n  line one\n  line two\n",
+      "reader": {
+        "t": "str",
+        "v": "line one\nline two"
+      },
+      "cache_key": "rails_settings_cached/28af0ffaf4909ac2dbb9c1b4357e0b1d/closed_registrations_message",
+      "cached": {
+        "t": "str",
+        "v": "line one\nline two"
+      },
+      "lookup": {
+        "t": "str",
+        "v": "line one\nline two"
+      }
+    },
+    {
+      "var": "unknown_setting_key",
+      "assigned": {
+        "t": "str",
+        "v": "x"
+      },
+      "column": "--- x\n",
+      "reader": {
+        "t": "str",
+        "v": "x"
+      },
+      "cache_key": "rails_settings_cached/28af0ffaf4909ac2dbb9c1b4357e0b1d/unknown_setting_key",
+      "cached": {
+        "t": "str",
+        "v": "x"
+      },
+      "lookup": {
+        "t": "str",
+        "v": "x"
+      }
+    }
+  ],
+  "unset_default": {
+    "t": "str",
+    "v": ""
+  },
+  "after_destroy": {
+    "site_title": {
+      "t": "str",
+      "v": "Mastodon"
+    },
+    "backups_retention_period": {
+      "t": "int",
+      "v": "7"
+    },
+    "captcha_enabled": {
+      "t": "bool",
+      "v": false
+    },
+    "closed_registrations_message": {
+      "t": "str",
+      "v": ""
+    }
+  }
+}

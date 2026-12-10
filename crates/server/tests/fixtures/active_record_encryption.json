@@ -1,0 +1,51 @@
+{
+  "config": {
+    "primary_key": "test_primary_key_DO_NOT_USE_IN_PRODUCTION",
+    "deterministic_key": "test_determinist_key_DO_NOT_USE_IN_PRODUCTION",
+    "key_derivation_salt": "test_salt_DO_NOT_USE_IN_PRODUCTION",
+    "hash_digest_class": "OpenSSL::Digest::SHA256",
+    "store_key_references": false
+  },
+  "cipher": {
+    "type": "aes-256-gcm",
+    "key_length": 32,
+    "iv_length": 12
+  },
+  "derived_encryption_key_hex": "480bad5f46852d0e7c762885ce61f13cf22d9061da3b8d00076a921888cd2692",
+  "derived_deterministic_key_hex": "d43b94da5692f4c5f8d675c7b01ede50f03ef1f267b423576cdb4b4deaf3bc89",
+  "key_derivation_iterations": {
+    "16384": false,
+    "65536": true,
+    "1000": false
+  },
+  "messages": [
+    {
+      "plaintext": "JJ7WR6QIKW4KGVKI36FVPPG7BWZ7HAPNIDN6RHCF53OLDATJGBMQ",
+      "message": "{\"p\":\"Ofq2/igd7K2RR/7frNTelMw4kmJhnzDh87/5rPl1eIvD4tdeB+2GZg3iI5DTMOONTVsSiA==\",\"h\":{\"iv\":\"SAQnOp13yj9CNc1F\",\"at\":\"No1n5GMNumdAV30lKdASeQ==\",\"e\":\"QVNDSUktOEJJVA==\"}}"
+    },
+    {
+      "plaintext": "JIXT7HS26NI7DYQPMXBGRCODVXPAIMEIQKDU3RF7DBPEJPRBXZJQ",
+      "message": "{\"p\":\"gnagkbfBep/eGaBSwwqygRyiJNZpVf0fiAIR4pWdopWmH74nsYx18LcsJB8NHT6kqycRaw==\",\"h\":{\"iv\":\"5yOjLHD3+ukunvXc\",\"at\":\"T7BePEdmGembtD9vDzOfAA==\"}}"
+    },
+    {
+      "plaintext": "",
+      "message": "{\"p\":\"\",\"h\":{\"iv\":\"1CwQIg6xXHzhbnYh\",\"at\":\"5+r8B0pEIvLAH82PsdQDDQ==\"}}"
+    },
+    {
+      "plaintext": "a",
+      "message": "{\"p\":\"uA==\",\"h\":{\"iv\":\"pQe8SMskkmSmBBDa\",\"at\":\"ytBcIHN80M6ZQQSZL0EO1g==\"}}"
+    },
+    {
+      "plaintext": "é☃🙂",
+      "message": "{\"p\":\"Gghl3zvt3r1E\",\"h\":{\"iv\":\"6W9efsbFFTdJiJOg\",\"at\":\"Ft4FSYNna91e5USIWPZ25g==\"}}"
+    },
+    {
+      "plaintext": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "message": "{\"p\":\"WSUjlePImQXwIqA8\",\"h\":{\"iv\":\"NGp35PPr+8cnWQZU\",\"at\":\"F5Ah/NlwCHxL1rorCOTABQ==\",\"c\":true}}"
+    },
+    {
+      "plaintext": "quote \" backslash \\ newline \n tab \t",
+      "message": "{\"p\":\"HL07d+JqGgINidnNJItjRU5RN4oLGjBtWnLJDUR/UTqNuYw=\",\"h\":{\"iv\":\"uE11kztjBjrV8hvV\",\"at\":\"TWeFS1sIzj6m75y+KwFLag==\"}}"
+    }
+  ]
+}

@@ -1,0 +1,2777 @@
+{
+  "rails_root": "/opt/mastodon",
+  "modes_env": {
+    "filesystem": {},
+    "s3": {
+      "S3_ENABLED": "true",
+      "S3_BUCKET": "files.example",
+      "S3_REGION": "us-west-2",
+      "AWS_ACCESS_KEY_ID": "AKIA",
+      "AWS_SECRET_ACCESS_KEY": "secret"
+    },
+    "s3_prefixed": {
+      "S3_ENABLED": "true",
+      "S3_BUCKET": "files.example",
+      "S3_REGION": "us-west-2",
+      "S3_KEY_PREFIX": "cache",
+      "AWS_ACCESS_KEY_ID": "AKIA",
+      "AWS_SECRET_ACCESS_KEY": "secret"
+    },
+    "swift": {
+      "SWIFT_ENABLED": "true",
+      "SWIFT_CONTAINER": "mastodon",
+      "SWIFT_OBJECT_URL": "https://swift.example/v1/AUTH_x",
+      "SWIFT_AUTH_URL": "https://swift.example/auth/v1.0",
+      "SWIFT_USERNAME": "user",
+      "SWIFT_PASSWORD": "pass",
+      "SWIFT_TENANT": "tenant"
+    },
+    "azure": {
+      "AZURE_ENABLED": "true",
+      "AZURE_STORAGE_ACCOUNT": "mastoacct",
+      "AZURE_STORAGE_ACCESS_KEY": "a2V5",
+      "AZURE_CONTAINER_NAME": "media"
+    }
+  },
+  "constants": {
+    "limit": 1000,
+    "max_retry": 3,
+    "nullable_attributes": [
+      "file_name",
+      "content_type",
+      "file_size",
+      "fingerprint",
+      "created_at",
+      "updated_at"
+    ],
+    "base_styles": [
+      "original"
+    ],
+    "env_to_i": {
+      "1000": 1000,
+      "1": 1,
+      "0": 0,
+      "": 0,
+      " 25 ": 25,
+      "1_0": 10,
+      "abc": 0,
+      "-3": -3,
+      "12abc": 12,
+      "99999999999999999999": 99999999999999999999
+    }
+  },
+  "classes": [
+    {
+      "class": "Account",
+      "table": "accounts",
+      "attachment_names": [
+        "avatar",
+        "header"
+      ],
+      "nullified_attributes": [
+        "avatar_file_name",
+        "avatar_content_type",
+        "avatar_file_size",
+        "avatar_updated_at",
+        "header_file_name",
+        "header_content_type",
+        "header_file_size",
+        "header_updated_at"
+      ]
+    },
+    {
+      "class": "Backup",
+      "table": "backups",
+      "attachment_names": [
+        "dump"
+      ],
+      "nullified_attributes": [
+        "dump_file_name",
+        "dump_content_type",
+        "dump_file_size",
+        "dump_updated_at"
+      ]
+    },
+    {
+      "class": "CustomEmoji",
+      "table": "custom_emojis",
+      "attachment_names": [
+        "image"
+      ],
+      "nullified_attributes": [
+        "image_file_name",
+        "image_content_type",
+        "image_file_size",
+        "image_updated_at"
+      ]
+    },
+    {
+      "class": "MediaAttachment",
+      "table": "media_attachments",
+      "attachment_names": [
+        "file",
+        "thumbnail"
+      ],
+      "nullified_attributes": [
+        "file_file_name",
+        "file_content_type",
+        "file_file_size",
+        "file_updated_at",
+        "thumbnail_file_name",
+        "thumbnail_content_type",
+        "thumbnail_file_size",
+        "thumbnail_updated_at"
+      ]
+    },
+    {
+      "class": "PreviewCard",
+      "table": "preview_cards",
+      "attachment_names": [
+        "image"
+      ],
+      "nullified_attributes": [
+        "image_file_name",
+        "image_content_type",
+        "image_file_size",
+        "image_updated_at"
+      ]
+    },
+    {
+      "class": "PreviewCardProvider",
+      "table": "preview_card_providers",
+      "attachment_names": [
+        "icon"
+      ],
+      "nullified_attributes": [
+        "icon_file_name",
+        "icon_content_type",
+        "icon_file_size",
+        "icon_updated_at"
+      ]
+    },
+    {
+      "class": "SiteUpload",
+      "table": "site_uploads",
+      "attachment_names": [
+        "file"
+      ],
+      "nullified_attributes": [
+        "file_file_name",
+        "file_content_type",
+        "file_file_size",
+        "file_updated_at"
+      ]
+    }
+  ],
+  "visits": {
+    "filesystem": [
+      {
+        "class": "Account",
+        "label": "both",
+        "storage_mode": "filesystem",
+        "attachments": [
+          {
+            "attachment": "avatar",
+            "blank": false,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": "/opt/mastodon/public/system/accounts/avatars/009/930/001/original/avatar.png"
+            }
+          },
+          {
+            "attachment": "header",
+            "blank": false,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": "/opt/mastodon/public/system/accounts/headers/009/930/001/original/avatar.png"
+            }
+          }
+        ]
+      },
+      {
+        "class": "Account",
+        "label": "blank_header",
+        "storage_mode": "filesystem",
+        "attachments": [
+          {
+            "attachment": "avatar",
+            "blank": false,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": "/opt/mastodon/public/system/accounts/avatars/009/930/002/original/avatar.png"
+            }
+          },
+          {
+            "attachment": "header",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": null
+            }
+          }
+        ]
+      },
+      {
+        "class": "Account",
+        "label": "blank_both",
+        "storage_mode": "filesystem",
+        "attachments": [
+          {
+            "attachment": "avatar",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": null
+            }
+          },
+          {
+            "attachment": "header",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": null
+            }
+          }
+        ]
+      },
+      {
+        "class": "Account",
+        "label": "whitespace_name",
+        "storage_mode": "filesystem",
+        "attachments": [
+          {
+            "attachment": "avatar",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": "/opt/mastodon/public/system/accounts/avatars/009/930/004/original/   "
+            }
+          },
+          {
+            "attachment": "header",
+            "blank": false,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": "/opt/mastodon/public/system/accounts/headers/009/930/004/original/header.png"
+            }
+          }
+        ]
+      },
+      {
+        "class": "CustomEmoji",
+        "label": "local",
+        "storage_mode": "filesystem",
+        "attachments": [
+          {
+            "attachment": "image",
+            "blank": false,
+            "styles": [
+              "static"
+            ],
+            "union_styles": [
+              "original",
+              "static"
+            ],
+            "paths": {
+              "original": "/opt/mastodon/public/system/custom_emojis/images/009/930/005/original/emoji.png",
+              "static": "/opt/mastodon/public/system/custom_emojis/images/009/930/005/static/emoji.png"
+            }
+          }
+        ]
+      },
+      {
+        "class": "CustomEmoji",
+        "label": "remote",
+        "storage_mode": "filesystem",
+        "attachments": [
+          {
+            "attachment": "image",
+            "blank": false,
+            "styles": [
+              "static"
+            ],
+            "union_styles": [
+              "original",
+              "static"
+            ],
+            "paths": {
+              "original": "/opt/mastodon/public/system/cache/custom_emojis/images/009/930/006/original/emoji.png",
+              "static": "/opt/mastodon/public/system/cache/custom_emojis/images/009/930/006/static/emoji.png"
+            }
+          }
+        ]
+      },
+      {
+        "class": "CustomEmoji",
+        "label": "blank",
+        "storage_mode": "filesystem",
+        "attachments": [
+          {
+            "attachment": "image",
+            "blank": true,
+            "styles": [
+              "static"
+            ],
+            "union_styles": [
+              "original",
+              "static"
+            ],
+            "paths": {
+              "original": null,
+              "static": null
+            }
+          }
+        ]
+      },
+      {
+        "class": "MediaAttachment",
+        "label": "image",
+        "storage_mode": "filesystem",
+        "attachments": [
+          {
+            "attachment": "file",
+            "blank": false,
+            "styles": [
+              "original",
+              "small"
+            ],
+            "union_styles": [
+              "original",
+              "small"
+            ],
+            "paths": {
+              "original": "/opt/mastodon/public/system/media_attachments/files/009/930/008/original/photo.jpeg",
+              "small": "/opt/mastodon/public/system/media_attachments/files/009/930/008/small/photo.jpeg"
+            }
+          },
+          {
+            "attachment": "thumbnail",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": null
+            }
+          }
+        ]
+      },
+      {
+        "class": "MediaAttachment",
+        "label": "gifv",
+        "storage_mode": "filesystem",
+        "attachments": [
+          {
+            "attachment": "file",
+            "blank": false,
+            "styles": [
+              "small",
+              "original"
+            ],
+            "union_styles": [
+              "original",
+              "small"
+            ],
+            "paths": {
+              "original": "/opt/mastodon/public/system/media_attachments/files/009/930/009/original/loop.gif",
+              "small": "/opt/mastodon/public/system/media_attachments/files/009/930/009/small/loop.png"
+            }
+          },
+          {
+            "attachment": "thumbnail",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": null
+            }
+          }
+        ]
+      },
+      {
+        "class": "MediaAttachment",
+        "label": "video",
+        "storage_mode": "filesystem",
+        "attachments": [
+          {
+            "attachment": "file",
+            "blank": false,
+            "styles": [
+              "small",
+              "original"
+            ],
+            "union_styles": [
+              "original",
+              "small"
+            ],
+            "paths": {
+              "original": "/opt/mastodon/public/system/media_attachments/files/009/930/010/original/clip.mp4",
+              "small": "/opt/mastodon/public/system/media_attachments/files/009/930/010/small/clip.png"
+            }
+          },
+          {
+            "attachment": "thumbnail",
+            "blank": false,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": "/opt/mastodon/public/system/media_attachments/thumbnails/009/930/010/original/thumb.jpg"
+            }
+          }
+        ]
+      },
+      {
+        "class": "MediaAttachment",
+        "label": "audio",
+        "storage_mode": "filesystem",
+        "attachments": [
+          {
+            "attachment": "file",
+            "blank": false,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": "/opt/mastodon/public/system/media_attachments/files/009/930/011/original/song.mp3"
+            }
+          },
+          {
+            "attachment": "thumbnail",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": null
+            }
+          }
+        ]
+      },
+      {
+        "class": "MediaAttachment",
+        "label": "unknown_type",
+        "storage_mode": "filesystem",
+        "attachments": [
+          {
+            "attachment": "file",
+            "blank": false,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": "/opt/mastodon/public/system/media_attachments/files/009/930/012/original/doc.bin"
+            }
+          },
+          {
+            "attachment": "thumbnail",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": null
+            }
+          }
+        ]
+      },
+      {
+        "class": "MediaAttachment",
+        "label": "blank",
+        "storage_mode": "filesystem",
+        "attachments": [
+          {
+            "attachment": "file",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": null
+            }
+          },
+          {
+            "attachment": "thumbnail",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": null
+            }
+          }
+        ]
+      },
+      {
+        "class": "PreviewCard",
+        "label": "image",
+        "storage_mode": "filesystem",
+        "attachments": [
+          {
+            "attachment": "image",
+            "blank": false,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": "/opt/mastodon/public/system/cache/preview_cards/images/009/930/014/original/card.jpeg"
+            }
+          }
+        ]
+      },
+      {
+        "class": "PreviewCard",
+        "label": "blank",
+        "storage_mode": "filesystem",
+        "attachments": [
+          {
+            "attachment": "image",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": null
+            }
+          }
+        ]
+      }
+    ],
+    "s3": [
+      {
+        "class": "Account",
+        "label": "both",
+        "storage_mode": "s3",
+        "attachments": [
+          {
+            "attachment": "avatar",
+            "blank": false,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": "accounts/avatars/009/930/001/original/avatar.png"
+            }
+          },
+          {
+            "attachment": "header",
+            "blank": false,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": "accounts/headers/009/930/001/original/avatar.png"
+            }
+          }
+        ]
+      },
+      {
+        "class": "Account",
+        "label": "blank_header",
+        "storage_mode": "s3",
+        "attachments": [
+          {
+            "attachment": "avatar",
+            "blank": false,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": "accounts/avatars/009/930/002/original/avatar.png"
+            }
+          },
+          {
+            "attachment": "header",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": null
+            }
+          }
+        ]
+      },
+      {
+        "class": "Account",
+        "label": "blank_both",
+        "storage_mode": "s3",
+        "attachments": [
+          {
+            "attachment": "avatar",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": null
+            }
+          },
+          {
+            "attachment": "header",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": null
+            }
+          }
+        ]
+      },
+      {
+        "class": "Account",
+        "label": "whitespace_name",
+        "storage_mode": "s3",
+        "attachments": [
+          {
+            "attachment": "avatar",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": "accounts/avatars/009/930/004/original/   "
+            }
+          },
+          {
+            "attachment": "header",
+            "blank": false,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": "accounts/headers/009/930/004/original/header.png"
+            }
+          }
+        ]
+      },
+      {
+        "class": "CustomEmoji",
+        "label": "local",
+        "storage_mode": "s3",
+        "attachments": [
+          {
+            "attachment": "image",
+            "blank": false,
+            "styles": [
+              "static"
+            ],
+            "union_styles": [
+              "original",
+              "static"
+            ],
+            "paths": {
+              "original": "custom_emojis/images/009/930/005/original/emoji.png",
+              "static": "custom_emojis/images/009/930/005/static/emoji.png"
+            }
+          }
+        ]
+      },
+      {
+        "class": "CustomEmoji",
+        "label": "remote",
+        "storage_mode": "s3",
+        "attachments": [
+          {
+            "attachment": "image",
+            "blank": false,
+            "styles": [
+              "static"
+            ],
+            "union_styles": [
+              "original",
+              "static"
+            ],
+            "paths": {
+              "original": "cache/custom_emojis/images/009/930/006/original/emoji.png",
+              "static": "cache/custom_emojis/images/009/930/006/static/emoji.png"
+            }
+          }
+        ]
+      },
+      {
+        "class": "CustomEmoji",
+        "label": "blank",
+        "storage_mode": "s3",
+        "attachments": [
+          {
+            "attachment": "image",
+            "blank": true,
+            "styles": [
+              "static"
+            ],
+            "union_styles": [
+              "original",
+              "static"
+            ],
+            "paths": {
+              "original": null,
+              "static": null
+            }
+          }
+        ]
+      },
+      {
+        "class": "MediaAttachment",
+        "label": "image",
+        "storage_mode": "s3",
+        "attachments": [
+          {
+            "attachment": "file",
+            "blank": false,
+            "styles": [
+              "original",
+              "small"
+            ],
+            "union_styles": [
+              "original",
+              "small"
+            ],
+            "paths": {
+              "original": "media_attachments/files/009/930/008/original/photo.jpeg",
+              "small": "media_attachments/files/009/930/008/small/photo.jpeg"
+            }
+          },
+          {
+            "attachment": "thumbnail",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": null
+            }
+          }
+        ]
+      },
+      {
+        "class": "MediaAttachment",
+        "label": "gifv",
+        "storage_mode": "s3",
+        "attachments": [
+          {
+            "attachment": "file",
+            "blank": false,
+            "styles": [
+              "small",
+              "original"
+            ],
+            "union_styles": [
+              "original",
+              "small"
+            ],
+            "paths": {
+              "original": "media_attachments/files/009/930/009/original/loop.gif",
+              "small": "media_attachments/files/009/930/009/small/loop.png"
+            }
+          },
+          {
+            "attachment": "thumbnail",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": null
+            }
+          }
+        ]
+      },
+      {
+        "class": "MediaAttachment",
+        "label": "video",
+        "storage_mode": "s3",
+        "attachments": [
+          {
+            "attachment": "file",
+            "blank": false,
+            "styles": [
+              "small",
+              "original"
+            ],
+            "union_styles": [
+              "original",
+              "small"
+            ],
+            "paths": {
+              "original": "media_attachments/files/009/930/010/original/clip.mp4",
+              "small": "media_attachments/files/009/930/010/small/clip.png"
+            }
+          },
+          {
+            "attachment": "thumbnail",
+            "blank": false,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": "media_attachments/thumbnails/009/930/010/original/thumb.jpg"
+            }
+          }
+        ]
+      },
+      {
+        "class": "MediaAttachment",
+        "label": "audio",
+        "storage_mode": "s3",
+        "attachments": [
+          {
+            "attachment": "file",
+            "blank": false,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": "media_attachments/files/009/930/011/original/song.mp3"
+            }
+          },
+          {
+            "attachment": "thumbnail",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": null
+            }
+          }
+        ]
+      },
+      {
+        "class": "MediaAttachment",
+        "label": "unknown_type",
+        "storage_mode": "s3",
+        "attachments": [
+          {
+            "attachment": "file",
+            "blank": false,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": "media_attachments/files/009/930/012/original/doc.bin"
+            }
+          },
+          {
+            "attachment": "thumbnail",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": null
+            }
+          }
+        ]
+      },
+      {
+        "class": "MediaAttachment",
+        "label": "blank",
+        "storage_mode": "s3",
+        "attachments": [
+          {
+            "attachment": "file",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": null
+            }
+          },
+          {
+            "attachment": "thumbnail",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": null
+            }
+          }
+        ]
+      },
+      {
+        "class": "PreviewCard",
+        "label": "image",
+        "storage_mode": "s3",
+        "attachments": [
+          {
+            "attachment": "image",
+            "blank": false,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": "cache/preview_cards/images/009/930/014/original/card.jpeg"
+            }
+          }
+        ]
+      },
+      {
+        "class": "PreviewCard",
+        "label": "blank",
+        "storage_mode": "s3",
+        "attachments": [
+          {
+            "attachment": "image",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": null
+            }
+          }
+        ]
+      }
+    ],
+    "s3_prefixed": [
+      {
+        "class": "Account",
+        "label": "both",
+        "storage_mode": "s3",
+        "attachments": [
+          {
+            "attachment": "avatar",
+            "blank": false,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": "cache/accounts/avatars/009/930/001/original/avatar.png"
+            }
+          },
+          {
+            "attachment": "header",
+            "blank": false,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": "cache/accounts/headers/009/930/001/original/avatar.png"
+            }
+          }
+        ]
+      },
+      {
+        "class": "Account",
+        "label": "blank_header",
+        "storage_mode": "s3",
+        "attachments": [
+          {
+            "attachment": "avatar",
+            "blank": false,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": "cache/accounts/avatars/009/930/002/original/avatar.png"
+            }
+          },
+          {
+            "attachment": "header",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": null
+            }
+          }
+        ]
+      },
+      {
+        "class": "Account",
+        "label": "blank_both",
+        "storage_mode": "s3",
+        "attachments": [
+          {
+            "attachment": "avatar",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": null
+            }
+          },
+          {
+            "attachment": "header",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": null
+            }
+          }
+        ]
+      },
+      {
+        "class": "Account",
+        "label": "whitespace_name",
+        "storage_mode": "s3",
+        "attachments": [
+          {
+            "attachment": "avatar",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": "cache/accounts/avatars/009/930/004/original/   "
+            }
+          },
+          {
+            "attachment": "header",
+            "blank": false,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": "cache/accounts/headers/009/930/004/original/header.png"
+            }
+          }
+        ]
+      },
+      {
+        "class": "CustomEmoji",
+        "label": "local",
+        "storage_mode": "s3",
+        "attachments": [
+          {
+            "attachment": "image",
+            "blank": false,
+            "styles": [
+              "static"
+            ],
+            "union_styles": [
+              "original",
+              "static"
+            ],
+            "paths": {
+              "original": "cache/custom_emojis/images/009/930/005/original/emoji.png",
+              "static": "cache/custom_emojis/images/009/930/005/static/emoji.png"
+            }
+          }
+        ]
+      },
+      {
+        "class": "CustomEmoji",
+        "label": "remote",
+        "storage_mode": "s3",
+        "attachments": [
+          {
+            "attachment": "image",
+            "blank": false,
+            "styles": [
+              "static"
+            ],
+            "union_styles": [
+              "original",
+              "static"
+            ],
+            "paths": {
+              "original": "cache/cache/custom_emojis/images/009/930/006/original/emoji.png",
+              "static": "cache/cache/custom_emojis/images/009/930/006/static/emoji.png"
+            }
+          }
+        ]
+      },
+      {
+        "class": "CustomEmoji",
+        "label": "blank",
+        "storage_mode": "s3",
+        "attachments": [
+          {
+            "attachment": "image",
+            "blank": true,
+            "styles": [
+              "static"
+            ],
+            "union_styles": [
+              "original",
+              "static"
+            ],
+            "paths": {
+              "original": null,
+              "static": null
+            }
+          }
+        ]
+      },
+      {
+        "class": "MediaAttachment",
+        "label": "image",
+        "storage_mode": "s3",
+        "attachments": [
+          {
+            "attachment": "file",
+            "blank": false,
+            "styles": [
+              "original",
+              "small"
+            ],
+            "union_styles": [
+              "original",
+              "small"
+            ],
+            "paths": {
+              "original": "cache/media_attachments/files/009/930/008/original/photo.jpeg",
+              "small": "cache/media_attachments/files/009/930/008/small/photo.jpeg"
+            }
+          },
+          {
+            "attachment": "thumbnail",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": null
+            }
+          }
+        ]
+      },
+      {
+        "class": "MediaAttachment",
+        "label": "gifv",
+        "storage_mode": "s3",
+        "attachments": [
+          {
+            "attachment": "file",
+            "blank": false,
+            "styles": [
+              "small",
+              "original"
+            ],
+            "union_styles": [
+              "original",
+              "small"
+            ],
+            "paths": {
+              "original": "cache/media_attachments/files/009/930/009/original/loop.gif",
+              "small": "cache/media_attachments/files/009/930/009/small/loop.png"
+            }
+          },
+          {
+            "attachment": "thumbnail",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": null
+            }
+          }
+        ]
+      },
+      {
+        "class": "MediaAttachment",
+        "label": "video",
+        "storage_mode": "s3",
+        "attachments": [
+          {
+            "attachment": "file",
+            "blank": false,
+            "styles": [
+              "small",
+              "original"
+            ],
+            "union_styles": [
+              "original",
+              "small"
+            ],
+            "paths": {
+              "original": "cache/media_attachments/files/009/930/010/original/clip.mp4",
+              "small": "cache/media_attachments/files/009/930/010/small/clip.png"
+            }
+          },
+          {
+            "attachment": "thumbnail",
+            "blank": false,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": "cache/media_attachments/thumbnails/009/930/010/original/thumb.jpg"
+            }
+          }
+        ]
+      },
+      {
+        "class": "MediaAttachment",
+        "label": "audio",
+        "storage_mode": "s3",
+        "attachments": [
+          {
+            "attachment": "file",
+            "blank": false,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": "cache/media_attachments/files/009/930/011/original/song.mp3"
+            }
+          },
+          {
+            "attachment": "thumbnail",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": null
+            }
+          }
+        ]
+      },
+      {
+        "class": "MediaAttachment",
+        "label": "unknown_type",
+        "storage_mode": "s3",
+        "attachments": [
+          {
+            "attachment": "file",
+            "blank": false,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": "cache/media_attachments/files/009/930/012/original/doc.bin"
+            }
+          },
+          {
+            "attachment": "thumbnail",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": null
+            }
+          }
+        ]
+      },
+      {
+        "class": "MediaAttachment",
+        "label": "blank",
+        "storage_mode": "s3",
+        "attachments": [
+          {
+            "attachment": "file",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": null
+            }
+          },
+          {
+            "attachment": "thumbnail",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": null
+            }
+          }
+        ]
+      },
+      {
+        "class": "PreviewCard",
+        "label": "image",
+        "storage_mode": "s3",
+        "attachments": [
+          {
+            "attachment": "image",
+            "blank": false,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": "cache/cache/preview_cards/images/009/930/014/original/card.jpeg"
+            }
+          }
+        ]
+      },
+      {
+        "class": "PreviewCard",
+        "label": "blank",
+        "storage_mode": "s3",
+        "attachments": [
+          {
+            "attachment": "image",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": null
+            }
+          }
+        ]
+      }
+    ],
+    "swift": [
+      {
+        "class": "Account",
+        "label": "both",
+        "storage_mode": "fog",
+        "attachments": [
+          {
+            "attachment": "avatar",
+            "blank": false,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": "accounts/avatars/009/930/001/original/avatar.png"
+            }
+          },
+          {
+            "attachment": "header",
+            "blank": false,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": "accounts/headers/009/930/001/original/avatar.png"
+            }
+          }
+        ]
+      },
+      {
+        "class": "Account",
+        "label": "blank_header",
+        "storage_mode": "fog",
+        "attachments": [
+          {
+            "attachment": "avatar",
+            "blank": false,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": "accounts/avatars/009/930/002/original/avatar.png"
+            }
+          },
+          {
+            "attachment": "header",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": null
+            }
+          }
+        ]
+      },
+      {
+        "class": "Account",
+        "label": "blank_both",
+        "storage_mode": "fog",
+        "attachments": [
+          {
+            "attachment": "avatar",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": null
+            }
+          },
+          {
+            "attachment": "header",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": null
+            }
+          }
+        ]
+      },
+      {
+        "class": "Account",
+        "label": "whitespace_name",
+        "storage_mode": "fog",
+        "attachments": [
+          {
+            "attachment": "avatar",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": "accounts/avatars/009/930/004/original/   "
+            }
+          },
+          {
+            "attachment": "header",
+            "blank": false,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": "accounts/headers/009/930/004/original/header.png"
+            }
+          }
+        ]
+      },
+      {
+        "class": "CustomEmoji",
+        "label": "local",
+        "storage_mode": "fog",
+        "attachments": [
+          {
+            "attachment": "image",
+            "blank": false,
+            "styles": [
+              "static"
+            ],
+            "union_styles": [
+              "original",
+              "static"
+            ],
+            "paths": {
+              "original": "custom_emojis/images/009/930/005/original/emoji.png",
+              "static": "custom_emojis/images/009/930/005/static/emoji.png"
+            }
+          }
+        ]
+      },
+      {
+        "class": "CustomEmoji",
+        "label": "remote",
+        "storage_mode": "fog",
+        "attachments": [
+          {
+            "attachment": "image",
+            "blank": false,
+            "styles": [
+              "static"
+            ],
+            "union_styles": [
+              "original",
+              "static"
+            ],
+            "paths": {
+              "original": "cache/custom_emojis/images/009/930/006/original/emoji.png",
+              "static": "cache/custom_emojis/images/009/930/006/static/emoji.png"
+            }
+          }
+        ]
+      },
+      {
+        "class": "CustomEmoji",
+        "label": "blank",
+        "storage_mode": "fog",
+        "attachments": [
+          {
+            "attachment": "image",
+            "blank": true,
+            "styles": [
+              "static"
+            ],
+            "union_styles": [
+              "original",
+              "static"
+            ],
+            "paths": {
+              "original": null,
+              "static": null
+            }
+          }
+        ]
+      },
+      {
+        "class": "MediaAttachment",
+        "label": "image",
+        "storage_mode": "fog",
+        "attachments": [
+          {
+            "attachment": "file",
+            "blank": false,
+            "styles": [
+              "original",
+              "small"
+            ],
+            "union_styles": [
+              "original",
+              "small"
+            ],
+            "paths": {
+              "original": "media_attachments/files/009/930/008/original/photo.jpeg",
+              "small": "media_attachments/files/009/930/008/small/photo.jpeg"
+            }
+          },
+          {
+            "attachment": "thumbnail",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": null
+            }
+          }
+        ]
+      },
+      {
+        "class": "MediaAttachment",
+        "label": "gifv",
+        "storage_mode": "fog",
+        "attachments": [
+          {
+            "attachment": "file",
+            "blank": false,
+            "styles": [
+              "small",
+              "original"
+            ],
+            "union_styles": [
+              "original",
+              "small"
+            ],
+            "paths": {
+              "original": "media_attachments/files/009/930/009/original/loop.gif",
+              "small": "media_attachments/files/009/930/009/small/loop.png"
+            }
+          },
+          {
+            "attachment": "thumbnail",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": null
+            }
+          }
+        ]
+      },
+      {
+        "class": "MediaAttachment",
+        "label": "video",
+        "storage_mode": "fog",
+        "attachments": [
+          {
+            "attachment": "file",
+            "blank": false,
+            "styles": [
+              "small",
+              "original"
+            ],
+            "union_styles": [
+              "original",
+              "small"
+            ],
+            "paths": {
+              "original": "media_attachments/files/009/930/010/original/clip.mp4",
+              "small": "media_attachments/files/009/930/010/small/clip.png"
+            }
+          },
+          {
+            "attachment": "thumbnail",
+            "blank": false,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": "media_attachments/thumbnails/009/930/010/original/thumb.jpg"
+            }
+          }
+        ]
+      },
+      {
+        "class": "MediaAttachment",
+        "label": "audio",
+        "storage_mode": "fog",
+        "attachments": [
+          {
+            "attachment": "file",
+            "blank": false,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": "media_attachments/files/009/930/011/original/song.mp3"
+            }
+          },
+          {
+            "attachment": "thumbnail",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": null
+            }
+          }
+        ]
+      },
+      {
+        "class": "MediaAttachment",
+        "label": "unknown_type",
+        "storage_mode": "fog",
+        "attachments": [
+          {
+            "attachment": "file",
+            "blank": false,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": "media_attachments/files/009/930/012/original/doc.bin"
+            }
+          },
+          {
+            "attachment": "thumbnail",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": null
+            }
+          }
+        ]
+      },
+      {
+        "class": "MediaAttachment",
+        "label": "blank",
+        "storage_mode": "fog",
+        "attachments": [
+          {
+            "attachment": "file",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": null
+            }
+          },
+          {
+            "attachment": "thumbnail",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": null
+            }
+          }
+        ]
+      },
+      {
+        "class": "PreviewCard",
+        "label": "image",
+        "storage_mode": "fog",
+        "attachments": [
+          {
+            "attachment": "image",
+            "blank": false,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": "cache/preview_cards/images/009/930/014/original/card.jpeg"
+            }
+          }
+        ]
+      },
+      {
+        "class": "PreviewCard",
+        "label": "blank",
+        "storage_mode": "fog",
+        "attachments": [
+          {
+            "attachment": "image",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": null
+            }
+          }
+        ]
+      }
+    ],
+    "azure": [
+      {
+        "class": "Account",
+        "label": "both",
+        "storage_mode": "azure",
+        "attachments": [
+          {
+            "attachment": "avatar",
+            "blank": false,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": "accounts/avatars/009/930/001/original/avatar.png"
+            }
+          },
+          {
+            "attachment": "header",
+            "blank": false,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": "accounts/headers/009/930/001/original/avatar.png"
+            }
+          }
+        ]
+      },
+      {
+        "class": "Account",
+        "label": "blank_header",
+        "storage_mode": "azure",
+        "attachments": [
+          {
+            "attachment": "avatar",
+            "blank": false,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": "accounts/avatars/009/930/002/original/avatar.png"
+            }
+          },
+          {
+            "attachment": "header",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": null
+            }
+          }
+        ]
+      },
+      {
+        "class": "Account",
+        "label": "blank_both",
+        "storage_mode": "azure",
+        "attachments": [
+          {
+            "attachment": "avatar",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": null
+            }
+          },
+          {
+            "attachment": "header",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": null
+            }
+          }
+        ]
+      },
+      {
+        "class": "Account",
+        "label": "whitespace_name",
+        "storage_mode": "azure",
+        "attachments": [
+          {
+            "attachment": "avatar",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": "accounts/avatars/009/930/004/original/   "
+            }
+          },
+          {
+            "attachment": "header",
+            "blank": false,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": "accounts/headers/009/930/004/original/header.png"
+            }
+          }
+        ]
+      },
+      {
+        "class": "CustomEmoji",
+        "label": "local",
+        "storage_mode": "azure",
+        "attachments": [
+          {
+            "attachment": "image",
+            "blank": false,
+            "styles": [
+              "static"
+            ],
+            "union_styles": [
+              "original",
+              "static"
+            ],
+            "paths": {
+              "original": "custom_emojis/images/009/930/005/original/emoji.png",
+              "static": "custom_emojis/images/009/930/005/static/emoji.png"
+            }
+          }
+        ]
+      },
+      {
+        "class": "CustomEmoji",
+        "label": "remote",
+        "storage_mode": "azure",
+        "attachments": [
+          {
+            "attachment": "image",
+            "blank": false,
+            "styles": [
+              "static"
+            ],
+            "union_styles": [
+              "original",
+              "static"
+            ],
+            "paths": {
+              "original": "cache/custom_emojis/images/009/930/006/original/emoji.png",
+              "static": "cache/custom_emojis/images/009/930/006/static/emoji.png"
+            }
+          }
+        ]
+      },
+      {
+        "class": "CustomEmoji",
+        "label": "blank",
+        "storage_mode": "azure",
+        "attachments": [
+          {
+            "attachment": "image",
+            "blank": true,
+            "styles": [
+              "static"
+            ],
+            "union_styles": [
+              "original",
+              "static"
+            ],
+            "paths": {
+              "original": null,
+              "static": null
+            }
+          }
+        ]
+      },
+      {
+        "class": "MediaAttachment",
+        "label": "image",
+        "storage_mode": "azure",
+        "attachments": [
+          {
+            "attachment": "file",
+            "blank": false,
+            "styles": [
+              "original",
+              "small"
+            ],
+            "union_styles": [
+              "original",
+              "small"
+            ],
+            "paths": {
+              "original": "media_attachments/files/009/930/008/original/photo.jpeg",
+              "small": "media_attachments/files/009/930/008/small/photo.jpeg"
+            }
+          },
+          {
+            "attachment": "thumbnail",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": null
+            }
+          }
+        ]
+      },
+      {
+        "class": "MediaAttachment",
+        "label": "gifv",
+        "storage_mode": "azure",
+        "attachments": [
+          {
+            "attachment": "file",
+            "blank": false,
+            "styles": [
+              "small",
+              "original"
+            ],
+            "union_styles": [
+              "original",
+              "small"
+            ],
+            "paths": {
+              "original": "media_attachments/files/009/930/009/original/loop.gif",
+              "small": "media_attachments/files/009/930/009/small/loop.png"
+            }
+          },
+          {
+            "attachment": "thumbnail",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": null
+            }
+          }
+        ]
+      },
+      {
+        "class": "MediaAttachment",
+        "label": "video",
+        "storage_mode": "azure",
+        "attachments": [
+          {
+            "attachment": "file",
+            "blank": false,
+            "styles": [
+              "small",
+              "original"
+            ],
+            "union_styles": [
+              "original",
+              "small"
+            ],
+            "paths": {
+              "original": "media_attachments/files/009/930/010/original/clip.mp4",
+              "small": "media_attachments/files/009/930/010/small/clip.png"
+            }
+          },
+          {
+            "attachment": "thumbnail",
+            "blank": false,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": "media_attachments/thumbnails/009/930/010/original/thumb.jpg"
+            }
+          }
+        ]
+      },
+      {
+        "class": "MediaAttachment",
+        "label": "audio",
+        "storage_mode": "azure",
+        "attachments": [
+          {
+            "attachment": "file",
+            "blank": false,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": "media_attachments/files/009/930/011/original/song.mp3"
+            }
+          },
+          {
+            "attachment": "thumbnail",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": null
+            }
+          }
+        ]
+      },
+      {
+        "class": "MediaAttachment",
+        "label": "unknown_type",
+        "storage_mode": "azure",
+        "attachments": [
+          {
+            "attachment": "file",
+            "blank": false,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": "media_attachments/files/009/930/012/original/doc.bin"
+            }
+          },
+          {
+            "attachment": "thumbnail",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": null
+            }
+          }
+        ]
+      },
+      {
+        "class": "MediaAttachment",
+        "label": "blank",
+        "storage_mode": "azure",
+        "attachments": [
+          {
+            "attachment": "file",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": null
+            }
+          },
+          {
+            "attachment": "thumbnail",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": null
+            }
+          }
+        ]
+      },
+      {
+        "class": "PreviewCard",
+        "label": "image",
+        "storage_mode": "azure",
+        "attachments": [
+          {
+            "attachment": "image",
+            "blank": false,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": "cache/preview_cards/images/009/930/014/original/card.jpeg"
+            }
+          }
+        ]
+      },
+      {
+        "class": "PreviewCard",
+        "label": "blank",
+        "storage_mode": "azure",
+        "attachments": [
+          {
+            "attachment": "image",
+            "blank": true,
+            "styles": [
+              "original"
+            ],
+            "union_styles": [
+              "original"
+            ],
+            "paths": {
+              "original": null
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "s3_batches": [
+    {
+      "limit": 1,
+      "class": "MediaAttachment",
+      "calls": [
+        {
+          "keys": [
+            "media_attachments/files/009/930/008/original/photo.jpeg"
+          ],
+          "quiet": true,
+          "read_timeout_during_call": 120
+        },
+        {
+          "keys": [
+            "media_attachments/files/009/930/008/small/photo.jpeg"
+          ],
+          "quiet": true,
+          "read_timeout_during_call": 120
+        },
+        {
+          "keys": [
+            "media_attachments/files/009/930/009/original/loop.gif"
+          ],
+          "quiet": true,
+          "read_timeout_during_call": 120
+        },
+        {
+          "keys": [
+            "media_attachments/files/009/930/009/small/loop.png"
+          ],
+          "quiet": true,
+          "read_timeout_during_call": 120
+        },
+        {
+          "keys": [
+            "media_attachments/files/009/930/010/original/clip.mp4"
+          ],
+          "quiet": true,
+          "read_timeout_during_call": 120
+        },
+        {
+          "keys": [
+            "media_attachments/files/009/930/010/small/clip.png"
+          ],
+          "quiet": true,
+          "read_timeout_during_call": 120
+        },
+        {
+          "keys": [
+            "media_attachments/thumbnails/009/930/010/original/thumb.jpg"
+          ],
+          "quiet": true,
+          "read_timeout_during_call": 120
+        },
+        {
+          "keys": [
+            "media_attachments/files/009/930/011/original/song.mp3"
+          ],
+          "quiet": true,
+          "read_timeout_during_call": 120
+        },
+        {
+          "keys": [
+            "media_attachments/files/009/930/012/original/doc.bin"
+          ],
+          "quiet": true,
+          "read_timeout_during_call": 120
+        }
+      ],
+      "read_timeout_after": 60
+    },
+    {
+      "limit": 1,
+      "class": "Account",
+      "calls": [
+        {
+          "keys": [
+            "accounts/avatars/009/930/001/original/avatar.png"
+          ],
+          "quiet": true,
+          "read_timeout_during_call": 120
+        },
+        {
+          "keys": [
+            "accounts/headers/009/930/001/original/avatar.png"
+          ],
+          "quiet": true,
+          "read_timeout_during_call": 120
+        },
+        {
+          "keys": [
+            "accounts/avatars/009/930/002/original/avatar.png"
+          ],
+          "quiet": true,
+          "read_timeout_during_call": 120
+        },
+        {
+          "keys": [
+            "accounts/headers/009/930/004/original/header.png"
+          ],
+          "quiet": true,
+          "read_timeout_during_call": 120
+        }
+      ],
+      "read_timeout_after": 60
+    },
+    {
+      "limit": 3,
+      "class": "MediaAttachment",
+      "calls": [
+        {
+          "keys": [
+            "media_attachments/files/009/930/008/original/photo.jpeg",
+            "media_attachments/files/009/930/008/small/photo.jpeg",
+            "media_attachments/files/009/930/009/original/loop.gif"
+          ],
+          "quiet": true,
+          "read_timeout_during_call": 120
+        },
+        {
+          "keys": [
+            "media_attachments/files/009/930/009/small/loop.png",
+            "media_attachments/files/009/930/010/original/clip.mp4",
+            "media_attachments/files/009/930/010/small/clip.png"
+          ],
+          "quiet": true,
+          "read_timeout_during_call": 120
+        },
+        {
+          "keys": [
+            "media_attachments/thumbnails/009/930/010/original/thumb.jpg",
+            "media_attachments/files/009/930/011/original/song.mp3",
+            "media_attachments/files/009/930/012/original/doc.bin"
+          ],
+          "quiet": true,
+          "read_timeout_during_call": 120
+        }
+      ],
+      "read_timeout_after": 60
+    },
+    {
+      "limit": 3,
+      "class": "Account",
+      "calls": [
+        {
+          "keys": [
+            "accounts/avatars/009/930/001/original/avatar.png",
+            "accounts/headers/009/930/001/original/avatar.png",
+            "accounts/avatars/009/930/002/original/avatar.png"
+          ],
+          "quiet": true,
+          "read_timeout_during_call": 120
+        },
+        {
+          "keys": [
+            "accounts/headers/009/930/004/original/header.png"
+          ],
+          "quiet": true,
+          "read_timeout_during_call": 120
+        }
+      ],
+      "read_timeout_after": 60
+    },
+    {
+      "limit": 1000,
+      "class": "MediaAttachment",
+      "calls": [
+        {
+          "keys": [
+            "media_attachments/files/009/930/008/original/photo.jpeg",
+            "media_attachments/files/009/930/008/small/photo.jpeg",
+            "media_attachments/files/009/930/009/original/loop.gif",
+            "media_attachments/files/009/930/009/small/loop.png",
+            "media_attachments/files/009/930/010/original/clip.mp4",
+            "media_attachments/files/009/930/010/small/clip.png",
+            "media_attachments/thumbnails/009/930/010/original/thumb.jpg",
+            "media_attachments/files/009/930/011/original/song.mp3",
+            "media_attachments/files/009/930/012/original/doc.bin"
+          ],
+          "quiet": true,
+          "read_timeout_during_call": 120
+        }
+      ],
+      "read_timeout_after": 60
+    },
+    {
+      "limit": 1000,
+      "class": "Account",
+      "calls": [
+        {
+          "keys": [
+            "accounts/avatars/009/930/001/original/avatar.png",
+            "accounts/headers/009/930/001/original/avatar.png",
+            "accounts/avatars/009/930/002/original/avatar.png",
+            "accounts/headers/009/930/004/original/header.png"
+          ],
+          "quiet": true,
+          "read_timeout_during_call": 120
+        }
+      ],
+      "read_timeout_after": 60
+    }
+  ],
+  "filesystem": {
+    "written": [
+      "media_attachments/files/009/930/008/original/photo.jpeg",
+      "media_attachments/files/009/930/008/small/photo.jpeg",
+      "media_attachments/files/009/930/009/original/loop.gif",
+      "media_attachments/files/009/930/009/small/loop.png",
+      "media_attachments/files/009/930/010/original/clip.mp4",
+      "media_attachments/files/009/930/010/small/clip.png",
+      "media_attachments/thumbnails/009/930/010/original/thumb.jpg",
+      "media_attachments/files/009/930/011/original/song.mp3",
+      "media_attachments/files/009/930/012/original/doc.bin"
+    ],
+    "still_present": [],
+    "survivor_present": true,
+    "remaining_entries": [
+      "media_attachments",
+      "media_attachments/keepme.txt"
+    ]
+  },
+  "stubbed": {
+    "swift": [
+      {
+        "op": "fog_destroy",
+        "key": "media_attachments/files/009/930/008/original/photo.jpeg"
+      },
+      {
+        "op": "fog_destroy",
+        "key": "media_attachments/files/009/930/008/small/photo.jpeg"
+      },
+      {
+        "op": "fog_destroy",
+        "key": "media_attachments/files/009/930/009/original/loop.gif"
+      },
+      {
+        "op": "fog_destroy",
+        "key": "media_attachments/files/009/930/009/small/loop.png"
+      },
+      {
+        "op": "fog_destroy",
+        "key": "media_attachments/files/009/930/010/original/clip.mp4"
+      },
+      {
+        "op": "fog_destroy",
+        "key": "media_attachments/files/009/930/010/small/clip.png"
+      },
+      {
+        "op": "fog_destroy",
+        "key": "media_attachments/thumbnails/009/930/010/original/thumb.jpg"
+      },
+      {
+        "op": "fog_destroy",
+        "key": "media_attachments/files/009/930/011/original/song.mp3"
+      },
+      {
+        "op": "fog_destroy",
+        "key": "media_attachments/files/009/930/012/original/doc.bin"
+      }
+    ],
+    "azure": [
+      {
+        "op": "azure_destroy"
+      },
+      {
+        "op": "azure_destroy"
+      },
+      {
+        "op": "azure_destroy"
+      },
+      {
+        "op": "azure_destroy"
+      },
+      {
+        "op": "azure_destroy"
+      },
+      {
+        "op": "azure_destroy"
+      },
+      {
+        "op": "azure_destroy"
+      },
+      {
+        "op": "azure_destroy"
+      },
+      {
+        "op": "azure_destroy"
+      }
+    ]
+  },
+  "database": {
+    "clear": {
+      "class": "PreviewCard",
+      "columns": [
+        "image_file_name",
+        "image_content_type",
+        "image_file_size",
+        "image_updated_at",
+        "image_storage_schema_version"
+      ],
+      "before": [
+        {
+          "id": 15,
+          "image_file_name": "c0.jpeg",
+          "image_content_type": "image/jpeg",
+          "image_file_size": "200",
+          "image_updated_at": "2023-11-14 22:13:20 UTC",
+          "image_storage_schema_version": "1"
+        },
+        {
+          "id": 16,
+          "image_file_name": "c1.jpeg",
+          "image_content_type": "image/jpeg",
+          "image_file_size": "201",
+          "image_updated_at": "2023-11-14 22:13:20 UTC",
+          "image_storage_schema_version": "1"
+        },
+        {
+          "id": 17,
+          "image_file_name": "c2.jpeg",
+          "image_content_type": "image/jpeg",
+          "image_file_size": "202",
+          "image_updated_at": "2023-11-14 22:13:20 UTC",
+          "image_storage_schema_version": "1"
+        }
+      ],
+      "cleared_positions": [
+        0,
+        1
+      ],
+      "after": [
+        {
+          "id": 15,
+          "image_file_name": null,
+          "image_content_type": null,
+          "image_file_size": null,
+          "image_updated_at": null,
+          "image_storage_schema_version": "1"
+        },
+        {
+          "id": 16,
+          "image_file_name": null,
+          "image_content_type": null,
+          "image_file_size": null,
+          "image_updated_at": null,
+          "image_storage_schema_version": "1"
+        },
+        {
+          "id": 17,
+          "image_file_name": "c2.jpeg",
+          "image_content_type": "image/jpeg",
+          "image_file_size": "202",
+          "image_updated_at": "2023-11-14 22:13:20 UTC",
+          "image_storage_schema_version": "1"
+        }
+      ]
+    },
+    "delete": {
+      "class": "CustomEmoji",
+      "before_positions": [
+        0,
+        1,
+        2
+      ],
+      "deleted_positions": [
+        0,
+        1
+      ],
+      "surviving_positions": [
+        2
+      ]
+    }
+  }
+}

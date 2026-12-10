@@ -1,0 +1,1156 @@
+{
+  "cases": [
+    {
+      "env": null,
+      "setting": true,
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "all",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": null,
+      "setting": true,
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "all",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": false
+    },
+    {
+      "env": null,
+      "setting": false,
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "none",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": null,
+      "setting": false,
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "none",
+      "authorized_fetch_mode?": false,
+      "actors_require_signature?": false,
+      "authorized_fetch_overridden?": false
+    },
+    {
+      "env": null,
+      "setting": null,
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": null,
+      "setting": null,
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": false,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": false
+    },
+    {
+      "env": null,
+      "setting": "all",
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "all",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": null,
+      "setting": "all",
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "all",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": false
+    },
+    {
+      "env": null,
+      "setting": "none",
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "none",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": null,
+      "setting": "none",
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "none",
+      "authorized_fetch_mode?": false,
+      "actors_require_signature?": false,
+      "authorized_fetch_overridden?": false
+    },
+    {
+      "env": null,
+      "setting": "actors",
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": null,
+      "setting": "actors",
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": false,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": false
+    },
+    {
+      "env": null,
+      "setting": "true",
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "all",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": null,
+      "setting": "true",
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "all",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": false
+    },
+    {
+      "env": null,
+      "setting": "other",
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": null,
+      "setting": "other",
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": false,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": false
+    },
+    {
+      "env": "true",
+      "setting": true,
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "all",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "true",
+      "setting": true,
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "all",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "true",
+      "setting": false,
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "all",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "true",
+      "setting": false,
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "all",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "true",
+      "setting": null,
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "all",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "true",
+      "setting": null,
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "all",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "true",
+      "setting": "all",
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "all",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "true",
+      "setting": "all",
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "all",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "true",
+      "setting": "none",
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "all",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "true",
+      "setting": "none",
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "all",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "true",
+      "setting": "actors",
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "all",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "true",
+      "setting": "actors",
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "all",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "true",
+      "setting": "true",
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "all",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "true",
+      "setting": "true",
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "all",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "true",
+      "setting": "other",
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "all",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "true",
+      "setting": "other",
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "all",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "false",
+      "setting": true,
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "none",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "false",
+      "setting": true,
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "none",
+      "authorized_fetch_mode?": false,
+      "actors_require_signature?": false,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "false",
+      "setting": false,
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "none",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "false",
+      "setting": false,
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "none",
+      "authorized_fetch_mode?": false,
+      "actors_require_signature?": false,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "false",
+      "setting": null,
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "none",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "false",
+      "setting": null,
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "none",
+      "authorized_fetch_mode?": false,
+      "actors_require_signature?": false,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "false",
+      "setting": "all",
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "none",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "false",
+      "setting": "all",
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "none",
+      "authorized_fetch_mode?": false,
+      "actors_require_signature?": false,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "false",
+      "setting": "none",
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "none",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "false",
+      "setting": "none",
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "none",
+      "authorized_fetch_mode?": false,
+      "actors_require_signature?": false,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "false",
+      "setting": "actors",
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "none",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "false",
+      "setting": "actors",
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "none",
+      "authorized_fetch_mode?": false,
+      "actors_require_signature?": false,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "false",
+      "setting": "true",
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "none",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "false",
+      "setting": "true",
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "none",
+      "authorized_fetch_mode?": false,
+      "actors_require_signature?": false,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "false",
+      "setting": "other",
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "none",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "false",
+      "setting": "other",
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "none",
+      "authorized_fetch_mode?": false,
+      "actors_require_signature?": false,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "",
+      "setting": true,
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "",
+      "setting": true,
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": false,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "",
+      "setting": false,
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "",
+      "setting": false,
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": false,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "",
+      "setting": null,
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "",
+      "setting": null,
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": false,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "",
+      "setting": "all",
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "",
+      "setting": "all",
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": false,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "",
+      "setting": "none",
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "",
+      "setting": "none",
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": false,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "",
+      "setting": "actors",
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "",
+      "setting": "actors",
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": false,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "",
+      "setting": "true",
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "",
+      "setting": "true",
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": false,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "",
+      "setting": "other",
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "",
+      "setting": "other",
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": false,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "all",
+      "setting": true,
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "all",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "all",
+      "setting": true,
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "all",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "all",
+      "setting": false,
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "all",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "all",
+      "setting": false,
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "all",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "all",
+      "setting": null,
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "all",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "all",
+      "setting": null,
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "all",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "all",
+      "setting": "all",
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "all",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "all",
+      "setting": "all",
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "all",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "all",
+      "setting": "none",
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "all",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "all",
+      "setting": "none",
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "all",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "all",
+      "setting": "actors",
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "all",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "all",
+      "setting": "actors",
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "all",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "all",
+      "setting": "true",
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "all",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "all",
+      "setting": "true",
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "all",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "all",
+      "setting": "other",
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "all",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "all",
+      "setting": "other",
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "all",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "none",
+      "setting": true,
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "none",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "none",
+      "setting": true,
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "none",
+      "authorized_fetch_mode?": false,
+      "actors_require_signature?": false,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "none",
+      "setting": false,
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "none",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "none",
+      "setting": false,
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "none",
+      "authorized_fetch_mode?": false,
+      "actors_require_signature?": false,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "none",
+      "setting": null,
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "none",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "none",
+      "setting": null,
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "none",
+      "authorized_fetch_mode?": false,
+      "actors_require_signature?": false,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "none",
+      "setting": "all",
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "none",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "none",
+      "setting": "all",
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "none",
+      "authorized_fetch_mode?": false,
+      "actors_require_signature?": false,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "none",
+      "setting": "none",
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "none",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "none",
+      "setting": "none",
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "none",
+      "authorized_fetch_mode?": false,
+      "actors_require_signature?": false,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "none",
+      "setting": "actors",
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "none",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "none",
+      "setting": "actors",
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "none",
+      "authorized_fetch_mode?": false,
+      "actors_require_signature?": false,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "none",
+      "setting": "true",
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "none",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "none",
+      "setting": "true",
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "none",
+      "authorized_fetch_mode?": false,
+      "actors_require_signature?": false,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "none",
+      "setting": "other",
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "none",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "none",
+      "setting": "other",
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "none",
+      "authorized_fetch_mode?": false,
+      "actors_require_signature?": false,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "actors",
+      "setting": true,
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "actors",
+      "setting": true,
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": false,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "actors",
+      "setting": false,
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "actors",
+      "setting": false,
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": false,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "actors",
+      "setting": null,
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "actors",
+      "setting": null,
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": false,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "actors",
+      "setting": "all",
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "actors",
+      "setting": "all",
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": false,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "actors",
+      "setting": "none",
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "actors",
+      "setting": "none",
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": false,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "actors",
+      "setting": "actors",
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "actors",
+      "setting": "actors",
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": false,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "actors",
+      "setting": "true",
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "actors",
+      "setting": "true",
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": false,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "actors",
+      "setting": "other",
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "actors",
+      "setting": "other",
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": false,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "TRUE",
+      "setting": true,
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "TRUE",
+      "setting": true,
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": false,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "TRUE",
+      "setting": false,
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "TRUE",
+      "setting": false,
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": false,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "TRUE",
+      "setting": null,
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "TRUE",
+      "setting": null,
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": false,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "TRUE",
+      "setting": "all",
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "TRUE",
+      "setting": "all",
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": false,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "TRUE",
+      "setting": "none",
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "TRUE",
+      "setting": "none",
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": false,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "TRUE",
+      "setting": "actors",
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "TRUE",
+      "setting": "actors",
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": false,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "TRUE",
+      "setting": "true",
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "TRUE",
+      "setting": "true",
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": false,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "TRUE",
+      "setting": "other",
+      "limited_federation_mode": true,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": true,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    },
+    {
+      "env": "TRUE",
+      "setting": "other",
+      "limited_federation_mode": false,
+      "authorized_fetch_mode": "actors",
+      "authorized_fetch_mode?": false,
+      "actors_require_signature?": true,
+      "authorized_fetch_overridden?": true
+    }
+  ]
+}

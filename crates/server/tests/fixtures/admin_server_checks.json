@@ -1,0 +1,166 @@
+{
+  "index": {
+    "body": "<h2 class=\"heading-medium\">Recommendations</h2>\n<div class=\"server-checks\">\n<h3 class=\"server-checks-category\">Critical</h3>\n<div class=\"server-check__container critical\">\n<div class=\"server-check__icon critical\"><svg class=\"icon material-error\"></svg> </div>\n<div class=\"server-check__info\">\n<div class=\"server-check__info__title\">Update your Mastodon instance</div>\n<div class=\"server-check__info__lead\">A critical Mastodon update is available, please update as quickly as possible</div>\n<div class=\"server-check__info__date\">\n<time class=\"formatted\" datetime=\"2026-12-07T09:30:15Z\" title=\"Dec 07, 2026, 09:30\">Dec 07, 2026, 09:30</time>\n</div>\n</div>\n<div class=\"server-check__actions\">\n<div class=\"server-check__ignore\"><a class=\"button button-secondary\" rel=\"nofollow\" data-method=\"post\" href=\"/admin/ignored_server_checks/software_version\">Ignore</a></div>\n<div class=\"server-check__setup\"><a class=\"button\" href=\"https://local.example/admin/software_updates\">Set up</a></div>\n</div>\n</div>\n\n<hr class=\"spacer\">\n\n<h3 class=\"server-checks-category\">Warnings</h3>\n<div class=\"server-check__container warning\">\n<div class=\"server-check__icon warning\"><svg class=\"icon material-warning\"></svg> </div>\n<div class=\"server-check__info\">\n<div class=\"server-check__info__title\">Set up server rules</div>\n<div class=\"server-check__info__lead\">Your server has no published rules. Clear rules help moderation and set expectations</div>\n<div class=\"server-check__info__date\">\n<time class=\"formatted\" datetime=\"2026-12-07T09:30:15Z\" title=\"Dec 07, 2026, 09:30\">Dec 07, 2026, 09:30</time>\n</div>\n</div>\n<div class=\"server-check__actions\">\n<div class=\"server-check__ignore\"><a class=\"button button-secondary\" rel=\"nofollow\" data-method=\"post\" href=\"/admin/ignored_server_checks/rules\">Ignore</a></div>\n<div class=\"server-check__setup\"><a class=\"button\" href=\"https://local.example/admin/rules\">Set up</a></div>\n</div>\n</div>\n<div class=\"server-check__container warning\">\n<div class=\"server-check__icon warning\"><svg class=\"icon material-warning\"></svg> </div>\n<div class=\"server-check__info\">\n<div class=\"server-check__info__title\">There are issues with Elasticsearch</div>\n<div class=\"server-check__info__lead\">Elasticsearch 6.8.0 &lt;beta&gt; is running while 7.x is required</div>\n<div class=\"server-check__info__date\">\n<time class=\"formatted\" datetime=\"2026-12-07T09:30:15Z\" title=\"Dec 07, 2026, 09:30\">Dec 07, 2026, 09:30</time>\n</div>\n</div>\n<div class=\"server-check__actions\">\n<div class=\"server-check__ignore\"><a class=\"button button-secondary\" rel=\"nofollow\" data-method=\"post\" href=\"/admin/ignored_server_checks/elastic_search\">Ignore</a></div>\n<div class=\"server-check__setup\"></div>\n</div>\n</div>\n\n<hr class=\"spacer\">\n\n<h3 class=\"server-checks-category\">Errors</h3>\n<div class=\"server-check__container error\">\n<div class=\"server-check__icon error\"><svg class=\"icon material-dangerous\"></svg> </div>\n<div class=\"server-check__info\">\n<div class=\"server-check__info__title\">There was an error checking your server&#39;s media privacy</div>\n<div class=\"server-check__info__lead\">Connection refused &lt;host&gt;</div>\n<div class=\"server-check__info__date\">\n<time class=\"formatted\" datetime=\"2026-12-07T09:30:15Z\" title=\"Dec 07, 2026, 09:30\">Dec 07, 2026, 09:30</time>\n</div>\n</div>\n<div class=\"server-check__actions\">\n<div class=\"server-check__ignore\"><a class=\"button button-secondary\" rel=\"nofollow\" data-method=\"post\" href=\"/admin/ignored_server_checks/media_privacy\">Ignore</a></div>\n<div class=\"server-check__setup\"><a class=\"button\" href=\"https://docs.joinmastodon.org/admin/optional/object-storage/#FS\">Set up</a></div>\n</div>\n</div>\n\n<hr class=\"spacer\">\n\n<h3 class=\"server-checks-category\">Unprocessed</h3>\n<div class=\"server-check__container unprocessed\">\n<div class=\"server-check__icon unprocessed\"><svg class=\"icon material-pending\"></svg> </div>\n<div class=\"server-check__info\">\n<div class=\"server-check__info__title\">Your server hasn&#39;t checked the database schema yet</div>\n<div class=\"server-check__info__lead\"></div>\n</div>\n<div class=\"server-check__actions\">\n<div class=\"server-check__ignore\"><a class=\"button button-secondary\" rel=\"nofollow\" data-method=\"post\" href=\"/admin/ignored_server_checks/database_schema\">Ignore</a></div>\n<div class=\"server-check__setup\"></div>\n</div>\n</div>\n\n<hr class=\"spacer\">\n\n<h3 class=\"server-checks-category\">Completed</h3>\n<div class=\"server-check__container completed\">\n<div class=\"server-check__icon completed\"><svg class=\"icon material-check_circle\"></svg> </div>\n<div class=\"server-check__info\">\n<div class=\"server-check__info__title\">Sidekiq is configured without issues</div>\n<div class=\"server-check__info__lead\"></div>\n<div class=\"server-check__info__date\">\n<time class=\"formatted\" datetime=\"2026-12-07T09:30:15Z\" title=\"Dec 07, 2026, 09:30\">Dec 07, 2026, 09:30</time>\n</div>\n</div>\n<div class=\"server-check__actions\">\n<div class=\"server-check__ignore\"><a class=\"button button-secondary\" rel=\"nofollow\" data-method=\"post\" href=\"/admin/ignored_server_checks/sidekiq_process\">Ignore</a></div>\n<div class=\"server-check__setup\"></div>\n</div>\n</div>\n\n<hr class=\"spacer\">\n\n<h3 class=\"server-checks-category\">Ignored</h3>\n<div class=\"server-check__container ignored\">\n<div class=\"server-check__icon ignored\"><svg class=\"icon material-block\"></svg> </div>\n<div class=\"server-check__info\">\n<div class=\"server-check__info__title\">The privacy of your users is at risk</div>\n<div class=\"server-check__info__lead\">Your object storage is misconfigured</div>\n<div class=\"server-check__info__date\">\n<time class=\"formatted\" datetime=\"2026-12-07T09:30:15Z\" title=\"Dec 07, 2026, 09:30\">Dec 07, 2026, 09:30</time>\n</div>\n</div>\n<div class=\"server-check__actions\">\n<div class=\"server-check__ignore\"><a class=\"button button-secondary\" rel=\"nofollow\" data-method=\"delete\" href=\"/admin/ignored_server_checks/media_privacy\">Restore</a></div>\n<div class=\"server-check__setup\"><a class=\"button\" href=\"https://docs.joinmastodon.org/admin/optional/object-storage/#S3\">Set up</a></div>\n</div>\n</div>\n\n<hr class=\"spacer\">\n\n</div>\n",
+    "page_title": "Server Health\n",
+    "heading": "<div class=\"heading-with-lead\">\n<h1>Server Health</h1>\n<p class=\"lead\">Recommendations to keep your server safe, welcoming and efficient.</p>\n</div>\n"
+  },
+  "index_extra": {
+    "body": "<h2 class=\"heading-medium\">Recommendations</h2>\n<div class=\"server-checks\">\n<h3 class=\"server-checks-category\">Critical</h3>\n<div class=\"server-check__container critical\">\n<div class=\"server-check__icon critical\"><svg class=\"icon material-error\"></svg> </div>\n<div class=\"server-check__info\">\n<div class=\"server-check__info__title\">Please review your Sidekiq configuration</div>\n<div class=\"server-check__info__lead\">No Sidekiq process running for the push, ingress queue(s)</div>\n<div class=\"server-check__info__date\">\n<time class=\"formatted\" datetime=\"2026-12-07T09:30:15Z\" title=\"Dec 07, 2026, 09:30\">Dec 07, 2026, 09:30</time>\n</div>\n</div>\n<div class=\"server-check__actions\">\n<div class=\"server-check__ignore\"><a class=\"button button-secondary\" rel=\"nofollow\" data-method=\"post\" href=\"/admin/ignored_server_checks/sidekiq_process\">Ignore</a></div>\n<div class=\"server-check__setup\"></div>\n</div>\n</div>\n<div class=\"server-check__container critical\">\n<div class=\"server-check__icon critical\"><svg class=\"icon material-error\"></svg> </div>\n<div class=\"server-check__info\">\n<div class=\"server-check__info__title\">The privacy of your users is at risk</div>\n<div class=\"server-check__info__lead\">Your web server is misconfigured</div>\n<div class=\"server-check__info__date\">\n<time class=\"formatted\" datetime=\"2026-12-07T09:30:15Z\" title=\"Dec 07, 2026, 09:30\">Dec 07, 2026, 09:30</time>\n</div>\n</div>\n<div class=\"server-check__actions\">\n<div class=\"server-check__ignore\"><a class=\"button button-secondary\" rel=\"nofollow\" data-method=\"post\" href=\"/admin/ignored_server_checks/media_privacy\">Ignore</a></div>\n<div class=\"server-check__setup\"><a class=\"button\" href=\"https://docs.joinmastodon.org/admin/optional/object-storage/#FS\">Set up</a></div>\n</div>\n</div>\n\n<hr class=\"spacer\">\n\n<h3 class=\"server-checks-category\">Warnings</h3>\n<div class=\"server-check__container warning\">\n<div class=\"server-check__icon warning\"><svg class=\"icon material-warning\"></svg> </div>\n<div class=\"server-check__info\">\n<div class=\"server-check__info__title\">There are issues with Elasticsearch</div>\n<div class=\"server-check__info__lead\">Elasticsearch index mappings are outdated. Please run <code>tootctl search deploy --only=accounts tags</code></div>\n<div class=\"server-check__info__date\">\n<time class=\"formatted\" datetime=\"2026-12-07T09:30:15Z\" title=\"Dec 07, 2026, 09:30\">Dec 07, 2026, 09:30</time>\n</div>\n</div>\n<div class=\"server-check__actions\">\n<div class=\"server-check__ignore\"><a class=\"button button-secondary\" rel=\"nofollow\" data-method=\"post\" href=\"/admin/ignored_server_checks/elastic_search\">Ignore</a></div>\n<div class=\"server-check__setup\"></div>\n</div>\n</div>\n<div class=\"server-check__container warning\">\n<div class=\"server-check__icon warning\"><svg class=\"icon material-warning\"></svg> </div>\n<div class=\"server-check__info\">\n<div class=\"server-check__info__title\">There are issues with Elasticsearch</div>\n<div class=\"server-check__info__lead\">Your Elasticsearch cluster has more than one node, but Mastodon is not configured to use them</div>\n<div class=\"server-check__info__date\">\n<time class=\"formatted\" datetime=\"2026-12-07T09:30:15Z\" title=\"Dec 07, 2026, 09:30\">Dec 07, 2026, 09:30</time>\n</div>\n</div>\n<div class=\"server-check__actions\">\n<div class=\"server-check__ignore\"><a class=\"button button-secondary\" rel=\"nofollow\" data-method=\"post\" href=\"/admin/ignored_server_checks/elastic_search\">Ignore</a></div>\n<div class=\"server-check__setup\"><a class=\"button\" href=\"https://docs.joinmastodon.org/admin/elasticsearch/#scaling\">Set up</a></div>\n</div>\n</div>\n\n<hr class=\"spacer\">\n\n<h3 class=\"server-checks-category\">Unprocessed</h3>\n<div class=\"server-check__container unprocessed\">\n<div class=\"server-check__icon unprocessed\"><svg class=\"icon material-pending\"></svg> </div>\n<div class=\"server-check__info\">\n<div class=\"server-check__info__title\">The server is checking Elasticsearch configuration</div>\n<div class=\"server-check__info__lead\"></div>\n<div class=\"server-check__info__date\">\n<time class=\"formatted\" datetime=\"2026-12-07T09:30:15Z\" title=\"Dec 07, 2026, 09:30\">Dec 07, 2026, 09:30</time>\n</div>\n</div>\n<div class=\"server-check__actions\">\n<div class=\"server-check__ignore\"><a class=\"button button-secondary\" rel=\"nofollow\" data-method=\"post\" href=\"/admin/ignored_server_checks/elastic_search\">Ignore</a></div>\n<div class=\"server-check__setup\"></div>\n</div>\n</div>\n\n<hr class=\"spacer\">\n\n<h3 class=\"server-checks-category\">Completed</h3>\n<div class=\"server-check__container completed\">\n<div class=\"server-check__icon completed\"><svg class=\"icon material-check_circle\"></svg> </div>\n<div class=\"server-check__info\">\n<div class=\"server-check__info__title\">Your Mastodon instance is up to date</div>\n<div class=\"server-check__info__lead\"></div>\n<div class=\"server-check__info__date\">\n<time class=\"formatted\" datetime=\"2026-12-07T09:30:15Z\" title=\"Dec 07, 2026, 09:30\">Dec 07, 2026, 09:30</time>\n</div>\n</div>\n<div class=\"server-check__actions\">\n<div class=\"server-check__ignore\"><a class=\"button button-secondary\" rel=\"nofollow\" data-method=\"post\" href=\"/admin/ignored_server_checks/software_version\">Ignore</a></div>\n<div class=\"server-check__setup\"><a class=\"button\" href=\"https://local.example/admin/software_updates\">Set up</a></div>\n</div>\n</div>\n\n<hr class=\"spacer\">\n\n</div>\n",
+    "page_title": "Server Health\n",
+    "heading": "<div class=\"heading-with-lead\">\n<h1>Server Health</h1>\n<p class=\"lead\">Recommendations to keep your server safe, welcoming and efficient.</p>\n</div>\n"
+  },
+  "index_empty": {
+    "body": "<h2 class=\"heading-medium\">Recommendations</h2>\n<div class=\"server-checks\">\n</div>\n",
+    "page_title": "Server Health\n",
+    "heading": "<div class=\"heading-with-lead\">\n<h1>Server Health</h1>\n<p class=\"lead\">Recommendations to keep your server safe, welcoming and efficient.</p>\n</div>\n"
+  },
+  "serialized": [
+    {
+      "key": "software_version",
+      "status": "pending",
+      "category": "critical",
+      "data": {
+        "reason": "urgent"
+      },
+      "title": "Update your Mastodon instance",
+      "explanation": "A critical Mastodon update is available, please update as quickly as possible",
+      "setup_url": "https://local.example/admin/software_updates"
+    },
+    {
+      "key": "rules",
+      "status": "pending",
+      "category": "warning",
+      "data": {},
+      "title": "Set up server rules",
+      "explanation": "Your server has no published rules. Clear rules help moderation and set expectations",
+      "setup_url": "https://local.example/admin/rules"
+    },
+    {
+      "key": "elastic_search",
+      "status": "pending",
+      "category": "warning",
+      "data": {
+        "reason": "version_check",
+        "running_version": "6.8.0 <beta>",
+        "required_version": "7.x"
+      },
+      "title": "There are issues with Elasticsearch",
+      "explanation": "Elasticsearch 6.8.0 <beta> is running while 7.x is required",
+      "setup_url": null
+    },
+    {
+      "key": "media_privacy",
+      "status": "error",
+      "category": "error",
+      "data": {
+        "error": "Connection refused <host>"
+      },
+      "title": "There was an error checking your server's media privacy",
+      "explanation": "Connection refused <host>",
+      "setup_url": "https://docs.joinmastodon.org/admin/optional/object-storage/#FS"
+    },
+    {
+      "key": "database_schema",
+      "status": "unprocessed",
+      "category": "unprocessed",
+      "data": {},
+      "title": "Your server hasn't checked the database schema yet",
+      "explanation": null,
+      "setup_url": null
+    },
+    {
+      "key": "sidekiq_process",
+      "status": "ok",
+      "category": "completed",
+      "data": {},
+      "title": "Sidekiq is configured without issues",
+      "explanation": null,
+      "setup_url": null
+    },
+    {
+      "key": "media_privacy",
+      "status": "pending",
+      "category": "ignored",
+      "data": {
+        "reason": "upload_check_privacy_error_object_storage"
+      },
+      "title": "The privacy of your users is at risk",
+      "explanation": "Your object storage is misconfigured",
+      "setup_url": "https://docs.joinmastodon.org/admin/optional/object-storage/#S3"
+    },
+    {
+      "key": "sidekiq_process",
+      "status": "pending",
+      "category": "critical",
+      "data": {
+        "missing_queues": [
+          "push",
+          "ingress"
+        ],
+        "missing_queues_str": "push, ingress"
+      },
+      "title": "Please review your Sidekiq configuration",
+      "explanation": "No Sidekiq process running for the push, ingress queue(s)",
+      "setup_url": null
+    },
+    {
+      "key": "elastic_search",
+      "status": "pending",
+      "category": "warning",
+      "data": {
+        "reason": "index_mismatch",
+        "mismatched_indexes": [
+          "accounts",
+          "tags"
+        ],
+        "mismatched_indexes_str": "accounts tags"
+      },
+      "title": "There are issues with Elasticsearch",
+      "explanation": "Elasticsearch index mappings are outdated. Please run <code>tootctl search deploy --only=accounts tags</code>",
+      "setup_url": null
+    },
+    {
+      "key": "elastic_search",
+      "status": "pending",
+      "category": "warning",
+      "data": {
+        "reason": "preset"
+      },
+      "title": "There are issues with Elasticsearch",
+      "explanation": "Your Elasticsearch cluster has more than one node, but Mastodon is not configured to use them",
+      "setup_url": "https://docs.joinmastodon.org/admin/elasticsearch/#scaling"
+    },
+    {
+      "key": "elastic_search",
+      "status": "running",
+      "category": "unprocessed",
+      "data": {},
+      "title": "The server is checking Elasticsearch configuration",
+      "explanation": null,
+      "setup_url": null
+    },
+    {
+      "key": "media_privacy",
+      "status": "pending",
+      "category": "critical",
+      "data": {
+        "reason": "upload_check_privacy_error"
+      },
+      "title": "The privacy of your users is at risk",
+      "explanation": "Your web server is misconfigured",
+      "setup_url": "https://docs.joinmastodon.org/admin/optional/object-storage/#FS"
+    },
+    {
+      "key": "software_version",
+      "status": "ok",
+      "category": "completed",
+      "data": {},
+      "title": "Your Mastodon instance is up to date",
+      "explanation": null,
+      "setup_url": "https://local.example/admin/software_updates"
+    }
+  ],
+  "dashboard_one": "<div class=\"flash-message warning\">\nThere is <strong>1</strong> pending issue with the server. Go to the <a href=\"/admin/server_checks\">Server Health page</a> to see more details.\n</div>\n",
+  "dashboard_many": "<div class=\"flash-message warning\">\nThere are <strong>3</strong> pending issues with the server. Go to the <a href=\"/admin/server_checks\">Server Health page</a> to see more details.\n</div>\n",
+  "dashboard_none": ""
+}

@@ -1,0 +1,16 @@
+{
+  "no_accounts": "No account(s) given",
+  "delete_conflict": "Use username or --email, not both",
+  "no_username": "No username provided",
+  "negative_number": "Number must be positive",
+  "relationship_direction": "Please specify either --follows or --followers, or both",
+  "migration_conflict": "Use --replay or --target, not both",
+  "migration_mode": "Use either --replay or --target",
+  "rotate_all": "OK, rotated keys for 3 accounts\n",
+  "delete": "Deleting user with 12 statuses, this might take a while... (DRY RUN)\nOK (DRY RUN)\n",
+  "cull": "Visited 7 accounts, removed 2 (DRY RUN)\n",
+  "refresh": "Refreshed 6 accounts (DRY RUN)\n",
+  "follow": "OK, followed target from 5 accounts\n",
+  "unfollow": "OK, unfollowed target from 4 accounts\n",
+  "prune": "OK, pruned 4 accounts (DRY RUN)\n"
+}

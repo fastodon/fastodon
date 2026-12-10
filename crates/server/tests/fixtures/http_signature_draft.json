@@ -1,0 +1,139 @@
+{
+  "cases": [
+    {
+      "key_id": "https://key.example/actor#main-key",
+      "headers": [
+        [
+          "Host",
+          "remote.example"
+        ],
+        [
+          "Date",
+          "Wed, 21 Jul 2026 00:00:00 GMT"
+        ]
+      ],
+      "verb": "post",
+      "path": "/inbox",
+      "query": null,
+      "request_target": "post /inbox",
+      "signing_string": "host: remote.example\ndate: Wed, 21 Jul 2026 00:00:00 GMT\n(request-target): post /inbox",
+      "header": "keyId=\"https://key.example/actor#main-key\",algorithm=\"rsa-sha256\",headers=\"host date (request-target)\",signature=\"aG9zdDogcmVtb3RlLmV4YW1wbGUKZGF0ZTogV2VkLCAyMSBKdWwgMjAyNiAwMDowMDowMCBHTVQKKHJlcXVlc3QtdGFyZ2V0KTogcG9zdCAvaW5ib3g=\""
+    },
+    {
+      "key_id": "https://key.example/actor#main-key",
+      "headers": [
+        [
+          "Host",
+          "remote.example"
+        ],
+        [
+          "Date",
+          "today"
+        ],
+        [
+          "Digest",
+          "SHA-256=abc"
+        ]
+      ],
+      "verb": "post",
+      "path": "/users/alice/inbox",
+      "query": null,
+      "request_target": "post /users/alice/inbox",
+      "signing_string": "host: remote.example\ndate: today\ndigest: SHA-256=abc\n(request-target): post /users/alice/inbox",
+      "header": "keyId=\"https://key.example/actor#main-key\",algorithm=\"rsa-sha256\",headers=\"host date digest (request-target)\",signature=\"aG9zdDogcmVtb3RlLmV4YW1wbGUKZGF0ZTogdG9kYXkKZGlnZXN0OiBTSEEtMjU2PWFiYwoocmVxdWVzdC10YXJnZXQpOiBwb3N0IC91c2Vycy9hbGljZS9pbmJveA==\""
+    },
+    {
+      "key_id": "kid",
+      "headers": [
+        [
+          "Host",
+          "remote.example"
+        ]
+      ],
+      "verb": "get",
+      "path": "/users/alice",
+      "query": "page=true&min_id=1",
+      "request_target": "get /users/alice?page=true&min_id=1",
+      "signing_string": "host: remote.example\n(request-target): get /users/alice?page=true&min_id=1",
+      "header": "keyId=\"kid\",algorithm=\"rsa-sha256\",headers=\"host (request-target)\",signature=\"aG9zdDogcmVtb3RlLmV4YW1wbGUKKHJlcXVlc3QtdGFyZ2V0KTogZ2V0IC91c2Vycy9hbGljZT9wYWdlPXRydWUmbWluX2lkPTE=\""
+    },
+    {
+      "key_id": "kid",
+      "headers": [
+        [
+          "Host",
+          "remote.example"
+        ]
+      ],
+      "verb": "get",
+      "path": "/x",
+      "query": "",
+      "request_target": "get /x?",
+      "signing_string": "host: remote.example\n(request-target): get /x?",
+      "header": "keyId=\"kid\",algorithm=\"rsa-sha256\",headers=\"host (request-target)\",signature=\"aG9zdDogcmVtb3RlLmV4YW1wbGUKKHJlcXVlc3QtdGFyZ2V0KTogZ2V0IC94Pw==\""
+    },
+    {
+      "key_id": "kid",
+      "headers": [
+        [
+          "CONTENT-TYPE",
+          "application/activity+json"
+        ],
+        [
+          "Host",
+          "r.example"
+        ]
+      ],
+      "verb": "post",
+      "path": "/inbox",
+      "query": null,
+      "request_target": "post /inbox",
+      "signing_string": "content-type: application/activity+json\nhost: r.example\n(request-target): post /inbox",
+      "header": "keyId=\"kid\",algorithm=\"rsa-sha256\",headers=\"content-type host (request-target)\",signature=\"Y29udGVudC10eXBlOiBhcHBsaWNhdGlvbi9hY3Rpdml0eStqc29uCmhvc3Q6IHIuZXhhbXBsZQoocmVxdWVzdC10YXJnZXQpOiBwb3N0IC9pbmJveA==\""
+    },
+    {
+      "key_id": "kid",
+      "headers": [
+        [
+          "(request-target)",
+          "stale"
+        ],
+        [
+          "Host",
+          "r.example"
+        ]
+      ],
+      "verb": "post",
+      "path": "/inbox",
+      "query": null,
+      "request_target": "post /inbox",
+      "signing_string": "(request-target): post /inbox\nhost: r.example",
+      "header": "keyId=\"kid\",algorithm=\"rsa-sha256\",headers=\"(request-target) host\",signature=\"KHJlcXVlc3QtdGFyZ2V0KTogcG9zdCAvaW5ib3gKaG9zdDogci5leGFtcGxl\""
+    },
+    {
+      "key_id": "kid",
+      "headers": [],
+      "verb": "post",
+      "path": "/inbox",
+      "query": null,
+      "request_target": "post /inbox",
+      "signing_string": "(request-target): post /inbox",
+      "header": "keyId=\"kid\",algorithm=\"rsa-sha256\",headers=\"(request-target)\",signature=\"KHJlcXVlc3QtdGFyZ2V0KTogcG9zdCAvaW5ib3g=\""
+    },
+    {
+      "key_id": "kid",
+      "headers": [
+        [
+          "Host",
+          "r.example"
+        ]
+      ],
+      "verb": "post",
+      "path": "/inbox/",
+      "query": null,
+      "request_target": "post /inbox/",
+      "signing_string": "host: r.example\n(request-target): post /inbox/",
+      "header": "keyId=\"kid\",algorithm=\"rsa-sha256\",headers=\"host (request-target)\",signature=\"aG9zdDogci5leGFtcGxlCihyZXF1ZXN0LXRhcmdldCk6IHBvc3QgL2luYm94Lw==\""
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+template	parses
+	true
+hello world	true
+{{account.username}}	true
+{{status.id}}	true
+{{account.followers.0}}	true
+{{123}}	false
+{{}}	true
+{{a}}{{b}}	true
+text {{a}} more {{b.c}} end	true
+{{a.b.c.1.d}}	true
+{{a	false
+a}}	true
+{{a b}}	false
+{{a.}}	false
+{{.a}}	false
+{{A}}	false
+{{a}}}}	true
+{{a}}{{	false
+{{a-b}}	false
+{	true
+{{	false
+}}	true
+{{a1}}	false
+{{a.1b}}	true
+{{ab cd}}	false
+café {{x}}	true
+{{x}}café	true
+{{_x._y}}	true
+{{a}}\n{{b.2}}	true

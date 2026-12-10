@@ -1,0 +1,1114 @@
+{
+  "create_note": {
+    "ok": [
+      {
+        "@id": "https://a.example/users/alice/statuses/1/activity",
+        "@type": [
+          "https://www.w3.org/ns/activitystreams#Create"
+        ],
+        "https://www.w3.org/ns/activitystreams#actor": [
+          {
+            "@id": "https://a.example/users/alice"
+          }
+        ],
+        "https://www.w3.org/ns/activitystreams#to": [
+          {
+            "@id": "https://www.w3.org/ns/activitystreams#Public"
+          }
+        ],
+        "https://www.w3.org/ns/activitystreams#cc": [
+          {
+            "@id": "https://a.example/users/alice/followers"
+          }
+        ],
+        "https://www.w3.org/ns/activitystreams#object": [
+          {
+            "@id": "https://a.example/users/alice/statuses/1",
+            "@type": [
+              "https://www.w3.org/ns/activitystreams#Note"
+            ],
+            "https://www.w3.org/ns/activitystreams#content": [
+              {
+                "@value": "<p>Hello <b>world</b></p>"
+              },
+              {
+                "@value": "<p>Hello</p>",
+                "@language": "en"
+              },
+              {
+                "@value": "<p>Bonjour</p>",
+                "@language": "fr"
+              }
+            ],
+            "https://www.w3.org/ns/activitystreams#sensitive": [
+              {
+                "@value": false
+              }
+            ],
+            "https://www.w3.org/ns/activitystreams#published": [
+              {
+                "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+                "@value": "2026-01-01T00:00:00Z"
+              }
+            ],
+            "https://www.w3.org/ns/activitystreams#attributedTo": [
+              {
+                "@id": "https://a.example/users/alice"
+              }
+            ],
+            "https://www.w3.org/ns/activitystreams#to": [
+              {
+                "@id": "https://www.w3.org/ns/activitystreams#Public"
+              }
+            ],
+            "https://www.w3.org/ns/activitystreams#tag": [
+              {
+                "@type": [
+                  "https://www.w3.org/ns/activitystreams#Mention"
+                ],
+                "https://www.w3.org/ns/activitystreams#href": [
+                  {
+                    "@id": "https://b.example/users/bob"
+                  }
+                ],
+                "https://www.w3.org/ns/activitystreams#name": [
+                  {
+                    "@value": "@bob@b.example"
+                  }
+                ]
+              },
+              {
+                "@type": [
+                  "https://www.w3.org/ns/activitystreams#Hashtag"
+                ],
+                "https://www.w3.org/ns/activitystreams#href": [
+                  {
+                    "@id": "https://a.example/tags/x"
+                  }
+                ],
+                "https://www.w3.org/ns/activitystreams#name": [
+                  {
+                    "@value": "#x"
+                  }
+                ]
+              }
+            ],
+            "https://www.w3.org/ns/activitystreams#attachment": [
+              {
+                "@type": [
+                  "https://www.w3.org/ns/activitystreams#Document"
+                ],
+                "https://www.w3.org/ns/activitystreams#mediaType": [
+                  {
+                    "@value": "image/png"
+                  }
+                ],
+                "https://www.w3.org/ns/activitystreams#url": [
+                  {
+                    "@id": "https://a.example/m/1.png"
+                  }
+                ],
+                "http://joinmastodon.org/ns#focalPoint": [
+                  {
+                    "@list": [
+                      {
+                        "@value": 0.5
+                      },
+                      {
+                        "@value": -0.25
+                      }
+                    ]
+                  }
+                ],
+                "_:blurhash": [
+                  {
+                    "@value": "UBL_:rOpGG-;"
+                  }
+                ]
+              }
+            ],
+            "https://www.w3.org/ns/activitystreams#replies": [
+              {
+                "@id": "https://a.example/users/alice/statuses/1/replies",
+                "@type": [
+                  "https://www.w3.org/ns/activitystreams#Collection"
+                ],
+                "https://www.w3.org/ns/activitystreams#first": [
+                  {
+                    "@type": [
+                      "https://www.w3.org/ns/activitystreams#CollectionPage"
+                    ],
+                    "https://www.w3.org/ns/activitystreams#next": [
+                      {
+                        "@id": "https://a.example/x"
+                      }
+                    ],
+                    "https://www.w3.org/ns/activitystreams#partOf": [
+                      {
+                        "@id": "https://a.example/y"
+                      }
+                    ],
+                    "https://www.w3.org/ns/activitystreams#items": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "actor": {
+    "ok": [
+      {
+        "@id": "https://a.example/users/alice",
+        "@type": [
+          "https://www.w3.org/ns/activitystreams#Person"
+        ],
+        "https://www.w3.org/ns/activitystreams#preferredUsername": [
+          {
+            "@value": "alice"
+          }
+        ],
+        "https://www.w3.org/ns/activitystreams#name": [
+          {
+            "@value": "Alice"
+          }
+        ],
+        "https://www.w3.org/ns/activitystreams#summary": [
+          {
+            "@value": "<p>hi</p>"
+          }
+        ],
+        "http://joinmastodon.org/ns#discoverable": [
+          {
+            "@value": true
+          }
+        ],
+        "https://www.w3.org/ns/activitystreams#movedTo": [
+          {
+            "@id": "https://c.example/users/alice"
+          }
+        ],
+        "http://joinmastodon.org/ns#featured": [
+          {
+            "@id": "https://a.example/users/alice/collections/featured"
+          }
+        ],
+        "http://www.w3.org/ns/ldp#inbox": [
+          {
+            "@id": "https://a.example/users/alice/inbox"
+          }
+        ],
+        "https://www.w3.org/ns/activitystreams#outbox": [
+          {
+            "@id": "https://a.example/users/alice/outbox"
+          }
+        ],
+        "https://w3id.org/security#publicKey": [
+          {
+            "@id": "https://a.example/users/alice#main-key",
+            "https://w3id.org/security#owner": [
+              {
+                "@id": "https://a.example/users/alice"
+              }
+            ],
+            "https://w3id.org/security#publicKeyPem": [
+              {
+                "@value": "-----BEGIN PUBLIC KEY-----\nAAAA\n-----END PUBLIC KEY-----\n"
+              }
+            ]
+          }
+        ],
+        "https://www.w3.org/ns/activitystreams#attachment": [
+          {
+            "@type": [
+              "http://schema.org#PropertyValue"
+            ],
+            "https://www.w3.org/ns/activitystreams#name": [
+              {
+                "@value": "Site"
+              }
+            ],
+            "http://schema.org#value": [
+              {
+                "@value": "<a href=\"https://x.example\">x</a>"
+              }
+            ]
+          }
+        ],
+        "https://www.w3.org/ns/activitystreams#endpoints": [
+          {
+            "https://www.w3.org/ns/activitystreams#sharedInbox": [
+              {
+                "@id": "https://a.example/inbox"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "signed": {
+    "ok": [
+      {
+        "@id": "https://a.example/act/1",
+        "@type": [
+          "https://www.w3.org/ns/activitystreams#Follow"
+        ],
+        "https://www.w3.org/ns/activitystreams#actor": [
+          {
+            "@id": "https://a.example/users/alice"
+          }
+        ],
+        "https://www.w3.org/ns/activitystreams#object": [
+          {
+            "@id": "https://b.example/users/bob"
+          }
+        ],
+        "https://w3id.org/security#signature": [
+          {
+            "@type": [
+              "_:RsaSignature2017"
+            ],
+            "http://purl.org/dc/terms/creator": [
+              {
+                "@id": "https://a.example/users/alice#main-key"
+              }
+            ],
+            "http://purl.org/dc/terms/created": [
+              {
+                "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+                "@value": "2026-01-01T00:00:00Z"
+              }
+            ],
+            "https://w3id.org/security#signatureValue": [
+              {
+                "@value": "AAAA"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "plain_string_context": {
+    "ok": [
+      {
+        "@type": [
+          "https://www.w3.org/ns/activitystreams#Note"
+        ],
+        "https://www.w3.org/ns/activitystreams#content": [
+          {
+            "@value": "x"
+          }
+        ]
+      }
+    ]
+  },
+  "no_context": {
+    "ok": []
+  },
+  "unknown_terms": {
+    "ok": [
+      {
+        "@type": [
+          "https://www.w3.org/ns/activitystreams#Note"
+        ],
+        "_:somethingUnknown": [
+          {
+            "@value": "x"
+          }
+        ],
+        "@id": "https://a.example/1"
+      }
+    ]
+  },
+  "array_type": {
+    "ok": [
+      {
+        "@id": "https://a.example/1",
+        "@type": [
+          "https://www.w3.org/ns/activitystreams#Note",
+          "https://www.w3.org/ns/activitystreams#Object"
+        ]
+      }
+    ]
+  },
+  "nested_arrays": {
+    "ok": [
+      {
+        "@id": "https://a.example/1",
+        "@type": [
+          "https://www.w3.org/ns/activitystreams#Note"
+        ],
+        "https://www.w3.org/ns/activitystreams#to": [
+          {
+            "@id": "https://x.example/a"
+          },
+          {
+            "@id": "https://x.example/b"
+          }
+        ]
+      }
+    ]
+  },
+  "language_map": {
+    "ok": [
+      {
+        "@id": "https://a.example/1",
+        "https://www.w3.org/ns/activitystreams#name": [
+          {
+            "@value": "Hi",
+            "@language": "en"
+          },
+          {
+            "@value": "Salut",
+            "@language": "fr"
+          },
+          {
+            "@value": "Yo"
+          }
+        ]
+      }
+    ]
+  },
+  "index_map": {
+    "ok": [
+      {
+        "@id": "https://a.example/1",
+        "https://www.w3.org/ns/activitystreams#items": [
+          {
+            "@id": "https://a.example/2",
+            "@index": "a"
+          },
+          {
+            "@value": "plain",
+            "@index": "b"
+          }
+        ]
+      }
+    ]
+  },
+  "id_map": {
+    "ok": [
+      {
+        "@id": "https://a.example/1",
+        "https://www.w3.org/ns/activitystreams#items": [
+          {
+            "https://www.w3.org/ns/activitystreams#name": [
+              {
+                "@value": "x"
+              }
+            ],
+            "@id": "https://a.example/2"
+          }
+        ]
+      }
+    ]
+  },
+  "type_map": {
+    "ok": [
+      {
+        "@id": "https://a.example/1",
+        "https://www.w3.org/ns/activitystreams#items": [
+          {
+            "https://www.w3.org/ns/activitystreams#name": [
+              {
+                "@value": "x"
+              }
+            ],
+            "@type": [
+              "https://www.w3.org/ns/activitystreams#Note"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "list_container": {
+    "ok": [
+      {
+        "@id": "https://a.example/1",
+        "http://joinmastodon.org/ns#focalPoint": [
+          {
+            "@list": [
+              {
+                "@value": 0.1
+              },
+              {
+                "@value": 0.2
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "set_and_list": {
+    "ok": [
+      {
+        "@id": "https://a.example/1",
+        "https://www.w3.org/ns/activitystreams#items": [
+          {
+            "@list": [
+              {
+                "@value": 1
+              },
+              {
+                "@value": 2
+              },
+              {
+                "@value": 3
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "reverse": {
+    "error": "InvalidIRIMapping"
+  },
+  "reverse_keyword": {
+    "ok": [
+      {
+        "@id": "https://a.example/1",
+        "@reverse": {
+          "https://www.w3.org/ns/activitystreams#attributedTo": [
+            {
+              "@id": "https://a.example/2"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "graph": {
+    "ok": [
+      {
+        "@id": "https://a.example/1",
+        "@type": [
+          "https://www.w3.org/ns/activitystreams#Note"
+        ]
+      }
+    ]
+  },
+  "blank_nodes": {
+    "ok": [
+      {
+        "@id": "_:b0",
+        "@type": [
+          "https://www.w3.org/ns/activitystreams#Note"
+        ],
+        "https://www.w3.org/ns/activitystreams#attributedTo": [
+          {
+            "@id": "_:b1"
+          }
+        ]
+      }
+    ]
+  },
+  "typed_values": {
+    "ok": [
+      {
+        "@id": "https://a.example/1",
+        "https://www.w3.org/ns/activitystreams#num": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#integer",
+            "@value": "42"
+          }
+        ],
+        "https://www.w3.org/ns/activitystreams#published": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+            "@value": "2026-01-01T00:00:00Z"
+          }
+        ]
+      }
+    ]
+  },
+  "value_object": {
+    "ok": [
+      {
+        "@id": "https://a.example/1",
+        "https://www.w3.org/ns/activitystreams#name": [
+          {
+            "@value": "x",
+            "@language": "EN"
+          }
+        ]
+      }
+    ]
+  },
+  "native_values": {
+    "ok": [
+      {
+        "@id": "https://a.example/1",
+        "https://www.w3.org/ns/activitystreams#n": [
+          {
+            "@value": 1
+          }
+        ],
+        "https://www.w3.org/ns/activitystreams#f": [
+          {
+            "@value": 1.5
+          }
+        ],
+        "https://www.w3.org/ns/activitystreams#b": [
+          {
+            "@value": true
+          }
+        ]
+      }
+    ]
+  },
+  "vocab_override": {
+    "ok": [
+      {
+        "@id": "https://a.example/1",
+        "http://example.com/zzz": [
+          {
+            "@value": "v"
+          }
+        ]
+      }
+    ]
+  },
+  "base_override": {
+    "ok": [
+      {
+        "@id": "https://base.example/x/rel",
+        "@type": [
+          "https://www.w3.org/ns/activitystreams#Note"
+        ]
+      }
+    ]
+  },
+  "language_default": {
+    "ok": [
+      {
+        "@id": "https://a.example/1",
+        "https://www.w3.org/ns/activitystreams#name": [
+          {
+            "@language": "de",
+            "@value": "Hallo"
+          }
+        ]
+      }
+    ]
+  },
+  "protected_term": {
+    "ok": [
+      {
+        "@id": "https://a.example/1",
+        "https://www.w3.org/ns/activitystreams#name": [
+          {
+            "@value": "x"
+          }
+        ]
+      }
+    ]
+  },
+  "scoped_context": {
+    "ok": [
+      {
+        "@id": "https://a.example/1",
+        "https://www.w3.org/ns/activitystreams#name": [
+          {
+            "https://www.w3.org/ns/activitystreams#summary": [
+              {
+                "@value": "x"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "nest": {
+    "ok": [
+      {
+        "@id": "https://a.example/1",
+        "https://www.w3.org/ns/activitystreams#name": [
+          {
+            "@value": "x"
+          }
+        ]
+      }
+    ]
+  },
+  "null_context": {
+    "ok": []
+  },
+  "json_literal": {
+    "ok": [
+      {
+        "@id": "https://a.example/1",
+        "https://www.w3.org/ns/activitystreams#j": [
+          {
+            "@value": {
+              "a": [
+                1,
+                2
+              ],
+              "b": null
+            },
+            "@type": "@json"
+          }
+        ]
+      }
+    ]
+  },
+  "compact_iri": {
+    "ok": [
+      {
+        "@id": "https://a.example/1",
+        "https://www.w3.org/ns/activitystreams#name": [
+          {
+            "@value": "x"
+          }
+        ],
+        "schema:name": [
+          {
+            "@value": "y"
+          }
+        ]
+      }
+    ]
+  },
+  "weird_keys": {
+    "ok": [
+      {
+        "@id": "https://a.example/1",
+        "_:notaterm": [
+          {
+            "@value": "y"
+          }
+        ],
+        "_:": [
+          {
+            "@value": "z"
+          }
+        ]
+      }
+    ]
+  },
+  "relative_id": {
+    "ok": [
+      {
+        "@id": "relative/path",
+        "@type": [
+          "https://www.w3.org/ns/activitystreams#Note"
+        ]
+      }
+    ]
+  },
+  "bad_id_type": {
+    "error": "InvalidIdValue"
+  },
+  "bad_type_type": {
+    "error": "InvalidTypeValue"
+  },
+  "bad_value_object": {
+    "ok": [
+      {
+        "@id": "https://a.example/1",
+        "https://www.w3.org/ns/activitystreams#name": [
+          {
+            "@value": "x"
+          }
+        ]
+      }
+    ]
+  },
+  "value_with_type_and_language": {
+    "error": "InvalidValueObject"
+  },
+  "bad_language": {
+    "error": "InvalidLanguageTaggedString"
+  },
+  "bad_direction": {
+    "error": "InvalidBaseDirection"
+  },
+  "bad_index": {
+    "error": "InvalidIndexValue"
+  },
+  "bad_reverse": {
+    "error": "InvalidReverseValue"
+  },
+  "bad_context_type": {
+    "error": "InvalidLocalContext"
+  },
+  "unknown_remote_context": {
+    "error": "LoadingRemoteContextFailed"
+  },
+  "cyclic_terms": {
+    "error": "CyclicIRIMapping"
+  },
+  "container_conflict": {
+    "error": "InvalidContainerMapping"
+  },
+  "colliding_keywords": {
+    "error": "CollidingKeywords"
+  },
+  "empty_object": {
+    "ok": []
+  },
+  "empty_context": {
+    "ok": []
+  },
+  "literal_escapes": {
+    "ok": [
+      {
+        "@id": "https://a.example/1",
+        "https://www.w3.org/ns/activitystreams#content": [
+          {
+            "@value": "a\"b\\c\nd\te\rf\bg\fh\u0001ij héllo → 𝄞 ünïcode"
+          }
+        ]
+      }
+    ]
+  },
+  "iri_escapes": {
+    "ok": [
+      {
+        "@id": "https://a.example/a b",
+        "https://www.w3.org/ns/activitystreams#attributedTo": [
+          {
+            "@id": "https://a.example/x<y>z"
+          }
+        ]
+      }
+    ]
+  },
+  "non_ascii_iri": {
+    "ok": [
+      {
+        "@id": "https://exämple.example/ünï",
+        "@type": [
+          "https://www.w3.org/ns/activitystreams#Note"
+        ]
+      }
+    ]
+  },
+  "numbers": {
+    "ok": [
+      {
+        "@id": "https://a.example/1",
+        "https://www.w3.org/ns/activitystreams#n": [
+          {
+            "@value": 0
+          },
+          {
+            "@value": 1
+          },
+          {
+            "@value": -1
+          },
+          {
+            "@value": 1.0
+          },
+          {
+            "@value": -1.0
+          },
+          {
+            "@value": 0.5
+          },
+          {
+            "@value": -0.25
+          },
+          {
+            "@value": 1e+20
+          },
+          {
+            "@value": 1e+21
+          },
+          {
+            "@value": 0.0000001
+          },
+          {
+            "@value": 123456789012345678901234567890
+          },
+          {
+            "@value": 3.141592653589793
+          },
+          {
+            "@value": 1.7976931348623157e+308
+          },
+          {
+            "@value": 0.1
+          },
+          {
+            "@value": 2.5e-10
+          }
+        ]
+      }
+    ]
+  },
+  "isomorphic_bnodes": {
+    "ok": [
+      {
+        "@id": "_:a",
+        "https://www.w3.org/ns/activitystreams#p": [
+          {
+            "@id": "_:b"
+          }
+        ]
+      },
+      {
+        "@id": "_:b",
+        "https://www.w3.org/ns/activitystreams#p": [
+          {
+            "@id": "_:a"
+          }
+        ]
+      },
+      {
+        "@id": "_:c",
+        "https://www.w3.org/ns/activitystreams#p": [
+          {
+            "@id": "_:d"
+          }
+        ]
+      },
+      {
+        "@id": "_:d",
+        "https://www.w3.org/ns/activitystreams#p": [
+          {
+            "@id": "_:c"
+          }
+        ]
+      }
+    ]
+  },
+  "bnode_chain": {
+    "ok": [
+      {
+        "@id": "_:n0",
+        "https://www.w3.org/ns/activitystreams#p": [
+          {
+            "@id": "_:n1"
+          }
+        ]
+      },
+      {
+        "@id": "_:n1",
+        "https://www.w3.org/ns/activitystreams#p": [
+          {
+            "@id": "_:n2"
+          }
+        ]
+      },
+      {
+        "@id": "_:n2",
+        "https://www.w3.org/ns/activitystreams#p": [
+          {
+            "@id": "_:n3"
+          }
+        ]
+      },
+      {
+        "@id": "_:n3",
+        "https://www.w3.org/ns/activitystreams#p": [
+          {
+            "@id": "_:n4"
+          }
+        ]
+      },
+      {
+        "@id": "_:n4",
+        "https://www.w3.org/ns/activitystreams#p": [
+          {
+            "@id": "_:n5"
+          }
+        ]
+      },
+      {
+        "@id": "_:n5",
+        "https://www.w3.org/ns/activitystreams#p": [
+          {
+            "@id": "_:n6"
+          }
+        ]
+      },
+      {
+        "@id": "_:n6",
+        "https://www.w3.org/ns/activitystreams#p": [
+          {
+            "@id": "_:n7"
+          }
+        ]
+      }
+    ]
+  },
+  "bnode_star": {
+    "ok": [
+      {
+        "@id": "_:hub",
+        "https://www.w3.org/ns/activitystreams#p": [
+          {
+            "@id": "_:x"
+          },
+          {
+            "@id": "_:y"
+          },
+          {
+            "@id": "_:z"
+          }
+        ]
+      }
+    ]
+  },
+  "duplicate_statements": {
+    "ok": [
+      {
+        "@id": "https://a.example/1",
+        "https://www.w3.org/ns/activitystreams#to": [
+          {
+            "@id": "https://x.example/a"
+          },
+          {
+            "@id": "https://x.example/a"
+          }
+        ]
+      }
+    ]
+  },
+  "named_graph": {
+    "ok": [
+      {
+        "@id": "https://a.example/g",
+        "@graph": [
+          {
+            "@id": "https://a.example/1",
+            "@type": [
+              "https://www.w3.org/ns/activitystreams#Note"
+            ],
+            "https://www.w3.org/ns/activitystreams#name": [
+              {
+                "@value": "x"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "nested_lists": {
+    "ok": [
+      {
+        "@id": "https://a.example/1",
+        "https://www.w3.org/ns/activitystreams#l": [
+          {
+            "@list": []
+          }
+        ]
+      }
+    ]
+  },
+  "list_of_nodes": {
+    "ok": [
+      {
+        "@id": "https://a.example/1",
+        "https://www.w3.org/ns/activitystreams#l": [
+          {
+            "@list": [
+              {
+                "@id": "https://a.example/2"
+              },
+              {
+                "@id": "_:b"
+              },
+              {
+                "@value": "plain"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "bnode_predicate": {
+    "ok": [
+      {
+        "_:pred": [
+          {
+            "@value": "v"
+          }
+        ]
+      }
+    ]
+  },
+  "invalid_iri_statement": {
+    "ok": [
+      {
+        "@id": "not an iri",
+        "@type": [
+          "https://www.w3.org/ns/activitystreams#Note"
+        ]
+      }
+    ]
+  },
+  "json_literal_nested": {
+    "ok": [
+      {
+        "@id": "https://a.example/1",
+        "https://www.w3.org/ns/activitystreams#j": [
+          {
+            "@value": {
+              "z": 1,
+              "a": [
+                true,
+                null,
+                1.5,
+                "ü"
+              ],
+              "ä": {}
+            },
+            "@type": "@json"
+          }
+        ]
+      }
+    ]
+  },
+  "lexically_invalid_typed_literal": {
+    "ok": [
+      {
+        "@id": "https://a.example/1",
+        "https://www.w3.org/ns/activitystreams#n": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#integer",
+            "@value": "not-a-number"
+          }
+        ]
+      }
+    ]
+  },
+  "long_language_subtag": {
+    "ok": [
+      {
+        "@id": "https://a.example/1",
+        "https://www.w3.org/ns/activitystreams#name": [
+          {
+            "@value": "x",
+            "@language": "en-verylongsubtag"
+          }
+        ]
+      }
+    ]
+  },
+  "invalid_datatype_iri": {
+    "ok": [
+      {
+        "@id": "https://a.example/1",
+        "https://www.w3.org/ns/activitystreams#n": [
+          {
+            "@type": "http://x.example/a b",
+            "@value": "v"
+          }
+        ]
+      }
+    ]
+  }
+}

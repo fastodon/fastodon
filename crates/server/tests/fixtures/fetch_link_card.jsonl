@@ -1,0 +1,37 @@
+{"label":"local_plain","local":true,"text":"hello https://example.org/post world","mention_hrefs":[],"outcome":{"kind":"some","url":"https://example.org/post"}}
+{"label":"local_none","local":true,"text":"no links here at all","mention_hrefs":[],"outcome":{"kind":"none"}}
+{"label":"local_first_wins","local":true,"text":"a https://one.example.org/1 b https://two.example.org/2","mention_hrefs":[],"outcome":{"kind":"some","url":"https://one.example.org/1"}}
+{"label":"local_skip_local_take_next","local":true,"text":"https://cb6e6126.ngrok.io/@alice/1 then https://external.org/x","mention_hrefs":[],"outcome":{"kind":"some","url":"https://external.org/x"}}
+{"label":"local_only_local","local":true,"text":"just https://cb6e6126.ngrok.io/@alice/1","mention_hrefs":[],"outcome":{"kind":"none"}}
+{"label":"local_uppercase","local":true,"text":"HTTPS://Example.ORG/Path?Q=1","mention_hrefs":[],"outcome":{"kind":"some","url":"https://example.org/Path?Q=1"}}
+{"label":"local_with_port","local":true,"text":"https://example.org:8443/deep/path","mention_hrefs":[],"outcome":{"kind":"some","url":"https://example.org:8443/deep/path"}}
+{"label":"local_query_and_frag","local":true,"text":"https://example.org/a?b=c#frag next","mention_hrefs":[],"outcome":{"kind":"some","url":"https://example.org/a?b=c#frag"}}
+{"label":"local_preceding_char","local":true,"text":"see(https://example.org/x)","mention_hrefs":[],"outcome":{"kind":"some","url":"https://example.org/x"}}
+{"label":"local_no_scheme_ignored","local":true,"text":"example.org/x is not matched","mention_hrefs":[],"outcome":{"kind":"none"}}
+{"label":"local_two_locals","local":true,"text":"https://cb6e6126.ngrok.io/@alice/1 and https://cb6e6126.ngrok.io/@bob/2","mention_hrefs":[],"outcome":{"kind":"none"}}
+{"label":"local_idn_host","local":true,"text":"https://xn--80akhbyknj4f.com/x","mention_hrefs":[],"outcome":{"kind":"some","url":"https://xn--80akhbyknj4f.com/x"}}
+{"label":"local_unicode_host","local":true,"text":"https://例え.jp/x","mention_hrefs":[],"outcome":{"kind":"some","url":"https://xn--r8jz45g.jp/x"}}
+{"label":"remote_plain","local":false,"text":"<a href=\"https://example.org/post\">link</a>","mention_hrefs":[],"outcome":{"kind":"some","url":"https://example.org/post"}}
+{"label":"remote_none","local":false,"text":"<p>no anchors</p>","mention_hrefs":[],"outcome":{"kind":"none"}}
+{"label":"remote_rel_tag_skipped","local":false,"text":"<a rel=\"tag\" href=\"https://tag.example.org\">#x</a><a href=\"https://real.example.org\">r</a>","mention_hrefs":[],"outcome":{"kind":"some","url":"https://real.example.org/"}}
+{"label":"remote_rel_substring_tag","local":false,"text":"<a rel=\"stagnant\" href=\"https://sub.example.org\">x</a>","mention_hrefs":[],"outcome":{"kind":"none"}}
+{"label":"remote_class_uurl","local":false,"text":"<a class=\"p-name u-url\" href=\"https://uurl.example.org\">x</a><a href=\"https://real.example.org\">r</a>","mention_hrefs":[],"outcome":{"kind":"some","url":"https://real.example.org/"}}
+{"label":"remote_class_hcard","local":false,"text":"<a class=\"h-card mention\" href=\"https://hcard.example.org\">x</a><a href=\"https://real.example.org\">r</a>","mention_hrefs":[],"outcome":{"kind":"some","url":"https://real.example.org/"}}
+{"label":"remote_mention_skipped","local":false,"text":"<a href=\"https://social.example.org/@bob\">@bob</a><a href=\"https://real.example.org\">r</a>","mention_hrefs":["https://social.example.org/@bob"],"outcome":{"kind":"some","url":"https://real.example.org/"}}
+{"label":"remote_mention_no_match","local":false,"text":"<a href=\"https://social.example.org/@bob\">@bob</a>","mention_hrefs":["https://other.example.org/@carol"],"outcome":{"kind":"some","url":"https://social.example.org/@bob"}}
+{"label":"remote_href_absent","local":false,"text":"<a>no href</a><a href=\"https://real.example.org\">r</a>","mention_hrefs":[],"outcome":{"kind":"some","url":"https://real.example.org/"}}
+{"label":"remote_href_empty","local":false,"text":"<a href=\"\">empty</a>","mention_hrefs":[],"outcome":{"kind":"none"}}
+{"label":"remote_non_http_scheme","local":false,"text":"<a href=\"ftp://example.org/x\">ftp</a>","mention_hrefs":[],"outcome":{"kind":"none"}}
+{"label":"remote_javascript_scheme","local":false,"text":"<a href=\"javascript:alert(1)\">js</a>","mention_hrefs":[],"outcome":{"kind":"none"}}
+{"label":"remote_local_url_skipped","local":false,"text":"<a href=\"https://cb6e6126.ngrok.io/@a\">local</a><a href=\"https://real.example.org\">r</a>","mention_hrefs":[],"outcome":{"kind":"some","url":"https://real.example.org/"}}
+{"label":"remote_uppercase_scheme","local":false,"text":"<a href=\"HTTPS://Example.ORG/Path\">x</a>","mention_hrefs":[],"outcome":{"kind":"some","url":"https://example.org/Path"}}
+{"label":"remote_multiple_first_wins","local":false,"text":"<a href=\"https://one.example.org\">1</a><a href=\"https://two.example.org\">2</a>","mention_hrefs":[],"outcome":{"kind":"some","url":"https://one.example.org/"}}
+{"label":"remote_relative_href","local":false,"text":"<a href=\"/relative/path\">rel</a>","mention_hrefs":[],"outcome":{"kind":"none"}}
+{"label":"remote_protocol_relative","local":false,"text":"<a href=\"//evil.example.org/x\">x</a>","mention_hrefs":[],"outcome":{"kind":"none"}}
+{"label":"remote_anchor_in_head","local":false,"text":"<html><head><a href=\"https://inhead.example.org\">x</a></head><body>b</body></html>","mention_hrefs":[],"outcome":{"kind":"some","url":"https://inhead.example.org/"}}
+{"label":"remote_whitespace_href","local":false,"text":"<a href=\"   \">x</a>","mention_hrefs":[],"outcome":{"kind":"none"}}
+{"label":"remote_idn_href","local":false,"text":"<a href=\"https://例え.jp/x\">x</a>","mention_hrefs":[],"outcome":{"kind":"some","url":"https://xn--r8jz45g.jp/x"}}
+{"label":"remote_empty_authority_raises","local":false,"text":"<a href=\"https://\">x</a>","mention_hrefs":[],"outcome":{"kind":"raised","error":"Addressable::URI::InvalidURIError"}}
+{"label":"remote_bad_punycode_raises","local":false,"text":"<a href=\"http://xn--a/\">x</a>","mention_hrefs":[],"outcome":{"kind":"some","url":"http://xn--a/"}}
+{"label":"remote_valid_then_raise_aborts","local":false,"text":"<a href=\"https://real.example.org/1\">ok</a><a href=\"https://\">x</a>","mention_hrefs":[],"outcome":{"kind":"raised","error":"Addressable::URI::InvalidURIError"}}
+{"label":"local_bad_punycode","local":true,"text":"https://xn--a.com/x here","mention_hrefs":[],"outcome":{"kind":"some","url":"https://%C2%80.com/x"}}

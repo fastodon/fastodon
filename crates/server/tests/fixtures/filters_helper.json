@@ -1,0 +1,131 @@
+{
+  "keywords": [
+    {
+      "keywords": [],
+      "result": ""
+    },
+    {
+      "keywords": [
+        "spoiler"
+      ],
+      "result": "spoiler"
+    },
+    {
+      "keywords": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "result": "a, b, c, d, e"
+    },
+    {
+      "keywords": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f"
+      ],
+      "result": "a, b, c, d, e, …"
+    },
+    {
+      "keywords": [
+        "one",
+        "two",
+        "three",
+        "four",
+        "five",
+        "six",
+        "seven",
+        "eight"
+      ],
+      "result": "one, two, three, four, five, …"
+    },
+    {
+      "keywords": [
+        "has, comma",
+        "plain"
+      ],
+      "result": "has, comma, plain"
+    },
+    {
+      "keywords": [
+        "emoji 😀",
+        "ünïcödé",
+        "日本語"
+      ],
+      "result": "emoji 😀, ünïcödé, 日本語"
+    },
+    {
+      "keywords": [
+        "   spaced   "
+      ],
+      "result": "   spaced   "
+    }
+  ],
+  "actions": [
+    {
+      "action": "warn",
+      "label": {
+        "text": "Hide with a warning",
+        "html_safe": false
+      },
+      "hint": {
+        "text": "Hide the filtered content behind a warning mentioning the filter's title",
+        "html_safe": false
+      },
+      "result": "Hide with a warning<span class=\"hint\">Hide the filtered content behind a warning mentioning the filter&#39;s title</span>"
+    },
+    {
+      "action": "hide",
+      "label": {
+        "text": "Hide completely",
+        "html_safe": false
+      },
+      "hint": {
+        "text": "Completely hide the filtered content, behaving as if it did not exist",
+        "html_safe": false
+      },
+      "result": "Hide completely<span class=\"hint\">Completely hide the filtered content, behaving as if it did not exist</span>"
+    },
+    {
+      "action": "blur",
+      "label": {
+        "text": "Hide media with a warning",
+        "html_safe": false
+      },
+      "hint": {
+        "text": "Hide media behind a warning, without hiding the text itself",
+        "html_safe": false
+      },
+      "result": "Hide media with a warning<span class=\"hint\">Hide media behind a warning, without hiding the text itself</span>"
+    },
+    {
+      "action": "unknown",
+      "label": {
+        "text": "<span class=\"translation_missing\" title=\"translation missing: en.simple_form.labels.filters.actions.unknown\">Unknown</span>",
+        "html_safe": true
+      },
+      "hint": {
+        "text": "<span class=\"translation_missing\" title=\"translation missing: en.simple_form.hints.filters.actions.unknown\">Unknown</span>",
+        "html_safe": true
+      },
+      "result": "<span class=\"translation_missing\" title=\"translation missing: en.simple_form.labels.filters.actions.unknown\">Unknown</span><span class=\"hint\"><span class=\"translation_missing\" title=\"translation missing: en.simple_form.hints.filters.actions.unknown\">Unknown</span></span>"
+    },
+    {
+      "action": "<x>",
+      "label": {
+        "text": "<span class=\"translation_missing\" title=\"translation missing: en.simple_form.labels.filters.actions.&lt;x&gt;\">&lt;X&gt;</span>",
+        "html_safe": true
+      },
+      "hint": {
+        "text": "<span class=\"translation_missing\" title=\"translation missing: en.simple_form.hints.filters.actions.&lt;x&gt;\">&lt;X&gt;</span>",
+        "html_safe": true
+      },
+      "result": "<span class=\"translation_missing\" title=\"translation missing: en.simple_form.labels.filters.actions.&lt;x&gt;\">&lt;X&gt;</span><span class=\"hint\"><span class=\"translation_missing\" title=\"translation missing: en.simple_form.hints.filters.actions.&lt;x&gt;\">&lt;X&gt;</span></span>"
+    }
+  ]
+}

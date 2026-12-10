@@ -1,0 +1,274 @@
+{
+  "config": {
+    "source_code_dir": "app/javascript",
+    "entrypoints_dir": "entrypoints",
+    "public_dir": "public",
+    "public_output_dir": "packs",
+    "root": "/opt/mastodon",
+    "asset_host": null,
+    "base": ""
+  },
+  "manifest": {
+    "images/preview.png": {
+      "file": "assets/preview-abc123.png",
+      "src": "images/preview.png"
+    },
+    "icons/android-chrome-192x192.png": {
+      "file": "assets/chrome192-def456.png"
+    },
+    "entrypoints/application.js": {
+      "file": "assets/application-111.js",
+      "src": "entrypoints/application.js",
+      "isEntry": true,
+      "css": [
+        "assets/application-222.css"
+      ],
+      "assets": [
+        "assets/font-333.woff2"
+      ],
+      "imports": [
+        "entrypoints/shared.js"
+      ]
+    },
+    "entrypoints/shared.js": {
+      "file": "assets/shared-444.js",
+      "css": [
+        "assets/shared-555.css"
+      ]
+    },
+    "app/javascript/styles/entrypoints/base.scss": {
+      "file": "assets/base-666.css"
+    },
+    "styles/entrypoints/base.scss": {
+      "file": "assets/base-777.css"
+    }
+  },
+  "dev_server_running": false,
+  "root_url": "https://cb6e6126.ngrok.io/",
+  "cases": [
+    {
+      "name": "images/preview.png",
+      "type": null,
+      "entry_name": {
+        "value": "images/preview.png"
+      },
+      "path_for": {
+        "value": "/packs/assets/preview-abc123.png"
+      },
+      "asset_path": {
+        "value": "/packs/assets/preview-abc123.png"
+      },
+      "asset_url": {
+        "value": "https://cb6e6126.ngrok.io/packs/assets/preview-abc123.png"
+      }
+    },
+    {
+      "name": "icons/android-chrome-192x192.png",
+      "type": null,
+      "entry_name": {
+        "value": "icons/android-chrome-192x192.png"
+      },
+      "path_for": {
+        "value": "/packs/assets/chrome192-def456.png"
+      },
+      "asset_path": {
+        "value": "/packs/assets/chrome192-def456.png"
+      },
+      "asset_url": {
+        "value": "https://cb6e6126.ngrok.io/packs/assets/chrome192-def456.png"
+      }
+    },
+    {
+      "name": "application",
+      "type": "javascript",
+      "entry_name": {
+        "value": "entrypoints/application.js"
+      },
+      "path_for": {
+        "value": "/packs/assets/application-111.js"
+      },
+      "asset_path": {
+        "value": "/packs/assets/application-111.js"
+      },
+      "asset_url": {
+        "value": "https://cb6e6126.ngrok.io/packs/assets/application-111.js"
+      }
+    },
+    {
+      "name": "application.js",
+      "type": null,
+      "entry_name": {
+        "value": "entrypoints/application.js"
+      },
+      "path_for": {
+        "value": "/packs/assets/application-111.js"
+      },
+      "asset_path": {
+        "value": "/packs/assets/application-111.js"
+      },
+      "asset_url": {
+        "value": "https://cb6e6126.ngrok.io/packs/assets/application-111.js"
+      }
+    },
+    {
+      "name": "entrypoints/application.js",
+      "type": null,
+      "entry_name": {
+        "value": "entrypoints/application.js"
+      },
+      "path_for": {
+        "value": "/packs/assets/application-111.js"
+      },
+      "asset_path": {
+        "value": "/packs/assets/application-111.js"
+      },
+      "asset_url": {
+        "value": "https://cb6e6126.ngrok.io/packs/assets/application-111.js"
+      }
+    },
+    {
+      "name": "shared",
+      "type": "javascript",
+      "entry_name": {
+        "value": "entrypoints/shared.js"
+      },
+      "path_for": {
+        "value": "/packs/assets/shared-444.js"
+      },
+      "asset_path": {
+        "value": "/packs/assets/shared-444.js"
+      },
+      "asset_url": {
+        "value": "https://cb6e6126.ngrok.io/packs/assets/shared-444.js"
+      }
+    },
+    {
+      "name": "base",
+      "type": "stylesheet",
+      "entry_name": {
+        "value": "entrypoints/base.css"
+      },
+      "path_for": {
+        "raise": "ViteRuby::MissingEntrypointError"
+      },
+      "asset_path": {
+        "raise": "ViteRuby::MissingEntrypointError"
+      },
+      "asset_url": {
+        "raise": "ViteRuby::MissingEntrypointError"
+      }
+    },
+    {
+      "name": "styles/entrypoints/base.scss",
+      "type": null,
+      "entry_name": {
+        "value": "styles/entrypoints/base.scss"
+      },
+      "path_for": {
+        "value": "/packs/assets/base-777.css"
+      },
+      "asset_path": {
+        "value": "/packs/assets/base-777.css"
+      },
+      "asset_url": {
+        "value": "https://cb6e6126.ngrok.io/packs/assets/base-777.css"
+      }
+    },
+    {
+      "name": "~/styles/entrypoints/base.scss",
+      "type": null,
+      "entry_name": {
+        "value": "styles/entrypoints/base.scss"
+      },
+      "path_for": {
+        "value": "/packs/assets/base-777.css"
+      },
+      "asset_path": {
+        "value": "/packs/assets/base-777.css"
+      },
+      "asset_url": {
+        "value": "https://cb6e6126.ngrok.io/packs/assets/base-777.css"
+      }
+    },
+    {
+      "name": "/app/javascript/styles/entrypoints/base.scss",
+      "type": null,
+      "entry_name": {
+        "value": "styles/entrypoints/base.scss"
+      },
+      "path_for": {
+        "value": "/packs/assets/base-777.css"
+      },
+      "asset_path": {
+        "value": "/packs/assets/base-777.css"
+      },
+      "asset_url": {
+        "value": "https://cb6e6126.ngrok.io/packs/assets/base-777.css"
+      }
+    },
+    {
+      "name": "nosuchentry.png",
+      "type": null,
+      "entry_name": {
+        "value": "entrypoints/nosuchentry.png"
+      },
+      "path_for": {
+        "raise": "ViteRuby::MissingEntrypointError"
+      },
+      "asset_path": {
+        "raise": "ViteRuby::MissingEntrypointError"
+      },
+      "asset_url": {
+        "raise": "ViteRuby::MissingEntrypointError"
+      }
+    },
+    {
+      "name": "nosuch",
+      "type": "javascript",
+      "entry_name": {
+        "value": "entrypoints/nosuch.js"
+      },
+      "path_for": {
+        "raise": "ViteRuby::MissingEntrypointError"
+      },
+      "asset_path": {
+        "raise": "ViteRuby::MissingEntrypointError"
+      },
+      "asset_url": {
+        "raise": "ViteRuby::MissingEntrypointError"
+      }
+    },
+    {
+      "name": "images/preview",
+      "type": null,
+      "entry_name": {
+        "value": "images/preview"
+      },
+      "path_for": {
+        "raise": "ViteRuby::MissingEntrypointError"
+      },
+      "asset_path": {
+        "raise": "ViteRuby::MissingEntrypointError"
+      },
+      "asset_url": {
+        "raise": "ViteRuby::MissingEntrypointError"
+      }
+    },
+    {
+      "name": "./relative.png",
+      "type": null,
+      "entry_name": {
+        "raise": "ArgumentError"
+      },
+      "path_for": {
+        "raise": "ArgumentError"
+      },
+      "asset_path": {
+        "raise": "ArgumentError"
+      },
+      "asset_url": {
+        "raise": "ArgumentError"
+      }
+    }
+  ]
+}

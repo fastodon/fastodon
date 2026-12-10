@@ -1,0 +1,133 @@
+name: Docker
+
+# Builds the amd64 and arm64 images from the glibc Linux binaries and the share tree that build.yml
+# uploaded earlier in the same run, and pushes them to ghcr.io and Docker Hub when asked to.
+# Only arm64 and amd64: the image copies ffmpeg and libvips from upstream's, which has no others.
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: The release version, such as v5.0.0.
+        required: true
+        type: string
+      push:
+        description: Push the images and the multi-platform manifest.
+        required: true
+        type: boolean
+    secrets:
+      DOCKERHUB_USERNAME:
+        required: false
+      DOCKERHUB_TOKEN:
+        required: false
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  image:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux/amd64
+            architecture: x86_64
+            runner: ubuntu-26.04
+          - platform: linux/arm64
+            architecture: aarch64
+            runner: ubuntu-26.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: share
+      - uses: actions/download-artifact@v8
+        with:
+          name: bin-linux-${{ matrix.architecture }}
+          path: package/bin
+      - run: |
+          tar -xzf share.tar.gz -C package
+          chmod 0755 package/bin/mastodon
+          for applet in mastodon-db mastodon-prometheus-exporter mastodon-streaming mastodon-tasks mastodon-worker tootctl; do
+            ln -s mastodon "package/bin/${applet}"
+          done
+          echo "REGISTRY_OWNER=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}" >> "${GITHUB_ENV}"
+      - uses: docker/setup-buildx-action@v4
+      - if: inputs.push
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: metadata
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.REGISTRY_OWNER }}/fastodon
+          tags: |
+            type=semver,pattern={{version}}
+            type=raw,value=${{ inputs.version }}
+      - id: build
+        uses: docker/build-push-action@v7
+        with:
+          # The context is only what the image copies: package/share and package/bin.
+          context: package
+          file: crates/server/deploy/Dockerfile
+          platforms: ${{ matrix.platform }}
+          labels: ${{ steps.metadata.outputs.labels }}
+          outputs: type=image,name=${{ env.REGISTRY_OWNER }}/fastodon,push-by-digest=true,name-canonical=true,push=${{ inputs.push }}
+          # ffmpeg and libvips compile in their own stages; the cache keeps them between runs.
+          cache-from: type=gha,scope=image-${{ matrix.architecture }}
+          cache-to: type=gha,mode=max,scope=image-${{ matrix.architecture }}
+      - env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          mkdir -p digests
+          touch "digests/${DIGEST#sha256:}"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: digests-${{ matrix.architecture }}
+          path: digests
+          if-no-files-found: error
+
+  manifest:
+    if: inputs.push
+    needs: image
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: digests-*
+          path: digests
+          merge-multiple: true
+      - run: echo "REGISTRY_OWNER=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}" >> "${GITHUB_ENV}"
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - id: metadata
+        uses: docker/metadata-action@v6
+        with:
+          images: |
+            ${{ env.REGISTRY_OWNER }}/fastodon
+            ${{ secrets.DOCKERHUB_USERNAME }}/fastodon
+          tags: |
+            type=semver,pattern={{version}}
+            type=raw,value=${{ inputs.version }}
+      - working-directory: digests
+        env:
+          SOURCE: ${{ env.REGISTRY_OWNER }}/fastodon
+        run: |
+          test "$(ls | wc -l)" = 2
+          docker buildx imagetools create \
+            $(jq -cr '.tags | map("-t " + .) | join(" ")' <<< "${DOCKER_METADATA_OUTPUT_JSON}") \
+            $(printf "${SOURCE}@sha256:%s " *)
+      - env:
+          IMAGE: ${{ env.REGISTRY_OWNER }}/fastodon:${{ steps.metadata.outputs.version }}
+        run: docker buildx imagetools inspect "${IMAGE}"

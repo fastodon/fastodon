@@ -1,0 +1,843 @@
+[
+  {
+    "text": "see https://example.com/ for details",
+    "urls": [
+      {
+        "url": "https://example.com/",
+        "indices": [
+          4,
+          24
+        ]
+      }
+    ]
+  },
+  {
+    "text": "https://example.com",
+    "urls": [
+      {
+        "url": "https://example.com",
+        "indices": [
+          0,
+          19
+        ]
+      }
+    ]
+  },
+  {
+    "text": "http://example.com/path?query=1#fragment",
+    "urls": [
+      {
+        "url": "http://example.com/path?query=1#fragment",
+        "indices": [
+          0,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "text": "HTTPS://EXAMPLE.COM/UPPER",
+    "urls": [
+      {
+        "url": "HTTPS://example.com/UPPER",
+        "indices": [
+          0,
+          25
+        ]
+      }
+    ]
+  },
+  {
+    "text": "Https://Example.com/Mixed",
+    "urls": [
+      {
+        "url": "Https://example.com/Mixed",
+        "indices": [
+          0,
+          25
+        ]
+      }
+    ]
+  },
+  {
+    "text": "example.com without a scheme",
+    "urls": []
+  },
+  {
+    "text": "テストhttp://example.com",
+    "urls": [
+      {
+        "url": "http://example.com",
+        "indices": [
+          3,
+          21
+        ]
+      }
+    ]
+  },
+  {
+    "text": "テストhttps://例え.テスト/パス",
+    "urls": []
+  },
+  {
+    "text": "http://xn--r8jz45g.xn--zckzah/",
+    "urls": []
+  },
+  {
+    "text": "https://xn-----ctdbabcfhu9c2b9l1acccr4c.xn--mgbah1a3hjkrd/",
+    "urls": [
+      {
+        "url": "https://تجربة-القبول-الشامل.موريتانيا/",
+        "indices": [
+          0,
+          58
+        ]
+      }
+    ]
+  },
+  {
+    "text": "http://a.b.c.d.e.f.example.com/",
+    "urls": []
+  },
+  {
+    "text": "http://localhost:3000/",
+    "urls": []
+  },
+  {
+    "text": "http://example.com:0/",
+    "urls": []
+  },
+  {
+    "text": "http://example.com:65536/",
+    "urls": []
+  },
+  {
+    "text": "http://example.com:8080/x",
+    "urls": [
+      {
+        "url": "http://example.com:8080/x",
+        "indices": [
+          0,
+          25
+        ]
+      }
+    ]
+  },
+  {
+    "text": "http://example.com./x",
+    "urls": [
+      {
+        "url": "http://example.com./x",
+        "indices": [
+          0,
+          21
+        ]
+      }
+    ]
+  },
+  {
+    "text": "http://example.com.",
+    "urls": [
+      {
+        "url": "http://example.com",
+        "indices": [
+          0,
+          18
+        ]
+      }
+    ]
+  },
+  {
+    "text": "see http://example.com.",
+    "urls": [
+      {
+        "url": "http://example.com",
+        "indices": [
+          4,
+          22
+        ]
+      }
+    ]
+  },
+  {
+    "text": "see (http://example.com/foo_(bar))",
+    "urls": [
+      {
+        "url": "http://example.com/foo_(bar)",
+        "indices": [
+          5,
+          33
+        ]
+      }
+    ]
+  },
+  {
+    "text": "see (http://example.com/foo)",
+    "urls": [
+      {
+        "url": "http://example.com/foo",
+        "indices": [
+          5,
+          27
+        ]
+      }
+    ]
+  },
+  {
+    "text": "[http://example.com/a]",
+    "urls": [
+      {
+        "url": "http://example.com/a",
+        "indices": [
+          1,
+          21
+        ]
+      }
+    ]
+  },
+  {
+    "text": "http://example.com/a,b,c, then",
+    "urls": [
+      {
+        "url": "http://example.com/a,b,c",
+        "indices": [
+          0,
+          24
+        ]
+      }
+    ]
+  },
+  {
+    "text": "http://example.com/a!",
+    "urls": [
+      {
+        "url": "http://example.com/a",
+        "indices": [
+          0,
+          20
+        ]
+      }
+    ]
+  },
+  {
+    "text": "http://example.com/?a=b&c=d.",
+    "urls": [
+      {
+        "url": "http://example.com/?a=b&c=d",
+        "indices": [
+          0,
+          27
+        ]
+      }
+    ]
+  },
+  {
+    "text": "http://example.com/#:~:text=hello,world",
+    "urls": [
+      {
+        "url": "http://example.com/#:~:text=hello,world",
+        "indices": [
+          0,
+          39
+        ]
+      }
+    ]
+  },
+  {
+    "text": "http://-bad.example.com/",
+    "urls": []
+  },
+  {
+    "text": "http://bad-.example.com/",
+    "urls": []
+  },
+  {
+    "text": "http://example.invalid/",
+    "urls": []
+  },
+  {
+    "text": "http://example.notatld/",
+    "urls": []
+  },
+  {
+    "text": "http://example.co.uk/",
+    "urls": [
+      {
+        "url": "http://example.co.uk/",
+        "indices": [
+          0,
+          21
+        ]
+      }
+    ]
+  },
+  {
+    "text": "http://blogspot.com/",
+    "urls": [
+      {
+        "url": "http://blogspot.com/",
+        "indices": [
+          0,
+          20
+        ]
+      }
+    ]
+  },
+  {
+    "text": "user@example.com",
+    "urls": []
+  },
+  {
+    "text": "mailto:user@example.com",
+    "urls": []
+  },
+  {
+    "text": "xhttp://example.com",
+    "urls": []
+  },
+  {
+    "text": "/http://example.com",
+    "urls": []
+  },
+  {
+    "text": "foo http://example.com/<script>",
+    "urls": [
+      {
+        "url": "http://example.com/<script>",
+        "indices": [
+          4,
+          31
+        ]
+      }
+    ]
+  },
+  {
+    "text": "http://example.com/ after",
+    "urls": [
+      {
+        "url": "http://example.com/",
+        "indices": [
+          0,
+          19
+        ]
+      }
+    ]
+  },
+  {
+    "text": "http://例え。テスト/",
+    "urls": []
+  },
+  {
+    "text": "http://ﬁ.example.com/",
+    "urls": [
+      {
+        "url": "http://fi.example.com/",
+        "indices": [
+          0,
+          21
+        ]
+      }
+    ]
+  },
+  {
+    "text": "http://EXAMPLE.ＣＯＭ/",
+    "urls": [
+      {
+        "url": "http://example.com/",
+        "indices": [
+          0,
+          19
+        ]
+      }
+    ]
+  },
+  {
+    "text": "https://www.example.com/path/to/a/very/long/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "urls": [
+      {
+        "url": "https://www.example.com/path/to/a/very/long/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "indices": [
+          0,
+          94
+        ]
+      }
+    ]
+  },
+  {
+    "text": "two links http://a.example.com and https://b.example.org/x",
+    "urls": [
+      {
+        "url": "http://a.example.com",
+        "indices": [
+          10,
+          30
+        ]
+      },
+      {
+        "url": "https://b.example.org/x",
+        "indices": [
+          35,
+          58
+        ]
+      }
+    ]
+  },
+  {
+    "text": "http://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "urls": []
+  },
+  {
+    "text": "httpſ://example.com/",
+    "urls": [
+      {
+        "url": "httpſ://example.com/",
+        "indices": [
+          0,
+          20
+        ]
+      }
+    ]
+  },
+  {
+    "text": "http://xn--bad.com/",
+    "urls": [
+      {
+        "url": "http://.com/",
+        "indices": [
+          0,
+          19
+        ]
+      }
+    ]
+  },
+  {
+    "text": "http://xn--abc-.com/",
+    "urls": []
+  },
+  {
+    "text": "http://ex ample.com/",
+    "urls": []
+  },
+  {
+    "text": "http:/example.com/",
+    "urls": []
+  },
+  {
+    "text": "http://example.com/path/ trailing",
+    "urls": [
+      {
+        "url": "http://example.com/path/",
+        "indices": [
+          0,
+          24
+        ]
+      }
+    ]
+  },
+  {
+    "text": "http://example.com/«quoted»",
+    "urls": [
+      {
+        "url": "http://example.com/«quoted",
+        "indices": [
+          0,
+          26
+        ]
+      }
+    ]
+  },
+  {
+    "text": "http://example.com/path’s",
+    "urls": [
+      {
+        "url": "http://example.com/path’s",
+        "indices": [
+          0,
+          25
+        ]
+      }
+    ]
+  },
+  {
+    "text": "http://例子.中国 next",
+    "urls": [
+      {
+        "url": "http://例子.中国",
+        "indices": [
+          0,
+          12
+        ]
+      }
+    ]
+  },
+  {
+    "text": "http://ουτοπία.δπθ.gr/",
+    "urls": [
+      {
+        "url": "http://ουτοπία.δπθ.gr/",
+        "indices": [
+          0,
+          22
+        ]
+      }
+    ]
+  },
+  {
+    "text": "http://ex.com/ http://ex.com/",
+    "urls": [
+      {
+        "url": "http://ex.com/",
+        "indices": [
+          0,
+          14
+        ]
+      },
+      {
+        "url": "http://ex.com/",
+        "indices": [
+          15,
+          29
+        ]
+      }
+    ]
+  },
+  {
+    "text": "http://a.ex.com/۽ x",
+    "urls": [
+      {
+        "url": "http://a.ex.com/۽",
+        "indices": [
+          0,
+          17
+        ]
+      }
+    ]
+  },
+  {
+    "text": "http://ex.com/~user/",
+    "urls": [
+      {
+        "url": "http://ex.com/~user/",
+        "indices": [
+          0,
+          20
+        ]
+      }
+    ]
+  },
+  {
+    "text": "http://ex.com/%20encoded",
+    "urls": [
+      {
+        "url": "http://ex.com/%20encoded",
+        "indices": [
+          0,
+          24
+        ]
+      }
+    ]
+  },
+  {
+    "text": "http://0.0.0.0/",
+    "urls": []
+  },
+  {
+    "text": "http://127.0.0.1/",
+    "urls": []
+  },
+  {
+    "text": "http://[::1]/",
+    "urls": []
+  },
+  {
+    "text": "http://xn--9.com/",
+    "urls": {
+      "raise": "SimpleIDN::ConversionError"
+    }
+  },
+  {
+    "text": "http://xn--ü-abc.com/",
+    "urls": {
+      "raise": "SimpleIDN::ConversionError"
+    }
+  },
+  {
+    "text": "see http://example.com/?u=https://other.example.org/x",
+    "urls": [
+      {
+        "url": "http://example.com/?u=https://other.example.org/x",
+        "indices": [
+          4,
+          53
+        ]
+      },
+      {
+        "url": "https://other.example.org/x",
+        "indices": [
+          26,
+          53
+        ]
+      }
+    ]
+  },
+  {
+    "text": "http://example.com/a)b",
+    "urls": [
+      {
+        "url": "http://example.com/a",
+        "indices": [
+          0,
+          20
+        ]
+      }
+    ]
+  },
+  {
+    "text": "http://example.com/(a",
+    "urls": [
+      {
+        "url": "http://example.com/(a",
+        "indices": [
+          0,
+          21
+        ]
+      }
+    ]
+  },
+  {
+    "text": "http://example.com/#:~:text=a(b,c)d",
+    "urls": [
+      {
+        "url": "http://example.com/#:~:text=a(b,c",
+        "indices": [
+          0,
+          33
+        ]
+      }
+    ]
+  },
+  {
+    "text": "http://example.com/?q=(a&b=c)",
+    "urls": [
+      {
+        "url": "http://example.com/?q=(a&b=c",
+        "indices": [
+          0,
+          28
+        ]
+      }
+    ]
+  },
+  {
+    "text": "http://example.com/path...",
+    "urls": [
+      {
+        "url": "http://example.com/path",
+        "indices": [
+          0,
+          23
+        ]
+      }
+    ]
+  },
+  {
+    "text": "http://example.com/path?'",
+    "urls": [
+      {
+        "url": "http://example.com/path?",
+        "indices": [
+          0,
+          24
+        ]
+      }
+    ]
+  },
+  {
+    "text": "xmpp:user@example.com and magnet:?xt=urn:btih:abc",
+    "urls": []
+  },
+  {
+    "text": "http://⑴.example.com/",
+    "urls": [
+      {
+        "url": "http://(1).example.com/",
+        "indices": [
+          0,
+          21
+        ]
+      }
+    ]
+  },
+  {
+    "text": "http://example.com:080/",
+    "urls": [
+      {
+        "url": "http://example.com:080/",
+        "indices": [
+          0,
+          23
+        ]
+      }
+    ]
+  },
+  {
+    "text": "http://example.com:99999999999999999999/",
+    "urls": []
+  },
+  {
+    "text": "http://example.com.:80/",
+    "urls": [
+      {
+        "url": "http://example.com",
+        "indices": [
+          0,
+          18
+        ]
+      }
+    ]
+  },
+  {
+    "text": "http://ex.com/a?b#c?d#e",
+    "urls": [
+      {
+        "url": "http://ex.com/a?b#c?d#e",
+        "indices": [
+          0,
+          23
+        ]
+      }
+    ]
+  },
+  {
+    "text": "http://co.uk/",
+    "urls": []
+  },
+  {
+    "text": "http://example.github.io/",
+    "urls": [
+      {
+        "url": "http://example.github.io/",
+        "indices": [
+          0,
+          25
+        ]
+      }
+    ]
+  },
+  {
+    "text": "Ηttp://example.com/",
+    "urls": []
+  },
+  {
+    "text": "ｈｔｔｐ://example.com/",
+    "urls": []
+  },
+  {
+    "text": "http://example.com/ｆｕｌｌ",
+    "urls": [
+      {
+        "url": "http://example.com/ｆｕｌｌ",
+        "indices": [
+          0,
+          23
+        ]
+      }
+    ]
+  },
+  {
+    "text": "line one\nhttp://example.com/two\nthree",
+    "urls": [
+      {
+        "url": "http://example.com/two",
+        "indices": [
+          9,
+          31
+        ]
+      }
+    ]
+  },
+  {
+    "text": "tab\thttp://example.com/x\tafter",
+    "urls": [
+      {
+        "url": "http://example.com/x",
+        "indices": [
+          4,
+          24
+        ]
+      }
+    ]
+  },
+  {
+    "text": "http://example.com/a\"b",
+    "urls": [
+      {
+        "url": "http://example.com/a\"b",
+        "indices": [
+          0,
+          22
+        ]
+      }
+    ]
+  },
+  {
+    "text": "\"http://example.com/quoted\"",
+    "urls": [
+      {
+        "url": "http://example.com/quoted",
+        "indices": [
+          1,
+          26
+        ]
+      }
+    ]
+  },
+  {
+    "text": "http://example.com/end.",
+    "urls": [
+      {
+        "url": "http://example.com/end",
+        "indices": [
+          0,
+          22
+        ]
+      }
+    ]
+  },
+  {
+    "text": "http://example.com/end?",
+    "urls": [
+      {
+        "url": "http://example.com/end?",
+        "indices": [
+          0,
+          23
+        ]
+      }
+    ]
+  },
+  {
+    "text": "http://example.com/(nested(paren))",
+    "urls": [
+      {
+        "url": "http://example.com/(nested(paren))",
+        "indices": [
+          0,
+          34
+        ]
+      }
+    ]
+  },
+  {
+    "text": "http://example.com/[x]y",
+    "urls": [
+      {
+        "url": "http://example.com/[x]y",
+        "indices": [
+          0,
+          23
+        ]
+      }
+    ]
+  }
+]

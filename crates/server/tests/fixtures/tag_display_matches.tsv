@@ -1,0 +1,8 @@
+name	display_name	normalized	matches
+ruby	Ruby	ruby	true
+ruby	ruby	ruby	true
+ruby	RUBY	ruby	true
+ruby	rust	rust	false
+ruby	a-b	ab	false
+café	Café	cafe	false
+ab	a b	ab	true

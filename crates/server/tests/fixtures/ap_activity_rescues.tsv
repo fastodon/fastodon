@@ -1,0 +1,3 @@
+file	rescued
+processing_worker	ActiveRecord::RecordInvalid
+process_activity_service	Mastodon::InvalidJsonLdError|JSON::LD::JsonLdError|JSON::ParserError|RDF::WriterError

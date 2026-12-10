@@ -1,0 +1,10 @@
+base	comparison	non_matching
+https://example.com/a	https://example.com/b	false
+https://example.com/a	https://EXAMPLE.com/b	false
+https://example.com/a	https://other.example/b	true
+https://example.com/a	https://sub.example.com/b	true
+https://example.com/a	ftp://example.com/b	true
+https://example.com/a	<nil>	true
+https://example.com/a		true
+https://exämple.com/a	https://exämple.com/b	false
+https://example.com/a	https://xn--exmple-cua.com/b	true

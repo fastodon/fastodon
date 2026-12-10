@@ -1,0 +1,7 @@
+name	id	permissions	position
+nil	<nil>	<nil>	<nil>
+pos0	10	0	0
+pos30	11	0	30
+pos100	12	0	100
+self	3	0	50
+self_lower	3	0	1

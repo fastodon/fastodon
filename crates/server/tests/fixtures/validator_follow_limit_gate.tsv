@@ -1,0 +1,9 @@
+# limit	7500
+# ratio	1.1
+label	local	following	followers	no_error
+<nil>	<nil>	<nil>	<nil>	true
+remote	false	7500	100	true
+local_under	true	7499	100	true
+local_at	true	7500	100	false
+local_over	true	8000	100	false
+local_ratio_ok	true	8000	100000	true

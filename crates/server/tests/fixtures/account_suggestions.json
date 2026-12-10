@@ -1,0 +1,283 @@
+{
+  "base_scope": [
+    9698100001,
+    9698100007
+  ],
+  "friends_of_friends": [],
+  "global": [],
+  "batch_size": 40,
+  "default_limit": 10,
+  "cache_key": "follow_recommendations/9698000001",
+  "local_domain": "cb6e6126.ngrok.io",
+  "keys": {
+    "setting": "featured",
+    "friends_of_friends": "friends_of_friends",
+    "similar": "similar_to_recently_followed",
+    "fasp": "fasp"
+  },
+  "content_locale": {
+    "en": "en",
+    "en_GB": "en",
+    "pt-BR": "pt",
+    "zh": "zh"
+  },
+  "similar_query": {
+    "index": "accounts",
+    "recently_followed": [
+      9698100001,
+      9698100002
+    ],
+    "following": [
+      9698100002,
+      9698000001
+    ],
+    "render": {
+      "index": [
+        "accounts"
+      ],
+      "body": {
+        "size": 40,
+        "query": {
+          "bool": {
+            "must": {
+              "function_score": {
+                "query": {
+                  "bool": {
+                    "must": [
+                      {
+                        "more_like_this": {
+                          "fields": [
+                            "text",
+                            "text.stemmed"
+                          ],
+                          "like": [
+                            {
+                              "_index": "accounts",
+                              "_id": 9698100001
+                            },
+                            {
+                              "_index": "accounts",
+                              "_id": 9698100002
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "term": {
+                          "properties": "discoverable"
+                        }
+                      }
+                    ],
+                    "must_not": [
+                      {
+                        "terms": {
+                          "id": [
+                            9698100002,
+                            9698000001
+                          ]
+                        }
+                      },
+                      {
+                        "term": {
+                          "properties": "bot"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "functions": [
+                  {
+                    "script_score": {
+                      "script": {
+                        "source": "Math.log10((Math.max(doc['followers_count'].value, 0) + 1))"
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "should": {
+              "term": {
+                "properties": {
+                  "value": "verified",
+                  "boost": 2
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "chewy": [
+    {
+      "name": "default",
+      "env": {},
+      "settings": {
+        "host": "localhost:9200",
+        "prefix": null,
+        "enabled": false,
+        "journal": false,
+        "user": null,
+        "password": null,
+        "index": {
+          "number_of_replicas": 0
+        },
+        "transport_options": null
+      },
+      "root_strategy": "base",
+      "request_strategy": "mastodon",
+      "use_after_commit_callbacks": false
+    },
+    {
+      "name": "configured",
+      "env": {
+        "ES_ENABLED": "true",
+        "ES_HOST": "https://search.example",
+        "ES_PORT": "9443",
+        "ES_USER": "elastic",
+        "ES_PASS": "secret",
+        "ES_PREFIX": "tenant",
+        "ES_CA_FILE": "/tmp/search-ca.pem",
+        "ES_PRESET": "multi_node_cluster"
+      },
+      "settings": {
+        "host": "https://search.example:9443",
+        "prefix": "tenant",
+        "enabled": true,
+        "journal": false,
+        "user": "elastic",
+        "password": "secret",
+        "index": {
+          "number_of_replicas": 1
+        },
+        "transport_options": {
+          "ssl": {
+            "ca_file": "/tmp/search-ca.pem"
+          }
+        }
+      },
+      "root_strategy": "base",
+      "request_strategy": "mastodon",
+      "use_after_commit_callbacks": false
+    },
+    {
+      "name": "blank",
+      "env": {
+        "ES_ENABLED": "TRUE",
+        "ES_USER": "",
+        "ES_PASS": "",
+        "ES_PREFIX": "",
+        "ES_CA_FILE": "",
+        "ES_PRESET": ""
+      },
+      "settings": {
+        "host": "localhost:9200",
+        "prefix": "",
+        "enabled": false,
+        "journal": false,
+        "user": null,
+        "password": null,
+        "index": {
+          "number_of_replicas": 0
+        },
+        "transport_options": null
+      },
+      "root_strategy": "base",
+      "request_strategy": "mastodon",
+      "use_after_commit_callbacks": false
+    }
+  ],
+  "setting": [
+    {
+      "setting": "",
+      "parsed": [],
+      "ids": []
+    },
+    {
+      "setting": "suggest-plain",
+      "parsed": [
+        [
+          "suggest-plain",
+          null
+        ]
+      ],
+      "ids": [
+        9698100001
+      ]
+    },
+    {
+      "setting": "@suggest-plain",
+      "parsed": [
+        [
+          "suggest-plain",
+          null
+        ]
+      ],
+      "ids": [
+        9698100001
+      ]
+    },
+    {
+      "setting": " @suggest-plain , suggest-remote@remote.example ",
+      "parsed": [
+        [
+          "suggest-plain",
+          null
+        ],
+        [
+          "suggest-remote",
+          "remote.example"
+        ]
+      ],
+      "ids": [
+        9698100001,
+        9698100007
+      ]
+    },
+    {
+      "setting": "suggest-remote@remote.example",
+      "parsed": [
+        [
+          "suggest-remote",
+          "remote.example"
+        ]
+      ],
+      "ids": [
+        9698100007
+      ]
+    },
+    {
+      "setting": "SUGGEST-PLAIN",
+      "parsed": [
+        [
+          "suggest-plain",
+          null
+        ]
+      ],
+      "ids": [
+        9698100001
+      ]
+    },
+    {
+      "setting": "nobody",
+      "parsed": [
+        [
+          "nobody",
+          null
+        ]
+      ],
+      "ids": []
+    },
+    {
+      "setting": "suggest-followed",
+      "parsed": [
+        [
+          "suggest-followed",
+          null
+        ]
+      ],
+      "ids": []
+    }
+  ]
+}

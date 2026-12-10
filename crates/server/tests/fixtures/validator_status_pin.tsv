@@ -1,0 +1,102 @@
+# pin_limit	5
+# msg_reblog	A boost cannot be pinned
+# msg_ownership	Someone else's post cannot be pinned
+# msg_direct	Posts that are only visible to mentioned users cannot be pinned
+# msg_limit	You have already pinned the maximum number of posts
+reblog	account_id	status_account_id	direct	pin_count	local	errors
+false	1	1	false	0	false	
+false	1	1	false	0	true	
+false	1	1	false	4	false	
+false	1	1	false	4	true	
+false	1	1	false	5	false	
+false	1	1	false	5	true	You have already pinned the maximum number of posts
+false	1	1	false	6	false	
+false	1	1	false	6	true	You have already pinned the maximum number of posts
+false	1	1	true	0	false	Posts that are only visible to mentioned users cannot be pinned
+false	1	1	true	0	true	Posts that are only visible to mentioned users cannot be pinned
+false	1	1	true	4	false	Posts that are only visible to mentioned users cannot be pinned
+false	1	1	true	4	true	Posts that are only visible to mentioned users cannot be pinned
+false	1	1	true	5	false	Posts that are only visible to mentioned users cannot be pinned
+false	1	1	true	5	true	Posts that are only visible to mentioned users cannot be pinnedYou have already pinned the maximum number of posts
+false	1	1	true	6	false	Posts that are only visible to mentioned users cannot be pinned
+false	1	1	true	6	true	Posts that are only visible to mentioned users cannot be pinnedYou have already pinned the maximum number of posts
+false	1	2	false	0	false	Someone else's post cannot be pinned
+false	1	2	false	0	true	Someone else's post cannot be pinned
+false	1	2	false	4	false	Someone else's post cannot be pinned
+false	1	2	false	4	true	Someone else's post cannot be pinned
+false	1	2	false	5	false	Someone else's post cannot be pinned
+false	1	2	false	5	true	Someone else's post cannot be pinnedYou have already pinned the maximum number of posts
+false	1	2	false	6	false	Someone else's post cannot be pinned
+false	1	2	false	6	true	Someone else's post cannot be pinnedYou have already pinned the maximum number of posts
+false	1	2	true	0	false	Someone else's post cannot be pinnedPosts that are only visible to mentioned users cannot be pinned
+false	1	2	true	0	true	Someone else's post cannot be pinnedPosts that are only visible to mentioned users cannot be pinned
+false	1	2	true	4	false	Someone else's post cannot be pinnedPosts that are only visible to mentioned users cannot be pinned
+false	1	2	true	4	true	Someone else's post cannot be pinnedPosts that are only visible to mentioned users cannot be pinned
+false	1	2	true	5	false	Someone else's post cannot be pinnedPosts that are only visible to mentioned users cannot be pinned
+false	1	2	true	5	true	Someone else's post cannot be pinnedPosts that are only visible to mentioned users cannot be pinnedYou have already pinned the maximum number of posts
+false	1	2	true	6	false	Someone else's post cannot be pinnedPosts that are only visible to mentioned users cannot be pinned
+false	1	2	true	6	true	Someone else's post cannot be pinnedPosts that are only visible to mentioned users cannot be pinnedYou have already pinned the maximum number of posts
+false	2	1	false	0	false	Someone else's post cannot be pinned
+false	2	1	false	0	true	Someone else's post cannot be pinned
+false	2	1	false	4	false	Someone else's post cannot be pinned
+false	2	1	false	4	true	Someone else's post cannot be pinned
+false	2	1	false	5	false	Someone else's post cannot be pinned
+false	2	1	false	5	true	Someone else's post cannot be pinnedYou have already pinned the maximum number of posts
+false	2	1	false	6	false	Someone else's post cannot be pinned
+false	2	1	false	6	true	Someone else's post cannot be pinnedYou have already pinned the maximum number of posts
+false	2	1	true	0	false	Someone else's post cannot be pinnedPosts that are only visible to mentioned users cannot be pinned
+false	2	1	true	0	true	Someone else's post cannot be pinnedPosts that are only visible to mentioned users cannot be pinned
+false	2	1	true	4	false	Someone else's post cannot be pinnedPosts that are only visible to mentioned users cannot be pinned
+false	2	1	true	4	true	Someone else's post cannot be pinnedPosts that are only visible to mentioned users cannot be pinned
+false	2	1	true	5	false	Someone else's post cannot be pinnedPosts that are only visible to mentioned users cannot be pinned
+false	2	1	true	5	true	Someone else's post cannot be pinnedPosts that are only visible to mentioned users cannot be pinnedYou have already pinned the maximum number of posts
+false	2	1	true	6	false	Someone else's post cannot be pinnedPosts that are only visible to mentioned users cannot be pinned
+false	2	1	true	6	true	Someone else's post cannot be pinnedPosts that are only visible to mentioned users cannot be pinnedYou have already pinned the maximum number of posts
+true	1	1	false	0	false	A boost cannot be pinned
+true	1	1	false	0	true	A boost cannot be pinned
+true	1	1	false	4	false	A boost cannot be pinned
+true	1	1	false	4	true	A boost cannot be pinned
+true	1	1	false	5	false	A boost cannot be pinned
+true	1	1	false	5	true	A boost cannot be pinnedYou have already pinned the maximum number of posts
+true	1	1	false	6	false	A boost cannot be pinned
+true	1	1	false	6	true	A boost cannot be pinnedYou have already pinned the maximum number of posts
+true	1	1	true	0	false	A boost cannot be pinnedPosts that are only visible to mentioned users cannot be pinned
+true	1	1	true	0	true	A boost cannot be pinnedPosts that are only visible to mentioned users cannot be pinned
+true	1	1	true	4	false	A boost cannot be pinnedPosts that are only visible to mentioned users cannot be pinned
+true	1	1	true	4	true	A boost cannot be pinnedPosts that are only visible to mentioned users cannot be pinned
+true	1	1	true	5	false	A boost cannot be pinnedPosts that are only visible to mentioned users cannot be pinned
+true	1	1	true	5	true	A boost cannot be pinnedPosts that are only visible to mentioned users cannot be pinnedYou have already pinned the maximum number of posts
+true	1	1	true	6	false	A boost cannot be pinnedPosts that are only visible to mentioned users cannot be pinned
+true	1	1	true	6	true	A boost cannot be pinnedPosts that are only visible to mentioned users cannot be pinnedYou have already pinned the maximum number of posts
+true	1	2	false	0	false	A boost cannot be pinnedSomeone else's post cannot be pinned
+true	1	2	false	0	true	A boost cannot be pinnedSomeone else's post cannot be pinned
+true	1	2	false	4	false	A boost cannot be pinnedSomeone else's post cannot be pinned
+true	1	2	false	4	true	A boost cannot be pinnedSomeone else's post cannot be pinned
+true	1	2	false	5	false	A boost cannot be pinnedSomeone else's post cannot be pinned
+true	1	2	false	5	true	A boost cannot be pinnedSomeone else's post cannot be pinnedYou have already pinned the maximum number of posts
+true	1	2	false	6	false	A boost cannot be pinnedSomeone else's post cannot be pinned
+true	1	2	false	6	true	A boost cannot be pinnedSomeone else's post cannot be pinnedYou have already pinned the maximum number of posts
+true	1	2	true	0	false	A boost cannot be pinnedSomeone else's post cannot be pinnedPosts that are only visible to mentioned users cannot be pinned
+true	1	2	true	0	true	A boost cannot be pinnedSomeone else's post cannot be pinnedPosts that are only visible to mentioned users cannot be pinned
+true	1	2	true	4	false	A boost cannot be pinnedSomeone else's post cannot be pinnedPosts that are only visible to mentioned users cannot be pinned
+true	1	2	true	4	true	A boost cannot be pinnedSomeone else's post cannot be pinnedPosts that are only visible to mentioned users cannot be pinned
+true	1	2	true	5	false	A boost cannot be pinnedSomeone else's post cannot be pinnedPosts that are only visible to mentioned users cannot be pinned
+true	1	2	true	5	true	A boost cannot be pinnedSomeone else's post cannot be pinnedPosts that are only visible to mentioned users cannot be pinnedYou have already pinned the maximum number of posts
+true	1	2	true	6	false	A boost cannot be pinnedSomeone else's post cannot be pinnedPosts that are only visible to mentioned users cannot be pinned
+true	1	2	true	6	true	A boost cannot be pinnedSomeone else's post cannot be pinnedPosts that are only visible to mentioned users cannot be pinnedYou have already pinned the maximum number of posts
+true	2	1	false	0	false	A boost cannot be pinnedSomeone else's post cannot be pinned
+true	2	1	false	0	true	A boost cannot be pinnedSomeone else's post cannot be pinned
+true	2	1	false	4	false	A boost cannot be pinnedSomeone else's post cannot be pinned
+true	2	1	false	4	true	A boost cannot be pinnedSomeone else's post cannot be pinned
+true	2	1	false	5	false	A boost cannot be pinnedSomeone else's post cannot be pinned
+true	2	1	false	5	true	A boost cannot be pinnedSomeone else's post cannot be pinnedYou have already pinned the maximum number of posts
+true	2	1	false	6	false	A boost cannot be pinnedSomeone else's post cannot be pinned
+true	2	1	false	6	true	A boost cannot be pinnedSomeone else's post cannot be pinnedYou have already pinned the maximum number of posts
+true	2	1	true	0	false	A boost cannot be pinnedSomeone else's post cannot be pinnedPosts that are only visible to mentioned users cannot be pinned
+true	2	1	true	0	true	A boost cannot be pinnedSomeone else's post cannot be pinnedPosts that are only visible to mentioned users cannot be pinned
+true	2	1	true	4	false	A boost cannot be pinnedSomeone else's post cannot be pinnedPosts that are only visible to mentioned users cannot be pinned
+true	2	1	true	4	true	A boost cannot be pinnedSomeone else's post cannot be pinnedPosts that are only visible to mentioned users cannot be pinned
+true	2	1	true	5	false	A boost cannot be pinnedSomeone else's post cannot be pinnedPosts that are only visible to mentioned users cannot be pinned
+true	2	1	true	5	true	A boost cannot be pinnedSomeone else's post cannot be pinnedPosts that are only visible to mentioned users cannot be pinnedYou have already pinned the maximum number of posts
+true	2	1	true	6	false	A boost cannot be pinnedSomeone else's post cannot be pinnedPosts that are only visible to mentioned users cannot be pinned
+true	2	1	true	6	true	A boost cannot be pinnedSomeone else's post cannot be pinnedPosts that are only visible to mentioned users cannot be pinnedYou have already pinned the maximum number of posts

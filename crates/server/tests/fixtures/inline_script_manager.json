@@ -1,0 +1,6 @@
+{
+  "theme-selection.js": {
+    "contents": "\n//<![CDATA[\n(function (element) {\n  const {colorScheme, contrast} = element.dataset;\n\n  const colorSchemeMediaWatcher = window.matchMedia('(prefers-color-scheme: dark)');\n  const contrastMediaWatcher = window.matchMedia('(prefers-contrast: more)');\n\n  const updateColorScheme = () => {\n    const useDarkMode = colorScheme === 'auto' ? colorSchemeMediaWatcher.matches : colorScheme === 'dark';\n\n    element.dataset.colorScheme = useDarkMode ? 'dark' : 'light';\n  };\n\n  const updateContrast = () => {\n    const useHighContrast = contrast === 'high' || contrastMediaWatcher.matches;\n\n    element.dataset.contrast = useHighContrast ? 'high' : 'default';\n  }\n\n  colorSchemeMediaWatcher.addEventListener('change', updateColorScheme);\n  contrastMediaWatcher.addEventListener('change', updateContrast);\n\n  updateColorScheme();\n  updateContrast();\n})(document.documentElement);\n\n//]]>\n",
+    "digest": "Z5KW83D+6/pygIQS3h9XDpF52xW3l3BHc7JL9tj3uMs="
+  }
+}

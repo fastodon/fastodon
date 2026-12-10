@@ -1,0 +1,16 @@
+input	output
+{"in_reply_to":"a_value"}	{"inReplyTo":"a_value"}
+{"a_b":{"c_d":"e_f"}}	{"aB":{"cD":"e_f"}}
+{"a_b":[{"c_d":1},{"e_f":2}]}	{"aB":[{"cD":1},{"eF":2}]}
+{"zh-CN":"x","_misskey_quote":"y"}	{"zh-CN":"x","_misskey_quote":"y"}
+{"outer_key":{"zh-CN":{"inner_key":"_misskey_quote"}}}	{"outerKey":{"zh-CN":{"innerKey":"_misskey_quote"}}}
+[{"a_b":1},"c_d",2,null,true]	[{"aB":1},"cD",2,null,true]
+{"nil_value":null,"num_value":42,"bool_value":true}	{"nilValue":null,"numValue":42,"boolValue":true}
+{}	{}
+[]	[]
+"bare_string"	"bareString"
+42	42
+null	null
+SYMBOLS:{in_reply_to: "x"}	{inReplyTo: "x"}
+SYMBOLS:{a_b: {c_d: 1}}	{aB: {cD: 1}}
+SYMBOLS::some_symbol	:someSymbol

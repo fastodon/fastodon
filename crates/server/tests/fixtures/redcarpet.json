@@ -1,0 +1,649 @@
+{
+  "cases": [
+    {
+      "input": "",
+      "plain": "",
+      "strict": ""
+    },
+    {
+      "input": "\n",
+      "plain": "",
+      "strict": ""
+    },
+    {
+      "input": "hello world",
+      "plain": "<p>hello world</p>\n",
+      "strict": "<p>hello world</p>\n"
+    },
+    {
+      "input": "para one\n\npara two",
+      "plain": "<p>para one</p>\n\n<p>para two</p>\n",
+      "strict": "<p>para one</p>\n\n<p>para two</p>\n"
+    },
+    {
+      "input": "# h1\n## h2 ##\n###### h6\n####### h7",
+      "plain": "<h1>h1</h1>\n\n<h2>h2</h2>\n\n<h6>h6</h6>\n\n<h6># h7</h6>\n",
+      "strict": "<h1>h1</h1>\n\n<h2>h2</h2>\n\n<h6>h6</h6>\n\n<h6># h7</h6>\n"
+    },
+    {
+      "input": "setext\n======\n\nother\n------",
+      "plain": "<h1>setext</h1>\n\n<h2>other</h2>\n",
+      "strict": "<h1>setext</h1>\n\n<h2>other</h2>\n"
+    },
+    {
+      "input": "*em* **strong** ***both*** _em_ __strong__",
+      "plain": "<p><em>em</em> <strong>strong</strong> <strong><em>both</em></strong> <em>em</em> <strong>strong</strong></p>\n",
+      "strict": "<p><em>em</em> <strong>strong</strong> <strong><em>both</em></strong> <em>em</em> <strong>strong</strong></p>\n"
+    },
+    {
+      "input": "a*b*c and a_b_c",
+      "plain": "<p>a<em>b</em>c and a<em>b</em>c</p>\n",
+      "strict": "<p>a<em>b</em>c and a<em>b</em>c</p>\n"
+    },
+    {
+      "input": "** not emph **",
+      "plain": "<p>** not emph **</p>\n",
+      "strict": "<p>** not emph **</p>\n"
+    },
+    {
+      "input": "`code` and ``a ` b`` and `` ` ``",
+      "plain": "<p><code>code</code> and <code>a ` b</code> and <code>`</code></p>\n",
+      "strict": "<p><code>code</code> and <code>a ` b</code> and <code>`</code></p>\n"
+    },
+    {
+      "input": "line one  \nline two",
+      "plain": "<p>line one<br>\nline two</p>\n",
+      "strict": "<p>line one<br>\nline two</p>\n"
+    },
+    {
+      "input": "> quote\n> more\n\nafter",
+      "plain": "<blockquote>\n<p>quote\nmore</p>\n</blockquote>\n\n<p>after</p>\n",
+      "strict": "<blockquote>\n<p>quote\nmore</p>\n</blockquote>\n\n<p>after</p>\n"
+    },
+    {
+      "input": "> outer\n> > inner\n\nafter",
+      "plain": "<blockquote>\n<p>outer</p>\n\n<blockquote>\n<p>inner</p>\n</blockquote>\n</blockquote>\n\n<p>after</p>\n",
+      "strict": "<blockquote>\n<p>outer</p>\n\n<blockquote>\n<p>inner</p>\n</blockquote>\n</blockquote>\n\n<p>after</p>\n"
+    },
+    {
+      "input": "    indented code\n    second line\n\nafter",
+      "plain": "<pre><code>indented code\nsecond line\n</code></pre>\n\n<p>after</p>\n",
+      "strict": "<pre><code>indented code\nsecond line\n</code></pre>\n\n<p>after</p>\n"
+    },
+    {
+      "input": "* one\n* two\n* three",
+      "plain": "<ul>\n<li>one</li>\n<li>two</li>\n<li>three</li>\n</ul>\n",
+      "strict": "<ul>\n<li>one</li>\n<li>two</li>\n<li>three</li>\n</ul>\n"
+    },
+    {
+      "input": "1. one\n2. two\n\n3. loose",
+      "plain": "<ol>\n<li>one</li>\n<li><p>two</p></li>\n<li><p>loose</p></li>\n</ol>\n",
+      "strict": "<ol>\n<li>one</li>\n<li><p>two</p></li>\n<li><p>loose</p></li>\n</ol>\n"
+    },
+    {
+      "input": "- a\n\n- b",
+      "plain": "<ul>\n<li><p>a</p></li>\n<li><p>b</p></li>\n</ul>\n",
+      "strict": "<ul>\n<li><p>a</p></li>\n<li><p>b</p></li>\n</ul>\n"
+    },
+    {
+      "input": "* outer\n    * inner\n* outer2",
+      "plain": "<ul>\n<li>outer\n\n<ul>\n<li>inner</li>\n</ul></li>\n<li>outer2</li>\n</ul>\n",
+      "strict": "<ul>\n<li>outer\n\n<ul>\n<li>inner</li>\n</ul></li>\n<li>outer2</li>\n</ul>\n"
+    },
+    {
+      "input": "---\n\n***\n\n___\n\n- - -",
+      "plain": "<hr>\n\n<hr>\n\n<hr>\n\n<hr>\n",
+      "strict": "<hr>\n\n<hr>\n\n<hr>\n\n<hr>\n"
+    },
+    {
+      "input": "[text](http://example.com)",
+      "plain": "<p><a href=\"http://example.com\">text</a></p>\n",
+      "strict": "<p><a href=\"http://example.com\">text</a></p>\n"
+    },
+    {
+      "input": "[text](http://example.com \"title\")",
+      "plain": "<p><a href=\"http://example.com\" title=\"title\">text</a></p>\n",
+      "strict": "<p><a href=\"http://example.com\" title=\"title\">text</a></p>\n"
+    },
+    {
+      "input": "[text](<http://example.com/a b>)",
+      "plain": "<p><a href=\"http://example.com/a%20b\">text</a></p>\n",
+      "strict": "<p><a href=\"http://example.com/a%20b\">text</a></p>\n"
+    },
+    {
+      "input": "[ref][id]\n\n[id]: http://example.com \"T\"",
+      "plain": "<p><a href=\"http://example.com\" title=\"T\">ref</a></p>\n",
+      "strict": "<p><a href=\"http://example.com\" title=\"T\">ref</a></p>\n"
+    },
+    {
+      "input": "[shortcut]\n\n[shortcut]: /x",
+      "plain": "<p><a href=\"/x\">shortcut</a></p>\n",
+      "strict": "<p><a href=\"/x\">shortcut</a></p>\n"
+    },
+    {
+      "input": "![alt](http://example.com/a.png)",
+      "plain": "<p><img src=\"http://example.com/a.png\" alt=\"alt\"></p>\n",
+      "strict": "<p>![alt](http://example.com/a.png)</p>\n"
+    },
+    {
+      "input": "![alt](/a.png \"t\")",
+      "plain": "<p><img src=\"/a.png\" alt=\"alt\" title=\"t\"></p>\n",
+      "strict": "<p>![alt](/a.png &quot;t&quot;)</p>\n"
+    },
+    {
+      "input": "<http://example.com>",
+      "plain": "<p><a href=\"http://example.com\">http://example.com</a></p>\n",
+      "strict": "<p><a href=\"http://example.com\">http://example.com</a></p>\n"
+    },
+    {
+      "input": "<user@example.com>",
+      "plain": "<p><a href=\"mailto:user@example.com\">user@example.com</a></p>\n",
+      "strict": "<p><a href=\"mailto:user@example.com\">user@example.com</a></p>\n"
+    },
+    {
+      "input": "<div>\nraw block\n</div>\n\nafter",
+      "plain": "<div>\nraw block\n</div>\n\n<p>after</p>\n",
+      "strict": "<p>&lt;div&gt;\nraw block\n&lt;/div&gt;</p>\n\n<p>after</p>\n"
+    },
+    {
+      "input": "<span>inline html</span>",
+      "plain": "<p><span>inline html</span></p>\n",
+      "strict": "<p>&lt;span&gt;inline html&lt;/span&gt;</p>\n"
+    },
+    {
+      "input": "<!-- comment -->\n\nafter",
+      "plain": "<!-- comment -->\n\n<p>after</p>\n",
+      "strict": "<p>&lt;!-- comment --&gt;</p>\n\n<p>after</p>\n"
+    },
+    {
+      "input": "<hr>\n\nafter",
+      "plain": "<p><hr></p>\n\n<p>after</p>\n",
+      "strict": "<p>&lt;hr&gt;</p>\n\n<p>after</p>\n"
+    },
+    {
+      "input": "a & b < c > d \" e ' f",
+      "plain": "<p>a &amp; b &lt; c &gt; d &quot; e &#39; f</p>\n",
+      "strict": "<p>a &amp; b &lt; c &gt; d &quot; e &#39; f</p>\n"
+    },
+    {
+      "input": "&amp; &#39; &bogus &x; &#x27;",
+      "plain": "<p>&amp; &#39; &amp;bogus &x; &#x27;</p>\n",
+      "strict": "<p>&amp; &#39; &amp;bogus &x; &#x27;</p>\n"
+    },
+    {
+      "input": "escaped \\* \\_ \\` \\[ \\] \\\\ \\! \\q",
+      "plain": "<p>escaped * _ ` [ ] \\ ! \\q</p>\n",
+      "strict": "<p>escaped * _ ` [ ] \\ ! \\q</p>\n"
+    },
+    {
+      "input": "text with <script>alert(1)</script> inline",
+      "plain": "<p>text with <script>alert(1)</script> inline</p>\n",
+      "strict": "<p>text with &lt;script&gt;alert(1)&lt;/script&gt; inline</p>\n"
+    },
+    {
+      "input": "1 < 2 and 3 > 2",
+      "plain": "<p>1 &lt; 2 and 3 &gt; 2</p>\n",
+      "strict": "<p>1 &lt; 2 and 3 &gt; 2</p>\n"
+    },
+    {
+      "input": "[a](javascript:alert\\(1\\))",
+      "plain": "<p><a href=\"javascript:alert(1)\">a</a></p>\n",
+      "strict": "<p><a href=\"javascript:alert(1)\">a</a></p>\n"
+    },
+    {
+      "input": "tab\there",
+      "plain": "<p>tab here</p>\n",
+      "strict": "<p>tab here</p>\n"
+    },
+    {
+      "input": "trailing spaces   \nnext",
+      "plain": "<p>trailing spaces<br>\nnext</p>\n",
+      "strict": "<p>trailing spaces<br>\nnext</p>\n"
+    },
+    {
+      "input": "list with code:\n\n* item\n\n        code\n\n* item2",
+      "plain": "<p>list with code:</p>\n\n<ul>\n<li><p>item</p>\n\n<pre><code>code\n</code></pre></li>\n<li><p>item2</p></li>\n</ul>\n",
+      "strict": "<p>list with code:</p>\n\n<ul>\n<li><p>item</p>\n\n<pre><code>code\n</code></pre></li>\n<li><p>item2</p></li>\n</ul>\n"
+    },
+    {
+      "input": "*emph with [link](/x) inside*",
+      "plain": "<p><em>emph with <a href=\"/x\">link</a> inside</em></p>\n",
+      "strict": "<p><em>emph with <a href=\"/x\">link</a> inside</em></p>\n"
+    },
+    {
+      "input": "**strong `code` inside**",
+      "plain": "<p><strong>strong <code>code</code> inside</strong></p>\n",
+      "strict": "<p><strong>strong <code>code</code> inside</strong></p>\n"
+    },
+    {
+      "input": "# header with *em* and `code`",
+      "plain": "<h1>header with <em>em</em> and <code>code</code></h1>\n",
+      "strict": "<h1>header with <em>em</em> and <code>code</code></h1>\n"
+    },
+    {
+      "input": "> ## quoted header\n> text",
+      "plain": "<blockquote>\n<h2>quoted header</h2>\n\n<p>text</p>\n</blockquote>\n",
+      "strict": "<blockquote>\n<h2>quoted header</h2>\n\n<p>text</p>\n</blockquote>\n"
+    },
+    {
+      "input": "para\n# not a header continuation",
+      "plain": "<p>para</p>\n\n<h1>not a header continuation</h1>\n",
+      "strict": "<p>para</p>\n\n<h1>not a header continuation</h1>\n"
+    },
+    {
+      "input": "para\n---",
+      "plain": "<h2>para</h2>\n",
+      "strict": "<h2>para</h2>\n"
+    },
+    {
+      "input": "[](/empty-text)",
+      "plain": "<p><a href=\"/empty-text\"></a></p>\n",
+      "strict": "<p><a href=\"/empty-text\"></a></p>\n"
+    },
+    {
+      "input": "[text]()",
+      "plain": "<p><a href=\"\">text</a></p>\n",
+      "strict": "<p><a href=\"\">text</a></p>\n"
+    },
+    {
+      "input": "a\r\nb\r\n\r\nc",
+      "plain": "<p>a\nb</p>\n\n<p>c</p>\n",
+      "strict": "<p>a\nb</p>\n\n<p>c</p>\n"
+    },
+    {
+      "input": "﻿with bom",
+      "plain": "<p>with bom</p>\n",
+      "strict": "<p>with bom</p>\n"
+    },
+    {
+      "input": "%{domain} interpolation",
+      "plain": "<p>%{domain} interpolation</p>\n",
+      "strict": "<p>%{domain} interpolation</p>\n"
+    },
+    {
+      "input": "line1\nline2\nline3",
+      "plain": "<p>line1\nline2\nline3</p>\n",
+      "strict": "<p>line1\nline2\nline3</p>\n"
+    },
+    {
+      "input": "    \n\ncode?",
+      "plain": "<p>code?</p>\n",
+      "strict": "<p>code?</p>\n"
+    },
+    {
+      "input": "<p>block p</p>\n\ntext",
+      "plain": "<p>block p</p>\n\n<p>text</p>\n",
+      "strict": "<p>&lt;p&gt;block p&lt;/p&gt;</p>\n\n<p>text</p>\n"
+    },
+    {
+      "input": "<INS>ins</INS>\n\nx",
+      "plain": "<INS>ins</INS>\n\n<p>x</p>\n",
+      "strict": "<p>&lt;INS&gt;ins&lt;/INS&gt;</p>\n\n<p>x</p>\n"
+    },
+    {
+      "input": "<del>del</del>\n\nx",
+      "plain": "<del>del</del>\n\n<p>x</p>\n",
+      "strict": "<p>&lt;del&gt;del&lt;/del&gt;</p>\n\n<p>x</p>\n"
+    },
+    {
+      "input": "nested [a [b] c](/x) link",
+      "plain": "<p>nested <a href=\"/x\">a [b] c</a> link</p>\n",
+      "strict": "<p>nested <a href=\"/x\">a [b] c</a> link</p>\n"
+    },
+    {
+      "input": "unclosed [link",
+      "plain": "<p>unclosed [link</p>\n",
+      "strict": "<p>unclosed [link</p>\n"
+    },
+    {
+      "input": "unclosed *emph",
+      "plain": "<p>unclosed *emph</p>\n",
+      "strict": "<p>unclosed *emph</p>\n"
+    },
+    {
+      "input": "```\nnot fenced\n```",
+      "plain": "<p><code>\nnot fenced\n</code></p>\n",
+      "strict": "<p><code>\nnot fenced\n</code></p>\n"
+    },
+    {
+      "input": "| a | b |\n|---|---|\n| 1 | 2 |",
+      "plain": "<p>| a | b |\n|---|---|\n| 1 | 2 |</p>\n",
+      "strict": "<p>| a | b |\n|---|---|\n| 1 | 2 |</p>\n"
+    },
+    {
+      "input": "~~strike~~",
+      "plain": "<p>~~strike~~</p>\n",
+      "strict": "<p>~~strike~~</p>\n"
+    },
+    {
+      "input": "^sup",
+      "plain": "<p>^sup</p>\n",
+      "strict": "<p>^sup</p>\n"
+    },
+    {
+      "input": "www.example.com and http://example.com",
+      "plain": "<p>www.example.com and http://example.com</p>\n",
+      "strict": "<p>www.example.com and http://example.com</p>\n"
+    },
+    {
+      "input": "term\n: definition",
+      "plain": "<p>term\n: definition</p>\n",
+      "strict": "<p>term\n: definition</p>\n"
+    },
+    {
+      "input": "  * indented bullet",
+      "plain": "<ul>\n<li>indented bullet</li>\n</ul>\n",
+      "strict": "<ul>\n<li>indented bullet</li>\n</ul>\n"
+    },
+    {
+      "input": "\t* tab bullet",
+      "plain": "<pre><code>* tab bullet\n</code></pre>\n",
+      "strict": "<pre><code>* tab bullet\n</code></pre>\n"
+    },
+    {
+      "input": "[Multi\nline](/x)",
+      "plain": "<p><a href=\"/x\">Multi\nline</a></p>\n",
+      "strict": "<p><a href=\"/x\">Multi\nline</a></p>\n"
+    },
+    {
+      "input": "[multi\nline ref][]\n\n[multi line ref]: /y",
+      "plain": "<p><a href=\"/y\">multi\nline ref</a></p>\n",
+      "strict": "<p><a href=\"/y\">multi\nline ref</a></p>\n"
+    },
+    {
+      "input": "***bold italic*** and ***a**b*",
+      "plain": "<p><strong><em>bold italic</em></strong> and <em>**a</em><em>b</em></p>\n",
+      "strict": "<p><strong><em>bold italic</em></strong> and <em>**a</em><em>b</em></p>\n"
+    },
+    {
+      "input": "*a **b** c*",
+      "plain": "<p><em>a *</em>b** c*</p>\n",
+      "strict": "<p><em>a *</em>b** c*</p>\n"
+    },
+    {
+      "input": "**a *b* c**",
+      "plain": "<p><strong>a <em>b</em> c</strong></p>\n",
+      "strict": "<p><strong>a <em>b</em> c</strong></p>\n"
+    },
+    {
+      "input": "___a___",
+      "plain": "<p><strong><em>a</em></strong></p>\n",
+      "strict": "<p><strong><em>a</em></strong></p>\n"
+    },
+    {
+      "input": "__*mixed*__",
+      "plain": "<p><strong><em>mixed</em></strong></p>\n",
+      "strict": "<p><strong><em>mixed</em></strong></p>\n"
+    },
+    {
+      "input": "*a\n\nb*",
+      "plain": "<p>*a</p>\n\n<p>b*</p>\n",
+      "strict": "<p>*a</p>\n\n<p>b*</p>\n"
+    },
+    {
+      "input": "[a](/x) [a](/y)",
+      "plain": "<p><a href=\"/x\">a</a> <a href=\"/y\">a</a></p>\n",
+      "strict": "<p><a href=\"/x\">a</a> <a href=\"/y\">a</a></p>\n"
+    },
+    {
+      "input": "[dup]: /one\n[dup]: /two\n\n[dup]",
+      "plain": "<p><a href=\"/two\">dup</a></p>\n",
+      "strict": "<p><a href=\"/two\">dup</a></p>\n"
+    },
+    {
+      "input": "[A]: /upper\n\n[a]",
+      "plain": "<p><a href=\"/upper\">a</a></p>\n",
+      "strict": "<p><a href=\"/upper\">a</a></p>\n"
+    },
+    {
+      "input": "> * quoted list\n> * two",
+      "plain": "<blockquote>\n<ul>\n<li>quoted list</li>\n<li>two</li>\n</ul>\n</blockquote>\n",
+      "strict": "<blockquote>\n<ul>\n<li>quoted list</li>\n<li>two</li>\n</ul>\n</blockquote>\n"
+    },
+    {
+      "input": "* > quoted in list",
+      "plain": "<ul>\n<li>&gt; quoted in list</li>\n</ul>\n",
+      "strict": "<ul>\n<li>&gt; quoted in list</li>\n</ul>\n"
+    },
+    {
+      "input": "1. a\n1. b\n1. c",
+      "plain": "<ol>\n<li>a</li>\n<li>b</li>\n<li>c</li>\n</ol>\n",
+      "strict": "<ol>\n<li>a</li>\n<li>b</li>\n<li>c</li>\n</ol>\n"
+    },
+    {
+      "input": "10. ten\n11. eleven",
+      "plain": "<ol>\n<li>ten</li>\n<li>eleven</li>\n</ol>\n",
+      "strict": "<ol>\n<li>ten</li>\n<li>eleven</li>\n</ol>\n"
+    },
+    {
+      "input": "* * * * * * nested",
+      "plain": "<ul>\n<li>* * * * * nested</li>\n</ul>\n",
+      "strict": "<ul>\n<li>* * * * * nested</li>\n</ul>\n"
+    },
+    {
+      "input": "text\n\n    code after para",
+      "plain": "<p>text</p>\n\n<pre><code>code after para\n</code></pre>\n",
+      "strict": "<p>text</p>\n\n<pre><code>code after para\n</code></pre>\n"
+    },
+    {
+      "input": "<div>\n\n  markdown inside\n\n</div>",
+      "plain": "<div>\n\n  markdown inside\n\n</div>\n",
+      "strict": "<p>&lt;div&gt;</p>\n\n<p>markdown inside</p>\n\n<p>&lt;/div&gt;</p>\n"
+    },
+    {
+      "input": "<p>one</p><p>two</p>\n\nafter",
+      "plain": "<p>one</p><p>two</p>\n\n<p>after</p>\n",
+      "strict": "<p>&lt;p&gt;one&lt;/p&gt;&lt;p&gt;two&lt;/p&gt;</p>\n\n<p>after</p>\n"
+    },
+    {
+      "input": "<unknown>x</unknown>\n\nafter",
+      "plain": "<p><unknown>x</unknown></p>\n\n<p>after</p>\n",
+      "strict": "<p>&lt;unknown&gt;x&lt;/unknown&gt;</p>\n\n<p>after</p>\n"
+    },
+    {
+      "input": "<br>\n\nafter",
+      "plain": "<p><br></p>\n\n<p>after</p>\n",
+      "strict": "<p>&lt;br&gt;</p>\n\n<p>after</p>\n"
+    },
+    {
+      "input": "a <b> c",
+      "plain": "<p>a <b> c</p>\n",
+      "strict": "<p>a &lt;b&gt; c</p>\n"
+    },
+    {
+      "input": "<a href=\"x\">y</a>",
+      "plain": "<p><a href=\"x\">y</a></p>\n",
+      "strict": "<p>&lt;a href=&quot;x&quot;&gt;y&lt;/a&gt;</p>\n"
+    },
+    {
+      "input": "<!-- unterminated comment",
+      "plain": "<p>&lt;!-- unterminated comment</p>\n",
+      "strict": "<p>&lt;!-- unterminated comment</p>\n"
+    },
+    {
+      "input": "line\\\nbreak",
+      "plain": "<p>line\\\nbreak</p>\n",
+      "strict": "<p>line\\\nbreak</p>\n"
+    },
+    {
+      "input": "\\# not header",
+      "plain": "<p># not header</p>\n",
+      "strict": "<p># not header</p>\n"
+    },
+    {
+      "input": "#not a header without space",
+      "plain": "<h1>not a header without space</h1>\n",
+      "strict": "<h1>not a header without space</h1>\n"
+    },
+    {
+      "input": "#",
+      "plain": "",
+      "strict": ""
+    },
+    {
+      "input": "###### ",
+      "plain": "",
+      "strict": ""
+    },
+    {
+      "input": "-",
+      "plain": "<p>-</p>\n",
+      "strict": "<p>-</p>\n"
+    },
+    {
+      "input": "--",
+      "plain": "<p>--</p>\n",
+      "strict": "<p>--</p>\n"
+    },
+    {
+      "input": "* ",
+      "plain": "<ul>\n<li></li>\n</ul>\n",
+      "strict": "<ul>\n<li></li>\n</ul>\n"
+    },
+    {
+      "input": "1. ",
+      "plain": "<ol>\n<li></li>\n</ol>\n",
+      "strict": "<ol>\n<li></li>\n</ol>\n"
+    },
+    {
+      "input": "[^fn] not a footnote",
+      "plain": "<p>[^fn] not a footnote</p>\n",
+      "strict": "<p>[^fn] not a footnote</p>\n"
+    },
+    {
+      "input": "a | b",
+      "plain": "<p>a | b</p>\n",
+      "strict": "<p>a | b</p>\n"
+    },
+    {
+      "input": "&#38;#38;",
+      "plain": "<p>&#38;#38;</p>\n",
+      "strict": "<p>&#38;#38;</p>\n"
+    },
+    {
+      "input": "&#x26;",
+      "plain": "<p>&#x26;</p>\n",
+      "strict": "<p>&#x26;</p>\n"
+    },
+    {
+      "input": "text with é accents and 中文",
+      "plain": "<p>text with é accents and 中文</p>\n",
+      "strict": "<p>text with é accents and 中文</p>\n"
+    },
+    {
+      "input": "![](é.png)",
+      "plain": "<p><img src=\"%C3%A9.png\" alt=\"\"></p>\n",
+      "strict": "<p>![](é.png)</p>\n"
+    },
+    {
+      "input": "[é](/é)",
+      "plain": "<p><a href=\"/%C3%A9\">é</a></p>\n",
+      "strict": "<p><a href=\"/%C3%A9\">é</a></p>\n"
+    },
+    {
+      "input": "****************************************",
+      "plain": "<hr>\n",
+      "strict": "<hr>\n"
+    },
+    {
+      "input": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[",
+      "plain": "<p>[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[</p>\n",
+      "strict": "<p>[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[</p>\n"
+    },
+    {
+      "input": "> > > > > > > > > > > > > > > > > > > > deep",
+      "plain": "<blockquote>\n<blockquote>\n<blockquote>\n<blockquote>\n<blockquote>\n<blockquote>\n<blockquote>\n<blockquote>\n<blockquote>\n<blockquote>\n<blockquote>\n<blockquote>\n<blockquote>\n<blockquote>\n<blockquote>\n<blockquote>\n<blockquote>\n</blockquote>\n</blockquote>\n</blockquote>\n</blockquote>\n</blockquote>\n</blockquote>\n</blockquote>\n</blockquote>\n</blockquote>\n</blockquote>\n</blockquote>\n</blockquote>\n</blockquote>\n</blockquote>\n</blockquote>\n</blockquote>\n</blockquote>\n",
+      "strict": "<blockquote>\n<blockquote>\n<blockquote>\n<blockquote>\n<blockquote>\n<blockquote>\n<blockquote>\n<blockquote>\n<blockquote>\n<blockquote>\n<blockquote>\n<blockquote>\n<blockquote>\n<blockquote>\n<blockquote>\n<blockquote>\n<blockquote>\n</blockquote>\n</blockquote>\n</blockquote>\n</blockquote>\n</blockquote>\n</blockquote>\n</blockquote>\n</blockquote>\n</blockquote>\n</blockquote>\n</blockquote>\n</blockquote>\n</blockquote>\n</blockquote>\n</blockquote>\n</blockquote>\n</blockquote>\n"
+    },
+    {
+      "input": "* a\n    * b\n        * c",
+      "plain": "<ul>\n<li>a\n\n<ul>\n<li>b\n\n<ul>\n<li>c</li>\n</ul></li>\n</ul></li>\n</ul>\n",
+      "strict": "<ul>\n<li>a\n\n<ul>\n<li>b\n\n<ul>\n<li>c</li>\n</ul></li>\n</ul></li>\n</ul>\n"
+    },
+    {
+      "input": "para with trailing backslash \\",
+      "plain": "<p>para with trailing backslash \\</p>\n",
+      "strict": "<p>para with trailing backslash \\</p>\n"
+    },
+    {
+      "input": "  \n  \n",
+      "plain": "",
+      "strict": ""
+    },
+    {
+      "input": "a\tb\tc",
+      "plain": "<p>a   b   c</p>\n",
+      "strict": "<p>a   b   c</p>\n"
+    },
+    {
+      "input": "\ta",
+      "plain": "<pre><code>a\n</code></pre>\n",
+      "strict": "<pre><code>a\n</code></pre>\n"
+    },
+    {
+      "input": "  * a\n  * b",
+      "plain": "<ul>\n<li>a</li>\n<li>b</li>\n</ul>\n",
+      "strict": "<ul>\n<li>a</li>\n<li>b</li>\n</ul>\n"
+    },
+    {
+      "input": "text `unclosed code",
+      "plain": "<p>text `unclosed code</p>\n",
+      "strict": "<p>text `unclosed code</p>\n"
+    },
+    {
+      "input": "``a`b``",
+      "plain": "<p><code>a`b</code></p>\n",
+      "strict": "<p><code>a`b</code></p>\n"
+    },
+    {
+      "input": "[link](/a(b)c)",
+      "plain": "<p><a href=\"/a(b)c\">link</a></p>\n",
+      "strict": "<p><a href=\"/a(b)c\">link</a></p>\n"
+    },
+    {
+      "input": "[link](/a \"unclosed",
+      "plain": "<p>[link](/a &quot;unclosed</p>\n",
+      "strict": "<p>[link](/a &quot;unclosed</p>\n"
+    },
+    {
+      "input": "[link](</a>)",
+      "plain": "<p><a href=\"/a\">link</a></p>\n",
+      "strict": "<p><a href=\"/a\">link</a></p>\n"
+    },
+    {
+      "input": "![img][ref]\n\n[ref]: /i.png \"T\"",
+      "plain": "<p><img src=\"/i.png\" alt=\"img\" title=\"T\"></p>\n",
+      "strict": "<p>![img]<a href=\"/i.png\" title=\"T\">ref</a></p>\n"
+    },
+    {
+      "input": "<http://example.com/a\\>b>",
+      "plain": "<p><a href=\"http://example.com/a%3Eb\">http://example.com/a&gt;b</a></p>\n",
+      "strict": "<p><a href=\"http://example.com/a%3Eb\">http://example.com/a&gt;b</a></p>\n"
+    },
+    {
+      "input": "<mailto:a@b.com>",
+      "plain": "<p><a href=\"mailto:a@b.com\">a@b.com</a></p>\n",
+      "strict": "<p><a href=\"mailto:a@b.com\">a@b.com</a></p>\n"
+    },
+    {
+      "input": "<not a tag",
+      "plain": "<p>&lt;not a tag</p>\n",
+      "strict": "<p>&lt;not a tag</p>\n"
+    },
+    {
+      "input": "<3",
+      "plain": "<p>&lt;3</p>\n",
+      "strict": "<p>&lt;3</p>\n"
+    },
+    {
+      "input": "This privacy policy describes how %{domain} (\"%{domain}\", \"we\", \"us\") collects,\nprotects and uses the personally identifiable information you may provide\nthrough the %{domain} website or its API. The policy also describes the choices\navailable to you regarding our use of your personal information and how you can\naccess and update this information. This policy does not apply to the practices\nof companies that %{domain} does not own or control, or to individuals that\n%{domain} does not employ or manage.\n\n# What information do we collect?\n\n- **Basic account information**: If you register on this server, you may be\n  asked to enter a username, an e-mail address and a password. You may also\n  enter additional profile information such as a display name and biography, and\n  upload a profile picture and header image. The username, display name,\n  biography, profile picture and header image are always listed publicly.\n- **Posts, following and other public information**: The list of people you\n  follow is listed publicly, the same is true for your followers. When you\n  submit a message, the date and time is stored as well as the application you\n  submitted the message from. Messages may contain media attachments, such as\n  pictures and videos. Public and unlisted posts are available publicly. When\n  you feature a post on your profile, that is also publicly available\n  information. Your posts are delivered to your followers, in some cases it\n  means they are delivered to different servers and copies are stored there.\n  When you delete posts, this is likewise delivered to your followers. The\n  action of reblogging or favouriting another post is always public.\n- **Direct and followers-only posts**: All posts are stored and processed on the\n  server. Followers-only posts are delivered to your followers and users who are\n  mentioned in them, and direct posts are delivered only to users mentioned in\n  them. In some cases it means they are delivered to different servers and\n  copies are stored there. We make a good faith effort to limit the access to\n  those posts only to authorized persons, but other servers may fail to do so.\n  Therefore it's important to review servers your followers belong to. You may\n  toggle an option to approve and reject new followers manually in the settings.\n  **Please keep in mind that the operators of the server and any receiving\n  server may view such messages**, and that recipients may screenshot, copy or\n  otherwise re-share them. **Do not share any sensitive information over\n  Mastodon.**\n- **IPs and other metadata**: When you log in, we record the IP address you log\n  in from, as well as the name of your browser application. All the logged in\n  sessions are available for your review and revocation in the settings. The\n  latest IP address used is stored for up to 12 months. We also may retain\n  server logs which include the IP address of every request to our server.\n\n# What do we use your information for?\n\nAny of the information we collect from you may be used in the following ways:\n\n- To provide the core functionality of Mastodon. You can only interact with\n  other people's content and post your own content when you are logged in. For\n  example, you may follow other people to view their combined posts in your own\n  personalized home timeline.\n- To aid moderation of the community, for example comparing your IP address with\n  other known ones to determine ban evasion or other violations.\n- The email address you provide may be used to send you information,\n  notifications about other people interacting with your content or sending you\n  messages, and to respond to inquiries, and/or other requests or questions.\n\n# How do we protect your information?\n\nWe implement a variety of security measures to maintain the safety of your\npersonal information when you enter, submit, or access your personal\ninformation. Among other things, your browser session, as well as the traffic\nbetween your applications and the API, are secured with SSL, and your password\nis hashed using a strong one-way algorithm. You may enable two-factor\nauthentication to further secure access to your account.\n\n# What is our data retention policy?\n\nWe will make a good faith effort to:\n\n- Retain server logs containing the IP address of all requests to this server,\n  in so far as such logs are kept, no more than 90 days.\n- Retain the IP addresses associated with registered users no more than 12\n  months.\n\nYou can request and download an archive of your content, including your posts,\nmedia attachments, profile picture, and header image.\n\nYou may irreversibly delete your account at any time.\n\n# Do we use cookies?\n\nYes. Cookies are small files that a site or its service provider transfers to\nyour computer's hard drive through your Web browser (if you allow). These\ncookies enable the site to recognize your browser and, if you have a registered\naccount, associate it with your registered account.\n\nWe use cookies to understand and save your preferences for future visits.\n\n# Do we disclose any information to outside parties?\n\nWe do not sell, trade, or otherwise transfer to outside parties your personally\nidentifiable information. This does not include trusted third parties who assist\nus in operating our site, conducting our business, or servicing you, so long as\nthose parties agree to keep this information confidential. We may also release\nyour information when we believe release is appropriate to comply with the law,\nenforce our site policies, or protect ours or others rights, property, or\nsafety.\n\nYour public content may be downloaded by other servers in the network. Your\npublic and followers-only posts are delivered to the servers where your\nfollowers reside, and direct messages are delivered to the servers of the\nrecipients, in so far as those followers or recipients reside on a different\nserver than this.\n\nWhen you authorize an application to use your account, depending on the scope of\npermissions you approve, it may access your public profile information, your\nfollowing list, your followers, your lists, all your posts, and your favourites.\nApplications can never access your e-mail address or password.\n\n# Site usage by children\n\nIf this server is in the EU or the EEA: Our site, products and services are all\ndirected to people who are at least 16 years old. If you are under the age of\n16, per the requirements of the GDPR (General Data Protection Regulation) do not\nuse this site.\n\nIf this server is in the USA: Our site, products and services are all directed\nto people who are at least 13 years old. If you are under the age of 13, per the\nrequirements of COPPA (Children's Online Privacy Protection Act) do not use this\nsite.\n\nLaw requirements can be different if this server is in another jurisdiction.\n\n---\n\nThis document is CC-BY-SA. Originally adapted from the [Discourse privacy\npolicy](https://github.com/discourse/discourse).\n",
+      "plain": "<p>This privacy policy describes how %{domain} (&quot;%{domain}&quot;, &quot;we&quot;, &quot;us&quot;) collects,\nprotects and uses the personally identifiable information you may provide\nthrough the %{domain} website or its API. The policy also describes the choices\navailable to you regarding our use of your personal information and how you can\naccess and update this information. This policy does not apply to the practices\nof companies that %{domain} does not own or control, or to individuals that\n%{domain} does not employ or manage.</p>\n\n<h1>What information do we collect?</h1>\n\n<ul>\n<li><strong>Basic account information</strong>: If you register on this server, you may be\nasked to enter a username, an e-mail address and a password. You may also\nenter additional profile information such as a display name and biography, and\nupload a profile picture and header image. The username, display name,\nbiography, profile picture and header image are always listed publicly.</li>\n<li><strong>Posts, following and other public information</strong>: The list of people you\nfollow is listed publicly, the same is true for your followers. When you\nsubmit a message, the date and time is stored as well as the application you\nsubmitted the message from. Messages may contain media attachments, such as\npictures and videos. Public and unlisted posts are available publicly. When\nyou feature a post on your profile, that is also publicly available\ninformation. Your posts are delivered to your followers, in some cases it\nmeans they are delivered to different servers and copies are stored there.\nWhen you delete posts, this is likewise delivered to your followers. The\naction of reblogging or favouriting another post is always public.</li>\n<li><strong>Direct and followers-only posts</strong>: All posts are stored and processed on the\nserver. Followers-only posts are delivered to your followers and users who are\nmentioned in them, and direct posts are delivered only to users mentioned in\nthem. In some cases it means they are delivered to different servers and\ncopies are stored there. We make a good faith effort to limit the access to\nthose posts only to authorized persons, but other servers may fail to do so.\nTherefore it&#39;s important to review servers your followers belong to. You may\ntoggle an option to approve and reject new followers manually in the settings.\n<strong>Please keep in mind that the operators of the server and any receiving\nserver may view such messages</strong>, and that recipients may screenshot, copy or\notherwise re-share them. <strong>Do not share any sensitive information over\nMastodon.</strong></li>\n<li><strong>IPs and other metadata</strong>: When you log in, we record the IP address you log\nin from, as well as the name of your browser application. All the logged in\nsessions are available for your review and revocation in the settings. The\nlatest IP address used is stored for up to 12 months. We also may retain\nserver logs which include the IP address of every request to our server.</li>\n</ul>\n\n<h1>What do we use your information for?</h1>\n\n<p>Any of the information we collect from you may be used in the following ways:</p>\n\n<ul>\n<li>To provide the core functionality of Mastodon. You can only interact with\nother people&#39;s content and post your own content when you are logged in. For\nexample, you may follow other people to view their combined posts in your own\npersonalized home timeline.</li>\n<li>To aid moderation of the community, for example comparing your IP address with\nother known ones to determine ban evasion or other violations.</li>\n<li>The email address you provide may be used to send you information,\nnotifications about other people interacting with your content or sending you\nmessages, and to respond to inquiries, and/or other requests or questions.</li>\n</ul>\n\n<h1>How do we protect your information?</h1>\n\n<p>We implement a variety of security measures to maintain the safety of your\npersonal information when you enter, submit, or access your personal\ninformation. Among other things, your browser session, as well as the traffic\nbetween your applications and the API, are secured with SSL, and your password\nis hashed using a strong one-way algorithm. You may enable two-factor\nauthentication to further secure access to your account.</p>\n\n<h1>What is our data retention policy?</h1>\n\n<p>We will make a good faith effort to:</p>\n\n<ul>\n<li>Retain server logs containing the IP address of all requests to this server,\nin so far as such logs are kept, no more than 90 days.</li>\n<li>Retain the IP addresses associated with registered users no more than 12\nmonths.</li>\n</ul>\n\n<p>You can request and download an archive of your content, including your posts,\nmedia attachments, profile picture, and header image.</p>\n\n<p>You may irreversibly delete your account at any time.</p>\n\n<h1>Do we use cookies?</h1>\n\n<p>Yes. Cookies are small files that a site or its service provider transfers to\nyour computer&#39;s hard drive through your Web browser (if you allow). These\ncookies enable the site to recognize your browser and, if you have a registered\naccount, associate it with your registered account.</p>\n\n<p>We use cookies to understand and save your preferences for future visits.</p>\n\n<h1>Do we disclose any information to outside parties?</h1>\n\n<p>We do not sell, trade, or otherwise transfer to outside parties your personally\nidentifiable information. This does not include trusted third parties who assist\nus in operating our site, conducting our business, or servicing you, so long as\nthose parties agree to keep this information confidential. We may also release\nyour information when we believe release is appropriate to comply with the law,\nenforce our site policies, or protect ours or others rights, property, or\nsafety.</p>\n\n<p>Your public content may be downloaded by other servers in the network. Your\npublic and followers-only posts are delivered to the servers where your\nfollowers reside, and direct messages are delivered to the servers of the\nrecipients, in so far as those followers or recipients reside on a different\nserver than this.</p>\n\n<p>When you authorize an application to use your account, depending on the scope of\npermissions you approve, it may access your public profile information, your\nfollowing list, your followers, your lists, all your posts, and your favourites.\nApplications can never access your e-mail address or password.</p>\n\n<h1>Site usage by children</h1>\n\n<p>If this server is in the EU or the EEA: Our site, products and services are all\ndirected to people who are at least 16 years old. If you are under the age of\n16, per the requirements of the GDPR (General Data Protection Regulation) do not\nuse this site.</p>\n\n<p>If this server is in the USA: Our site, products and services are all directed\nto people who are at least 13 years old. If you are under the age of 13, per the\nrequirements of COPPA (Children&#39;s Online Privacy Protection Act) do not use this\nsite.</p>\n\n<p>Law requirements can be different if this server is in another jurisdiction.</p>\n\n<hr>\n\n<p>This document is CC-BY-SA. Originally adapted from the <a href=\"https://github.com/discourse/discourse\">Discourse privacy\npolicy</a>.</p>\n",
+      "strict": "<p>This privacy policy describes how %{domain} (&quot;%{domain}&quot;, &quot;we&quot;, &quot;us&quot;) collects,\nprotects and uses the personally identifiable information you may provide\nthrough the %{domain} website or its API. The policy also describes the choices\navailable to you regarding our use of your personal information and how you can\naccess and update this information. This policy does not apply to the practices\nof companies that %{domain} does not own or control, or to individuals that\n%{domain} does not employ or manage.</p>\n\n<h1>What information do we collect?</h1>\n\n<ul>\n<li><strong>Basic account information</strong>: If you register on this server, you may be\nasked to enter a username, an e-mail address and a password. You may also\nenter additional profile information such as a display name and biography, and\nupload a profile picture and header image. The username, display name,\nbiography, profile picture and header image are always listed publicly.</li>\n<li><strong>Posts, following and other public information</strong>: The list of people you\nfollow is listed publicly, the same is true for your followers. When you\nsubmit a message, the date and time is stored as well as the application you\nsubmitted the message from. Messages may contain media attachments, such as\npictures and videos. Public and unlisted posts are available publicly. When\nyou feature a post on your profile, that is also publicly available\ninformation. Your posts are delivered to your followers, in some cases it\nmeans they are delivered to different servers and copies are stored there.\nWhen you delete posts, this is likewise delivered to your followers. The\naction of reblogging or favouriting another post is always public.</li>\n<li><strong>Direct and followers-only posts</strong>: All posts are stored and processed on the\nserver. Followers-only posts are delivered to your followers and users who are\nmentioned in them, and direct posts are delivered only to users mentioned in\nthem. In some cases it means they are delivered to different servers and\ncopies are stored there. We make a good faith effort to limit the access to\nthose posts only to authorized persons, but other servers may fail to do so.\nTherefore it&#39;s important to review servers your followers belong to. You may\ntoggle an option to approve and reject new followers manually in the settings.\n<strong>Please keep in mind that the operators of the server and any receiving\nserver may view such messages</strong>, and that recipients may screenshot, copy or\notherwise re-share them. <strong>Do not share any sensitive information over\nMastodon.</strong></li>\n<li><strong>IPs and other metadata</strong>: When you log in, we record the IP address you log\nin from, as well as the name of your browser application. All the logged in\nsessions are available for your review and revocation in the settings. The\nlatest IP address used is stored for up to 12 months. We also may retain\nserver logs which include the IP address of every request to our server.</li>\n</ul>\n\n<h1>What do we use your information for?</h1>\n\n<p>Any of the information we collect from you may be used in the following ways:</p>\n\n<ul>\n<li>To provide the core functionality of Mastodon. You can only interact with\nother people&#39;s content and post your own content when you are logged in. For\nexample, you may follow other people to view their combined posts in your own\npersonalized home timeline.</li>\n<li>To aid moderation of the community, for example comparing your IP address with\nother known ones to determine ban evasion or other violations.</li>\n<li>The email address you provide may be used to send you information,\nnotifications about other people interacting with your content or sending you\nmessages, and to respond to inquiries, and/or other requests or questions.</li>\n</ul>\n\n<h1>How do we protect your information?</h1>\n\n<p>We implement a variety of security measures to maintain the safety of your\npersonal information when you enter, submit, or access your personal\ninformation. Among other things, your browser session, as well as the traffic\nbetween your applications and the API, are secured with SSL, and your password\nis hashed using a strong one-way algorithm. You may enable two-factor\nauthentication to further secure access to your account.</p>\n\n<h1>What is our data retention policy?</h1>\n\n<p>We will make a good faith effort to:</p>\n\n<ul>\n<li>Retain server logs containing the IP address of all requests to this server,\nin so far as such logs are kept, no more than 90 days.</li>\n<li>Retain the IP addresses associated with registered users no more than 12\nmonths.</li>\n</ul>\n\n<p>You can request and download an archive of your content, including your posts,\nmedia attachments, profile picture, and header image.</p>\n\n<p>You may irreversibly delete your account at any time.</p>\n\n<h1>Do we use cookies?</h1>\n\n<p>Yes. Cookies are small files that a site or its service provider transfers to\nyour computer&#39;s hard drive through your Web browser (if you allow). These\ncookies enable the site to recognize your browser and, if you have a registered\naccount, associate it with your registered account.</p>\n\n<p>We use cookies to understand and save your preferences for future visits.</p>\n\n<h1>Do we disclose any information to outside parties?</h1>\n\n<p>We do not sell, trade, or otherwise transfer to outside parties your personally\nidentifiable information. This does not include trusted third parties who assist\nus in operating our site, conducting our business, or servicing you, so long as\nthose parties agree to keep this information confidential. We may also release\nyour information when we believe release is appropriate to comply with the law,\nenforce our site policies, or protect ours or others rights, property, or\nsafety.</p>\n\n<p>Your public content may be downloaded by other servers in the network. Your\npublic and followers-only posts are delivered to the servers where your\nfollowers reside, and direct messages are delivered to the servers of the\nrecipients, in so far as those followers or recipients reside on a different\nserver than this.</p>\n\n<p>When you authorize an application to use your account, depending on the scope of\npermissions you approve, it may access your public profile information, your\nfollowing list, your followers, your lists, all your posts, and your favourites.\nApplications can never access your e-mail address or password.</p>\n\n<h1>Site usage by children</h1>\n\n<p>If this server is in the EU or the EEA: Our site, products and services are all\ndirected to people who are at least 16 years old. If you are under the age of\n16, per the requirements of the GDPR (General Data Protection Regulation) do not\nuse this site.</p>\n\n<p>If this server is in the USA: Our site, products and services are all directed\nto people who are at least 13 years old. If you are under the age of 13, per the\nrequirements of COPPA (Children&#39;s Online Privacy Protection Act) do not use this\nsite.</p>\n\n<p>Law requirements can be different if this server is in another jurisdiction.</p>\n\n<hr>\n\n<p>This document is CC-BY-SA. Originally adapted from the <a href=\"https://github.com/discourse/discourse\">Discourse privacy\npolicy</a>.</p>\n"
+    },
+    {
+      "input": "## Introduction\n\nThese terms of service (the \"Terms\") cover your access and use of Server\nOperator's (\"Administrator\", \"we\", or \"us\") instance, located at %{domain} (the\n\"Instance\"). These Terms apply solely to your use of the Instance as operated\nby the Administrator. Please note that we have no affiliation with Mastodon\nGmbH (“Mastodon”) and these Terms do not contain any representations or\nwarranties or other promises from Mastodon about your use of the Instance. If\nyou would like to contact us for any reason, please direct all questions,\ncomments, concerns and notices to us by following the instructions provided in\nthe Notice section below.\n\nPlease read these Terms carefully before using the Instance as they contain\nimportant information about your interactions with the Instance. We may have\nother policies that apply to your use of the Instance and that are incorporated\ninto these Terms. You should also read these policies before using the Instance.\n\n## Age Requirements and Responsibility of Parents and Legal Guardians\n\nBy accessing the Instance, you signify that you are at least %{min_age} years old\nand that you meet the minimum age required by the laws in your country. If you\nare old enough to access the Instance in your country, but are not old enough to\nhave the legal authority to consent to our Terms, please ask your parent or\nlegal guardian to read these Terms with you, as they must agree to the Terms on\nyour behalf. If you are a parent or legal guardian who has accepted these terms\non your child's behalf, these terms apply to you and you are responsible for\nyour child's activities on the Instance.\n\n## Prohibited Uses\n\nYou are fully responsible for your activities while using the Instance,\nincluding any content, information or other materials you post or upload to the\nInstance, and you bear all risks associated with use of the Instance. By\nagreeing to these Terms, you agree to comply with all applicable federal, state,\nand local laws and regulations in connection with your use of the Instance. You\nalso agree not to use the Instance to engage in any prohibited conduct, or to\nassist any other person or entity in engaging in any prohibited conduct.\n\nWe reserve the right (but do not have the obligation) in our sole discretion to:\n(1) monitor the Instance for violations of these Terms; (2) take appropriate\nlegal action against anyone who uses or accesses the Instance in a manner that\nwe believe violates the law or these Terms, including without limitation,\nreporting such user to law enforcement authorities; (3) deny access to the\nInstance or any features of the Instance to anyone who violates these Terms or\nwho we believe interferes with the ability of others to enjoy our Instance or\ninfringes the rights of others; and (4) otherwise manage the Instance in a\nmanner designed to protect our rights and property and to facilitate the proper\nfunctioning of the Instance.\n\nYou are prohibited from using the Instance for the commission of harmful or\nillegal activities. Accordingly, you may not, or assist any other person to (or\nattempt to):\n\n- Violate these Terms or other policies and terms posted on, or otherwise\n  applicable to, the Instance;\n- Upload any material, program, or software that contains any virus, worm,\n  spyware, Trojan horse or other program or code designed to interrupt, destroy\n  or limit the functionality of the Instance, launch a denial of service attack,\n  or in any other way attempt to interfere with the functioning and availability\n  of the Instance;\n- Use, launch, develop, or distribute any automated system, including without\n  limitation, any spider, robot, cheat utility, scraper, offline reader, or any\n  data mining or similar data gathering extraction tools to access the Instance,\n  except in each case as may be the result of standard search engine or Internet\n  browser and local caching or for human review and interaction with Content on\n  the Instance;\n- Use or launch any unauthorized script or other software;\n- Interfere with, disable, vandalize or disrupt the Instance or servers or\n  networks connected to the Instance;\n- Hack into, penetrate, disable, or otherwise circumvent the security measures\n  of the Instance or servers or networks connected to the Instance;\n- Otherwise use the Instance in any way that violates any applicable\n  national, federal, state, local or international law or regulation.\n\n## Intellectual Property\n\nThe Instance contains content provided by its users, including you, such as\ntext, photos, videos, audio, links, and streams (“Content”). When you submit\nContent to the Instance, you represent and warrant that you have all of the\nrights, power, and authority necessary to grant the rights to the Content\ncontained within these Terms. Because you alone are responsible for the Content\nthat you submit to the Instance, you may expose yourself to liability from third\nparties if you post or share such Content without all necessary rights.\n\nYou retain all ownership rights you have in the Content that you submit to the\nInstance, but you grant us a limited, non-exclusive, irrevocable, transferable,\nroyalty-free, perpetual license to use, copy, store, display, share, distribute,\ncommunicate and transfer the Content in ways that are consistent with your use\nof the Instance. To the fullest extent possible, you agree to waive or promise\nnot to assert against the Administrator all moral rights you may have in the\nContent to the extent those rights are necessary for the Administrator to host\nthe Content on the Instance.\n\n## DMCA Copyright Infringement Notice\n\nWe have implemented the procedures described in the Digital Millennium Copyright\nAct of 1998 (\"DMCA\"), 17 U.S.C. § 512 , regarding the reporting of alleged\ncopyright infringement and the removal of or disabling access to infringing\nmaterial. If you have a good faith belief that copyrighted material on the\nInstance is being used in a way that infringes a copyright over which you are\nauthorized to act, you may make a Notice of Infringing Material. If you have a\ngood faith belief that copyrighted material that was removed or access to which\nwas disabled was a result of a mistake or misidentification, then you may make a\nNotice of Counter-Notification.\n\nBefore serving a Notice of Infringing Material or Counter-Notification, you may\nwish to contact a lawyer to better understand your rights and obligations under\nthe DMCA and other applicable laws. For example, if your Notice or\nCounter-Notifications fails to comply with all requirements of sections\n512(c)(3) or 512(g)(3), respectively, your Notice or Counter-Notification may\nnot be effective.\n\n### Termination of Repeat Infringers\n\nWe will terminate or disable your use of the Instance in appropriate\ncircumstances if you are deemed by us to be a repeat copyright infringer.\n\n### Notices and Counter-Notifications must be sent to:\n\nDMCA Agent: Copyright Manager\n\nAddress: %{dmca_address}\n\nEmail: %{dmca_email}\n\n## Disclaimer\n\nAdministrator reserves the right in our sole discretion to modify or\ndiscontinue, temporarily or permanently, the Instance (or any part thereof) with\nor without notice to you. You agree that Administrator will not be liable to\nyou or to any third party for any modification or discontinuance of the\nInstance, except as set forth in the \"Limitation of Liability\" section below.\n\nYou understand that we are not responsible for any activities or legal\nconsequences of your use of the Instance. Users are responsible for using the\nInstance in compliance with all applicable laws and regulations of the\njurisdictions in which such users are domiciled, reside, or are located at the\ntime of such access or use, as well as these Terms. Any violation of these\nTerms may result in the suspension or termination by us, in our sole discretion,\nof your access to and use of the Instance.\n\n## Limitation of Liability\n\nIn no event will Administrator's total liability to you for all damages, losses,\nor causes of action exceed one hundred dollars ($100). If you are dissatisfied\nwith the Instance or with these Terms, your sole remedy is to discontinue your\nuse of the Instance.\n\n## Links to and From Other Websites\n\nYou may gain access to other websites and Instances via links on the Instance.\nThese Terms apply to the Instance only and do not apply to Mastodon, other\nInstances, or other parties' websites. Similarly, you may have come to the\nInstance via a link from another website or Instance. The terms of use of other\nwebsites and Instances do not apply to the Instance. Administrator assumes no\nresponsibility for any terms of use or material outside of the Instance accessed\nvia any link. You are free to establish a hypertext link to the Instance so\nlong as the link does not state or imply any sponsorship of your website,\ninstance or service by Administrator or the Instance. Unless expressly agreed\nto by us in writing, reference to any of our products, services, processes or\nother information, by trade name, trademark, logo, or otherwise by you or any\nthird party does not constitute or imply endorsement, sponsorship or\nrecommendation thereof by us. You may not, without our prior written\npermission, scrape the Instance or incorporate into another website or other\nservice any of our material, content or intellectual property, unless you are\notherwise permitted by us to do so in accordance with a license or subject to\nseparate terms.\n\n## Dispute Resolution by Binding Arbitration\n\n### Agreement to Arbitrate:\n\nThis Dispute Resolution by Binding Arbitration section is referred to in these\nTerms as the “Arbitration Agreement.” You and the Instance agree that any and\nall disputes, claims, demands, or causes of action (“Claims”) that have arisen\nor may arise between you and us, whether arising out of or relating to these\nTerms, the website, or any aspect of the relationship or transactions between\nus, will be resolved exclusively through final and binding arbitration before a\nneutral arbitrator, rather than in a court by a judge or jury, in accordance\nwith the terms of this Arbitration Agreement, except that, where available, you\nor we may (but are not required to) assert individual Claims in small claims\ncourt if such Claims are within the scope of such court's jurisdiction. Further,\nthis Arbitration Agreement does not preclude you from bringing issues to the\nattention of federal, state/provincial, or local agencies, and such agencies\ncan, if the law allows, seek relief against us on your behalf. You agree that,\nby entering into these Terms, you and we are each waiving the right to a trial\nby jury or to participate in a class action and that our respective rights will\nbe determined by a neutral arbitrator, not a judge or jury.\n\n### Prohibition of Class and Representative Actions and Non-Individualized\n\n### Relief\n\nYou and we agree that each of us may bring claims against the other only on an\nindividual basis and not as a plaintiff or class member in any purported class\nor representative action or proceeding.\n\n### Pre-Arbitration Dispute Resolution\n\nBefore commencing any arbitration (or suit in small claims court, if available),\nyou agree to provide the Instance with a written notice of Claim, and the\nInstance agrees to provide you with a written notice of Claim to the extent\nreasonably possible based on the availability of your contact information to the\nInstance (“Notice”). The Notice to the Instance shall be sent to\n%{arbitration_website} with a paper copy to %{arbitration_address}. Where the\nInstance has your contact information, the Instance will send its Notice to you\nusing the last email address we have on file for you if you have provided us\nwith an email address (each, a “Notice Address”). The Notice must (i) describe\nthe nature and basis of the Claim in sufficient detail to evaluate the merits of\nthe claiming party's Claim and (ii) set forth the specific relief sought,\nincluding the amount of money (if any) that is demanded and the means by which\nthe demanding party calculated the claimed amount. Both parties agree that they\nwill attempt to resolve a Claim through informal negotiation within sixty (60)\ncalendar days from the date the Notice is received. If the Claim is not resolved\nwithin sixty (60) calendar days after the Notice is received, you or we may\ncommence an arbitration proceeding. Each party agrees that %{jurisdiction}\ncourts may enter injunctive relief to enforce the pre-filing requirements of\nthis paragraph, including an injunction to stay an arbitration that has been\ncommenced in violation of this paragraph.\n\n### Arbitration Procedures\n\nThe relevant arbitration rules of %{jurisdiction} fully applies to the\nArbitration Agreement. The arbitration will be conducted by a neutral arbitrator\nin accordance with %{jurisdiction} rules (the “Rules”), as modified by this\nArbitration Agreement. If there is any inconsistency between any term of the\nRules and any term of this Arbitration Agreement, the applicable terms of this\nArbitration Agreement will control. The arbitrator must also follow the\nprovisions of these Terms as a court would. Except as set forth above, all\nissues are for the arbitrator to decide, including, but not limited to,\nthreshold issues relating to the scope, enforceability, and arbitrability of\nthis Arbitration Agreement and issues relating to (a) whether the terms of these\nTerms (or any aspect thereof) are enforceable, unconscionable, or illusory and\n(b) any defense to arbitration, including waiver, delay, laches, or estoppel.\nRegardless of the manner in which the arbitration is conducted, the arbitrator\nwill issue a reasoned written decision sufficient to explain the essential\nfindings and conclusions on which the award is based. Payment of all filing,\nadministration and arbitrator fees (collectively, the “Arbitration Fees”) will\nbe governed by the Rules unless otherwise provided in this Arbitration\nAgreement.\n\n### Small Claims Court\n\nSubject to applicable jurisdictional requirements, either party may elect to\npursue a Claim in a local small claims court rather than through arbitration so\nlong as the matter remains in a small claims court and proceeds only on an\nindividual basis.\n\n## Choice of Law\n\nAny and all claims related to or arising out of your use of, or access to the\nInstance shall be governed by internal substantive laws of %{choice_of_law} in all\nrespects, without regard for the jurisdiction or forum in which you are\ndomiciled, reside, or located at the time of such access or use.\n\n## Waiver and Severability\n\nIf you do not comply with a portion of these Terms and we do not take action\nright away, this does not mean we are giving up any of our rights under these\nTerms. If any part of these Terms is determined to be invalid or unenforceable\nby a court of competent jurisdiction or arbitrator, the remainder of the Terms\nshall be enforced to the maximum extent permitted by law.\n\n## Notices\n\nAll notices to Administrator under these Terms, unless otherwise specified shall\nbe sent to %{admin_email}. Service of any notice will be deemed given on the\ndate of receipt delivered by email.\n\n## Changes to these Terms\n\nWe may change or modify these Terms by posting a revised version on the\nInstance, or by otherwise providing notice to you, and will state at the top of\nthe revised Terms the date they were last revised. Changes will not apply\nretroactively and will become effective no earlier than fourteen (14) calendar\ndays after they are posted, except for changes addressing changes made for legal\nreasons, which will be effective immediately. Your continued use of the\nInstance after any change means you agree to the new Terms.\n",
+      "plain": "<h2>Introduction</h2>\n\n<p>These terms of service (the &quot;Terms&quot;) cover your access and use of Server\nOperator&#39;s (&quot;Administrator&quot;, &quot;we&quot;, or &quot;us&quot;) instance, located at %{domain} (the\n&quot;Instance&quot;). These Terms apply solely to your use of the Instance as operated\nby the Administrator. Please note that we have no affiliation with Mastodon\nGmbH (“Mastodon”) and these Terms do not contain any representations or\nwarranties or other promises from Mastodon about your use of the Instance. If\nyou would like to contact us for any reason, please direct all questions,\ncomments, concerns and notices to us by following the instructions provided in\nthe Notice section below.</p>\n\n<p>Please read these Terms carefully before using the Instance as they contain\nimportant information about your interactions with the Instance. We may have\nother policies that apply to your use of the Instance and that are incorporated\ninto these Terms. You should also read these policies before using the Instance.</p>\n\n<h2>Age Requirements and Responsibility of Parents and Legal Guardians</h2>\n\n<p>By accessing the Instance, you signify that you are at least %{min_age} years old\nand that you meet the minimum age required by the laws in your country. If you\nare old enough to access the Instance in your country, but are not old enough to\nhave the legal authority to consent to our Terms, please ask your parent or\nlegal guardian to read these Terms with you, as they must agree to the Terms on\nyour behalf. If you are a parent or legal guardian who has accepted these terms\non your child&#39;s behalf, these terms apply to you and you are responsible for\nyour child&#39;s activities on the Instance.</p>\n\n<h2>Prohibited Uses</h2>\n\n<p>You are fully responsible for your activities while using the Instance,\nincluding any content, information or other materials you post or upload to the\nInstance, and you bear all risks associated with use of the Instance. By\nagreeing to these Terms, you agree to comply with all applicable federal, state,\nand local laws and regulations in connection with your use of the Instance. You\nalso agree not to use the Instance to engage in any prohibited conduct, or to\nassist any other person or entity in engaging in any prohibited conduct.</p>\n\n<p>We reserve the right (but do not have the obligation) in our sole discretion to:\n(1) monitor the Instance for violations of these Terms; (2) take appropriate\nlegal action against anyone who uses or accesses the Instance in a manner that\nwe believe violates the law or these Terms, including without limitation,\nreporting such user to law enforcement authorities; (3) deny access to the\nInstance or any features of the Instance to anyone who violates these Terms or\nwho we believe interferes with the ability of others to enjoy our Instance or\ninfringes the rights of others; and (4) otherwise manage the Instance in a\nmanner designed to protect our rights and property and to facilitate the proper\nfunctioning of the Instance.</p>\n\n<p>You are prohibited from using the Instance for the commission of harmful or\nillegal activities. Accordingly, you may not, or assist any other person to (or\nattempt to):</p>\n\n<ul>\n<li>Violate these Terms or other policies and terms posted on, or otherwise\napplicable to, the Instance;</li>\n<li>Upload any material, program, or software that contains any virus, worm,\nspyware, Trojan horse or other program or code designed to interrupt, destroy\nor limit the functionality of the Instance, launch a denial of service attack,\nor in any other way attempt to interfere with the functioning and availability\nof the Instance;</li>\n<li>Use, launch, develop, or distribute any automated system, including without\nlimitation, any spider, robot, cheat utility, scraper, offline reader, or any\ndata mining or similar data gathering extraction tools to access the Instance,\nexcept in each case as may be the result of standard search engine or Internet\nbrowser and local caching or for human review and interaction with Content on\nthe Instance;</li>\n<li>Use or launch any unauthorized script or other software;</li>\n<li>Interfere with, disable, vandalize or disrupt the Instance or servers or\nnetworks connected to the Instance;</li>\n<li>Hack into, penetrate, disable, or otherwise circumvent the security measures\nof the Instance or servers or networks connected to the Instance;</li>\n<li>Otherwise use the Instance in any way that violates any applicable\nnational, federal, state, local or international law or regulation.</li>\n</ul>\n\n<h2>Intellectual Property</h2>\n\n<p>The Instance contains content provided by its users, including you, such as\ntext, photos, videos, audio, links, and streams (“Content”). When you submit\nContent to the Instance, you represent and warrant that you have all of the\nrights, power, and authority necessary to grant the rights to the Content\ncontained within these Terms. Because you alone are responsible for the Content\nthat you submit to the Instance, you may expose yourself to liability from third\nparties if you post or share such Content without all necessary rights.</p>\n\n<p>You retain all ownership rights you have in the Content that you submit to the\nInstance, but you grant us a limited, non-exclusive, irrevocable, transferable,\nroyalty-free, perpetual license to use, copy, store, display, share, distribute,\ncommunicate and transfer the Content in ways that are consistent with your use\nof the Instance. To the fullest extent possible, you agree to waive or promise\nnot to assert against the Administrator all moral rights you may have in the\nContent to the extent those rights are necessary for the Administrator to host\nthe Content on the Instance.</p>\n\n<h2>DMCA Copyright Infringement Notice</h2>\n\n<p>We have implemented the procedures described in the Digital Millennium Copyright\nAct of 1998 (&quot;DMCA&quot;), 17 U.S.C. § 512 , regarding the reporting of alleged\ncopyright infringement and the removal of or disabling access to infringing\nmaterial. If you have a good faith belief that copyrighted material on the\nInstance is being used in a way that infringes a copyright over which you are\nauthorized to act, you may make a Notice of Infringing Material. If you have a\ngood faith belief that copyrighted material that was removed or access to which\nwas disabled was a result of a mistake or misidentification, then you may make a\nNotice of Counter-Notification.</p>\n\n<p>Before serving a Notice of Infringing Material or Counter-Notification, you may\nwish to contact a lawyer to better understand your rights and obligations under\nthe DMCA and other applicable laws. For example, if your Notice or\nCounter-Notifications fails to comply with all requirements of sections\n512(c)(3) or 512(g)(3), respectively, your Notice or Counter-Notification may\nnot be effective.</p>\n\n<h3>Termination of Repeat Infringers</h3>\n\n<p>We will terminate or disable your use of the Instance in appropriate\ncircumstances if you are deemed by us to be a repeat copyright infringer.</p>\n\n<h3>Notices and Counter-Notifications must be sent to:</h3>\n\n<p>DMCA Agent: Copyright Manager</p>\n\n<p>Address: %{dmca_address}</p>\n\n<p>Email: %{dmca_email}</p>\n\n<h2>Disclaimer</h2>\n\n<p>Administrator reserves the right in our sole discretion to modify or\ndiscontinue, temporarily or permanently, the Instance (or any part thereof) with\nor without notice to you. You agree that Administrator will not be liable to\nyou or to any third party for any modification or discontinuance of the\nInstance, except as set forth in the &quot;Limitation of Liability&quot; section below.</p>\n\n<p>You understand that we are not responsible for any activities or legal\nconsequences of your use of the Instance. Users are responsible for using the\nInstance in compliance with all applicable laws and regulations of the\njurisdictions in which such users are domiciled, reside, or are located at the\ntime of such access or use, as well as these Terms. Any violation of these\nTerms may result in the suspension or termination by us, in our sole discretion,\nof your access to and use of the Instance.</p>\n\n<h2>Limitation of Liability</h2>\n\n<p>In no event will Administrator&#39;s total liability to you for all damages, losses,\nor causes of action exceed one hundred dollars ($100). If you are dissatisfied\nwith the Instance or with these Terms, your sole remedy is to discontinue your\nuse of the Instance.</p>\n\n<h2>Links to and From Other Websites</h2>\n\n<p>You may gain access to other websites and Instances via links on the Instance.\nThese Terms apply to the Instance only and do not apply to Mastodon, other\nInstances, or other parties&#39; websites. Similarly, you may have come to the\nInstance via a link from another website or Instance. The terms of use of other\nwebsites and Instances do not apply to the Instance. Administrator assumes no\nresponsibility for any terms of use or material outside of the Instance accessed\nvia any link. You are free to establish a hypertext link to the Instance so\nlong as the link does not state or imply any sponsorship of your website,\ninstance or service by Administrator or the Instance. Unless expressly agreed\nto by us in writing, reference to any of our products, services, processes or\nother information, by trade name, trademark, logo, or otherwise by you or any\nthird party does not constitute or imply endorsement, sponsorship or\nrecommendation thereof by us. You may not, without our prior written\npermission, scrape the Instance or incorporate into another website or other\nservice any of our material, content or intellectual property, unless you are\notherwise permitted by us to do so in accordance with a license or subject to\nseparate terms.</p>\n\n<h2>Dispute Resolution by Binding Arbitration</h2>\n\n<h3>Agreement to Arbitrate:</h3>\n\n<p>This Dispute Resolution by Binding Arbitration section is referred to in these\nTerms as the “Arbitration Agreement.” You and the Instance agree that any and\nall disputes, claims, demands, or causes of action (“Claims”) that have arisen\nor may arise between you and us, whether arising out of or relating to these\nTerms, the website, or any aspect of the relationship or transactions between\nus, will be resolved exclusively through final and binding arbitration before a\nneutral arbitrator, rather than in a court by a judge or jury, in accordance\nwith the terms of this Arbitration Agreement, except that, where available, you\nor we may (but are not required to) assert individual Claims in small claims\ncourt if such Claims are within the scope of such court&#39;s jurisdiction. Further,\nthis Arbitration Agreement does not preclude you from bringing issues to the\nattention of federal, state/provincial, or local agencies, and such agencies\ncan, if the law allows, seek relief against us on your behalf. You agree that,\nby entering into these Terms, you and we are each waiving the right to a trial\nby jury or to participate in a class action and that our respective rights will\nbe determined by a neutral arbitrator, not a judge or jury.</p>\n\n<h3>Prohibition of Class and Representative Actions and Non-Individualized</h3>\n\n<h3>Relief</h3>\n\n<p>You and we agree that each of us may bring claims against the other only on an\nindividual basis and not as a plaintiff or class member in any purported class\nor representative action or proceeding.</p>\n\n<h3>Pre-Arbitration Dispute Resolution</h3>\n\n<p>Before commencing any arbitration (or suit in small claims court, if available),\nyou agree to provide the Instance with a written notice of Claim, and the\nInstance agrees to provide you with a written notice of Claim to the extent\nreasonably possible based on the availability of your contact information to the\nInstance (“Notice”). The Notice to the Instance shall be sent to\n%{arbitration<em>website} with a paper copy to %{arbitration</em>address}. Where the\nInstance has your contact information, the Instance will send its Notice to you\nusing the last email address we have on file for you if you have provided us\nwith an email address (each, a “Notice Address”). The Notice must (i) describe\nthe nature and basis of the Claim in sufficient detail to evaluate the merits of\nthe claiming party&#39;s Claim and (ii) set forth the specific relief sought,\nincluding the amount of money (if any) that is demanded and the means by which\nthe demanding party calculated the claimed amount. Both parties agree that they\nwill attempt to resolve a Claim through informal negotiation within sixty (60)\ncalendar days from the date the Notice is received. If the Claim is not resolved\nwithin sixty (60) calendar days after the Notice is received, you or we may\ncommence an arbitration proceeding. Each party agrees that %{jurisdiction}\ncourts may enter injunctive relief to enforce the pre-filing requirements of\nthis paragraph, including an injunction to stay an arbitration that has been\ncommenced in violation of this paragraph.</p>\n\n<h3>Arbitration Procedures</h3>\n\n<p>The relevant arbitration rules of %{jurisdiction} fully applies to the\nArbitration Agreement. The arbitration will be conducted by a neutral arbitrator\nin accordance with %{jurisdiction} rules (the “Rules”), as modified by this\nArbitration Agreement. If there is any inconsistency between any term of the\nRules and any term of this Arbitration Agreement, the applicable terms of this\nArbitration Agreement will control. The arbitrator must also follow the\nprovisions of these Terms as a court would. Except as set forth above, all\nissues are for the arbitrator to decide, including, but not limited to,\nthreshold issues relating to the scope, enforceability, and arbitrability of\nthis Arbitration Agreement and issues relating to (a) whether the terms of these\nTerms (or any aspect thereof) are enforceable, unconscionable, or illusory and\n(b) any defense to arbitration, including waiver, delay, laches, or estoppel.\nRegardless of the manner in which the arbitration is conducted, the arbitrator\nwill issue a reasoned written decision sufficient to explain the essential\nfindings and conclusions on which the award is based. Payment of all filing,\nadministration and arbitrator fees (collectively, the “Arbitration Fees”) will\nbe governed by the Rules unless otherwise provided in this Arbitration\nAgreement.</p>\n\n<h3>Small Claims Court</h3>\n\n<p>Subject to applicable jurisdictional requirements, either party may elect to\npursue a Claim in a local small claims court rather than through arbitration so\nlong as the matter remains in a small claims court and proceeds only on an\nindividual basis.</p>\n\n<h2>Choice of Law</h2>\n\n<p>Any and all claims related to or arising out of your use of, or access to the\nInstance shall be governed by internal substantive laws of %{choice<em>of</em>law} in all\nrespects, without regard for the jurisdiction or forum in which you are\ndomiciled, reside, or located at the time of such access or use.</p>\n\n<h2>Waiver and Severability</h2>\n\n<p>If you do not comply with a portion of these Terms and we do not take action\nright away, this does not mean we are giving up any of our rights under these\nTerms. If any part of these Terms is determined to be invalid or unenforceable\nby a court of competent jurisdiction or arbitrator, the remainder of the Terms\nshall be enforced to the maximum extent permitted by law.</p>\n\n<h2>Notices</h2>\n\n<p>All notices to Administrator under these Terms, unless otherwise specified shall\nbe sent to %{admin_email}. Service of any notice will be deemed given on the\ndate of receipt delivered by email.</p>\n\n<h2>Changes to these Terms</h2>\n\n<p>We may change or modify these Terms by posting a revised version on the\nInstance, or by otherwise providing notice to you, and will state at the top of\nthe revised Terms the date they were last revised. Changes will not apply\nretroactively and will become effective no earlier than fourteen (14) calendar\ndays after they are posted, except for changes addressing changes made for legal\nreasons, which will be effective immediately. Your continued use of the\nInstance after any change means you agree to the new Terms.</p>\n",
+      "strict": "<h2>Introduction</h2>\n\n<p>These terms of service (the &quot;Terms&quot;) cover your access and use of Server\nOperator&#39;s (&quot;Administrator&quot;, &quot;we&quot;, or &quot;us&quot;) instance, located at %{domain} (the\n&quot;Instance&quot;). These Terms apply solely to your use of the Instance as operated\nby the Administrator. Please note that we have no affiliation with Mastodon\nGmbH (“Mastodon”) and these Terms do not contain any representations or\nwarranties or other promises from Mastodon about your use of the Instance. If\nyou would like to contact us for any reason, please direct all questions,\ncomments, concerns and notices to us by following the instructions provided in\nthe Notice section below.</p>\n\n<p>Please read these Terms carefully before using the Instance as they contain\nimportant information about your interactions with the Instance. We may have\nother policies that apply to your use of the Instance and that are incorporated\ninto these Terms. You should also read these policies before using the Instance.</p>\n\n<h2>Age Requirements and Responsibility of Parents and Legal Guardians</h2>\n\n<p>By accessing the Instance, you signify that you are at least %{min_age} years old\nand that you meet the minimum age required by the laws in your country. If you\nare old enough to access the Instance in your country, but are not old enough to\nhave the legal authority to consent to our Terms, please ask your parent or\nlegal guardian to read these Terms with you, as they must agree to the Terms on\nyour behalf. If you are a parent or legal guardian who has accepted these terms\non your child&#39;s behalf, these terms apply to you and you are responsible for\nyour child&#39;s activities on the Instance.</p>\n\n<h2>Prohibited Uses</h2>\n\n<p>You are fully responsible for your activities while using the Instance,\nincluding any content, information or other materials you post or upload to the\nInstance, and you bear all risks associated with use of the Instance. By\nagreeing to these Terms, you agree to comply with all applicable federal, state,\nand local laws and regulations in connection with your use of the Instance. You\nalso agree not to use the Instance to engage in any prohibited conduct, or to\nassist any other person or entity in engaging in any prohibited conduct.</p>\n\n<p>We reserve the right (but do not have the obligation) in our sole discretion to:\n(1) monitor the Instance for violations of these Terms; (2) take appropriate\nlegal action against anyone who uses or accesses the Instance in a manner that\nwe believe violates the law or these Terms, including without limitation,\nreporting such user to law enforcement authorities; (3) deny access to the\nInstance or any features of the Instance to anyone who violates these Terms or\nwho we believe interferes with the ability of others to enjoy our Instance or\ninfringes the rights of others; and (4) otherwise manage the Instance in a\nmanner designed to protect our rights and property and to facilitate the proper\nfunctioning of the Instance.</p>\n\n<p>You are prohibited from using the Instance for the commission of harmful or\nillegal activities. Accordingly, you may not, or assist any other person to (or\nattempt to):</p>\n\n<ul>\n<li>Violate these Terms or other policies and terms posted on, or otherwise\napplicable to, the Instance;</li>\n<li>Upload any material, program, or software that contains any virus, worm,\nspyware, Trojan horse or other program or code designed to interrupt, destroy\nor limit the functionality of the Instance, launch a denial of service attack,\nor in any other way attempt to interfere with the functioning and availability\nof the Instance;</li>\n<li>Use, launch, develop, or distribute any automated system, including without\nlimitation, any spider, robot, cheat utility, scraper, offline reader, or any\ndata mining or similar data gathering extraction tools to access the Instance,\nexcept in each case as may be the result of standard search engine or Internet\nbrowser and local caching or for human review and interaction with Content on\nthe Instance;</li>\n<li>Use or launch any unauthorized script or other software;</li>\n<li>Interfere with, disable, vandalize or disrupt the Instance or servers or\nnetworks connected to the Instance;</li>\n<li>Hack into, penetrate, disable, or otherwise circumvent the security measures\nof the Instance or servers or networks connected to the Instance;</li>\n<li>Otherwise use the Instance in any way that violates any applicable\nnational, federal, state, local or international law or regulation.</li>\n</ul>\n\n<h2>Intellectual Property</h2>\n\n<p>The Instance contains content provided by its users, including you, such as\ntext, photos, videos, audio, links, and streams (“Content”). When you submit\nContent to the Instance, you represent and warrant that you have all of the\nrights, power, and authority necessary to grant the rights to the Content\ncontained within these Terms. Because you alone are responsible for the Content\nthat you submit to the Instance, you may expose yourself to liability from third\nparties if you post or share such Content without all necessary rights.</p>\n\n<p>You retain all ownership rights you have in the Content that you submit to the\nInstance, but you grant us a limited, non-exclusive, irrevocable, transferable,\nroyalty-free, perpetual license to use, copy, store, display, share, distribute,\ncommunicate and transfer the Content in ways that are consistent with your use\nof the Instance. To the fullest extent possible, you agree to waive or promise\nnot to assert against the Administrator all moral rights you may have in the\nContent to the extent those rights are necessary for the Administrator to host\nthe Content on the Instance.</p>\n\n<h2>DMCA Copyright Infringement Notice</h2>\n\n<p>We have implemented the procedures described in the Digital Millennium Copyright\nAct of 1998 (&quot;DMCA&quot;), 17 U.S.C. § 512 , regarding the reporting of alleged\ncopyright infringement and the removal of or disabling access to infringing\nmaterial. If you have a good faith belief that copyrighted material on the\nInstance is being used in a way that infringes a copyright over which you are\nauthorized to act, you may make a Notice of Infringing Material. If you have a\ngood faith belief that copyrighted material that was removed or access to which\nwas disabled was a result of a mistake or misidentification, then you may make a\nNotice of Counter-Notification.</p>\n\n<p>Before serving a Notice of Infringing Material or Counter-Notification, you may\nwish to contact a lawyer to better understand your rights and obligations under\nthe DMCA and other applicable laws. For example, if your Notice or\nCounter-Notifications fails to comply with all requirements of sections\n512(c)(3) or 512(g)(3), respectively, your Notice or Counter-Notification may\nnot be effective.</p>\n\n<h3>Termination of Repeat Infringers</h3>\n\n<p>We will terminate or disable your use of the Instance in appropriate\ncircumstances if you are deemed by us to be a repeat copyright infringer.</p>\n\n<h3>Notices and Counter-Notifications must be sent to:</h3>\n\n<p>DMCA Agent: Copyright Manager</p>\n\n<p>Address: %{dmca_address}</p>\n\n<p>Email: %{dmca_email}</p>\n\n<h2>Disclaimer</h2>\n\n<p>Administrator reserves the right in our sole discretion to modify or\ndiscontinue, temporarily or permanently, the Instance (or any part thereof) with\nor without notice to you. You agree that Administrator will not be liable to\nyou or to any third party for any modification or discontinuance of the\nInstance, except as set forth in the &quot;Limitation of Liability&quot; section below.</p>\n\n<p>You understand that we are not responsible for any activities or legal\nconsequences of your use of the Instance. Users are responsible for using the\nInstance in compliance with all applicable laws and regulations of the\njurisdictions in which such users are domiciled, reside, or are located at the\ntime of such access or use, as well as these Terms. Any violation of these\nTerms may result in the suspension or termination by us, in our sole discretion,\nof your access to and use of the Instance.</p>\n\n<h2>Limitation of Liability</h2>\n\n<p>In no event will Administrator&#39;s total liability to you for all damages, losses,\nor causes of action exceed one hundred dollars ($100). If you are dissatisfied\nwith the Instance or with these Terms, your sole remedy is to discontinue your\nuse of the Instance.</p>\n\n<h2>Links to and From Other Websites</h2>\n\n<p>You may gain access to other websites and Instances via links on the Instance.\nThese Terms apply to the Instance only and do not apply to Mastodon, other\nInstances, or other parties&#39; websites. Similarly, you may have come to the\nInstance via a link from another website or Instance. The terms of use of other\nwebsites and Instances do not apply to the Instance. Administrator assumes no\nresponsibility for any terms of use or material outside of the Instance accessed\nvia any link. You are free to establish a hypertext link to the Instance so\nlong as the link does not state or imply any sponsorship of your website,\ninstance or service by Administrator or the Instance. Unless expressly agreed\nto by us in writing, reference to any of our products, services, processes or\nother information, by trade name, trademark, logo, or otherwise by you or any\nthird party does not constitute or imply endorsement, sponsorship or\nrecommendation thereof by us. You may not, without our prior written\npermission, scrape the Instance or incorporate into another website or other\nservice any of our material, content or intellectual property, unless you are\notherwise permitted by us to do so in accordance with a license or subject to\nseparate terms.</p>\n\n<h2>Dispute Resolution by Binding Arbitration</h2>\n\n<h3>Agreement to Arbitrate:</h3>\n\n<p>This Dispute Resolution by Binding Arbitration section is referred to in these\nTerms as the “Arbitration Agreement.” You and the Instance agree that any and\nall disputes, claims, demands, or causes of action (“Claims”) that have arisen\nor may arise between you and us, whether arising out of or relating to these\nTerms, the website, or any aspect of the relationship or transactions between\nus, will be resolved exclusively through final and binding arbitration before a\nneutral arbitrator, rather than in a court by a judge or jury, in accordance\nwith the terms of this Arbitration Agreement, except that, where available, you\nor we may (but are not required to) assert individual Claims in small claims\ncourt if such Claims are within the scope of such court&#39;s jurisdiction. Further,\nthis Arbitration Agreement does not preclude you from bringing issues to the\nattention of federal, state/provincial, or local agencies, and such agencies\ncan, if the law allows, seek relief against us on your behalf. You agree that,\nby entering into these Terms, you and we are each waiving the right to a trial\nby jury or to participate in a class action and that our respective rights will\nbe determined by a neutral arbitrator, not a judge or jury.</p>\n\n<h3>Prohibition of Class and Representative Actions and Non-Individualized</h3>\n\n<h3>Relief</h3>\n\n<p>You and we agree that each of us may bring claims against the other only on an\nindividual basis and not as a plaintiff or class member in any purported class\nor representative action or proceeding.</p>\n\n<h3>Pre-Arbitration Dispute Resolution</h3>\n\n<p>Before commencing any arbitration (or suit in small claims court, if available),\nyou agree to provide the Instance with a written notice of Claim, and the\nInstance agrees to provide you with a written notice of Claim to the extent\nreasonably possible based on the availability of your contact information to the\nInstance (“Notice”). The Notice to the Instance shall be sent to\n%{arbitration<em>website} with a paper copy to %{arbitration</em>address}. Where the\nInstance has your contact information, the Instance will send its Notice to you\nusing the last email address we have on file for you if you have provided us\nwith an email address (each, a “Notice Address”). The Notice must (i) describe\nthe nature and basis of the Claim in sufficient detail to evaluate the merits of\nthe claiming party&#39;s Claim and (ii) set forth the specific relief sought,\nincluding the amount of money (if any) that is demanded and the means by which\nthe demanding party calculated the claimed amount. Both parties agree that they\nwill attempt to resolve a Claim through informal negotiation within sixty (60)\ncalendar days from the date the Notice is received. If the Claim is not resolved\nwithin sixty (60) calendar days after the Notice is received, you or we may\ncommence an arbitration proceeding. Each party agrees that %{jurisdiction}\ncourts may enter injunctive relief to enforce the pre-filing requirements of\nthis paragraph, including an injunction to stay an arbitration that has been\ncommenced in violation of this paragraph.</p>\n\n<h3>Arbitration Procedures</h3>\n\n<p>The relevant arbitration rules of %{jurisdiction} fully applies to the\nArbitration Agreement. The arbitration will be conducted by a neutral arbitrator\nin accordance with %{jurisdiction} rules (the “Rules”), as modified by this\nArbitration Agreement. If there is any inconsistency between any term of the\nRules and any term of this Arbitration Agreement, the applicable terms of this\nArbitration Agreement will control. The arbitrator must also follow the\nprovisions of these Terms as a court would. Except as set forth above, all\nissues are for the arbitrator to decide, including, but not limited to,\nthreshold issues relating to the scope, enforceability, and arbitrability of\nthis Arbitration Agreement and issues relating to (a) whether the terms of these\nTerms (or any aspect thereof) are enforceable, unconscionable, or illusory and\n(b) any defense to arbitration, including waiver, delay, laches, or estoppel.\nRegardless of the manner in which the arbitration is conducted, the arbitrator\nwill issue a reasoned written decision sufficient to explain the essential\nfindings and conclusions on which the award is based. Payment of all filing,\nadministration and arbitrator fees (collectively, the “Arbitration Fees”) will\nbe governed by the Rules unless otherwise provided in this Arbitration\nAgreement.</p>\n\n<h3>Small Claims Court</h3>\n\n<p>Subject to applicable jurisdictional requirements, either party may elect to\npursue a Claim in a local small claims court rather than through arbitration so\nlong as the matter remains in a small claims court and proceeds only on an\nindividual basis.</p>\n\n<h2>Choice of Law</h2>\n\n<p>Any and all claims related to or arising out of your use of, or access to the\nInstance shall be governed by internal substantive laws of %{choice<em>of</em>law} in all\nrespects, without regard for the jurisdiction or forum in which you are\ndomiciled, reside, or located at the time of such access or use.</p>\n\n<h2>Waiver and Severability</h2>\n\n<p>If you do not comply with a portion of these Terms and we do not take action\nright away, this does not mean we are giving up any of our rights under these\nTerms. If any part of these Terms is determined to be invalid or unenforceable\nby a court of competent jurisdiction or arbitrator, the remainder of the Terms\nshall be enforced to the maximum extent permitted by law.</p>\n\n<h2>Notices</h2>\n\n<p>All notices to Administrator under these Terms, unless otherwise specified shall\nbe sent to %{admin_email}. Service of any notice will be deemed given on the\ndate of receipt delivered by email.</p>\n\n<h2>Changes to these Terms</h2>\n\n<p>We may change or modify these Terms by posting a revised version on the\nInstance, or by otherwise providing notice to you, and will state at the top of\nthe revised Terms the date they were last revised. Changes will not apply\nretroactively and will become effective no earlier than fourteen (14) calendar\ndays after they are posted, except for changes addressing changes made for legal\nreasons, which will be effective immediately. Your continued use of the\nInstance after any change means you agree to the new Terms.</p>\n"
+    }
+  ]
+}

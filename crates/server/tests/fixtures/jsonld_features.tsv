@@ -1,0 +1,16 @@
+document	unsupported
+{}	false
+{"id":"x"}	false
+{"@graph":[]}	true
+{"@included":1}	true
+{"@reverse":null}	true
+{"a":{"@graph":1}}	true
+{"a":[{"b":{"@reverse":1}}]}	true
+{"a":["@graph"]}	false
+{"a":"@graph"}	false
+{"a":"@reverse","b":"@included"}	false
+[{"@graph":1}]	true
+["@graph"]	false
+"plain"	false
+null	false
+{"@context":"x","type":"Note"}	false

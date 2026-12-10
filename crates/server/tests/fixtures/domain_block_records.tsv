@@ -1,0 +1,313 @@
+domain	severity	reject_media	reject_reports	obfuscate	policies	public_domain	domain_digest
+example.com	silence	false	false	false	silence	example.com	a379a6f6eeafb9a55e378c118034e2751e682fab9f2d30ab13d2125586ce1947
+example.com	silence	false	false	true	silence	exa****.*om	a379a6f6eeafb9a55e378c118034e2751e682fab9f2d30ab13d2125586ce1947
+a	silence	false	false	false	silence	a	ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb
+a	silence	false	false	true	silence	a	ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb
+ab	silence	false	false	false	silence	ab	fb8e20fc2e4c3f248c60c39bd652f3c1347298bb977b8b4d5903b85055620603
+ab	silence	false	false	true	silence	a*	fb8e20fc2e4c3f248c60c39bd652f3c1347298bb977b8b4d5903b85055620603
+abc	silence	false	false	false	silence	abc	ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+abc	silence	false	false	true	silence	a**	ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+abcd	silence	false	false	false	silence	abcd	88d4266fd4e6338d13b845fcf289579d209c897823b9217da3e161936f031589
+abcd	silence	false	false	true	silence	ab*d	88d4266fd4e6338d13b845fcf289579d209c897823b9217da3e161936f031589
+a.b	silence	false	false	false	silence	a.b	2e7336dc8eba87ef472df568c35482abf2575dc3e5eac0c5c62b8ffaeac2c934
+a.b	silence	false	false	true	silence	a.*	2e7336dc8eba87ef472df568c35482abf2575dc3e5eac0c5c62b8ffaeac2c934
+a.b.c	silence	false	false	false	silence	a.b.c	845e30448809e2bc8958eb025bfc795235d13b077a53d0c3abbd2385170dc9b8
+a.b.c	silence	false	false	true	silence	a.*.c	845e30448809e2bc8958eb025bfc795235d13b077a53d0c3abbd2385170dc9b8
+sub.example.com	silence	false	false	false	silence	sub.example.com	005c4a974d8b94af421206f9ef34efebab39a7a4d25a81723933892a1fdf2e31
+sub.example.com	silence	false	false	true	silence	sub.*******.com	005c4a974d8b94af421206f9ef34efebab39a7a4d25a81723933892a1fdf2e31
+xn--exmple-cua.com	silence	false	false	false	silence	xn--exmple-cua.com	00812c6dede717cd0fddad8ca697431d111837884f869d78ce718b5b409da3f1
+xn--exmple-cua.com	silence	false	false	true	silence	xn--e*********.com	00812c6dede717cd0fddad8ca697431d111837884f869d78ce718b5b409da3f1
+	silence	false	false	false	silence		e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+	silence	false	false	true	silence		e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+....	silence	false	false	false	silence	....	dfa3476846ce31adf8b1496b34595fb3f5ca2adf22b6df8ca2264c718b985cd9
+....	silence	false	false	true	silence	....	dfa3476846ce31adf8b1496b34595fb3f5ca2adf22b6df8ca2264c718b985cd9
+exämple.com	silence	false	false	false	silence	exämple.com	3bd55e3190b459e99a5c2fb4c7648abdc367b3606f33016349773788ee8e09f2
+exämple.com	silence	false	false	true	silence	exä****.*om	3bd55e3190b459e99a5c2fb4c7648abdc367b3606f33016349773788ee8e09f2
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	silence	false	false	false	silence	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	e33cdf9c7f7120b98e8c78408953e07f2ecd183006b5606df349b4c212acf43e
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	silence	false	false	true	silence	aaaaaaaaaaa*******************aaaaaaaaaa	e33cdf9c7f7120b98e8c78408953e07f2ecd183006b5606df349b4c212acf43e
+example.com	silence	true	false	false	silence|reject_media	example.com	a379a6f6eeafb9a55e378c118034e2751e682fab9f2d30ab13d2125586ce1947
+example.com	silence	true	false	true	silence|reject_media	exa****.*om	a379a6f6eeafb9a55e378c118034e2751e682fab9f2d30ab13d2125586ce1947
+a	silence	true	false	false	silence|reject_media	a	ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb
+a	silence	true	false	true	silence|reject_media	a	ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb
+ab	silence	true	false	false	silence|reject_media	ab	fb8e20fc2e4c3f248c60c39bd652f3c1347298bb977b8b4d5903b85055620603
+ab	silence	true	false	true	silence|reject_media	a*	fb8e20fc2e4c3f248c60c39bd652f3c1347298bb977b8b4d5903b85055620603
+abc	silence	true	false	false	silence|reject_media	abc	ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+abc	silence	true	false	true	silence|reject_media	a**	ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+abcd	silence	true	false	false	silence|reject_media	abcd	88d4266fd4e6338d13b845fcf289579d209c897823b9217da3e161936f031589
+abcd	silence	true	false	true	silence|reject_media	ab*d	88d4266fd4e6338d13b845fcf289579d209c897823b9217da3e161936f031589
+a.b	silence	true	false	false	silence|reject_media	a.b	2e7336dc8eba87ef472df568c35482abf2575dc3e5eac0c5c62b8ffaeac2c934
+a.b	silence	true	false	true	silence|reject_media	a.*	2e7336dc8eba87ef472df568c35482abf2575dc3e5eac0c5c62b8ffaeac2c934
+a.b.c	silence	true	false	false	silence|reject_media	a.b.c	845e30448809e2bc8958eb025bfc795235d13b077a53d0c3abbd2385170dc9b8
+a.b.c	silence	true	false	true	silence|reject_media	a.*.c	845e30448809e2bc8958eb025bfc795235d13b077a53d0c3abbd2385170dc9b8
+sub.example.com	silence	true	false	false	silence|reject_media	sub.example.com	005c4a974d8b94af421206f9ef34efebab39a7a4d25a81723933892a1fdf2e31
+sub.example.com	silence	true	false	true	silence|reject_media	sub.*******.com	005c4a974d8b94af421206f9ef34efebab39a7a4d25a81723933892a1fdf2e31
+xn--exmple-cua.com	silence	true	false	false	silence|reject_media	xn--exmple-cua.com	00812c6dede717cd0fddad8ca697431d111837884f869d78ce718b5b409da3f1
+xn--exmple-cua.com	silence	true	false	true	silence|reject_media	xn--e*********.com	00812c6dede717cd0fddad8ca697431d111837884f869d78ce718b5b409da3f1
+	silence	true	false	false	silence|reject_media		e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+	silence	true	false	true	silence|reject_media		e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+....	silence	true	false	false	silence|reject_media	....	dfa3476846ce31adf8b1496b34595fb3f5ca2adf22b6df8ca2264c718b985cd9
+....	silence	true	false	true	silence|reject_media	....	dfa3476846ce31adf8b1496b34595fb3f5ca2adf22b6df8ca2264c718b985cd9
+exämple.com	silence	true	false	false	silence|reject_media	exämple.com	3bd55e3190b459e99a5c2fb4c7648abdc367b3606f33016349773788ee8e09f2
+exämple.com	silence	true	false	true	silence|reject_media	exä****.*om	3bd55e3190b459e99a5c2fb4c7648abdc367b3606f33016349773788ee8e09f2
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	silence	true	false	false	silence|reject_media	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	e33cdf9c7f7120b98e8c78408953e07f2ecd183006b5606df349b4c212acf43e
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	silence	true	false	true	silence|reject_media	aaaaaaaaaaa*******************aaaaaaaaaa	e33cdf9c7f7120b98e8c78408953e07f2ecd183006b5606df349b4c212acf43e
+example.com	silence	false	true	false	silence|reject_reports	example.com	a379a6f6eeafb9a55e378c118034e2751e682fab9f2d30ab13d2125586ce1947
+example.com	silence	false	true	true	silence|reject_reports	exa****.*om	a379a6f6eeafb9a55e378c118034e2751e682fab9f2d30ab13d2125586ce1947
+a	silence	false	true	false	silence|reject_reports	a	ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb
+a	silence	false	true	true	silence|reject_reports	a	ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb
+ab	silence	false	true	false	silence|reject_reports	ab	fb8e20fc2e4c3f248c60c39bd652f3c1347298bb977b8b4d5903b85055620603
+ab	silence	false	true	true	silence|reject_reports	a*	fb8e20fc2e4c3f248c60c39bd652f3c1347298bb977b8b4d5903b85055620603
+abc	silence	false	true	false	silence|reject_reports	abc	ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+abc	silence	false	true	true	silence|reject_reports	a**	ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+abcd	silence	false	true	false	silence|reject_reports	abcd	88d4266fd4e6338d13b845fcf289579d209c897823b9217da3e161936f031589
+abcd	silence	false	true	true	silence|reject_reports	ab*d	88d4266fd4e6338d13b845fcf289579d209c897823b9217da3e161936f031589
+a.b	silence	false	true	false	silence|reject_reports	a.b	2e7336dc8eba87ef472df568c35482abf2575dc3e5eac0c5c62b8ffaeac2c934
+a.b	silence	false	true	true	silence|reject_reports	a.*	2e7336dc8eba87ef472df568c35482abf2575dc3e5eac0c5c62b8ffaeac2c934
+a.b.c	silence	false	true	false	silence|reject_reports	a.b.c	845e30448809e2bc8958eb025bfc795235d13b077a53d0c3abbd2385170dc9b8
+a.b.c	silence	false	true	true	silence|reject_reports	a.*.c	845e30448809e2bc8958eb025bfc795235d13b077a53d0c3abbd2385170dc9b8
+sub.example.com	silence	false	true	false	silence|reject_reports	sub.example.com	005c4a974d8b94af421206f9ef34efebab39a7a4d25a81723933892a1fdf2e31
+sub.example.com	silence	false	true	true	silence|reject_reports	sub.*******.com	005c4a974d8b94af421206f9ef34efebab39a7a4d25a81723933892a1fdf2e31
+xn--exmple-cua.com	silence	false	true	false	silence|reject_reports	xn--exmple-cua.com	00812c6dede717cd0fddad8ca697431d111837884f869d78ce718b5b409da3f1
+xn--exmple-cua.com	silence	false	true	true	silence|reject_reports	xn--e*********.com	00812c6dede717cd0fddad8ca697431d111837884f869d78ce718b5b409da3f1
+	silence	false	true	false	silence|reject_reports		e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+	silence	false	true	true	silence|reject_reports		e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+....	silence	false	true	false	silence|reject_reports	....	dfa3476846ce31adf8b1496b34595fb3f5ca2adf22b6df8ca2264c718b985cd9
+....	silence	false	true	true	silence|reject_reports	....	dfa3476846ce31adf8b1496b34595fb3f5ca2adf22b6df8ca2264c718b985cd9
+exämple.com	silence	false	true	false	silence|reject_reports	exämple.com	3bd55e3190b459e99a5c2fb4c7648abdc367b3606f33016349773788ee8e09f2
+exämple.com	silence	false	true	true	silence|reject_reports	exä****.*om	3bd55e3190b459e99a5c2fb4c7648abdc367b3606f33016349773788ee8e09f2
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	silence	false	true	false	silence|reject_reports	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	e33cdf9c7f7120b98e8c78408953e07f2ecd183006b5606df349b4c212acf43e
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	silence	false	true	true	silence|reject_reports	aaaaaaaaaaa*******************aaaaaaaaaa	e33cdf9c7f7120b98e8c78408953e07f2ecd183006b5606df349b4c212acf43e
+example.com	silence	true	true	false	silence|reject_media|reject_reports	example.com	a379a6f6eeafb9a55e378c118034e2751e682fab9f2d30ab13d2125586ce1947
+example.com	silence	true	true	true	silence|reject_media|reject_reports	exa****.*om	a379a6f6eeafb9a55e378c118034e2751e682fab9f2d30ab13d2125586ce1947
+a	silence	true	true	false	silence|reject_media|reject_reports	a	ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb
+a	silence	true	true	true	silence|reject_media|reject_reports	a	ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb
+ab	silence	true	true	false	silence|reject_media|reject_reports	ab	fb8e20fc2e4c3f248c60c39bd652f3c1347298bb977b8b4d5903b85055620603
+ab	silence	true	true	true	silence|reject_media|reject_reports	a*	fb8e20fc2e4c3f248c60c39bd652f3c1347298bb977b8b4d5903b85055620603
+abc	silence	true	true	false	silence|reject_media|reject_reports	abc	ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+abc	silence	true	true	true	silence|reject_media|reject_reports	a**	ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+abcd	silence	true	true	false	silence|reject_media|reject_reports	abcd	88d4266fd4e6338d13b845fcf289579d209c897823b9217da3e161936f031589
+abcd	silence	true	true	true	silence|reject_media|reject_reports	ab*d	88d4266fd4e6338d13b845fcf289579d209c897823b9217da3e161936f031589
+a.b	silence	true	true	false	silence|reject_media|reject_reports	a.b	2e7336dc8eba87ef472df568c35482abf2575dc3e5eac0c5c62b8ffaeac2c934
+a.b	silence	true	true	true	silence|reject_media|reject_reports	a.*	2e7336dc8eba87ef472df568c35482abf2575dc3e5eac0c5c62b8ffaeac2c934
+a.b.c	silence	true	true	false	silence|reject_media|reject_reports	a.b.c	845e30448809e2bc8958eb025bfc795235d13b077a53d0c3abbd2385170dc9b8
+a.b.c	silence	true	true	true	silence|reject_media|reject_reports	a.*.c	845e30448809e2bc8958eb025bfc795235d13b077a53d0c3abbd2385170dc9b8
+sub.example.com	silence	true	true	false	silence|reject_media|reject_reports	sub.example.com	005c4a974d8b94af421206f9ef34efebab39a7a4d25a81723933892a1fdf2e31
+sub.example.com	silence	true	true	true	silence|reject_media|reject_reports	sub.*******.com	005c4a974d8b94af421206f9ef34efebab39a7a4d25a81723933892a1fdf2e31
+xn--exmple-cua.com	silence	true	true	false	silence|reject_media|reject_reports	xn--exmple-cua.com	00812c6dede717cd0fddad8ca697431d111837884f869d78ce718b5b409da3f1
+xn--exmple-cua.com	silence	true	true	true	silence|reject_media|reject_reports	xn--e*********.com	00812c6dede717cd0fddad8ca697431d111837884f869d78ce718b5b409da3f1
+	silence	true	true	false	silence|reject_media|reject_reports		e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+	silence	true	true	true	silence|reject_media|reject_reports		e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+....	silence	true	true	false	silence|reject_media|reject_reports	....	dfa3476846ce31adf8b1496b34595fb3f5ca2adf22b6df8ca2264c718b985cd9
+....	silence	true	true	true	silence|reject_media|reject_reports	....	dfa3476846ce31adf8b1496b34595fb3f5ca2adf22b6df8ca2264c718b985cd9
+exämple.com	silence	true	true	false	silence|reject_media|reject_reports	exämple.com	3bd55e3190b459e99a5c2fb4c7648abdc367b3606f33016349773788ee8e09f2
+exämple.com	silence	true	true	true	silence|reject_media|reject_reports	exä****.*om	3bd55e3190b459e99a5c2fb4c7648abdc367b3606f33016349773788ee8e09f2
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	silence	true	true	false	silence|reject_media|reject_reports	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	e33cdf9c7f7120b98e8c78408953e07f2ecd183006b5606df349b4c212acf43e
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	silence	true	true	true	silence|reject_media|reject_reports	aaaaaaaaaaa*******************aaaaaaaaaa	e33cdf9c7f7120b98e8c78408953e07f2ecd183006b5606df349b4c212acf43e
+example.com	suspend	false	false	false	suspend	example.com	a379a6f6eeafb9a55e378c118034e2751e682fab9f2d30ab13d2125586ce1947
+example.com	suspend	false	false	true	suspend	exa****.*om	a379a6f6eeafb9a55e378c118034e2751e682fab9f2d30ab13d2125586ce1947
+a	suspend	false	false	false	suspend	a	ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb
+a	suspend	false	false	true	suspend	a	ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb
+ab	suspend	false	false	false	suspend	ab	fb8e20fc2e4c3f248c60c39bd652f3c1347298bb977b8b4d5903b85055620603
+ab	suspend	false	false	true	suspend	a*	fb8e20fc2e4c3f248c60c39bd652f3c1347298bb977b8b4d5903b85055620603
+abc	suspend	false	false	false	suspend	abc	ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+abc	suspend	false	false	true	suspend	a**	ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+abcd	suspend	false	false	false	suspend	abcd	88d4266fd4e6338d13b845fcf289579d209c897823b9217da3e161936f031589
+abcd	suspend	false	false	true	suspend	ab*d	88d4266fd4e6338d13b845fcf289579d209c897823b9217da3e161936f031589
+a.b	suspend	false	false	false	suspend	a.b	2e7336dc8eba87ef472df568c35482abf2575dc3e5eac0c5c62b8ffaeac2c934
+a.b	suspend	false	false	true	suspend	a.*	2e7336dc8eba87ef472df568c35482abf2575dc3e5eac0c5c62b8ffaeac2c934
+a.b.c	suspend	false	false	false	suspend	a.b.c	845e30448809e2bc8958eb025bfc795235d13b077a53d0c3abbd2385170dc9b8
+a.b.c	suspend	false	false	true	suspend	a.*.c	845e30448809e2bc8958eb025bfc795235d13b077a53d0c3abbd2385170dc9b8
+sub.example.com	suspend	false	false	false	suspend	sub.example.com	005c4a974d8b94af421206f9ef34efebab39a7a4d25a81723933892a1fdf2e31
+sub.example.com	suspend	false	false	true	suspend	sub.*******.com	005c4a974d8b94af421206f9ef34efebab39a7a4d25a81723933892a1fdf2e31
+xn--exmple-cua.com	suspend	false	false	false	suspend	xn--exmple-cua.com	00812c6dede717cd0fddad8ca697431d111837884f869d78ce718b5b409da3f1
+xn--exmple-cua.com	suspend	false	false	true	suspend	xn--e*********.com	00812c6dede717cd0fddad8ca697431d111837884f869d78ce718b5b409da3f1
+	suspend	false	false	false	suspend		e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+	suspend	false	false	true	suspend		e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+....	suspend	false	false	false	suspend	....	dfa3476846ce31adf8b1496b34595fb3f5ca2adf22b6df8ca2264c718b985cd9
+....	suspend	false	false	true	suspend	....	dfa3476846ce31adf8b1496b34595fb3f5ca2adf22b6df8ca2264c718b985cd9
+exämple.com	suspend	false	false	false	suspend	exämple.com	3bd55e3190b459e99a5c2fb4c7648abdc367b3606f33016349773788ee8e09f2
+exämple.com	suspend	false	false	true	suspend	exä****.*om	3bd55e3190b459e99a5c2fb4c7648abdc367b3606f33016349773788ee8e09f2
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	suspend	false	false	false	suspend	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	e33cdf9c7f7120b98e8c78408953e07f2ecd183006b5606df349b4c212acf43e
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	suspend	false	false	true	suspend	aaaaaaaaaaa*******************aaaaaaaaaa	e33cdf9c7f7120b98e8c78408953e07f2ecd183006b5606df349b4c212acf43e
+example.com	suspend	true	false	false	suspend	example.com	a379a6f6eeafb9a55e378c118034e2751e682fab9f2d30ab13d2125586ce1947
+example.com	suspend	true	false	true	suspend	exa****.*om	a379a6f6eeafb9a55e378c118034e2751e682fab9f2d30ab13d2125586ce1947
+a	suspend	true	false	false	suspend	a	ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb
+a	suspend	true	false	true	suspend	a	ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb
+ab	suspend	true	false	false	suspend	ab	fb8e20fc2e4c3f248c60c39bd652f3c1347298bb977b8b4d5903b85055620603
+ab	suspend	true	false	true	suspend	a*	fb8e20fc2e4c3f248c60c39bd652f3c1347298bb977b8b4d5903b85055620603
+abc	suspend	true	false	false	suspend	abc	ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+abc	suspend	true	false	true	suspend	a**	ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+abcd	suspend	true	false	false	suspend	abcd	88d4266fd4e6338d13b845fcf289579d209c897823b9217da3e161936f031589
+abcd	suspend	true	false	true	suspend	ab*d	88d4266fd4e6338d13b845fcf289579d209c897823b9217da3e161936f031589
+a.b	suspend	true	false	false	suspend	a.b	2e7336dc8eba87ef472df568c35482abf2575dc3e5eac0c5c62b8ffaeac2c934
+a.b	suspend	true	false	true	suspend	a.*	2e7336dc8eba87ef472df568c35482abf2575dc3e5eac0c5c62b8ffaeac2c934
+a.b.c	suspend	true	false	false	suspend	a.b.c	845e30448809e2bc8958eb025bfc795235d13b077a53d0c3abbd2385170dc9b8
+a.b.c	suspend	true	false	true	suspend	a.*.c	845e30448809e2bc8958eb025bfc795235d13b077a53d0c3abbd2385170dc9b8
+sub.example.com	suspend	true	false	false	suspend	sub.example.com	005c4a974d8b94af421206f9ef34efebab39a7a4d25a81723933892a1fdf2e31
+sub.example.com	suspend	true	false	true	suspend	sub.*******.com	005c4a974d8b94af421206f9ef34efebab39a7a4d25a81723933892a1fdf2e31
+xn--exmple-cua.com	suspend	true	false	false	suspend	xn--exmple-cua.com	00812c6dede717cd0fddad8ca697431d111837884f869d78ce718b5b409da3f1
+xn--exmple-cua.com	suspend	true	false	true	suspend	xn--e*********.com	00812c6dede717cd0fddad8ca697431d111837884f869d78ce718b5b409da3f1
+	suspend	true	false	false	suspend		e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+	suspend	true	false	true	suspend		e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+....	suspend	true	false	false	suspend	....	dfa3476846ce31adf8b1496b34595fb3f5ca2adf22b6df8ca2264c718b985cd9
+....	suspend	true	false	true	suspend	....	dfa3476846ce31adf8b1496b34595fb3f5ca2adf22b6df8ca2264c718b985cd9
+exämple.com	suspend	true	false	false	suspend	exämple.com	3bd55e3190b459e99a5c2fb4c7648abdc367b3606f33016349773788ee8e09f2
+exämple.com	suspend	true	false	true	suspend	exä****.*om	3bd55e3190b459e99a5c2fb4c7648abdc367b3606f33016349773788ee8e09f2
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	suspend	true	false	false	suspend	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	e33cdf9c7f7120b98e8c78408953e07f2ecd183006b5606df349b4c212acf43e
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	suspend	true	false	true	suspend	aaaaaaaaaaa*******************aaaaaaaaaa	e33cdf9c7f7120b98e8c78408953e07f2ecd183006b5606df349b4c212acf43e
+example.com	suspend	false	true	false	suspend	example.com	a379a6f6eeafb9a55e378c118034e2751e682fab9f2d30ab13d2125586ce1947
+example.com	suspend	false	true	true	suspend	exa****.*om	a379a6f6eeafb9a55e378c118034e2751e682fab9f2d30ab13d2125586ce1947
+a	suspend	false	true	false	suspend	a	ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb
+a	suspend	false	true	true	suspend	a	ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb
+ab	suspend	false	true	false	suspend	ab	fb8e20fc2e4c3f248c60c39bd652f3c1347298bb977b8b4d5903b85055620603
+ab	suspend	false	true	true	suspend	a*	fb8e20fc2e4c3f248c60c39bd652f3c1347298bb977b8b4d5903b85055620603
+abc	suspend	false	true	false	suspend	abc	ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+abc	suspend	false	true	true	suspend	a**	ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+abcd	suspend	false	true	false	suspend	abcd	88d4266fd4e6338d13b845fcf289579d209c897823b9217da3e161936f031589
+abcd	suspend	false	true	true	suspend	ab*d	88d4266fd4e6338d13b845fcf289579d209c897823b9217da3e161936f031589
+a.b	suspend	false	true	false	suspend	a.b	2e7336dc8eba87ef472df568c35482abf2575dc3e5eac0c5c62b8ffaeac2c934
+a.b	suspend	false	true	true	suspend	a.*	2e7336dc8eba87ef472df568c35482abf2575dc3e5eac0c5c62b8ffaeac2c934
+a.b.c	suspend	false	true	false	suspend	a.b.c	845e30448809e2bc8958eb025bfc795235d13b077a53d0c3abbd2385170dc9b8
+a.b.c	suspend	false	true	true	suspend	a.*.c	845e30448809e2bc8958eb025bfc795235d13b077a53d0c3abbd2385170dc9b8
+sub.example.com	suspend	false	true	false	suspend	sub.example.com	005c4a974d8b94af421206f9ef34efebab39a7a4d25a81723933892a1fdf2e31
+sub.example.com	suspend	false	true	true	suspend	sub.*******.com	005c4a974d8b94af421206f9ef34efebab39a7a4d25a81723933892a1fdf2e31
+xn--exmple-cua.com	suspend	false	true	false	suspend	xn--exmple-cua.com	00812c6dede717cd0fddad8ca697431d111837884f869d78ce718b5b409da3f1
+xn--exmple-cua.com	suspend	false	true	true	suspend	xn--e*********.com	00812c6dede717cd0fddad8ca697431d111837884f869d78ce718b5b409da3f1
+	suspend	false	true	false	suspend		e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+	suspend	false	true	true	suspend		e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+....	suspend	false	true	false	suspend	....	dfa3476846ce31adf8b1496b34595fb3f5ca2adf22b6df8ca2264c718b985cd9
+....	suspend	false	true	true	suspend	....	dfa3476846ce31adf8b1496b34595fb3f5ca2adf22b6df8ca2264c718b985cd9
+exämple.com	suspend	false	true	false	suspend	exämple.com	3bd55e3190b459e99a5c2fb4c7648abdc367b3606f33016349773788ee8e09f2
+exämple.com	suspend	false	true	true	suspend	exä****.*om	3bd55e3190b459e99a5c2fb4c7648abdc367b3606f33016349773788ee8e09f2
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	suspend	false	true	false	suspend	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	e33cdf9c7f7120b98e8c78408953e07f2ecd183006b5606df349b4c212acf43e
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	suspend	false	true	true	suspend	aaaaaaaaaaa*******************aaaaaaaaaa	e33cdf9c7f7120b98e8c78408953e07f2ecd183006b5606df349b4c212acf43e
+example.com	suspend	true	true	false	suspend	example.com	a379a6f6eeafb9a55e378c118034e2751e682fab9f2d30ab13d2125586ce1947
+example.com	suspend	true	true	true	suspend	exa****.*om	a379a6f6eeafb9a55e378c118034e2751e682fab9f2d30ab13d2125586ce1947
+a	suspend	true	true	false	suspend	a	ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb
+a	suspend	true	true	true	suspend	a	ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb
+ab	suspend	true	true	false	suspend	ab	fb8e20fc2e4c3f248c60c39bd652f3c1347298bb977b8b4d5903b85055620603
+ab	suspend	true	true	true	suspend	a*	fb8e20fc2e4c3f248c60c39bd652f3c1347298bb977b8b4d5903b85055620603
+abc	suspend	true	true	false	suspend	abc	ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+abc	suspend	true	true	true	suspend	a**	ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+abcd	suspend	true	true	false	suspend	abcd	88d4266fd4e6338d13b845fcf289579d209c897823b9217da3e161936f031589
+abcd	suspend	true	true	true	suspend	ab*d	88d4266fd4e6338d13b845fcf289579d209c897823b9217da3e161936f031589
+a.b	suspend	true	true	false	suspend	a.b	2e7336dc8eba87ef472df568c35482abf2575dc3e5eac0c5c62b8ffaeac2c934
+a.b	suspend	true	true	true	suspend	a.*	2e7336dc8eba87ef472df568c35482abf2575dc3e5eac0c5c62b8ffaeac2c934
+a.b.c	suspend	true	true	false	suspend	a.b.c	845e30448809e2bc8958eb025bfc795235d13b077a53d0c3abbd2385170dc9b8
+a.b.c	suspend	true	true	true	suspend	a.*.c	845e30448809e2bc8958eb025bfc795235d13b077a53d0c3abbd2385170dc9b8
+sub.example.com	suspend	true	true	false	suspend	sub.example.com	005c4a974d8b94af421206f9ef34efebab39a7a4d25a81723933892a1fdf2e31
+sub.example.com	suspend	true	true	true	suspend	sub.*******.com	005c4a974d8b94af421206f9ef34efebab39a7a4d25a81723933892a1fdf2e31
+xn--exmple-cua.com	suspend	true	true	false	suspend	xn--exmple-cua.com	00812c6dede717cd0fddad8ca697431d111837884f869d78ce718b5b409da3f1
+xn--exmple-cua.com	suspend	true	true	true	suspend	xn--e*********.com	00812c6dede717cd0fddad8ca697431d111837884f869d78ce718b5b409da3f1
+	suspend	true	true	false	suspend		e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+	suspend	true	true	true	suspend		e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+....	suspend	true	true	false	suspend	....	dfa3476846ce31adf8b1496b34595fb3f5ca2adf22b6df8ca2264c718b985cd9
+....	suspend	true	true	true	suspend	....	dfa3476846ce31adf8b1496b34595fb3f5ca2adf22b6df8ca2264c718b985cd9
+exämple.com	suspend	true	true	false	suspend	exämple.com	3bd55e3190b459e99a5c2fb4c7648abdc367b3606f33016349773788ee8e09f2
+exämple.com	suspend	true	true	true	suspend	exä****.*om	3bd55e3190b459e99a5c2fb4c7648abdc367b3606f33016349773788ee8e09f2
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	suspend	true	true	false	suspend	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	e33cdf9c7f7120b98e8c78408953e07f2ecd183006b5606df349b4c212acf43e
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	suspend	true	true	true	suspend	aaaaaaaaaaa*******************aaaaaaaaaa	e33cdf9c7f7120b98e8c78408953e07f2ecd183006b5606df349b4c212acf43e
+example.com	noop	false	false	false		example.com	a379a6f6eeafb9a55e378c118034e2751e682fab9f2d30ab13d2125586ce1947
+example.com	noop	false	false	true		exa****.*om	a379a6f6eeafb9a55e378c118034e2751e682fab9f2d30ab13d2125586ce1947
+a	noop	false	false	false		a	ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb
+a	noop	false	false	true		a	ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb
+ab	noop	false	false	false		ab	fb8e20fc2e4c3f248c60c39bd652f3c1347298bb977b8b4d5903b85055620603
+ab	noop	false	false	true		a*	fb8e20fc2e4c3f248c60c39bd652f3c1347298bb977b8b4d5903b85055620603
+abc	noop	false	false	false		abc	ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+abc	noop	false	false	true		a**	ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+abcd	noop	false	false	false		abcd	88d4266fd4e6338d13b845fcf289579d209c897823b9217da3e161936f031589
+abcd	noop	false	false	true		ab*d	88d4266fd4e6338d13b845fcf289579d209c897823b9217da3e161936f031589
+a.b	noop	false	false	false		a.b	2e7336dc8eba87ef472df568c35482abf2575dc3e5eac0c5c62b8ffaeac2c934
+a.b	noop	false	false	true		a.*	2e7336dc8eba87ef472df568c35482abf2575dc3e5eac0c5c62b8ffaeac2c934
+a.b.c	noop	false	false	false		a.b.c	845e30448809e2bc8958eb025bfc795235d13b077a53d0c3abbd2385170dc9b8
+a.b.c	noop	false	false	true		a.*.c	845e30448809e2bc8958eb025bfc795235d13b077a53d0c3abbd2385170dc9b8
+sub.example.com	noop	false	false	false		sub.example.com	005c4a974d8b94af421206f9ef34efebab39a7a4d25a81723933892a1fdf2e31
+sub.example.com	noop	false	false	true		sub.*******.com	005c4a974d8b94af421206f9ef34efebab39a7a4d25a81723933892a1fdf2e31
+xn--exmple-cua.com	noop	false	false	false		xn--exmple-cua.com	00812c6dede717cd0fddad8ca697431d111837884f869d78ce718b5b409da3f1
+xn--exmple-cua.com	noop	false	false	true		xn--e*********.com	00812c6dede717cd0fddad8ca697431d111837884f869d78ce718b5b409da3f1
+	noop	false	false	false			e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+	noop	false	false	true			e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+....	noop	false	false	false		....	dfa3476846ce31adf8b1496b34595fb3f5ca2adf22b6df8ca2264c718b985cd9
+....	noop	false	false	true		....	dfa3476846ce31adf8b1496b34595fb3f5ca2adf22b6df8ca2264c718b985cd9
+exämple.com	noop	false	false	false		exämple.com	3bd55e3190b459e99a5c2fb4c7648abdc367b3606f33016349773788ee8e09f2
+exämple.com	noop	false	false	true		exä****.*om	3bd55e3190b459e99a5c2fb4c7648abdc367b3606f33016349773788ee8e09f2
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	noop	false	false	false		aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	e33cdf9c7f7120b98e8c78408953e07f2ecd183006b5606df349b4c212acf43e
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	noop	false	false	true		aaaaaaaaaaa*******************aaaaaaaaaa	e33cdf9c7f7120b98e8c78408953e07f2ecd183006b5606df349b4c212acf43e
+example.com	noop	true	false	false	reject_media	example.com	a379a6f6eeafb9a55e378c118034e2751e682fab9f2d30ab13d2125586ce1947
+example.com	noop	true	false	true	reject_media	exa****.*om	a379a6f6eeafb9a55e378c118034e2751e682fab9f2d30ab13d2125586ce1947
+a	noop	true	false	false	reject_media	a	ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb
+a	noop	true	false	true	reject_media	a	ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb
+ab	noop	true	false	false	reject_media	ab	fb8e20fc2e4c3f248c60c39bd652f3c1347298bb977b8b4d5903b85055620603
+ab	noop	true	false	true	reject_media	a*	fb8e20fc2e4c3f248c60c39bd652f3c1347298bb977b8b4d5903b85055620603
+abc	noop	true	false	false	reject_media	abc	ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+abc	noop	true	false	true	reject_media	a**	ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+abcd	noop	true	false	false	reject_media	abcd	88d4266fd4e6338d13b845fcf289579d209c897823b9217da3e161936f031589
+abcd	noop	true	false	true	reject_media	ab*d	88d4266fd4e6338d13b845fcf289579d209c897823b9217da3e161936f031589
+a.b	noop	true	false	false	reject_media	a.b	2e7336dc8eba87ef472df568c35482abf2575dc3e5eac0c5c62b8ffaeac2c934
+a.b	noop	true	false	true	reject_media	a.*	2e7336dc8eba87ef472df568c35482abf2575dc3e5eac0c5c62b8ffaeac2c934
+a.b.c	noop	true	false	false	reject_media	a.b.c	845e30448809e2bc8958eb025bfc795235d13b077a53d0c3abbd2385170dc9b8
+a.b.c	noop	true	false	true	reject_media	a.*.c	845e30448809e2bc8958eb025bfc795235d13b077a53d0c3abbd2385170dc9b8
+sub.example.com	noop	true	false	false	reject_media	sub.example.com	005c4a974d8b94af421206f9ef34efebab39a7a4d25a81723933892a1fdf2e31
+sub.example.com	noop	true	false	true	reject_media	sub.*******.com	005c4a974d8b94af421206f9ef34efebab39a7a4d25a81723933892a1fdf2e31
+xn--exmple-cua.com	noop	true	false	false	reject_media	xn--exmple-cua.com	00812c6dede717cd0fddad8ca697431d111837884f869d78ce718b5b409da3f1
+xn--exmple-cua.com	noop	true	false	true	reject_media	xn--e*********.com	00812c6dede717cd0fddad8ca697431d111837884f869d78ce718b5b409da3f1
+	noop	true	false	false	reject_media		e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+	noop	true	false	true	reject_media		e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+....	noop	true	false	false	reject_media	....	dfa3476846ce31adf8b1496b34595fb3f5ca2adf22b6df8ca2264c718b985cd9
+....	noop	true	false	true	reject_media	....	dfa3476846ce31adf8b1496b34595fb3f5ca2adf22b6df8ca2264c718b985cd9
+exämple.com	noop	true	false	false	reject_media	exämple.com	3bd55e3190b459e99a5c2fb4c7648abdc367b3606f33016349773788ee8e09f2
+exämple.com	noop	true	false	true	reject_media	exä****.*om	3bd55e3190b459e99a5c2fb4c7648abdc367b3606f33016349773788ee8e09f2
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	noop	true	false	false	reject_media	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	e33cdf9c7f7120b98e8c78408953e07f2ecd183006b5606df349b4c212acf43e
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	noop	true	false	true	reject_media	aaaaaaaaaaa*******************aaaaaaaaaa	e33cdf9c7f7120b98e8c78408953e07f2ecd183006b5606df349b4c212acf43e
+example.com	noop	false	true	false	reject_reports	example.com	a379a6f6eeafb9a55e378c118034e2751e682fab9f2d30ab13d2125586ce1947
+example.com	noop	false	true	true	reject_reports	exa****.*om	a379a6f6eeafb9a55e378c118034e2751e682fab9f2d30ab13d2125586ce1947
+a	noop	false	true	false	reject_reports	a	ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb
+a	noop	false	true	true	reject_reports	a	ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb
+ab	noop	false	true	false	reject_reports	ab	fb8e20fc2e4c3f248c60c39bd652f3c1347298bb977b8b4d5903b85055620603
+ab	noop	false	true	true	reject_reports	a*	fb8e20fc2e4c3f248c60c39bd652f3c1347298bb977b8b4d5903b85055620603
+abc	noop	false	true	false	reject_reports	abc	ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+abc	noop	false	true	true	reject_reports	a**	ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+abcd	noop	false	true	false	reject_reports	abcd	88d4266fd4e6338d13b845fcf289579d209c897823b9217da3e161936f031589
+abcd	noop	false	true	true	reject_reports	ab*d	88d4266fd4e6338d13b845fcf289579d209c897823b9217da3e161936f031589
+a.b	noop	false	true	false	reject_reports	a.b	2e7336dc8eba87ef472df568c35482abf2575dc3e5eac0c5c62b8ffaeac2c934
+a.b	noop	false	true	true	reject_reports	a.*	2e7336dc8eba87ef472df568c35482abf2575dc3e5eac0c5c62b8ffaeac2c934
+a.b.c	noop	false	true	false	reject_reports	a.b.c	845e30448809e2bc8958eb025bfc795235d13b077a53d0c3abbd2385170dc9b8
+a.b.c	noop	false	true	true	reject_reports	a.*.c	845e30448809e2bc8958eb025bfc795235d13b077a53d0c3abbd2385170dc9b8
+sub.example.com	noop	false	true	false	reject_reports	sub.example.com	005c4a974d8b94af421206f9ef34efebab39a7a4d25a81723933892a1fdf2e31
+sub.example.com	noop	false	true	true	reject_reports	sub.*******.com	005c4a974d8b94af421206f9ef34efebab39a7a4d25a81723933892a1fdf2e31
+xn--exmple-cua.com	noop	false	true	false	reject_reports	xn--exmple-cua.com	00812c6dede717cd0fddad8ca697431d111837884f869d78ce718b5b409da3f1
+xn--exmple-cua.com	noop	false	true	true	reject_reports	xn--e*********.com	00812c6dede717cd0fddad8ca697431d111837884f869d78ce718b5b409da3f1
+	noop	false	true	false	reject_reports		e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+	noop	false	true	true	reject_reports		e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+....	noop	false	true	false	reject_reports	....	dfa3476846ce31adf8b1496b34595fb3f5ca2adf22b6df8ca2264c718b985cd9
+....	noop	false	true	true	reject_reports	....	dfa3476846ce31adf8b1496b34595fb3f5ca2adf22b6df8ca2264c718b985cd9
+exämple.com	noop	false	true	false	reject_reports	exämple.com	3bd55e3190b459e99a5c2fb4c7648abdc367b3606f33016349773788ee8e09f2
+exämple.com	noop	false	true	true	reject_reports	exä****.*om	3bd55e3190b459e99a5c2fb4c7648abdc367b3606f33016349773788ee8e09f2
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	noop	false	true	false	reject_reports	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	e33cdf9c7f7120b98e8c78408953e07f2ecd183006b5606df349b4c212acf43e
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	noop	false	true	true	reject_reports	aaaaaaaaaaa*******************aaaaaaaaaa	e33cdf9c7f7120b98e8c78408953e07f2ecd183006b5606df349b4c212acf43e
+example.com	noop	true	true	false	reject_media|reject_reports	example.com	a379a6f6eeafb9a55e378c118034e2751e682fab9f2d30ab13d2125586ce1947
+example.com	noop	true	true	true	reject_media|reject_reports	exa****.*om	a379a6f6eeafb9a55e378c118034e2751e682fab9f2d30ab13d2125586ce1947
+a	noop	true	true	false	reject_media|reject_reports	a	ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb
+a	noop	true	true	true	reject_media|reject_reports	a	ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb
+ab	noop	true	true	false	reject_media|reject_reports	ab	fb8e20fc2e4c3f248c60c39bd652f3c1347298bb977b8b4d5903b85055620603
+ab	noop	true	true	true	reject_media|reject_reports	a*	fb8e20fc2e4c3f248c60c39bd652f3c1347298bb977b8b4d5903b85055620603
+abc	noop	true	true	false	reject_media|reject_reports	abc	ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+abc	noop	true	true	true	reject_media|reject_reports	a**	ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+abcd	noop	true	true	false	reject_media|reject_reports	abcd	88d4266fd4e6338d13b845fcf289579d209c897823b9217da3e161936f031589
+abcd	noop	true	true	true	reject_media|reject_reports	ab*d	88d4266fd4e6338d13b845fcf289579d209c897823b9217da3e161936f031589
+a.b	noop	true	true	false	reject_media|reject_reports	a.b	2e7336dc8eba87ef472df568c35482abf2575dc3e5eac0c5c62b8ffaeac2c934
+a.b	noop	true	true	true	reject_media|reject_reports	a.*	2e7336dc8eba87ef472df568c35482abf2575dc3e5eac0c5c62b8ffaeac2c934
+a.b.c	noop	true	true	false	reject_media|reject_reports	a.b.c	845e30448809e2bc8958eb025bfc795235d13b077a53d0c3abbd2385170dc9b8
+a.b.c	noop	true	true	true	reject_media|reject_reports	a.*.c	845e30448809e2bc8958eb025bfc795235d13b077a53d0c3abbd2385170dc9b8
+sub.example.com	noop	true	true	false	reject_media|reject_reports	sub.example.com	005c4a974d8b94af421206f9ef34efebab39a7a4d25a81723933892a1fdf2e31
+sub.example.com	noop	true	true	true	reject_media|reject_reports	sub.*******.com	005c4a974d8b94af421206f9ef34efebab39a7a4d25a81723933892a1fdf2e31
+xn--exmple-cua.com	noop	true	true	false	reject_media|reject_reports	xn--exmple-cua.com	00812c6dede717cd0fddad8ca697431d111837884f869d78ce718b5b409da3f1
+xn--exmple-cua.com	noop	true	true	true	reject_media|reject_reports	xn--e*********.com	00812c6dede717cd0fddad8ca697431d111837884f869d78ce718b5b409da3f1
+	noop	true	true	false	reject_media|reject_reports		e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+	noop	true	true	true	reject_media|reject_reports		e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+....	noop	true	true	false	reject_media|reject_reports	....	dfa3476846ce31adf8b1496b34595fb3f5ca2adf22b6df8ca2264c718b985cd9
+....	noop	true	true	true	reject_media|reject_reports	....	dfa3476846ce31adf8b1496b34595fb3f5ca2adf22b6df8ca2264c718b985cd9
+exämple.com	noop	true	true	false	reject_media|reject_reports	exämple.com	3bd55e3190b459e99a5c2fb4c7648abdc367b3606f33016349773788ee8e09f2
+exämple.com	noop	true	true	true	reject_media|reject_reports	exä****.*om	3bd55e3190b459e99a5c2fb4c7648abdc367b3606f33016349773788ee8e09f2
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	noop	true	true	false	reject_media|reject_reports	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	e33cdf9c7f7120b98e8c78408953e07f2ecd183006b5606df349b4c212acf43e
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	noop	true	true	true	reject_media|reject_reports	aaaaaaaaaaa*******************aaaaaaaaaa	e33cdf9c7f7120b98e8c78408953e07f2ecd183006b5606df349b4c212acf43e

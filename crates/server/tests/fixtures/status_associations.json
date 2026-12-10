@@ -1,0 +1,682 @@
+{
+  "seed": {
+    "author_id": 117725813821815050,
+    "other_id": 117725813821815051,
+    "root_id": 117725813821814952,
+    "reply_other_id": 117725813821814953,
+    "reply_self_id": 117725813821814954,
+    "deep_id": 117725813821814955,
+    "unlisted_self_id": 117725813821814956,
+    "private_self_id": 117725813821814957,
+    "direct_id": 117725813821814958
+  },
+  "ancestors": [
+    {
+      "id": 117725813821814955,
+      "limit": 10,
+      "ids": {
+        "value": [
+          117725813821814952,
+          117725813821814953
+        ]
+      }
+    },
+    {
+      "id": 117725813821814955,
+      "limit": 1,
+      "ids": {
+        "value": [
+          117725813821814953
+        ]
+      }
+    },
+    {
+      "id": 117725813821814953,
+      "limit": 10,
+      "ids": {
+        "value": [
+          117725813821814952
+        ]
+      }
+    },
+    {
+      "id": 117725813821814952,
+      "limit": 10,
+      "ids": {
+        "value": []
+      }
+    }
+  ],
+  "descendants": [
+    {
+      "id": 117725813821814952,
+      "limit": 10,
+      "depth": null,
+      "ids": {
+        "value": [
+          117725813821814953,
+          117725813821814955,
+          117725813821814954,
+          117725813821814956,
+          117725813821814957
+        ]
+      }
+    },
+    {
+      "id": 117725813821814952,
+      "limit": 2,
+      "depth": null,
+      "ids": {
+        "value": [
+          117725813821814953,
+          117725813821814955
+        ]
+      }
+    },
+    {
+      "id": 117725813821814952,
+      "limit": 10,
+      "depth": 1,
+      "ids": {
+        "value": [
+          117725813821814953,
+          117725813821814954,
+          117725813821814956,
+          117725813821814957
+        ]
+      }
+    },
+    {
+      "id": 117725813821814955,
+      "limit": 10,
+      "depth": null,
+      "ids": {
+        "value": []
+      }
+    }
+  ],
+  "self_replies": [
+    {
+      "id": 117725813821814952,
+      "limit": 10,
+      "ids": {
+        "value": [
+          117725813821814954,
+          117725813821814956
+        ]
+      }
+    },
+    {
+      "id": 117725813821814952,
+      "limit": 1,
+      "ids": {
+        "value": [
+          117725813821814954
+        ]
+      }
+    }
+  ],
+  "promote_by": [
+    {
+      "input": [],
+      "output": []
+    },
+    {
+      "input": [
+        true
+      ],
+      "output": [
+        0
+      ]
+    },
+    {
+      "input": [
+        false
+      ],
+      "output": [
+        0
+      ]
+    },
+    {
+      "input": [
+        true,
+        false
+      ],
+      "output": [
+        0,
+        1
+      ]
+    },
+    {
+      "input": [
+        false,
+        true
+      ],
+      "output": [
+        1,
+        0
+      ]
+    },
+    {
+      "input": [
+        false,
+        true,
+        false,
+        true
+      ],
+      "output": [
+        1,
+        3,
+        0,
+        2
+      ]
+    },
+    {
+      "input": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "output": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "input": [
+        false,
+        false,
+        true,
+        true
+      ],
+      "output": [
+        2,
+        3,
+        0,
+        1
+      ]
+    },
+    {
+      "input": [
+        false,
+        true,
+        true,
+        false,
+        true
+      ],
+      "output": [
+        1,
+        2,
+        4,
+        0,
+        3
+      ]
+    },
+    {
+      "input": [
+        true,
+        false,
+        true,
+        false,
+        true,
+        false
+      ],
+      "output": [
+        0,
+        2,
+        4,
+        1,
+        3,
+        5
+      ]
+    }
+  ],
+  "ordered_media": [
+    {
+      "ids": [
+        1,
+        2,
+        3
+      ],
+      "ordered": null,
+      "result": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "ids": [
+        3,
+        1,
+        2
+      ],
+      "ordered": null,
+      "result": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "ids": [
+        1,
+        2,
+        3
+      ],
+      "ordered": [
+        3,
+        1
+      ],
+      "result": [
+        3,
+        1
+      ]
+    },
+    {
+      "ids": [
+        1,
+        2,
+        3
+      ],
+      "ordered": [
+        3,
+        99,
+        1
+      ],
+      "result": [
+        3,
+        1
+      ]
+    },
+    {
+      "ids": [
+        1,
+        2,
+        3
+      ],
+      "ordered": [],
+      "result": []
+    },
+    {
+      "ids": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "ordered": null,
+      "result": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "ids": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "ordered": [
+        5,
+        4,
+        3,
+        2,
+        1
+      ],
+      "result": [
+        5,
+        4,
+        3,
+        2
+      ]
+    }
+  ],
+  "counters": [
+    {
+      "key": "favourites_count",
+      "value": 5,
+      "untrusted_favourites": null,
+      "untrusted_reblogs": null,
+      "local": true,
+      "direction": "increment",
+      "applied": {
+        "favourites_count": 6
+      }
+    },
+    {
+      "key": "favourites_count",
+      "value": 5,
+      "untrusted_favourites": null,
+      "untrusted_reblogs": null,
+      "local": true,
+      "direction": "decrement",
+      "applied": {
+        "favourites_count": 4
+      }
+    },
+    {
+      "key": "favourites_count",
+      "value": 5,
+      "untrusted_favourites": 3,
+      "untrusted_reblogs": null,
+      "local": false,
+      "direction": "increment",
+      "applied": {
+        "favourites_count": 6,
+        "untrusted_favourites_count": 4
+      }
+    },
+    {
+      "key": "favourites_count",
+      "value": 5,
+      "untrusted_favourites": 3,
+      "untrusted_reblogs": null,
+      "local": false,
+      "direction": "decrement",
+      "applied": {
+        "favourites_count": 4,
+        "untrusted_favourites_count": 2
+      }
+    },
+    {
+      "key": "favourites_count",
+      "value": 0,
+      "untrusted_favourites": 0,
+      "untrusted_reblogs": null,
+      "local": false,
+      "direction": "increment",
+      "applied": {
+        "favourites_count": 1,
+        "untrusted_favourites_count": 1
+      }
+    },
+    {
+      "key": "favourites_count",
+      "value": 0,
+      "untrusted_favourites": 0,
+      "untrusted_reblogs": null,
+      "local": false,
+      "direction": "decrement",
+      "applied": {
+        "favourites_count": 0,
+        "untrusted_favourites_count": 0
+      }
+    },
+    {
+      "key": "reblogs_count",
+      "value": 5,
+      "untrusted_favourites": null,
+      "untrusted_reblogs": 3,
+      "local": false,
+      "direction": "increment",
+      "applied": {
+        "reblogs_count": 6,
+        "untrusted_reblogs_count": 4
+      }
+    },
+    {
+      "key": "reblogs_count",
+      "value": 5,
+      "untrusted_favourites": null,
+      "untrusted_reblogs": 3,
+      "local": false,
+      "direction": "decrement",
+      "applied": {
+        "reblogs_count": 4,
+        "untrusted_reblogs_count": 2
+      }
+    },
+    {
+      "key": "reblogs_count",
+      "value": 0,
+      "untrusted_favourites": null,
+      "untrusted_reblogs": 0,
+      "local": false,
+      "direction": "increment",
+      "applied": {
+        "reblogs_count": 1,
+        "untrusted_reblogs_count": 1
+      }
+    },
+    {
+      "key": "reblogs_count",
+      "value": 0,
+      "untrusted_favourites": null,
+      "untrusted_reblogs": 0,
+      "local": false,
+      "direction": "decrement",
+      "applied": {
+        "reblogs_count": 0,
+        "untrusted_reblogs_count": 0
+      }
+    },
+    {
+      "key": "replies_count",
+      "value": 5,
+      "untrusted_favourites": null,
+      "untrusted_reblogs": 7,
+      "local": false,
+      "direction": "increment",
+      "applied": {
+        "replies_count": 6
+      }
+    },
+    {
+      "key": "replies_count",
+      "value": 5,
+      "untrusted_favourites": null,
+      "untrusted_reblogs": 7,
+      "local": false,
+      "direction": "decrement",
+      "applied": {
+        "replies_count": 4
+      }
+    },
+    {
+      "key": "favourites_count",
+      "value": 5,
+      "untrusted_favourites": 3,
+      "untrusted_reblogs": null,
+      "local": true,
+      "direction": "increment",
+      "applied": {
+        "favourites_count": 6
+      }
+    },
+    {
+      "key": "favourites_count",
+      "value": 5,
+      "untrusted_favourites": 3,
+      "untrusted_reblogs": null,
+      "local": true,
+      "direction": "decrement",
+      "applied": {
+        "favourites_count": 4
+      }
+    }
+  ],
+  "counter_caches": [
+    {
+      "visibility": "public",
+      "reblog": true,
+      "in_reply_to": true,
+      "account_statuses": true,
+      "reblog_reblogs": true,
+      "thread_replies": true
+    },
+    {
+      "visibility": "public",
+      "reblog": true,
+      "in_reply_to": false,
+      "account_statuses": true,
+      "reblog_reblogs": true,
+      "thread_replies": false
+    },
+    {
+      "visibility": "public",
+      "reblog": false,
+      "in_reply_to": true,
+      "account_statuses": true,
+      "reblog_reblogs": false,
+      "thread_replies": true
+    },
+    {
+      "visibility": "public",
+      "reblog": false,
+      "in_reply_to": false,
+      "account_statuses": true,
+      "reblog_reblogs": false,
+      "thread_replies": false
+    },
+    {
+      "visibility": "unlisted",
+      "reblog": true,
+      "in_reply_to": true,
+      "account_statuses": true,
+      "reblog_reblogs": true,
+      "thread_replies": true
+    },
+    {
+      "visibility": "unlisted",
+      "reblog": true,
+      "in_reply_to": false,
+      "account_statuses": true,
+      "reblog_reblogs": true,
+      "thread_replies": false
+    },
+    {
+      "visibility": "unlisted",
+      "reblog": false,
+      "in_reply_to": true,
+      "account_statuses": true,
+      "reblog_reblogs": false,
+      "thread_replies": true
+    },
+    {
+      "visibility": "unlisted",
+      "reblog": false,
+      "in_reply_to": false,
+      "account_statuses": true,
+      "reblog_reblogs": false,
+      "thread_replies": false
+    },
+    {
+      "visibility": "private",
+      "reblog": true,
+      "in_reply_to": true,
+      "account_statuses": true,
+      "reblog_reblogs": true,
+      "thread_replies": false
+    },
+    {
+      "visibility": "private",
+      "reblog": true,
+      "in_reply_to": false,
+      "account_statuses": true,
+      "reblog_reblogs": true,
+      "thread_replies": false
+    },
+    {
+      "visibility": "private",
+      "reblog": false,
+      "in_reply_to": true,
+      "account_statuses": true,
+      "reblog_reblogs": false,
+      "thread_replies": false
+    },
+    {
+      "visibility": "private",
+      "reblog": false,
+      "in_reply_to": false,
+      "account_statuses": true,
+      "reblog_reblogs": false,
+      "thread_replies": false
+    },
+    {
+      "visibility": "direct",
+      "reblog": true,
+      "in_reply_to": true,
+      "account_statuses": false,
+      "reblog_reblogs": false,
+      "thread_replies": false
+    },
+    {
+      "visibility": "direct",
+      "reblog": true,
+      "in_reply_to": false,
+      "account_statuses": false,
+      "reblog_reblogs": false,
+      "thread_replies": false
+    },
+    {
+      "visibility": "direct",
+      "reblog": false,
+      "in_reply_to": true,
+      "account_statuses": false,
+      "reblog_reblogs": false,
+      "thread_replies": false
+    },
+    {
+      "visibility": "direct",
+      "reblog": false,
+      "in_reply_to": false,
+      "account_statuses": false,
+      "reblog_reblogs": false,
+      "thread_replies": false
+    }
+  ],
+  "inbox_owners": [
+    {
+      "id": 117725813821814958,
+      "direct": true,
+      "owners": [
+        117725813821815051,
+        117725813821815050
+      ]
+    },
+    {
+      "id": 117725813821814952,
+      "direct": false,
+      "owners": []
+    }
+  ],
+  "carry_over": [
+    {
+      "account_id": 117725813821815050,
+      "thread_account_id": 117725813821815050,
+      "thread_is_reply": true,
+      "thread_reply_to": 117725813821815051,
+      "result": 117725813821815051
+    },
+    {
+      "account_id": 117725813821815050,
+      "thread_account_id": 117725813821815050,
+      "thread_is_reply": false,
+      "thread_reply_to": 117725813821815051,
+      "result": 117725813821815050
+    },
+    {
+      "account_id": 117725813821815050,
+      "thread_account_id": 117725813821815051,
+      "thread_is_reply": true,
+      "thread_reply_to": 117725813821814952,
+      "result": 117725813821815051
+    },
+    {
+      "account_id": 117725813821815050,
+      "thread_account_id": 117725813821815051,
+      "thread_is_reply": false,
+      "thread_reply_to": null,
+      "result": 117725813821815051
+    }
+  ]
+}

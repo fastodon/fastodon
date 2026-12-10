@@ -1,0 +1,91 @@
+services:
+  db:
+    restart: always
+    image: postgres:14-alpine
+    shm_size: 256mb
+    networks:
+      - internal_network
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'postgres']
+    volumes:
+      - ${MASTODON_DATA_ROOT:-.}/postgres14:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_HOST_AUTH_METHOD=trust
+
+  redis:
+    restart: always
+    image: redis:7-alpine
+    networks:
+      - internal_network
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+    volumes:
+      - ${MASTODON_DATA_ROOT:-.}/redis:/data
+
+  web:
+    restart: always
+    image: ${MASTODON_IMAGE:-ghcr.io/fastodon/fastodon:5.0.0}
+    user: '${MASTODON_CONTAINER_USER:-991:991}'
+    env_file: ${MASTODON_DATA_ROOT:-.}/.env.production
+    command: ['mastodon']
+    networks:
+      - external_network
+      - internal_network
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          "curl -s --noproxy localhost localhost:3000/health | grep -q 'OK' || exit 1",
+        ]
+    ports:
+      - '127.0.0.1:3000:3000'
+    depends_on:
+      - db
+      - redis
+    volumes:
+      - ${MASTODON_DATA_ROOT:-.}/public/system:/mastodon/public/system
+
+  worker:
+    restart: always
+    image: ${MASTODON_IMAGE:-ghcr.io/fastodon/fastodon:5.0.0}
+    user: '${MASTODON_CONTAINER_USER:-991:991}'
+    env_file: ${MASTODON_DATA_ROOT:-.}/.env.production
+    command: ['mastodon-worker']
+    networks:
+      - external_network
+      - internal_network
+    healthcheck:
+      test: ['CMD-SHELL', 'pgrep -x mastodon-worker >/dev/null || exit 1']
+    depends_on:
+      - db
+      - redis
+    volumes:
+      - ${MASTODON_DATA_ROOT:-.}/public/system:/mastodon/public/system
+
+  streaming:
+    restart: always
+    image: ${MASTODON_IMAGE:-ghcr.io/fastodon/fastodon:5.0.0}
+    user: '${MASTODON_CONTAINER_USER:-991:991}'
+    env_file: ${MASTODON_DATA_ROOT:-.}/.env.production
+    environment:
+      - PORT=4000
+    command: ['mastodon-streaming']
+    networks:
+      - external_network
+      - internal_network
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          "curl -s --noproxy localhost localhost:4000/api/v1/streaming/health | grep -q 'OK' || exit 1",
+        ]
+    ports:
+      - '127.0.0.1:4000:4000'
+    depends_on:
+      - db
+      - redis
+
+networks:
+  external_network:
+  internal_network:
+    internal: true

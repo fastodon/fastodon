@@ -1,0 +1,16 @@
+# max_options	4
+# max_option_chars	50
+options	count	valid	error_count
+	0	false	1
+one	1	false	1
+one|two	2	true	0
+one|two|three|four	4	true	0
+one|two|three|four|five	5	false	1
+aaaaaaaa...(50)|b	2	true	0
+aaaaaaaa...(51)|b	2	false	1
+👨‍👩‍👧👨‍👩...(50)|b	2	true	0
+👨‍👩‍👧👨‍👩...(51)|b	2	false	1
+same|same	2	false	1
+same|same|other	3	false	1
+|	2	false	1
+a|	2	true	0

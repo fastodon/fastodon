@@ -1,0 +1,329 @@
+{
+  "cases": [
+    {
+      "template": "https://h/oembed?url={url}",
+      "url": "https://example.com/a",
+      "value": "https://h/oembed?url=https%3A%2F%2Fexample.com%2Fa"
+    },
+    {
+      "template": "https://h/oembed?url={url}&f=json",
+      "url": "https://example.com/a?b=c&d=e",
+      "value": "https://h/oembed?url=https%3A%2F%2Fexample.com%2Fa%3Fb%3Dc%26d%3De&f=json"
+    },
+    {
+      "template": "https://h/oembed?url={url}",
+      "url": "https://example.com/a b",
+      "value": "https://h/oembed?url=https%3A%2F%2Fexample.com%2Fa%20b"
+    },
+    {
+      "template": "https://h/oembed?url={url}",
+      "url": "https://example.com/ü",
+      "value": "https://h/oembed?url=https%3A%2F%2Fexample.com%2F%C3%BC"
+    },
+    {
+      "template": "https://h/oembed?url={url}",
+      "url": "https://example.com/a#f",
+      "value": "https://h/oembed?url=https%3A%2F%2Fexample.com%2Fa%23f"
+    },
+    {
+      "template": "https://h/oembed?url={url}",
+      "url": "https://example.com/a/b?x=1&y=2#z",
+      "value": "https://h/oembed?url=https%3A%2F%2Fexample.com%2Fa%2Fb%3Fx%3D1%26y%3D2%23z"
+    },
+    {
+      "template": "https://h/oembed?a={url}&b={url}",
+      "url": "https://example.com/a",
+      "value": "https://h/oembed?a=https%3A%2F%2Fexample.com%2Fa&b=https%3A%2F%2Fexample.com%2Fa"
+    },
+    {
+      "template": "https://h/oembed?url={url}",
+      "url": "",
+      "value": "https://h/oembed?url="
+    },
+    {
+      "template": "https://h/oembed",
+      "url": "https://example.com/a",
+      "value": "https://h/oembed"
+    },
+    {
+      "template": "https://h/oembed?url={other}",
+      "url": "https://example.com/a",
+      "value": "https://h/oembed?url="
+    },
+    {
+      "template": "https://h/oembed?url={+url}",
+      "url": "https://example.com/a?b=c",
+      "value": "https://h/oembed?url=https://example.com/a?b=c"
+    },
+    {
+      "template": "{url}",
+      "url": "https://example.com/a",
+      "value": "https%3A%2F%2Fexample.com%2Fa"
+    },
+    {
+      "template": "https://h/{url}/x",
+      "url": "https://example.com/a",
+      "value": "https://h/https%3A%2F%2Fexample.com%2Fa/x"
+    },
+    {
+      "template": "not a template {url",
+      "url": "https://example.com/a",
+      "raise": "Addressable::Template::InvalidTemplateError"
+    },
+    {
+      "template": "https://h/?url={url}",
+      "url": "a\nb",
+      "value": "https://h/?url=a%0Ab"
+    },
+    {
+      "template": "https://h/?url={url}",
+      "url": "tab\there",
+      "value": "https://h/?url=tab%09here"
+    },
+    {
+      "template": "https://h/?url={url}",
+      "url": "~-._",
+      "value": "https://h/?url=~-._"
+    },
+    {
+      "template": "https://h/?url={url}",
+      "url": "%41",
+      "value": "https://h/?url=%2541"
+    },
+    {
+      "template": "https://h/?url={url}",
+      "url": "'()*!$&+,;=",
+      "value": "https://h/?url=%27%28%29%2A%21%24%26%2B%2C%3B%3D"
+    },
+    {
+      "template": "https://h/?url={url}",
+      "url": "[]",
+      "value": "https://h/?url=%5B%5D"
+    },
+    {
+      "template": "https://h/?url={+url}",
+      "url": "a b[]%41",
+      "value": "https://h/?url=a%20b[]%41"
+    },
+    {
+      "template": "",
+      "url": "https://example.com/a",
+      "value": ""
+    },
+    {
+      "template": "https://h/x{#url}",
+      "url": "a b#c",
+      "value": "https://h/x#a%20b%23c"
+    },
+    {
+      "template": "https://h/x{?url}",
+      "url": "https://example.com/a",
+      "value": "https://h/x?url=https%3A%2F%2Fexample.com%2Fa"
+    },
+    {
+      "template": "https://h/x?a=1{&url}",
+      "url": "https://example.com/a",
+      "value": "https://h/x?a=1&url=https%3A%2F%2Fexample.com%2Fa"
+    },
+    {
+      "template": "https://h/x{;url}",
+      "url": "v",
+      "value": "https://h/x;url=v"
+    },
+    {
+      "template": "https://h/x{;url}",
+      "url": "",
+      "value": "https://h/x;url"
+    },
+    {
+      "template": "https://h/x{?url}",
+      "url": "",
+      "value": "https://h/x?url="
+    },
+    {
+      "template": "https://h/x{.url}",
+      "url": "json",
+      "value": "https://h/x.json"
+    },
+    {
+      "template": "https://h/x{/url}",
+      "url": "a/b",
+      "value": "https://h/x/a%2Fb"
+    },
+    {
+      "template": "https://h/x{/url,url}",
+      "url": "a",
+      "value": "https://h/x/a/a"
+    },
+    {
+      "template": "https://h/?u={url,other,url}",
+      "url": "a",
+      "value": "https://h/?u=a,a"
+    },
+    {
+      "template": "https://h/x{?other}",
+      "url": "a",
+      "value": "https://h/x"
+    },
+    {
+      "template": "https://h/x{?other,url}",
+      "url": "a",
+      "value": "https://h/x?url=a"
+    },
+    {
+      "template": "https://h/?u={url*}",
+      "url": "a,b",
+      "value": "https://h/?u=a%2Cb"
+    },
+    {
+      "template": "https://h/?u={url:3}",
+      "url": "https://example.com/a",
+      "value": "https://h/?u=htt"
+    },
+    {
+      "template": "https://h/?u={url:3}",
+      "url": "üüüü",
+      "value": "https://h/?u=%C3%BC%C3%BC%C3%BC"
+    },
+    {
+      "template": "https://h/?u={+url:5}",
+      "url": "%41%42cd%zz",
+      "value": "https://h/?u=%41%42cd%25"
+    },
+    {
+      "template": "https://h/?u={+url:9999}",
+      "url": "abc",
+      "value": "https://h/?u=abc"
+    },
+    {
+      "template": "https://h/?u={url}",
+      "url": "é",
+      "value": "https://h/?u=%C3%A9"
+    },
+    {
+      "template": "https://h/?u={+url}",
+      "url": "100% %4 %41 %e9",
+      "value": "https://h/?u=100%25%20%254%20%41%20%e9"
+    },
+    {
+      "template": "https://h/ü?url={url}",
+      "url": "a",
+      "value": "https://h/%C3%BC?url=a"
+    },
+    {
+      "template": "https://h/x#a#b?u={url}",
+      "url": "a",
+      "value": "https://h/x#a%23b?u=a"
+    },
+    {
+      "template": "https://h/x{#url}",
+      "url": "a#b",
+      "value": "https://h/x#a%23b"
+    },
+    {
+      "template": "https://h/%7e?url={url}",
+      "url": "a",
+      "value": "https://h/%7e?url=a"
+    },
+    {
+      "template": "}",
+      "url": "a",
+      "raise": "Addressable::Template::InvalidTemplateError"
+    },
+    {
+      "template": "{",
+      "url": "a",
+      "raise": "Addressable::Template::InvalidTemplateError"
+    },
+    {
+      "template": "https://h/a}b{url}",
+      "url": "a",
+      "raise": "Addressable::Template::InvalidTemplateError"
+    },
+    {
+      "template": "https://h/{!url}",
+      "url": "a",
+      "raise": "Addressable::Template::InvalidTemplateOperatorError"
+    },
+    {
+      "template": "https://h/{=url}",
+      "url": "a",
+      "raise": "Addressable::Template::InvalidTemplateOperatorError"
+    },
+    {
+      "template": "https://h/{|url}",
+      "url": "a",
+      "raise": "Addressable::Template::InvalidTemplateOperatorError"
+    },
+    {
+      "template": "https://h/{url:0}",
+      "url": "a",
+      "raise": "Addressable::Template::InvalidTemplateError"
+    },
+    {
+      "template": "https://h/{url:10000}",
+      "url": "a",
+      "raise": "Addressable::Template::InvalidTemplateError"
+    },
+    {
+      "template": "https://h/{url-x}",
+      "url": "a",
+      "raise": "Addressable::Template::InvalidTemplateError"
+    },
+    {
+      "template": "https://h/{u{rl}",
+      "url": "a",
+      "raise": "Addressable::Template::InvalidTemplateError"
+    },
+    {
+      "template": "https://h/{}",
+      "url": "a",
+      "raise": "Addressable::Template::InvalidTemplateError"
+    },
+    {
+      "template": "https://h/{url,}",
+      "url": "a",
+      "raise": "Addressable::Template::InvalidTemplateError"
+    },
+    {
+      "template": "https://h/{u%7Arl}",
+      "url": "a",
+      "value": "https://h/"
+    },
+    {
+      "template": "https://h/{u%7rl}",
+      "url": "a",
+      "raise": "Addressable::Template::InvalidTemplateError"
+    },
+    {
+      "template": "https://h/{a.b}",
+      "url": "a",
+      "value": "https://h/"
+    },
+    {
+      "template": "https://h/{a..b}",
+      "url": "a",
+      "raise": "Addressable::Template::InvalidTemplateError"
+    },
+    {
+      "template": "http://[bad/?url={url}",
+      "url": "a",
+      "raise": "Addressable::URI::InvalidURIError"
+    },
+    {
+      "template": "http://h:99999/?url={url}",
+      "url": "a",
+      "raise": "Addressable::URI::InvalidURIError"
+    },
+    {
+      "template": "ftp://h:99999/?url={url}",
+      "url": "a",
+      "raise": "Addressable::URI::InvalidURIError"
+    },
+    {
+      "template": "foo://h:99999/?url={url}",
+      "url": "a",
+      "value": "foo://h:99999/?url=a"
+    }
+  ]
+}

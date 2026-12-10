@@ -1,0 +1,211 @@
+{
+  "private_key_pem": "-----BEGIN PRIVATE KEY-----\nMC4CAQAwBQYDK2VwBCIEIOXSddvNW4BwkjJ3zm17Io4EMkw1v/SRWnY+6Di5+4jv\n-----END PRIVATE KEY-----\n",
+  "public_key_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAI3+7lSxDfTyZ8oLx6CkPOrl6OeQT2Dh0mzMpKRgBPyk=\n-----END PUBLIC KEY-----\n",
+  "raw_public_key_base64": "I3+7lSxDfTyZ8oLx6CkPOrl6OeQT2Dh0mzMpKRgBPyk=",
+  "retry_interval_seconds": 3600,
+  "server_public_key_base64": "I3+7lSxDfTyZ8oLx6CkPOrl6OeQT2Dh0mzMpKRgBPyk=",
+  "provider_public_key_fingerprint": "Hn0YlC/IwXQmjxjTzkLm4kzhD1DHsX2SIEDQV8dkk0A=",
+  "validation": [
+    {
+      "name": null,
+      "base_url": null,
+      "provider_public_key_pem": null,
+      "remote_identifier": null,
+      "messages": [
+        "Name can't be blank",
+        "Base URL can't be blank",
+        "Base URL is invalid",
+        "Provider public key pem can't be blank",
+        "Remote identifier can't be blank"
+      ]
+    },
+    {
+      "name": "n",
+      "base_url": "https://x.example",
+      "provider_public_key_pem": "pem",
+      "remote_identifier": "rid",
+      "messages": []
+    },
+    {
+      "name": "",
+      "base_url": "not a url",
+      "provider_public_key_pem": "",
+      "remote_identifier": "",
+      "messages": [
+        "Name can't be blank",
+        "Base URL is invalid",
+        "Provider public key pem can't be blank",
+        "Remote identifier can't be blank"
+      ]
+    },
+    {
+      "name": "n",
+      "base_url": "ftp://x",
+      "provider_public_key_pem": "p",
+      "remote_identifier": "r",
+      "messages": [
+        "Base URL is invalid"
+      ]
+    },
+    {
+      "name": "  ",
+      "base_url": "https://x.example",
+      "provider_public_key_pem": "pem",
+      "remote_identifier": "rid",
+      "messages": [
+        "Name can't be blank"
+      ]
+    },
+    {
+      "name": "n",
+      "base_url": "http://x.example/base",
+      "provider_public_key_pem": "pem",
+      "remote_identifier": "rid",
+      "messages": []
+    }
+  ],
+  "enabled_capabilities": [
+    {
+      "capabilities": [],
+      "enabled": []
+    },
+    {
+      "capabilities": [
+        [
+          11,
+          "a",
+          "0.1",
+          true
+        ]
+      ],
+      "enabled": [
+        11
+      ]
+    },
+    {
+      "capabilities": [
+        [
+          11,
+          "a",
+          "0.1",
+          false
+        ]
+      ],
+      "enabled": []
+    },
+    {
+      "capabilities": [
+        [
+          11,
+          "a",
+          "0.1",
+          true
+        ],
+        [
+          12,
+          "b",
+          "1.0",
+          false
+        ],
+        [
+          13,
+          "c",
+          "2",
+          true
+        ]
+      ],
+      "enabled": [
+        11,
+        13
+      ]
+    }
+  ],
+  "remote_capability": [
+    {
+      "name": "follow_recommendations",
+      "version": "0.1",
+      "before": false,
+      "after": true,
+      "major_version": "0",
+      "calls": [
+        [
+          "post",
+          "/capabilities/follow_recommendations/0/activation"
+        ]
+      ]
+    },
+    {
+      "name": "trends",
+      "version": "1.2.3",
+      "before": true,
+      "after": false,
+      "major_version": "1",
+      "calls": [
+        [
+          "delete",
+          "/capabilities/trends/1/activation"
+        ]
+      ]
+    },
+    {
+      "name": "x",
+      "version": "2",
+      "before": true,
+      "after": true,
+      "major_version": "2",
+      "calls": []
+    },
+    {
+      "name": "x",
+      "version": "2",
+      "before": false,
+      "after": false,
+      "major_version": "2",
+      "calls": []
+    },
+    {
+      "name": "y",
+      "version": "",
+      "before": false,
+      "after": true,
+      "major_version": null,
+      "calls": [
+        [
+          "post",
+          "/capabilities/y//activation"
+        ]
+      ]
+    },
+    {
+      "name": "z",
+      "version": ".",
+      "before": true,
+      "after": false,
+      "major_version": null,
+      "calls": [
+        [
+          "delete",
+          "/capabilities/z//activation"
+        ]
+      ]
+    },
+    {
+      "name": "z",
+      "version": "3.",
+      "before": false,
+      "after": null,
+      "major_version": "3",
+      "calls": [
+        [
+          "delete",
+          "/capabilities/z/3/activation"
+        ]
+      ]
+    }
+  ],
+  "from_base64": {
+    "input": "I3+7lSxDfTyZ8oLx6CkPOrl6OeQT2Dh0mzMpKRgBPyk=",
+    "pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAI3+7lSxDfTyZ8oLx6CkPOrl6OeQT2Dh0mzMpKRgBPyk=\n-----END PUBLIC KEY-----\n",
+    "blank_input_pem": null
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "index_empty": {
+    "body": "<p>If you see activity that you don't recognize, consider changing your password and enabling two-factor authentication.</p>\n<hr class=\"spacer\">\n<div class=\"muted-hint center-text\">\nNo authentication history available\n</div>\n<!-- pagination -->\n",
+    "page_title": "Authentication history\n"
+  },
+  "index": {
+    "body": "<p>If you see activity that you don't recognize, consider changing your password and enabling two-factor authentication.</p>\n<hr class=\"spacer\">\n<div class=\"announcements-list\">\n<div class=\"log-entry\">\n<div class=\"log-entry__header\">\n<div class=\"log-entry__avatar\">\n<div class=\"indicator-icon success\">\n<svg class=\"icon material-check\" role=\"img\"></svg> \n</div>\n</div>\n<div class=\"log-entry__content\">\n<div class=\"log-entry__title\">\ntitle-1\n</div>\n<div class=\"log-entry__timestamp\">\n<time class=\"formatted\" datetime=\"2023-11-14T22:13:20Z\">Nov 14, 2023, 22:13</time>\n</div>\n</div>\n</div>\n</div>\n<div class=\"log-entry\">\n<div class=\"log-entry__header\">\n<div class=\"log-entry__avatar\">\n<div class=\"indicator-icon failure\">\n<svg class=\"icon material-close\" role=\"img\"></svg> \n</div>\n</div>\n<div class=\"log-entry__content\">\n<div class=\"log-entry__title\">\ntitle-2\n</div>\n<div class=\"log-entry__timestamp\">\n<time class=\"formatted\" datetime=\"2023-11-14T23:13:20Z\">Nov 14, 2023, 23:13</time>\n</div>\n</div>\n</div>\n</div>\n\n</div>\n<!-- pagination -->\n",
+    "page_title": "Authentication history\n"
+  },
+  "activity_success": {
+    "body": "<div class=\"log-entry\">\n<div class=\"log-entry__header\">\n<div class=\"log-entry__avatar\">\n<div class=\"indicator-icon success\">\n<svg class=\"icon material-check\" role=\"img\"></svg> \n</div>\n</div>\n<div class=\"log-entry__content\">\n<div class=\"log-entry__title\">\ntitle-1\n</div>\n<div class=\"log-entry__timestamp\">\n<time class=\"formatted\" datetime=\"2023-11-14T22:13:20Z\">Nov 14, 2023, 22:13</time>\n</div>\n</div>\n</div>\n</div>\n"
+  },
+  "activity_failure": {
+    "body": "<div class=\"log-entry\">\n<div class=\"log-entry__header\">\n<div class=\"log-entry__avatar\">\n<div class=\"indicator-icon failure\">\n<svg class=\"icon material-close\" role=\"img\"></svg> \n</div>\n</div>\n<div class=\"log-entry__content\">\n<div class=\"log-entry__title\">\ntitle-2\n</div>\n<div class=\"log-entry__timestamp\">\n<time class=\"formatted\" datetime=\"2023-11-14T23:13:20Z\">Nov 14, 2023, 23:13</time>\n</div>\n</div>\n</div>\n</div>\n"
+  }
+}

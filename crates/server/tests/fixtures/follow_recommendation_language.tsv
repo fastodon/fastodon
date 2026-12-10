@@ -1,0 +1,20 @@
+# available_locales	af,an,ar,ast,be,bg,bn,br,bs,ca,ckb,co,cs,cy,da,de,el,en,eo,es,et,eu,fa,fi,fo,fr,fy,ga,gd,gl,he,hi,hr,hu,hy,ia,id,ie,ig,io,is,it,ja,ka,kab,kk,kn,ko,ku,kw,la,lt,lv,mk,ml,mr,ms,my,nan,nl,nn,no,oc,pa,pl,pt,ro,ru,sa,sc,sco,si,sk,sl,sq,sr,sv,szl,ta,te,th,tr,tt,ug,uk,ur,vi,zgh,zh
+# default_locale	en
+input	language
+en	en
+EN	<nil>
+en-GB	en
+en_GB	en
+de	de
+zh-CN	zh
+zh	zh
+xx	<nil>
+xx-YY	<nil>
+-	<nil>
+_	<nil>
+	<nil>
+en-	en
+-en	<nil>
+pt-BR	pt
+pt	pt
+<absent>	en

@@ -1,0 +1,5 @@
+is_quote	quote	result
+false	absent	<nil>
+false	present	status--has-quote
+true	absent	status--is-quote
+true	present	status--is-quote

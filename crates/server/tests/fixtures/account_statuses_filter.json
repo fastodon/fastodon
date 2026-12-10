@@ -1,0 +1,1387 @@
+{
+  "cases": [
+    {
+      "params": {
+        "pinned": "true"
+      },
+      "pinned": true,
+      "only_media": false,
+      "exclude_replies": false,
+      "exclude_reblogs": false,
+      "exclude_direct": false,
+      "tagged": false,
+      "reblogs_may_occur": true
+    },
+    {
+      "params": {
+        "pinned": "false"
+      },
+      "pinned": false,
+      "only_media": false,
+      "exclude_replies": false,
+      "exclude_reblogs": false,
+      "exclude_direct": false,
+      "tagged": false,
+      "reblogs_may_occur": true
+    },
+    {
+      "params": {
+        "pinned": "0"
+      },
+      "pinned": false,
+      "only_media": false,
+      "exclude_replies": false,
+      "exclude_reblogs": false,
+      "exclude_direct": false,
+      "tagged": false,
+      "reblogs_may_occur": true
+    },
+    {
+      "params": {
+        "pinned": "1"
+      },
+      "pinned": true,
+      "only_media": false,
+      "exclude_replies": false,
+      "exclude_reblogs": false,
+      "exclude_direct": false,
+      "tagged": false,
+      "reblogs_may_occur": true
+    },
+    {
+      "params": {
+        "pinned": ""
+      },
+      "pinned": false,
+      "only_media": false,
+      "exclude_replies": false,
+      "exclude_reblogs": false,
+      "exclude_direct": false,
+      "tagged": false,
+      "reblogs_may_occur": true
+    },
+    {
+      "params": {
+        "pinned": "False"
+      },
+      "pinned": true,
+      "only_media": false,
+      "exclude_replies": false,
+      "exclude_reblogs": false,
+      "exclude_direct": false,
+      "tagged": false,
+      "reblogs_may_occur": true
+    },
+    {
+      "params": {
+        "pinned": "no"
+      },
+      "pinned": true,
+      "only_media": false,
+      "exclude_replies": false,
+      "exclude_reblogs": false,
+      "exclude_direct": false,
+      "tagged": false,
+      "reblogs_may_occur": true
+    },
+    {
+      "params": {
+        "pinned": "off"
+      },
+      "pinned": false,
+      "only_media": false,
+      "exclude_replies": false,
+      "exclude_reblogs": false,
+      "exclude_direct": false,
+      "tagged": false,
+      "reblogs_may_occur": true
+    },
+    {
+      "params": {
+        "only_media": "true"
+      },
+      "pinned": false,
+      "only_media": true,
+      "exclude_replies": false,
+      "exclude_reblogs": false,
+      "exclude_direct": false,
+      "tagged": false,
+      "reblogs_may_occur": false
+    },
+    {
+      "params": {
+        "only_media": "false"
+      },
+      "pinned": false,
+      "only_media": false,
+      "exclude_replies": false,
+      "exclude_reblogs": false,
+      "exclude_direct": false,
+      "tagged": false,
+      "reblogs_may_occur": true
+    },
+    {
+      "params": {
+        "only_media": "0"
+      },
+      "pinned": false,
+      "only_media": false,
+      "exclude_replies": false,
+      "exclude_reblogs": false,
+      "exclude_direct": false,
+      "tagged": false,
+      "reblogs_may_occur": true
+    },
+    {
+      "params": {
+        "only_media": "1"
+      },
+      "pinned": false,
+      "only_media": true,
+      "exclude_replies": false,
+      "exclude_reblogs": false,
+      "exclude_direct": false,
+      "tagged": false,
+      "reblogs_may_occur": false
+    },
+    {
+      "params": {
+        "only_media": ""
+      },
+      "pinned": false,
+      "only_media": false,
+      "exclude_replies": false,
+      "exclude_reblogs": false,
+      "exclude_direct": false,
+      "tagged": false,
+      "reblogs_may_occur": true
+    },
+    {
+      "params": {
+        "only_media": "False"
+      },
+      "pinned": false,
+      "only_media": true,
+      "exclude_replies": false,
+      "exclude_reblogs": false,
+      "exclude_direct": false,
+      "tagged": false,
+      "reblogs_may_occur": false
+    },
+    {
+      "params": {
+        "only_media": "no"
+      },
+      "pinned": false,
+      "only_media": true,
+      "exclude_replies": false,
+      "exclude_reblogs": false,
+      "exclude_direct": false,
+      "tagged": false,
+      "reblogs_may_occur": false
+    },
+    {
+      "params": {
+        "only_media": "off"
+      },
+      "pinned": false,
+      "only_media": false,
+      "exclude_replies": false,
+      "exclude_reblogs": false,
+      "exclude_direct": false,
+      "tagged": false,
+      "reblogs_may_occur": true
+    },
+    {
+      "params": {
+        "exclude_replies": "true"
+      },
+      "pinned": false,
+      "only_media": false,
+      "exclude_replies": true,
+      "exclude_reblogs": false,
+      "exclude_direct": false,
+      "tagged": false,
+      "reblogs_may_occur": true
+    },
+    {
+      "params": {
+        "exclude_replies": "false"
+      },
+      "pinned": false,
+      "only_media": false,
+      "exclude_replies": false,
+      "exclude_reblogs": false,
+      "exclude_direct": false,
+      "tagged": false,
+      "reblogs_may_occur": true
+    },
+    {
+      "params": {
+        "exclude_replies": "0"
+      },
+      "pinned": false,
+      "only_media": false,
+      "exclude_replies": false,
+      "exclude_reblogs": false,
+      "exclude_direct": false,
+      "tagged": false,
+      "reblogs_may_occur": true
+    },
+    {
+      "params": {
+        "exclude_replies": "1"
+      },
+      "pinned": false,
+      "only_media": false,
+      "exclude_replies": true,
+      "exclude_reblogs": false,
+      "exclude_direct": false,
+      "tagged": false,
+      "reblogs_may_occur": true
+    },
+    {
+      "params": {
+        "exclude_replies": ""
+      },
+      "pinned": false,
+      "only_media": false,
+      "exclude_replies": false,
+      "exclude_reblogs": false,
+      "exclude_direct": false,
+      "tagged": false,
+      "reblogs_may_occur": true
+    },
+    {
+      "params": {
+        "exclude_replies": "False"
+      },
+      "pinned": false,
+      "only_media": false,
+      "exclude_replies": true,
+      "exclude_reblogs": false,
+      "exclude_direct": false,
+      "tagged": false,
+      "reblogs_may_occur": true
+    },
+    {
+      "params": {
+        "exclude_replies": "no"
+      },
+      "pinned": false,
+      "only_media": false,
+      "exclude_replies": true,
+      "exclude_reblogs": false,
+      "exclude_direct": false,
+      "tagged": false,
+      "reblogs_may_occur": true
+    },
+    {
+      "params": {
+        "exclude_replies": "off"
+      },
+      "pinned": false,
+      "only_media": false,
+      "exclude_replies": false,
+      "exclude_reblogs": false,
+      "exclude_direct": false,
+      "tagged": false,
+      "reblogs_may_occur": true
+    },
+    {
+      "params": {
+        "exclude_reblogs": "true"
+      },
+      "pinned": false,
+      "only_media": false,
+      "exclude_replies": false,
+      "exclude_reblogs": true,
+      "exclude_direct": false,
+      "tagged": false,
+      "reblogs_may_occur": false
+    },
+    {
+      "params": {
+        "exclude_reblogs": "false"
+      },
+      "pinned": false,
+      "only_media": false,
+      "exclude_replies": false,
+      "exclude_reblogs": false,
+      "exclude_direct": false,
+      "tagged": false,
+      "reblogs_may_occur": true
+    },
+    {
+      "params": {
+        "exclude_reblogs": "0"
+      },
+      "pinned": false,
+      "only_media": false,
+      "exclude_replies": false,
+      "exclude_reblogs": false,
+      "exclude_direct": false,
+      "tagged": false,
+      "reblogs_may_occur": true
+    },
+    {
+      "params": {
+        "exclude_reblogs": "1"
+      },
+      "pinned": false,
+      "only_media": false,
+      "exclude_replies": false,
+      "exclude_reblogs": true,
+      "exclude_direct": false,
+      "tagged": false,
+      "reblogs_may_occur": false
+    },
+    {
+      "params": {
+        "exclude_reblogs": ""
+      },
+      "pinned": false,
+      "only_media": false,
+      "exclude_replies": false,
+      "exclude_reblogs": false,
+      "exclude_direct": false,
+      "tagged": false,
+      "reblogs_may_occur": true
+    },
+    {
+      "params": {
+        "exclude_reblogs": "False"
+      },
+      "pinned": false,
+      "only_media": false,
+      "exclude_replies": false,
+      "exclude_reblogs": true,
+      "exclude_direct": false,
+      "tagged": false,
+      "reblogs_may_occur": false
+    },
+    {
+      "params": {
+        "exclude_reblogs": "no"
+      },
+      "pinned": false,
+      "only_media": false,
+      "exclude_replies": false,
+      "exclude_reblogs": true,
+      "exclude_direct": false,
+      "tagged": false,
+      "reblogs_may_occur": false
+    },
+    {
+      "params": {
+        "exclude_reblogs": "off"
+      },
+      "pinned": false,
+      "only_media": false,
+      "exclude_replies": false,
+      "exclude_reblogs": false,
+      "exclude_direct": false,
+      "tagged": false,
+      "reblogs_may_occur": true
+    },
+    {
+      "params": {
+        "exclude_direct": "true"
+      },
+      "pinned": false,
+      "only_media": false,
+      "exclude_replies": false,
+      "exclude_reblogs": false,
+      "exclude_direct": true,
+      "tagged": false,
+      "reblogs_may_occur": true
+    },
+    {
+      "params": {
+        "exclude_direct": "false"
+      },
+      "pinned": false,
+      "only_media": false,
+      "exclude_replies": false,
+      "exclude_reblogs": false,
+      "exclude_direct": false,
+      "tagged": false,
+      "reblogs_may_occur": true
+    },
+    {
+      "params": {
+        "exclude_direct": "0"
+      },
+      "pinned": false,
+      "only_media": false,
+      "exclude_replies": false,
+      "exclude_reblogs": false,
+      "exclude_direct": false,
+      "tagged": false,
+      "reblogs_may_occur": true
+    },
+    {
+      "params": {
+        "exclude_direct": "1"
+      },
+      "pinned": false,
+      "only_media": false,
+      "exclude_replies": false,
+      "exclude_reblogs": false,
+      "exclude_direct": true,
+      "tagged": false,
+      "reblogs_may_occur": true
+    },
+    {
+      "params": {
+        "exclude_direct": ""
+      },
+      "pinned": false,
+      "only_media": false,
+      "exclude_replies": false,
+      "exclude_reblogs": false,
+      "exclude_direct": false,
+      "tagged": false,
+      "reblogs_may_occur": true
+    },
+    {
+      "params": {
+        "exclude_direct": "False"
+      },
+      "pinned": false,
+      "only_media": false,
+      "exclude_replies": false,
+      "exclude_reblogs": false,
+      "exclude_direct": true,
+      "tagged": false,
+      "reblogs_may_occur": true
+    },
+    {
+      "params": {
+        "exclude_direct": "no"
+      },
+      "pinned": false,
+      "only_media": false,
+      "exclude_replies": false,
+      "exclude_reblogs": false,
+      "exclude_direct": true,
+      "tagged": false,
+      "reblogs_may_occur": true
+    },
+    {
+      "params": {
+        "exclude_direct": "off"
+      },
+      "pinned": false,
+      "only_media": false,
+      "exclude_replies": false,
+      "exclude_reblogs": false,
+      "exclude_direct": false,
+      "tagged": false,
+      "reblogs_may_occur": true
+    },
+    {
+      "params": {
+        "tagged": "cats"
+      },
+      "pinned": false,
+      "only_media": false,
+      "exclude_replies": false,
+      "exclude_reblogs": false,
+      "exclude_direct": false,
+      "tagged": true,
+      "reblogs_may_occur": false
+    },
+    {
+      "params": {
+        "tagged": ""
+      },
+      "pinned": false,
+      "only_media": false,
+      "exclude_replies": false,
+      "exclude_reblogs": false,
+      "exclude_direct": false,
+      "tagged": false,
+      "reblogs_may_occur": true
+    },
+    {
+      "params": {
+        "tagged": "  "
+      },
+      "pinned": false,
+      "only_media": false,
+      "exclude_replies": false,
+      "exclude_reblogs": false,
+      "exclude_direct": false,
+      "tagged": false,
+      "reblogs_may_occur": true
+    },
+    {
+      "params": {
+        "tagged": "false"
+      },
+      "pinned": false,
+      "only_media": false,
+      "exclude_replies": false,
+      "exclude_reblogs": false,
+      "exclude_direct": false,
+      "tagged": true,
+      "reblogs_may_occur": false
+    },
+    {
+      "params": {
+        "tagged": "0"
+      },
+      "pinned": false,
+      "only_media": false,
+      "exclude_replies": false,
+      "exclude_reblogs": false,
+      "exclude_direct": false,
+      "tagged": true,
+      "reblogs_may_occur": false
+    },
+    {
+      "params": {},
+      "pinned": false,
+      "only_media": false,
+      "exclude_replies": false,
+      "exclude_reblogs": false,
+      "exclude_direct": false,
+      "tagged": false,
+      "reblogs_may_occur": true
+    },
+    {
+      "params": {
+        "exclude_reblogs": "true"
+      },
+      "pinned": false,
+      "only_media": false,
+      "exclude_replies": false,
+      "exclude_reblogs": true,
+      "exclude_direct": false,
+      "tagged": false,
+      "reblogs_may_occur": false
+    },
+    {
+      "params": {
+        "only_media": "true"
+      },
+      "pinned": false,
+      "only_media": true,
+      "exclude_replies": false,
+      "exclude_reblogs": false,
+      "exclude_direct": false,
+      "tagged": false,
+      "reblogs_may_occur": false
+    },
+    {
+      "params": {
+        "tagged": "cats"
+      },
+      "pinned": false,
+      "only_media": false,
+      "exclude_replies": false,
+      "exclude_reblogs": false,
+      "exclude_direct": false,
+      "tagged": true,
+      "reblogs_may_occur": false
+    },
+    {
+      "params": {
+        "exclude_reblogs": "false",
+        "only_media": "0",
+        "tagged": ""
+      },
+      "pinned": false,
+      "only_media": false,
+      "exclude_replies": false,
+      "exclude_reblogs": false,
+      "exclude_direct": false,
+      "tagged": false,
+      "reblogs_may_occur": true
+    },
+    {
+      "params": {
+        "pinned": "true",
+        "only_media": "true",
+        "exclude_replies": "true",
+        "exclude_reblogs": "true",
+        "exclude_direct": "true",
+        "tagged": "x"
+      },
+      "pinned": true,
+      "only_media": true,
+      "exclude_replies": true,
+      "exclude_reblogs": true,
+      "exclude_direct": true,
+      "tagged": true,
+      "reblogs_may_occur": false
+    }
+  ],
+  "seed": {
+    "account_ids": [
+      9700001,
+      9700002,
+      9700003,
+      9700004,
+      9700005,
+      9700006,
+      9700007,
+      9700008,
+      9700009,
+      9700010,
+      9700011
+    ],
+    "accounts": [
+      {
+        "id": 9700001,
+        "username": "filter-target",
+        "domain": null,
+        "suspended_at": null
+      },
+      {
+        "id": 9700002,
+        "username": "filter-stranger",
+        "domain": null,
+        "suspended_at": null
+      },
+      {
+        "id": 9700003,
+        "username": "filter-follower",
+        "domain": null,
+        "suspended_at": null
+      },
+      {
+        "id": 9700004,
+        "username": "filter-blocked",
+        "domain": null,
+        "suspended_at": null
+      },
+      {
+        "id": 9700005,
+        "username": "filter-domain-blocked",
+        "domain": "viewer.remote",
+        "suspended_at": null
+      },
+      {
+        "id": 9700006,
+        "username": "filter-exclusions",
+        "domain": null,
+        "suspended_at": null
+      },
+      {
+        "id": 9700007,
+        "username": "filter-clean-boost",
+        "domain": "clean.remote",
+        "suspended_at": null
+      },
+      {
+        "id": 9700008,
+        "username": "filter-blocked-boost",
+        "domain": "blocked.remote",
+        "suspended_at": null
+      },
+      {
+        "id": 9700009,
+        "username": "filter-domain-boost",
+        "domain": "domain.remote",
+        "suspended_at": null
+      },
+      {
+        "id": 9700010,
+        "username": "filter-muted-boost",
+        "domain": "muted.remote",
+        "suspended_at": null
+      },
+      {
+        "id": 9700011,
+        "username": "filter-suspended",
+        "domain": null,
+        "suspended_at": "2026-01-01T00:00:00Z"
+      }
+    ],
+    "statuses": [
+      {
+        "id": 970000001,
+        "account_id": 9700001,
+        "text": "status-1",
+        "visibility": 0,
+        "reply": false,
+        "in_reply_to_account_id": null,
+        "reblog_of_id": null,
+        "ordered_media_attachment_ids": null,
+        "deleted_at": null,
+        "created_at": "2026-01-01T00:00:01.000000Z",
+        "updated_at": "2026-01-01T00:00:01.000000Z"
+      },
+      {
+        "id": 970000002,
+        "account_id": 9700001,
+        "text": "status-2",
+        "visibility": 1,
+        "reply": false,
+        "in_reply_to_account_id": null,
+        "reblog_of_id": null,
+        "ordered_media_attachment_ids": null,
+        "deleted_at": null,
+        "created_at": "2026-01-01T00:00:02.000000Z",
+        "updated_at": "2026-01-01T00:00:02.000000Z"
+      },
+      {
+        "id": 970000003,
+        "account_id": 9700001,
+        "text": "status-3",
+        "visibility": 2,
+        "reply": false,
+        "in_reply_to_account_id": null,
+        "reblog_of_id": null,
+        "ordered_media_attachment_ids": null,
+        "deleted_at": null,
+        "created_at": "2026-01-01T00:00:03.000000Z",
+        "updated_at": "2026-01-01T00:00:03.000000Z"
+      },
+      {
+        "id": 970000004,
+        "account_id": 9700001,
+        "text": "status-4",
+        "visibility": 3,
+        "reply": false,
+        "in_reply_to_account_id": null,
+        "reblog_of_id": null,
+        "ordered_media_attachment_ids": null,
+        "deleted_at": null,
+        "created_at": "2026-01-01T00:00:04.000000Z",
+        "updated_at": "2026-01-01T00:00:04.000000Z"
+      },
+      {
+        "id": 970000005,
+        "account_id": 9700001,
+        "text": "status-5",
+        "visibility": 4,
+        "reply": false,
+        "in_reply_to_account_id": null,
+        "reblog_of_id": null,
+        "ordered_media_attachment_ids": null,
+        "deleted_at": null,
+        "created_at": "2026-01-01T00:00:05.000000Z",
+        "updated_at": "2026-01-01T00:00:05.000000Z"
+      },
+      {
+        "id": 970000006,
+        "account_id": 9700001,
+        "text": "status-6",
+        "visibility": 3,
+        "reply": false,
+        "in_reply_to_account_id": null,
+        "reblog_of_id": null,
+        "ordered_media_attachment_ids": null,
+        "deleted_at": null,
+        "created_at": "2026-01-01T00:00:06.000000Z",
+        "updated_at": "2026-01-01T00:00:06.000000Z"
+      },
+      {
+        "id": 970000007,
+        "account_id": 9700001,
+        "text": "status-7",
+        "visibility": 0,
+        "reply": true,
+        "in_reply_to_account_id": 9700002,
+        "reblog_of_id": null,
+        "ordered_media_attachment_ids": null,
+        "deleted_at": null,
+        "created_at": "2026-01-01T00:00:07.000000Z",
+        "updated_at": "2026-01-01T00:00:07.000000Z"
+      },
+      {
+        "id": 970000008,
+        "account_id": 9700001,
+        "text": "status-8",
+        "visibility": 0,
+        "reply": true,
+        "in_reply_to_account_id": 9700001,
+        "reblog_of_id": null,
+        "ordered_media_attachment_ids": null,
+        "deleted_at": null,
+        "created_at": "2026-01-01T00:00:08.000000Z",
+        "updated_at": "2026-01-01T00:00:08.000000Z"
+      },
+      {
+        "id": 970000020,
+        "account_id": 9700007,
+        "text": "status-20",
+        "visibility": 0,
+        "reply": false,
+        "in_reply_to_account_id": null,
+        "reblog_of_id": null,
+        "ordered_media_attachment_ids": null,
+        "deleted_at": null,
+        "created_at": "2026-01-01T00:00:20.000000Z",
+        "updated_at": "2026-01-01T00:00:20.000000Z"
+      },
+      {
+        "id": 970000021,
+        "account_id": 9700008,
+        "text": "status-21",
+        "visibility": 0,
+        "reply": false,
+        "in_reply_to_account_id": null,
+        "reblog_of_id": null,
+        "ordered_media_attachment_ids": null,
+        "deleted_at": null,
+        "created_at": "2026-01-01T00:00:21.000000Z",
+        "updated_at": "2026-01-01T00:00:21.000000Z"
+      },
+      {
+        "id": 970000022,
+        "account_id": 9700009,
+        "text": "status-22",
+        "visibility": 0,
+        "reply": false,
+        "in_reply_to_account_id": null,
+        "reblog_of_id": null,
+        "ordered_media_attachment_ids": null,
+        "deleted_at": null,
+        "created_at": "2026-01-01T00:00:22.000000Z",
+        "updated_at": "2026-01-01T00:00:22.000000Z"
+      },
+      {
+        "id": 970000023,
+        "account_id": 9700010,
+        "text": "status-23",
+        "visibility": 0,
+        "reply": false,
+        "in_reply_to_account_id": null,
+        "reblog_of_id": null,
+        "ordered_media_attachment_ids": null,
+        "deleted_at": null,
+        "created_at": "2026-01-01T00:00:23.000000Z",
+        "updated_at": "2026-01-01T00:00:23.000000Z"
+      },
+      {
+        "id": 970000009,
+        "account_id": 9700001,
+        "text": "status-9",
+        "visibility": 0,
+        "reply": false,
+        "in_reply_to_account_id": null,
+        "reblog_of_id": 970000020,
+        "ordered_media_attachment_ids": null,
+        "deleted_at": null,
+        "created_at": "2026-01-01T00:00:09.000000Z",
+        "updated_at": "2026-01-01T00:00:09.000000Z"
+      },
+      {
+        "id": 970000010,
+        "account_id": 9700001,
+        "text": "status-10",
+        "visibility": 0,
+        "reply": false,
+        "in_reply_to_account_id": null,
+        "reblog_of_id": 970000021,
+        "ordered_media_attachment_ids": null,
+        "deleted_at": null,
+        "created_at": "2026-01-01T00:00:10.000000Z",
+        "updated_at": "2026-01-01T00:00:10.000000Z"
+      },
+      {
+        "id": 970000011,
+        "account_id": 9700001,
+        "text": "status-11",
+        "visibility": 0,
+        "reply": false,
+        "in_reply_to_account_id": null,
+        "reblog_of_id": 970000022,
+        "ordered_media_attachment_ids": null,
+        "deleted_at": null,
+        "created_at": "2026-01-01T00:00:11.000000Z",
+        "updated_at": "2026-01-01T00:00:11.000000Z"
+      },
+      {
+        "id": 970000012,
+        "account_id": 9700001,
+        "text": "status-12",
+        "visibility": 0,
+        "reply": false,
+        "in_reply_to_account_id": null,
+        "reblog_of_id": 970000023,
+        "ordered_media_attachment_ids": null,
+        "deleted_at": null,
+        "created_at": "2026-01-01T00:00:12.000000Z",
+        "updated_at": "2026-01-01T00:00:12.000000Z"
+      },
+      {
+        "id": 970000013,
+        "account_id": 9700001,
+        "text": "status-13",
+        "visibility": 0,
+        "reply": false,
+        "in_reply_to_account_id": null,
+        "reblog_of_id": null,
+        "ordered_media_attachment_ids": [
+          970000040
+        ],
+        "deleted_at": null,
+        "created_at": "2026-01-01T00:00:13.000000Z",
+        "updated_at": "2026-01-01T00:00:13.000000Z"
+      },
+      {
+        "id": 970000014,
+        "account_id": 9700001,
+        "text": "status-14",
+        "visibility": 0,
+        "reply": false,
+        "in_reply_to_account_id": null,
+        "reblog_of_id": null,
+        "ordered_media_attachment_ids": [],
+        "deleted_at": null,
+        "created_at": "2026-01-01T00:00:14.000000Z",
+        "updated_at": "2026-01-01T00:00:14.000000Z"
+      },
+      {
+        "id": 970000015,
+        "account_id": 9700001,
+        "text": "status-15",
+        "visibility": 0,
+        "reply": false,
+        "in_reply_to_account_id": null,
+        "reblog_of_id": null,
+        "ordered_media_attachment_ids": null,
+        "deleted_at": null,
+        "created_at": "2026-01-01T00:00:15.000000Z",
+        "updated_at": "2026-01-01T00:00:15.000000Z"
+      },
+      {
+        "id": 970000016,
+        "account_id": 9700001,
+        "text": "status-16",
+        "visibility": 0,
+        "reply": false,
+        "in_reply_to_account_id": null,
+        "reblog_of_id": null,
+        "ordered_media_attachment_ids": null,
+        "deleted_at": null,
+        "created_at": "2026-01-01T00:00:16.000000Z",
+        "updated_at": "2026-01-01T00:00:16.000000Z"
+      },
+      {
+        "id": 970000030,
+        "account_id": 9700011,
+        "text": "status-30",
+        "visibility": 0,
+        "reply": false,
+        "in_reply_to_account_id": null,
+        "reblog_of_id": null,
+        "ordered_media_attachment_ids": null,
+        "deleted_at": null,
+        "created_at": "2026-01-01T00:00:30.000000Z",
+        "updated_at": "2026-01-01T00:00:30.000000Z"
+      }
+    ],
+    "follows": [
+      [
+        9700003,
+        9700001
+      ]
+    ],
+    "blocks": [
+      [
+        9700001,
+        9700004
+      ],
+      [
+        9700006,
+        9700008
+      ]
+    ],
+    "mutes": [
+      [
+        9700006,
+        9700010
+      ]
+    ],
+    "domain_blocks": [
+      [
+        9700001,
+        "viewer.remote"
+      ],
+      [
+        9700006,
+        "domain.remote"
+      ]
+    ],
+    "mentions": [
+      [
+        970000004,
+        9700002
+      ],
+      [
+        970000005,
+        9700002
+      ]
+    ],
+    "media": [
+      [
+        970000040,
+        9700001,
+        970000013
+      ]
+    ],
+    "pins": [
+      [
+        9700001,
+        970000001,
+        "2026-01-01T00:00:02Z"
+      ],
+      [
+        9700001,
+        970000002,
+        "2026-01-01T00:00:01Z"
+      ]
+    ],
+    "tags": [
+      [
+        9700050,
+        "cats"
+      ],
+      [
+        9700051,
+        "dogs"
+      ]
+    ],
+    "status_tags": [
+      [
+        970000015,
+        9700050
+      ],
+      [
+        970000016,
+        9700051
+      ]
+    ]
+  },
+  "scope_results": [
+    {
+      "label": "anonymous",
+      "account_id": 9700001,
+      "viewer_id": null,
+      "params": {},
+      "ids": [
+        970000016,
+        970000015,
+        970000014,
+        970000013,
+        970000012,
+        970000011,
+        970000010,
+        970000009,
+        970000008,
+        970000007,
+        970000002,
+        970000001
+      ]
+    },
+    {
+      "label": "author",
+      "account_id": 9700001,
+      "viewer_id": 9700001,
+      "params": {},
+      "ids": [
+        970000016,
+        970000015,
+        970000014,
+        970000013,
+        970000012,
+        970000011,
+        970000010,
+        970000009,
+        970000008,
+        970000007,
+        970000006,
+        970000005,
+        970000004,
+        970000003,
+        970000002,
+        970000001
+      ]
+    },
+    {
+      "label": "author_exclude_direct",
+      "account_id": 9700001,
+      "viewer_id": 9700001,
+      "params": {
+        "exclude_direct": "1"
+      },
+      "ids": [
+        970000016,
+        970000015,
+        970000014,
+        970000013,
+        970000012,
+        970000011,
+        970000010,
+        970000009,
+        970000008,
+        970000007,
+        970000003,
+        970000002,
+        970000001
+      ]
+    },
+    {
+      "label": "stranger",
+      "account_id": 9700001,
+      "viewer_id": 9700002,
+      "params": {},
+      "ids": [
+        970000016,
+        970000015,
+        970000014,
+        970000013,
+        970000012,
+        970000011,
+        970000010,
+        970000009,
+        970000008,
+        970000007,
+        970000005,
+        970000004,
+        970000002,
+        970000001
+      ]
+    },
+    {
+      "label": "stranger_exclude_direct",
+      "account_id": 9700001,
+      "viewer_id": 9700002,
+      "params": {
+        "exclude_direct": "1"
+      },
+      "ids": [
+        970000016,
+        970000015,
+        970000014,
+        970000013,
+        970000012,
+        970000011,
+        970000010,
+        970000009,
+        970000008,
+        970000007,
+        970000002,
+        970000001
+      ]
+    },
+    {
+      "label": "follower",
+      "account_id": 9700001,
+      "viewer_id": 9700003,
+      "params": {},
+      "ids": [
+        970000016,
+        970000015,
+        970000014,
+        970000013,
+        970000012,
+        970000011,
+        970000010,
+        970000009,
+        970000008,
+        970000007,
+        970000003,
+        970000002,
+        970000001
+      ]
+    },
+    {
+      "label": "blocked",
+      "account_id": 9700001,
+      "viewer_id": 9700004,
+      "params": {},
+      "ids": []
+    },
+    {
+      "label": "domain_blocked",
+      "account_id": 9700001,
+      "viewer_id": 9700005,
+      "params": {},
+      "ids": []
+    },
+    {
+      "label": "excluded_reblogs",
+      "account_id": 9700001,
+      "viewer_id": 9700006,
+      "params": {},
+      "ids": [
+        970000016,
+        970000015,
+        970000014,
+        970000013,
+        970000009,
+        970000008,
+        970000007,
+        970000002,
+        970000001
+      ]
+    },
+    {
+      "label": "only_media",
+      "account_id": 9700001,
+      "viewer_id": 9700002,
+      "params": {
+        "only_media": "1"
+      },
+      "ids": [
+        970000013
+      ]
+    },
+    {
+      "label": "exclude_replies",
+      "account_id": 9700001,
+      "viewer_id": 9700002,
+      "params": {
+        "exclude_replies": "1"
+      },
+      "ids": [
+        970000016,
+        970000015,
+        970000014,
+        970000013,
+        970000012,
+        970000011,
+        970000010,
+        970000009,
+        970000008,
+        970000005,
+        970000004,
+        970000002,
+        970000001
+      ]
+    },
+    {
+      "label": "exclude_reblogs",
+      "account_id": 9700001,
+      "viewer_id": 9700002,
+      "params": {
+        "exclude_reblogs": "1"
+      },
+      "ids": [
+        970000016,
+        970000015,
+        970000014,
+        970000013,
+        970000008,
+        970000007,
+        970000005,
+        970000004,
+        970000002,
+        970000001
+      ]
+    },
+    {
+      "label": "pinned",
+      "account_id": 9700001,
+      "viewer_id": 9700002,
+      "params": {
+        "pinned": "1"
+      },
+      "ids": [
+        970000001,
+        970000002
+      ]
+    },
+    {
+      "label": "tagged",
+      "account_id": 9700001,
+      "viewer_id": 9700002,
+      "params": {
+        "tagged": "ＣＡＴＳ"
+      },
+      "ids": [
+        970000015
+      ]
+    },
+    {
+      "label": "unknown_tag",
+      "account_id": 9700001,
+      "viewer_id": 9700002,
+      "params": {
+        "tagged": "missing"
+      },
+      "ids": []
+    },
+    {
+      "label": "unavailable",
+      "account_id": 9700011,
+      "viewer_id": 9700002,
+      "params": {},
+      "ids": []
+    }
+  ],
+  "admin_scope_results": [
+    {
+      "label": "admin_stranger",
+      "account_id": 9700001,
+      "viewer_id": 9700002,
+      "ids": [
+        970000016,
+        970000015,
+        970000014,
+        970000013,
+        970000012,
+        970000011,
+        970000010,
+        970000009,
+        970000008,
+        970000007,
+        970000005,
+        970000004,
+        970000002,
+        970000001
+      ]
+    },
+    {
+      "label": "admin_blocked",
+      "account_id": 9700001,
+      "viewer_id": 9700004,
+      "ids": [
+        970000016,
+        970000015,
+        970000014,
+        970000013,
+        970000012,
+        970000011,
+        970000010,
+        970000009,
+        970000008,
+        970000007,
+        970000002,
+        970000001
+      ]
+    },
+    {
+      "label": "admin_domain_blocked",
+      "account_id": 9700001,
+      "viewer_id": 9700005,
+      "ids": [
+        970000016,
+        970000015,
+        970000014,
+        970000013,
+        970000012,
+        970000011,
+        970000010,
+        970000009,
+        970000008,
+        970000007,
+        970000002,
+        970000001
+      ]
+    },
+    {
+      "label": "admin_unavailable",
+      "account_id": 9700011,
+      "viewer_id": 9700002,
+      "ids": []
+    }
+  ]
+}

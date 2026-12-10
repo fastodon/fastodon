@@ -1,0 +1,17 @@
+{
+  "nil": {
+    "ldap": false
+  },
+  "": {
+    "ldap": false
+  },
+  " ": {
+    "ldap": false
+  },
+  "\t\n": {
+    "ldap": false
+  },
+  "secret": {
+    "ldap": true
+  }
+}

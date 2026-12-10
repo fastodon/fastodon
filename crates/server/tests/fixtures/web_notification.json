@@ -1,0 +1,171 @@
+{
+  "cases": [
+    {
+      "name": "plain",
+      "input": {
+        "name": "plain",
+        "type": "mention",
+        "display_name": "Alice",
+        "username": "alice",
+        "note": "fallback note",
+        "spoiler": null,
+        "text": "<p>Hello <strong>world</strong></p>"
+      },
+      "output": {
+        "access_token": "ACCESS_TOKEN",
+        "preferred_locale": "en",
+        "notification_id": 12300,
+        "notification_type": "mention",
+        "icon": "https://cdn.example/avatar.png",
+        "title": "You were mentioned by Alice",
+        "body": "Hello world"
+      }
+    },
+    {
+      "name": "spoiler_wins",
+      "input": {
+        "name": "spoiler_wins",
+        "type": "favourite",
+        "display_name": "",
+        "username": "fallback_user",
+        "note": "fallback note",
+        "spoiler": "<b>Warning &amp; caution</b>",
+        "text": "ignored"
+      },
+      "output": {
+        "access_token": "ACCESS_TOKEN",
+        "preferred_locale": "en",
+        "notification_id": 12301,
+        "notification_type": "favourite",
+        "icon": "https://cdn.example/avatar.png",
+        "title": "fallback_user favorited your post",
+        "body": "Warning & caution"
+      }
+    },
+    {
+      "name": "status_nil_uses_note",
+      "input": {
+        "name": "status_nil_uses_note",
+        "type": "follow",
+        "display_name": "Remote",
+        "username": "remote",
+        "note": "<p>Profile &lt;note&gt; &amp; more</p>",
+        "no_status": true
+      },
+      "output": {
+        "access_token": "ACCESS_TOKEN",
+        "preferred_locale": "en",
+        "notification_id": 12302,
+        "notification_type": "follow",
+        "icon": "https://cdn.example/avatar.png",
+        "title": "Remote is now following you",
+        "body": "Profile <note> & more"
+      }
+    },
+    {
+      "name": "entities_after_strip",
+      "input": {
+        "name": "entities_after_strip",
+        "type": "reblog",
+        "display_name": "A & B",
+        "username": "ab",
+        "note": "",
+        "spoiler": "",
+        "text": "<p>&amp;lt; &copy; &#x1F642;</p>"
+      },
+      "output": {
+        "access_token": "ACCESS_TOKEN",
+        "preferred_locale": "en",
+        "notification_id": 12303,
+        "notification_type": "reblog",
+        "icon": "https://cdn.example/avatar.png",
+        "title": "A & B boosted your post",
+        "body": "&lt; © 🙂"
+      }
+    },
+    {
+      "name": "tags_comments_scripts",
+      "input": {
+        "name": "tags_comments_scripts",
+        "type": "quote",
+        "display_name": "<name>",
+        "username": "n",
+        "note": "",
+        "spoiler": null,
+        "text": "<p>before<!-- hidden --><script>evil()</script><style>x{}</style><br>after</p>"
+      },
+      "output": {
+        "access_token": "ACCESS_TOKEN",
+        "preferred_locale": "en",
+        "notification_id": 12304,
+        "notification_type": "quote",
+        "icon": "https://cdn.example/avatar.png",
+        "title": "<name> quoted your post",
+        "body": "beforeevil()x{}after"
+      }
+    },
+    {
+      "name": "exact_140",
+      "input": {
+        "name": "exact_140",
+        "type": "status",
+        "display_name": "Long",
+        "username": "long",
+        "note": "",
+        "spoiler": null,
+        "text": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+      },
+      "output": {
+        "access_token": "ACCESS_TOKEN",
+        "preferred_locale": "en",
+        "notification_id": 12305,
+        "notification_type": "status",
+        "icon": "https://cdn.example/avatar.png",
+        "title": "Long just posted",
+        "body": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+      }
+    },
+    {
+      "name": "over_140",
+      "input": {
+        "name": "over_140",
+        "type": "update",
+        "display_name": "Long",
+        "username": "long",
+        "note": "",
+        "spoiler": null,
+        "text": "🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂"
+      },
+      "output": {
+        "access_token": "ACCESS_TOKEN",
+        "preferred_locale": "en",
+        "notification_id": 12306,
+        "notification_type": "update",
+        "icon": "https://cdn.example/avatar.png",
+        "title": "Long edited a post",
+        "body": "🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂..."
+      }
+    },
+    {
+      "name": "blank_spoiler_falls_through",
+      "input": {
+        "name": "blank_spoiler_falls_through",
+        "type": "poll",
+        "display_name": "Poller",
+        "username": "poller",
+        "note": "",
+        "spoiler": " \t\n",
+        "text": "<p>poll body</p>"
+      },
+      "output": {
+        "access_token": "ACCESS_TOKEN",
+        "preferred_locale": "en",
+        "notification_id": 12307,
+        "notification_type": "poll",
+        "icon": "https://cdn.example/avatar.png",
+        "title": "A poll by Poller has ended",
+        "body": "poll body"
+      }
+    }
+  ]
+}

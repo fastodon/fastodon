@@ -1,0 +1,52 @@
+{
+  "methods_disabled": {
+    "body": "<div class=\"table-wrapper\">\n<table class=\"table\">\n<thead>\n<tr>\n<th>Two-factor methods</th>\n<th></th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Authenticator app</td>\n<td>\n<a class=\"table-action-link\" data-method=\"get\" href=\"/settings/otp_authentication\"><svg class=\"icon material-add\"></svg> Add</a>\n</td>\n</tr>\n<tr>\n<td>Security keys</td>\n<td>\n<a class=\"table-action-link\" data-method=\"get\" href=\"/settings/security_keys/new\"><svg class=\"icon material-key\"></svg> Add</a>\n</td>\n</tr>\n</tbody>\n</table>\n</div>\n",
+    "page_title": "Two-factor Auth\n",
+    "heading_actions": ""
+  },
+  "methods_otp": {
+    "body": "<div class=\"table-wrapper\">\n<table class=\"table\">\n<thead>\n<tr>\n<th>Two-factor methods</th>\n<th></th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Authenticator app</td>\n<td>\n<a class=\"table-action-link\" data-method=\"get\" href=\"/settings/otp_authentication\"><svg class=\"icon material-edit\"></svg> Edit</a>\n<a data-confirm=\"Are you sure you want to delete your authenticator app from your two-factor authentication methods?\" class=\"table-action-link\" rel=\"nofollow\" data-method=\"delete\" href=\"/settings/otp_authentication\"><svg class=\"icon material-delete\"></svg> Delete</a>\n</td>\n</tr>\n<tr>\n<td>Security keys</td>\n<td>\n<a class=\"table-action-link\" data-method=\"get\" href=\"/settings/security_keys/new\"><svg class=\"icon material-key\"></svg> Add</a>\n</td>\n</tr>\n</tbody>\n</table>\n</div>\n<hr class=\"spacer\">\n<h3 class=\"heading-medium\">Backup recovery codes</h3>\n<p class=\"muted-hint\">Recovery codes allow you to regain access to your account if you lose your phone. If you&#39;ve lost your recovery codes, you can regenerate them here. Your old recovery codes will be invalidated.</p>\n<hr class=\"spacer\">\n<div class=\"simple_form\">\n<a data-method=\"post\" class=\"button button--block\" href=\"/settings/two_factor_authentication/recovery_codes\">Generate recovery codes</a>\n</div>\n",
+    "page_title": "Two-factor Auth\n",
+    "heading_actions": "<a class=\"button button--destructive\" rel=\"nofollow\" data-method=\"post\" href=\"/settings/two_factor_authentication_methods/disable\">Disable 2FA</a>\n"
+  },
+  "methods_webauthn": {
+    "body": "<div class=\"table-wrapper\">\n<table class=\"table\">\n<thead>\n<tr>\n<th>Two-factor methods</th>\n<th></th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Authenticator app</td>\n<td>\n<a class=\"table-action-link\" data-method=\"get\" href=\"/settings/otp_authentication\"><svg class=\"icon material-add\"></svg> Add</a>\n</td>\n</tr>\n<tr>\n<td>Security keys</td>\n<td>\n<a class=\"table-action-link\" data-method=\"get\" href=\"/settings/security_keys\"><svg class=\"icon material-edit\"></svg> Edit</a>\n</td>\n</tr>\n</tbody>\n</table>\n</div>\n<hr class=\"spacer\">\n<h3 class=\"heading-medium\">Backup recovery codes</h3>\n<p class=\"muted-hint\">Recovery codes allow you to regain access to your account if you lose your phone. If you&#39;ve lost your recovery codes, you can regenerate them here. Your old recovery codes will be invalidated.</p>\n<hr class=\"spacer\">\n<div class=\"simple_form\">\n<a data-method=\"post\" class=\"button button--block\" href=\"/settings/two_factor_authentication/recovery_codes\">Generate recovery codes</a>\n</div>\n",
+    "page_title": "Two-factor Auth\n",
+    "heading_actions": "<a class=\"button button--destructive\" rel=\"nofollow\" data-method=\"post\" href=\"/settings/two_factor_authentication_methods/disable\">Disable 2FA</a>\n"
+  },
+  "methods_both": {
+    "body": "<div class=\"table-wrapper\">\n<table class=\"table\">\n<thead>\n<tr>\n<th>Two-factor methods</th>\n<th></th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Authenticator app</td>\n<td>\n<a class=\"table-action-link\" data-method=\"get\" href=\"/settings/otp_authentication\"><svg class=\"icon material-edit\"></svg> Edit</a>\n<a data-confirm=\"Are you sure you want to delete your authenticator app from your two-factor authentication methods?\" class=\"table-action-link\" rel=\"nofollow\" data-method=\"delete\" href=\"/settings/otp_authentication\"><svg class=\"icon material-delete\"></svg> Delete</a>\n</td>\n</tr>\n<tr>\n<td>Security keys</td>\n<td>\n<a class=\"table-action-link\" data-method=\"get\" href=\"/settings/security_keys\"><svg class=\"icon material-edit\"></svg> Edit</a>\n</td>\n</tr>\n</tbody>\n</table>\n</div>\n",
+    "page_title": "Two-factor Auth\n",
+    "heading_actions": "<a class=\"button button--destructive\" rel=\"nofollow\" data-method=\"post\" href=\"/settings/two_factor_authentication_methods/disable\">Disable 2FA</a>\n"
+  },
+  "methods_required": {
+    "body": "<div class=\"flash-message\">cb6e6126.ngrok.io requires you to set up Two-Factor Authentication before you can use Mastodon.</div>\n<p class=\"hint\">\n<span class=\"positive-hint\">\n<svg class=\"icon material-check\"></svg> \n&nbsp;\nTwo-factor authentication is enabled\n</span>\n</p>\n<div class=\"table-wrapper\">\n<table class=\"table\">\n<thead>\n<tr>\n<th>Two-factor methods</th>\n<th></th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Authenticator app</td>\n<td>\n<a class=\"table-action-link\" data-method=\"get\" href=\"/settings/otp_authentication\"><svg class=\"icon material-edit\"></svg> Edit</a>\n<a data-confirm=\"Are you sure you want to delete your authenticator app from your two-factor authentication methods?\" class=\"table-action-link\" rel=\"nofollow\" data-method=\"delete\" href=\"/settings/otp_authentication\"><svg class=\"icon material-delete\"></svg> Delete</a>\n</td>\n</tr>\n<tr>\n<td>Security keys</td>\n<td>\n<a class=\"table-action-link\" data-method=\"get\" href=\"/settings/security_keys/new\"><svg class=\"icon material-key\"></svg> Add</a>\n</td>\n</tr>\n</tbody>\n</table>\n</div>\n<hr class=\"spacer\">\n<h3 class=\"heading-medium\">Backup recovery codes</h3>\n<p class=\"muted-hint\">Recovery codes allow you to regain access to your account if you lose your phone. If you&#39;ve lost your recovery codes, you can regenerate them here. Your old recovery codes will be invalidated.</p>\n<hr class=\"spacer\">\n<div class=\"simple_form\">\n<a data-method=\"post\" class=\"button button--block\" href=\"/settings/two_factor_authentication/recovery_codes\">Generate recovery codes</a>\n</div>\n",
+    "page_title": "Two-factor Auth\n",
+    "heading_actions": ""
+  },
+  "otp": {
+    "body": "<div class=\"simple_form\">\n<p class=\"hint\">If you enable <strong>two-factor authentication</strong> using an authenticator app, logging in will require you to be in possession of your phone, which will generate tokens for you to enter.</p>\n<hr class=\"spacer\">\n<a data-method=\"post\" class=\"button button--block\" href=\"/settings/otp_authentication\">Set up</a>\n</div>\n",
+    "page_title": "Two-factor Auth\n",
+    "heading_actions": ""
+  },
+  "otp_oauth": {
+    "body": "<div class=\"simple_form\">\n<p class=\"hint\">If you enable <strong>two-factor authentication</strong> using an authenticator app, logging in will require you to be in possession of your phone, which will generate tokens for you to enter.</p>\n<hr class=\"spacer\">\n<a data-method=\"post\" class=\"button button--block\" href=\"/settings/otp_authentication?oauth=1\">Set up</a>\n</div>\n",
+    "page_title": "Two-factor Auth\n",
+    "heading_actions": ""
+  },
+  "otp_required": {
+    "body": "<div class=\"flash-message\">cb6e6126.ngrok.io requires you to set up Two-Factor Authentication before you can use Mastodon.</div>\n<div class=\"simple_form\">\n<p class=\"hint\">If you enable <strong>two-factor authentication</strong> using an authenticator app, logging in will require you to be in possession of your phone, which will generate tokens for you to enter.</p>\n<hr class=\"spacer\">\n<a data-method=\"post\" class=\"button button--block\" href=\"/settings/otp_authentication\">Set up</a>\n</div>\n",
+    "page_title": "Two-factor Auth\n",
+    "heading_actions": ""
+  },
+  "recovery": {
+    "body": "<p class=\"hint\">If you ever lose access to your phone, you can use one of the recovery codes below to regain access to your account. <strong>Keep the recovery codes safe</strong>. For example, you may print them and store them with other important documents.</p>\n<ol class=\"recovery-codes\">\n<li><samp>abc123</samp></li>\n<li><samp>def456</samp></li>\n<li><samp>ghi789</samp></li>\n</ol>\n",
+    "page_title": "Two-factor Auth\n",
+    "heading_actions": ""
+  },
+  "recovery_oauth": {
+    "body": "<p class=\"hint\">If you ever lose access to your phone, you can use one of the recovery codes below to regain access to your account. <strong>Keep the recovery codes safe</strong>. For example, you may print them and store them with other important documents.</p>\n<ol class=\"recovery-codes\">\n<li><samp>abc123</samp></li>\n<li><samp>def456</samp></li>\n<li><samp>ghi789</samp></li>\n</ol>\n<hr class=\"spacer\">\n<div class=\"simple_form\">\n<a class=\"button button--block\" href=\"https://app.example/callback\">Resume application authorization</a>\n</div>\n",
+    "page_title": "Two-factor Auth\n",
+    "heading_actions": ""
+  }
+}

@@ -1,0 +1,5 @@
+key	value
+allowed_min_status_age	604800,1209600,2629746,5259492,7889238,15778476,31556952,63113904
+exception_bools	keep_direct,keep_pinned,keep_polls,keep_media,keep_self_fav,keep_self_bookmark
+exception_thresholds	min_favs,min_reblogs
+early_search_cutoff	5000

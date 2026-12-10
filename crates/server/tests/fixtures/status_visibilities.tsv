@@ -1,0 +1,9 @@
+# selectable	public,unlisted,private
+# media_attachments_limit	4
+# real_time_window	21600
+name	value	distributable	hidden	sign
+public	0	true	false	true
+unlisted	1	true	false	true
+private	2	false	true	false
+direct	3	false	true	false
+limited	4	false	true	false

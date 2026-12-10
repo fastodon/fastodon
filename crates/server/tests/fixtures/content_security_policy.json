@@ -1,0 +1,1042 @@
+{
+  "cases": [
+    {
+      "label": "base_https",
+      "config": {
+        "web_domain": "host.example",
+        "use_https": true,
+        "asset_host": null,
+        "env": {
+          "S3_ALIAS_HOST": null,
+          "S3_CLOUDFRONT_HOST": null,
+          "AZURE_ALIAS_HOST": null,
+          "S3_HOSTNAME": null,
+          "SWIFT_OBJECT_URL": null,
+          "PAPERCLIP_ROOT_URL": null,
+          "EXTRA_MEDIA_HOSTS": null
+        }
+      },
+      "expected": {
+        "base_host": "host.example",
+        "assets_host": "https://host.example",
+        "media_hosts": [
+          "https://host.example"
+        ]
+      }
+    },
+    {
+      "label": "base_http",
+      "config": {
+        "web_domain": "host.example",
+        "use_https": false,
+        "asset_host": null,
+        "env": {
+          "S3_ALIAS_HOST": null,
+          "S3_CLOUDFRONT_HOST": null,
+          "AZURE_ALIAS_HOST": null,
+          "S3_HOSTNAME": null,
+          "SWIFT_OBJECT_URL": null,
+          "PAPERCLIP_ROOT_URL": null,
+          "EXTRA_MEDIA_HOSTS": null
+        }
+      },
+      "expected": {
+        "base_host": "host.example",
+        "assets_host": "http://host.example",
+        "media_hosts": [
+          "http://host.example"
+        ]
+      }
+    },
+    {
+      "label": "asset_host",
+      "config": {
+        "web_domain": "host.example",
+        "use_https": true,
+        "asset_host": "https://assets.host.example",
+        "env": {
+          "S3_ALIAS_HOST": null,
+          "S3_CLOUDFRONT_HOST": null,
+          "AZURE_ALIAS_HOST": null,
+          "S3_HOSTNAME": null,
+          "SWIFT_OBJECT_URL": null,
+          "PAPERCLIP_ROOT_URL": null,
+          "EXTRA_MEDIA_HOSTS": null
+        }
+      },
+      "expected": {
+        "base_host": "host.example",
+        "assets_host": "https://assets.host.example",
+        "media_hosts": [
+          "https://assets.host.example"
+        ]
+      }
+    },
+    {
+      "label": "asset_host_path",
+      "config": {
+        "web_domain": "host.example",
+        "use_https": true,
+        "asset_host": "https://assets.host.example/cdn",
+        "env": {
+          "S3_ALIAS_HOST": null,
+          "S3_CLOUDFRONT_HOST": null,
+          "AZURE_ALIAS_HOST": null,
+          "S3_HOSTNAME": null,
+          "SWIFT_OBJECT_URL": null,
+          "PAPERCLIP_ROOT_URL": null,
+          "EXTRA_MEDIA_HOSTS": null
+        }
+      },
+      "expected": {
+        "base_host": "host.example",
+        "assets_host": "https://assets.host.example/cdn",
+        "media_hosts": [
+          "https://assets.host.example/cdn"
+        ]
+      }
+    },
+    {
+      "label": "base_with_port",
+      "config": {
+        "web_domain": "host.example:3000",
+        "use_https": true,
+        "asset_host": null,
+        "env": {
+          "S3_ALIAS_HOST": null,
+          "S3_CLOUDFRONT_HOST": null,
+          "AZURE_ALIAS_HOST": null,
+          "S3_HOSTNAME": null,
+          "SWIFT_OBJECT_URL": null,
+          "PAPERCLIP_ROOT_URL": null,
+          "EXTRA_MEDIA_HOSTS": null
+        }
+      },
+      "expected": {
+        "base_host": "host.example:3000",
+        "assets_host": "https://host.example:3000",
+        "media_hosts": [
+          "https://host.example:3000"
+        ]
+      }
+    },
+    {
+      "label": "base_with_path",
+      "config": {
+        "web_domain": "host.example/sub",
+        "use_https": true,
+        "asset_host": null,
+        "env": {
+          "S3_ALIAS_HOST": null,
+          "S3_CLOUDFRONT_HOST": null,
+          "AZURE_ALIAS_HOST": null,
+          "S3_HOSTNAME": null,
+          "SWIFT_OBJECT_URL": null,
+          "PAPERCLIP_ROOT_URL": null,
+          "EXTRA_MEDIA_HOSTS": null
+        }
+      },
+      "expected": {
+        "base_host": "host.example/sub",
+        "assets_host": "https://host.example/sub/",
+        "media_hosts": [
+          "https://host.example/sub/"
+        ]
+      }
+    },
+    {
+      "label": "s3_alias",
+      "config": {
+        "web_domain": "host.example",
+        "use_https": true,
+        "asset_host": null,
+        "env": {
+          "S3_ALIAS_HOST": "asset-host.s3-alias.example",
+          "S3_CLOUDFRONT_HOST": null,
+          "AZURE_ALIAS_HOST": null,
+          "S3_HOSTNAME": null,
+          "SWIFT_OBJECT_URL": null,
+          "PAPERCLIP_ROOT_URL": null,
+          "EXTRA_MEDIA_HOSTS": null
+        }
+      },
+      "expected": {
+        "base_host": "host.example",
+        "assets_host": "https://host.example",
+        "media_hosts": [
+          "https://host.example",
+          "https://asset-host.s3-alias.example"
+        ]
+      }
+    },
+    {
+      "label": "s3_alias_path",
+      "config": {
+        "web_domain": "host.example",
+        "use_https": true,
+        "asset_host": null,
+        "env": {
+          "S3_ALIAS_HOST": "asset-host.s3-alias.example/pathname",
+          "S3_CLOUDFRONT_HOST": null,
+          "AZURE_ALIAS_HOST": null,
+          "S3_HOSTNAME": null,
+          "SWIFT_OBJECT_URL": null,
+          "PAPERCLIP_ROOT_URL": null,
+          "EXTRA_MEDIA_HOSTS": null
+        }
+      },
+      "expected": {
+        "base_host": "host.example",
+        "assets_host": "https://host.example",
+        "media_hosts": [
+          "https://host.example",
+          "https://asset-host.s3-alias.example/pathname/"
+        ]
+      }
+    },
+    {
+      "label": "s3_cloudfront",
+      "config": {
+        "web_domain": "host.example",
+        "use_https": true,
+        "asset_host": null,
+        "env": {
+          "S3_ALIAS_HOST": null,
+          "S3_CLOUDFRONT_HOST": "asset-host.s3-cloudfront.example",
+          "AZURE_ALIAS_HOST": null,
+          "S3_HOSTNAME": null,
+          "SWIFT_OBJECT_URL": null,
+          "PAPERCLIP_ROOT_URL": null,
+          "EXTRA_MEDIA_HOSTS": null
+        }
+      },
+      "expected": {
+        "base_host": "host.example",
+        "assets_host": "https://host.example",
+        "media_hosts": [
+          "https://host.example",
+          "https://asset-host.s3-cloudfront.example"
+        ]
+      }
+    },
+    {
+      "label": "azure_alias",
+      "config": {
+        "web_domain": "host.example",
+        "use_https": true,
+        "asset_host": null,
+        "env": {
+          "S3_ALIAS_HOST": null,
+          "S3_CLOUDFRONT_HOST": null,
+          "AZURE_ALIAS_HOST": "asset-host.azure-alias.example",
+          "S3_HOSTNAME": null,
+          "SWIFT_OBJECT_URL": null,
+          "PAPERCLIP_ROOT_URL": null,
+          "EXTRA_MEDIA_HOSTS": null
+        }
+      },
+      "expected": {
+        "base_host": "host.example",
+        "assets_host": "https://host.example",
+        "media_hosts": [
+          "https://host.example",
+          "https://asset-host.azure-alias.example"
+        ]
+      }
+    },
+    {
+      "label": "s3_hostname",
+      "config": {
+        "web_domain": "host.example",
+        "use_https": true,
+        "asset_host": null,
+        "env": {
+          "S3_ALIAS_HOST": null,
+          "S3_CLOUDFRONT_HOST": null,
+          "AZURE_ALIAS_HOST": null,
+          "S3_HOSTNAME": "asset-host.s3.example",
+          "SWIFT_OBJECT_URL": null,
+          "PAPERCLIP_ROOT_URL": null,
+          "EXTRA_MEDIA_HOSTS": null
+        }
+      },
+      "expected": {
+        "base_host": "host.example",
+        "assets_host": "https://host.example",
+        "media_hosts": [
+          "https://host.example",
+          "https://asset-host.s3.example"
+        ]
+      }
+    },
+    {
+      "label": "cdn_precedence",
+      "config": {
+        "web_domain": "host.example",
+        "use_https": true,
+        "asset_host": null,
+        "env": {
+          "S3_ALIAS_HOST": "first.example",
+          "S3_CLOUDFRONT_HOST": "second.example",
+          "AZURE_ALIAS_HOST": null,
+          "S3_HOSTNAME": "third.example",
+          "SWIFT_OBJECT_URL": null,
+          "PAPERCLIP_ROOT_URL": null,
+          "EXTRA_MEDIA_HOSTS": null
+        }
+      },
+      "expected": {
+        "base_host": "host.example",
+        "assets_host": "https://host.example",
+        "media_hosts": [
+          "https://host.example",
+          "https://first.example"
+        ]
+      }
+    },
+    {
+      "label": "cdn_skip_blank",
+      "config": {
+        "web_domain": "host.example",
+        "use_https": true,
+        "asset_host": null,
+        "env": {
+          "S3_ALIAS_HOST": "",
+          "S3_CLOUDFRONT_HOST": "real.example",
+          "AZURE_ALIAS_HOST": null,
+          "S3_HOSTNAME": null,
+          "SWIFT_OBJECT_URL": null,
+          "PAPERCLIP_ROOT_URL": null,
+          "EXTRA_MEDIA_HOSTS": null
+        }
+      },
+      "expected": {
+        "base_host": "host.example",
+        "assets_host": "https://host.example",
+        "media_hosts": [
+          "https://host.example",
+          "https://real.example"
+        ]
+      }
+    },
+    {
+      "label": "cdn_skip_ws",
+      "config": {
+        "web_domain": "host.example",
+        "use_https": true,
+        "asset_host": null,
+        "env": {
+          "S3_ALIAS_HOST": "   ",
+          "S3_CLOUDFRONT_HOST": "real.example",
+          "AZURE_ALIAS_HOST": null,
+          "S3_HOSTNAME": null,
+          "SWIFT_OBJECT_URL": null,
+          "PAPERCLIP_ROOT_URL": null,
+          "EXTRA_MEDIA_HOSTS": null
+        }
+      },
+      "expected": {
+        "base_host": "host.example",
+        "assets_host": "https://host.example",
+        "media_hosts": [
+          "https://host.example",
+          "https://real.example"
+        ]
+      }
+    },
+    {
+      "label": "swift_ok",
+      "config": {
+        "web_domain": "host.example",
+        "use_https": true,
+        "asset_host": null,
+        "env": {
+          "S3_ALIAS_HOST": null,
+          "S3_CLOUDFRONT_HOST": null,
+          "AZURE_ALIAS_HOST": null,
+          "S3_HOSTNAME": null,
+          "SWIFT_OBJECT_URL": "https://swift.example/container",
+          "PAPERCLIP_ROOT_URL": null,
+          "EXTRA_MEDIA_HOSTS": null
+        }
+      },
+      "expected": {
+        "base_host": "host.example",
+        "assets_host": "https://host.example",
+        "media_hosts": [
+          "https://host.example",
+          "https://swift.example/container/"
+        ]
+      }
+    },
+    {
+      "label": "swift_trailing",
+      "config": {
+        "web_domain": "host.example",
+        "use_https": true,
+        "asset_host": null,
+        "env": {
+          "S3_ALIAS_HOST": null,
+          "S3_CLOUDFRONT_HOST": null,
+          "AZURE_ALIAS_HOST": null,
+          "S3_HOSTNAME": null,
+          "SWIFT_OBJECT_URL": "https://swift.example/container/",
+          "PAPERCLIP_ROOT_URL": null,
+          "EXTRA_MEDIA_HOSTS": null
+        }
+      },
+      "expected": {
+        "base_host": "host.example",
+        "assets_host": "https://host.example",
+        "media_hosts": [
+          "https://host.example",
+          "https://swift.example/container/"
+        ]
+      }
+    },
+    {
+      "label": "swift_not_https",
+      "config": {
+        "web_domain": "host.example",
+        "use_https": true,
+        "asset_host": null,
+        "env": {
+          "S3_ALIAS_HOST": null,
+          "S3_CLOUDFRONT_HOST": null,
+          "AZURE_ALIAS_HOST": null,
+          "S3_HOSTNAME": null,
+          "SWIFT_OBJECT_URL": "http://swift.example/container",
+          "PAPERCLIP_ROOT_URL": null,
+          "EXTRA_MEDIA_HOSTS": null
+        }
+      },
+      "expected": {
+        "base_host": "host.example",
+        "assets_host": "https://host.example",
+        "media_hosts": [
+          "https://host.example"
+        ]
+      }
+    },
+    {
+      "label": "swift_blank",
+      "config": {
+        "web_domain": "host.example",
+        "use_https": true,
+        "asset_host": null,
+        "env": {
+          "S3_ALIAS_HOST": null,
+          "S3_CLOUDFRONT_HOST": null,
+          "AZURE_ALIAS_HOST": null,
+          "S3_HOSTNAME": null,
+          "SWIFT_OBJECT_URL": "",
+          "PAPERCLIP_ROOT_URL": null,
+          "EXTRA_MEDIA_HOSTS": null
+        }
+      },
+      "expected": {
+        "base_host": "host.example",
+        "assets_host": "https://host.example",
+        "media_hosts": [
+          "https://host.example"
+        ]
+      }
+    },
+    {
+      "label": "swift_after_others",
+      "config": {
+        "web_domain": "host.example",
+        "use_https": true,
+        "asset_host": null,
+        "env": {
+          "S3_ALIAS_HOST": null,
+          "S3_CLOUDFRONT_HOST": null,
+          "AZURE_ALIAS_HOST": null,
+          "S3_HOSTNAME": "has.example",
+          "SWIFT_OBJECT_URL": "https://swift.example",
+          "PAPERCLIP_ROOT_URL": null,
+          "EXTRA_MEDIA_HOSTS": null
+        }
+      },
+      "expected": {
+        "base_host": "host.example",
+        "assets_host": "https://host.example",
+        "media_hosts": [
+          "https://host.example",
+          "https://has.example"
+        ]
+      }
+    },
+    {
+      "label": "paperclip_abs",
+      "config": {
+        "web_domain": "host.example",
+        "use_https": true,
+        "asset_host": null,
+        "env": {
+          "S3_ALIAS_HOST": null,
+          "S3_CLOUDFRONT_HOST": null,
+          "AZURE_ALIAS_HOST": null,
+          "S3_HOSTNAME": null,
+          "SWIFT_OBJECT_URL": null,
+          "PAPERCLIP_ROOT_URL": "https://paperclip-host.example",
+          "EXTRA_MEDIA_HOSTS": null
+        }
+      },
+      "expected": {
+        "base_host": "host.example",
+        "assets_host": "https://host.example",
+        "media_hosts": [
+          "https://host.example",
+          "https://paperclip-host.example"
+        ]
+      }
+    },
+    {
+      "label": "paperclip_rel",
+      "config": {
+        "web_domain": "host.example",
+        "use_https": true,
+        "asset_host": null,
+        "env": {
+          "S3_ALIAS_HOST": null,
+          "S3_CLOUDFRONT_HOST": null,
+          "AZURE_ALIAS_HOST": null,
+          "S3_HOSTNAME": null,
+          "SWIFT_OBJECT_URL": null,
+          "PAPERCLIP_ROOT_URL": "system",
+          "EXTRA_MEDIA_HOSTS": null
+        }
+      },
+      "expected": {
+        "base_host": "host.example",
+        "assets_host": "https://host.example",
+        "media_hosts": [
+          "https://host.example",
+          "https://host.example/system/"
+        ]
+      }
+    },
+    {
+      "label": "paperclip_rel_deep",
+      "config": {
+        "web_domain": "host.example",
+        "use_https": true,
+        "asset_host": null,
+        "env": {
+          "S3_ALIAS_HOST": null,
+          "S3_CLOUDFRONT_HOST": null,
+          "AZURE_ALIAS_HOST": null,
+          "S3_HOSTNAME": null,
+          "SWIFT_OBJECT_URL": null,
+          "PAPERCLIP_ROOT_URL": "system/media",
+          "EXTRA_MEDIA_HOSTS": null
+        }
+      },
+      "expected": {
+        "base_host": "host.example",
+        "assets_host": "https://host.example",
+        "media_hosts": [
+          "https://host.example",
+          "https://host.example/system/media/"
+        ]
+      }
+    },
+    {
+      "label": "paperclip_rel_asset",
+      "config": {
+        "web_domain": "host.example",
+        "use_https": true,
+        "asset_host": "https://assets.host.example/base",
+        "env": {
+          "S3_ALIAS_HOST": null,
+          "S3_CLOUDFRONT_HOST": null,
+          "AZURE_ALIAS_HOST": null,
+          "S3_HOSTNAME": null,
+          "SWIFT_OBJECT_URL": null,
+          "PAPERCLIP_ROOT_URL": "system",
+          "EXTRA_MEDIA_HOSTS": null
+        }
+      },
+      "expected": {
+        "base_host": "host.example",
+        "assets_host": "https://assets.host.example/base",
+        "media_hosts": [
+          "https://assets.host.example/base",
+          "https://assets.host.example/system/"
+        ]
+      }
+    },
+    {
+      "label": "paperclip_blank",
+      "config": {
+        "web_domain": "host.example",
+        "use_https": true,
+        "asset_host": null,
+        "env": {
+          "S3_ALIAS_HOST": null,
+          "S3_CLOUDFRONT_HOST": null,
+          "AZURE_ALIAS_HOST": null,
+          "S3_HOSTNAME": null,
+          "SWIFT_OBJECT_URL": null,
+          "PAPERCLIP_ROOT_URL": "",
+          "EXTRA_MEDIA_HOSTS": null
+        }
+      },
+      "expected": {
+        "base_host": "host.example",
+        "assets_host": "https://host.example",
+        "media_hosts": [
+          "https://host.example"
+        ]
+      }
+    },
+    {
+      "label": "extra_one",
+      "config": {
+        "web_domain": "host.example",
+        "use_https": true,
+        "asset_host": null,
+        "env": {
+          "S3_ALIAS_HOST": null,
+          "S3_CLOUDFRONT_HOST": null,
+          "AZURE_ALIAS_HOST": null,
+          "S3_HOSTNAME": null,
+          "SWIFT_OBJECT_URL": null,
+          "PAPERCLIP_ROOT_URL": null,
+          "EXTRA_MEDIA_HOSTS": "https://a.example"
+        }
+      },
+      "expected": {
+        "base_host": "host.example",
+        "assets_host": "https://host.example",
+        "media_hosts": [
+          "https://host.example",
+          "https://a.example"
+        ]
+      }
+    },
+    {
+      "label": "extra_comma",
+      "config": {
+        "web_domain": "host.example",
+        "use_https": true,
+        "asset_host": null,
+        "env": {
+          "S3_ALIAS_HOST": null,
+          "S3_CLOUDFRONT_HOST": null,
+          "AZURE_ALIAS_HOST": null,
+          "S3_HOSTNAME": null,
+          "SWIFT_OBJECT_URL": null,
+          "PAPERCLIP_ROOT_URL": null,
+          "EXTRA_MEDIA_HOSTS": "https://a.example, https://b.example"
+        }
+      },
+      "expected": {
+        "base_host": "host.example",
+        "assets_host": "https://host.example",
+        "media_hosts": [
+          "https://host.example",
+          "https://a.example",
+          "https://b.example"
+        ]
+      }
+    },
+    {
+      "label": "extra_spaces",
+      "config": {
+        "web_domain": "host.example",
+        "use_https": true,
+        "asset_host": null,
+        "env": {
+          "S3_ALIAS_HOST": null,
+          "S3_CLOUDFRONT_HOST": null,
+          "AZURE_ALIAS_HOST": null,
+          "S3_HOSTNAME": null,
+          "SWIFT_OBJECT_URL": null,
+          "PAPERCLIP_ROOT_URL": null,
+          "EXTRA_MEDIA_HOSTS": "https://a.example https://b.example"
+        }
+      },
+      "expected": {
+        "base_host": "host.example",
+        "assets_host": "https://host.example",
+        "media_hosts": [
+          "https://host.example",
+          "https://a.example",
+          "https://b.example"
+        ]
+      }
+    },
+    {
+      "label": "extra_mixed",
+      "config": {
+        "web_domain": "host.example",
+        "use_https": true,
+        "asset_host": null,
+        "env": {
+          "S3_ALIAS_HOST": null,
+          "S3_CLOUDFRONT_HOST": null,
+          "AZURE_ALIAS_HOST": null,
+          "S3_HOSTNAME": null,
+          "SWIFT_OBJECT_URL": null,
+          "PAPERCLIP_ROOT_URL": null,
+          "EXTRA_MEDIA_HOSTS": "https://a.example ,https://b.example,  https://c.example"
+        }
+      },
+      "expected": {
+        "base_host": "host.example",
+        "assets_host": "https://host.example",
+        "media_hosts": [
+          "https://host.example",
+          "https://a.example",
+          "https://b.example",
+          "https://c.example"
+        ]
+      }
+    },
+    {
+      "label": "extra_trailing",
+      "config": {
+        "web_domain": "host.example",
+        "use_https": true,
+        "asset_host": null,
+        "env": {
+          "S3_ALIAS_HOST": null,
+          "S3_CLOUDFRONT_HOST": null,
+          "AZURE_ALIAS_HOST": null,
+          "S3_HOSTNAME": null,
+          "SWIFT_OBJECT_URL": null,
+          "PAPERCLIP_ROOT_URL": null,
+          "EXTRA_MEDIA_HOSTS": "https://a.example,"
+        }
+      },
+      "expected": {
+        "base_host": "host.example",
+        "assets_host": "https://host.example",
+        "media_hosts": [
+          "https://host.example",
+          "https://a.example"
+        ]
+      }
+    },
+    {
+      "label": "extra_leading",
+      "config": {
+        "web_domain": "host.example",
+        "use_https": true,
+        "asset_host": null,
+        "env": {
+          "S3_ALIAS_HOST": null,
+          "S3_CLOUDFRONT_HOST": null,
+          "AZURE_ALIAS_HOST": null,
+          "S3_HOSTNAME": null,
+          "SWIFT_OBJECT_URL": null,
+          "PAPERCLIP_ROOT_URL": null,
+          "EXTRA_MEDIA_HOSTS": ",https://a.example"
+        }
+      },
+      "expected": {
+        "base_host": "host.example",
+        "assets_host": "https://host.example",
+        "media_hosts": [
+          "https://host.example",
+          "",
+          "https://a.example"
+        ]
+      }
+    },
+    {
+      "label": "extra_empty",
+      "config": {
+        "web_domain": "host.example",
+        "use_https": true,
+        "asset_host": null,
+        "env": {
+          "S3_ALIAS_HOST": null,
+          "S3_CLOUDFRONT_HOST": null,
+          "AZURE_ALIAS_HOST": null,
+          "S3_HOSTNAME": null,
+          "SWIFT_OBJECT_URL": null,
+          "PAPERCLIP_ROOT_URL": null,
+          "EXTRA_MEDIA_HOSTS": ""
+        }
+      },
+      "expected": {
+        "base_host": "host.example",
+        "assets_host": "https://host.example",
+        "media_hosts": [
+          "https://host.example"
+        ]
+      }
+    },
+    {
+      "label": "kitchen_sink",
+      "config": {
+        "web_domain": "host.example",
+        "use_https": true,
+        "asset_host": "https://assets.host.example",
+        "env": {
+          "S3_ALIAS_HOST": "cdn.example/x",
+          "S3_CLOUDFRONT_HOST": null,
+          "AZURE_ALIAS_HOST": null,
+          "S3_HOSTNAME": null,
+          "SWIFT_OBJECT_URL": "https://swift.example",
+          "PAPERCLIP_ROOT_URL": "https://pc.example",
+          "EXTRA_MEDIA_HOSTS": "https://e1.example, https://e2.example"
+        }
+      },
+      "expected": {
+        "base_host": "host.example",
+        "assets_host": "https://assets.host.example",
+        "media_hosts": [
+          "https://assets.host.example",
+          "https://cdn.example/x/",
+          "https://pc.example",
+          "https://e1.example",
+          "https://e2.example"
+        ]
+      }
+    }
+  ],
+  "sso_cases": [
+    {
+      "label": "none",
+      "one_click_sso_login": "true",
+      "omniauth_only": "true",
+      "providers": [],
+      "expected": {
+        "sso_host": null,
+        "raised": null
+      }
+    },
+    {
+      "label": "saml",
+      "one_click_sso_login": "true",
+      "omniauth_only": "true",
+      "providers": [
+        {
+          "provider": "saml",
+          "options": {
+            "idp_sso_target_url": "https://idp.example/sso"
+          }
+        }
+      ],
+      "expected": {
+        "sso_host": "https://idp.example/sso",
+        "raised": null
+      }
+    },
+    {
+      "label": "saml_no_target",
+      "one_click_sso_login": "true",
+      "omniauth_only": "true",
+      "providers": [
+        {
+          "provider": "saml",
+          "options": {}
+        }
+      ],
+      "expected": {
+        "sso_host": null,
+        "raised": null
+      }
+    },
+    {
+      "label": "oidc_explicit",
+      "one_click_sso_login": "true",
+      "omniauth_only": "true",
+      "providers": [
+        {
+          "provider": "openid_connect",
+          "options": {
+            "issuer": "https://oidc.example",
+            "client_options": {
+              "authorization_endpoint": "https://oidc.example/authorize"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "sso_host": "https://oidc.example/authorize",
+        "raised": null
+      }
+    },
+    {
+      "label": "cas_url",
+      "one_click_sso_login": "true",
+      "omniauth_only": "true",
+      "providers": [
+        {
+          "provider": "cas",
+          "options": {
+            "url": "https://cas.example/cas"
+          }
+        }
+      ],
+      "expected": {
+        "sso_host": null,
+        "raised": "NoMethodError"
+      }
+    },
+    {
+      "label": "cas_url_port",
+      "one_click_sso_login": "true",
+      "omniauth_only": "true",
+      "providers": [
+        {
+          "provider": "cas",
+          "options": {
+            "url": "https://cas.example:8443/cas"
+          }
+        }
+      ],
+      "expected": {
+        "sso_host": null,
+        "raised": "NoMethodError"
+      }
+    },
+    {
+      "label": "cas_url_http",
+      "one_click_sso_login": "true",
+      "omniauth_only": "true",
+      "providers": [
+        {
+          "provider": "cas",
+          "options": {
+            "url": "http://cas.example/cas"
+          }
+        }
+      ],
+      "expected": {
+        "sso_host": null,
+        "raised": "NoMethodError"
+      }
+    },
+    {
+      "label": "cas_host",
+      "one_click_sso_login": "true",
+      "omniauth_only": "true",
+      "providers": [
+        {
+          "provider": "cas",
+          "options": {
+            "host": "cas.example"
+          }
+        }
+      ],
+      "expected": {
+        "sso_host": null,
+        "raised": "NoMethodError"
+      }
+    },
+    {
+      "label": "cas_host_port_nossl",
+      "one_click_sso_login": "true",
+      "omniauth_only": "true",
+      "providers": [
+        {
+          "provider": "cas",
+          "options": {
+            "host": "cas.example",
+            "port": "8080",
+            "ssl": false
+          }
+        }
+      ],
+      "expected": {
+        "sso_host": null,
+        "raised": "NoMethodError"
+      }
+    },
+    {
+      "label": "cas_nothing",
+      "one_click_sso_login": "true",
+      "omniauth_only": "true",
+      "providers": [
+        {
+          "provider": "cas",
+          "options": {}
+        }
+      ],
+      "expected": {
+        "sso_host": null,
+        "raised": "NoMethodError"
+      }
+    },
+    {
+      "label": "two_providers",
+      "one_click_sso_login": "true",
+      "omniauth_only": "true",
+      "providers": [
+        {
+          "provider": "saml",
+          "options": {
+            "idp_sso_target_url": "https://a.example"
+          }
+        },
+        {
+          "provider": "cas",
+          "options": {
+            "url": "https://b.example"
+          }
+        }
+      ],
+      "expected": {
+        "sso_host": null,
+        "raised": null
+      }
+    },
+    {
+      "label": "gate_one_click_off",
+      "one_click_sso_login": "false",
+      "omniauth_only": "true",
+      "providers": [
+        {
+          "provider": "saml",
+          "options": {
+            "idp_sso_target_url": "https://a.example"
+          }
+        }
+      ],
+      "expected": {
+        "sso_host": null,
+        "raised": null
+      }
+    },
+    {
+      "label": "gate_omniauth_only_off",
+      "one_click_sso_login": "true",
+      "omniauth_only": "false",
+      "providers": [
+        {
+          "provider": "saml",
+          "options": {
+            "idp_sso_target_url": "https://a.example"
+          }
+        }
+      ],
+      "expected": {
+        "sso_host": null,
+        "raised": null
+      }
+    },
+    {
+      "label": "gate_one_click_typo",
+      "one_click_sso_login": "TRUE",
+      "omniauth_only": "true",
+      "providers": [
+        {
+          "provider": "saml",
+          "options": {
+            "idp_sso_target_url": "https://a.example"
+          }
+        }
+      ],
+      "expected": {
+        "sso_host": null,
+        "raised": null
+      }
+    }
+  ]
+}

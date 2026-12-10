@@ -1,0 +1,47 @@
+input	scheme	authority	userinfo	host	port	path	query	fragment	absolute	to_s	canonicalize
+	<nil>	<nil>	<nil>	<nil>	<nil>	<nil>	<nil>	<nil>	false		
+https://example.com	https	example.com	<nil>	example.com	<nil>	<nil>	<nil>	<nil>	true	https://example.com	https://example.com/
+https://example.com/	https	example.com	<nil>	example.com	<nil>	/	<nil>	<nil>	true	https://example.com/	https://example.com/
+HTTP://Example.COM./a//b/./c/../d?Q=%2f%41+b#Frag%20ment	HTTP	Example.COM.	<nil>	Example.COM.	<nil>	/a//b/./c/../d	Q=%2f%41+b	Frag%20ment	true	HTTP://Example.COM./a//b/./c/../d?Q=%2f%41+b#Frag%20ment	http://example.com/a/b/d?Q=/A%20b#Frag%20ment
+http://example.com:80/a	http	example.com:80	<nil>	example.com	80	/a	<nil>	<nil>	true	http://example.com:80/a	http://example.com/a
+https://example.com:443/a	https	example.com:443	<nil>	example.com	443	/a	<nil>	<nil>	true	https://example.com:443/a	https://example.com/a
+http://example.com:8080/a	http	example.com:8080	<nil>	example.com	8080	/a	<nil>	<nil>	true	http://example.com:8080/a	http://example.com:8080/a
+http://user:pw@example.com/a	http	user:pw@example.com	user:pw	example.com	<nil>	/a	<nil>	<nil>	true	http://user:pw@example.com/a	http://user:pw@example.com/a
+http://user@example.com/a	http	user@example.com	user	example.com	<nil>	/a	<nil>	<nil>	true	http://user@example.com/a	http://user@example.com/a
+http://@example.com/a	http	@example.com		example.com	<nil>	/a	<nil>	<nil>	true	http://@example.com/a	<NoMethodError>
+http://example.com:/a	http	example.com:	<nil>	example.com	0	/a	<nil>	<nil>	true	http://example.com:/a	http://example.com:0/a
+http://example.com:notaport/a	http	example.com:notaport	<nil>	example.com	0	/a	<nil>	<nil>	true	http://example.com:notaport/a	http://example.com:0/a
+//example.com/a	<nil>	example.com	<nil>	example.com	<nil>	/a	<nil>	<nil>	false	//example.com/a	//example.com/a
+/a/b	<nil>	<nil>	<nil>	<nil>	<nil>	/a/b	<nil>	<nil>	false	/a/b	/a/b
+a/b	<nil>	<nil>	<nil>	<nil>	<nil>	a/b	<nil>	<nil>	false	a/b	a/b
+./a	<nil>	<nil>	<nil>	<nil>	<nil>	./a	<nil>	<nil>	false	./a	a
+../a	<nil>	<nil>	<nil>	<nil>	<nil>	../a	<nil>	<nil>	false	../a	a
+a:b	a	<nil>	<nil>	<nil>	<nil>	b	<nil>	<nil>	true	a:b	a:b
+a	<nil>	<nil>	<nil>	<nil>	<nil>	a	<nil>	<nil>	false	a	a
+mailto:someone@example.com	mailto	<nil>	<nil>	<nil>	<nil>	someone@example.com	<nil>	<nil>	true	mailto:someone@example.com	mailto:someone%40example.com
+urn:ISBN:0451450523	urn	<nil>	<nil>	<nil>	<nil>	ISBN:0451450523	<nil>	<nil>	true	urn:ISBN:0451450523	urn:isbn:0451450523
+URN:Example:Foo	URN	<nil>	<nil>	<nil>	<nil>	Example:Foo	<nil>	<nil>	true	URN:Example:Foo	urn:example:Foo
+file:/tmp/x	file	<nil>	<nil>	<nil>	<nil>	/tmp/x	<nil>	<nil>	true	file:/tmp/x	file:/tmp/x
+file:///tmp/x	file		<nil>	<nil>	<nil>	/tmp/x	<nil>	<nil>	true	file:///tmp/x	file:///tmp/x
+file://host/tmp/x	file	host	<nil>	host	<nil>	/tmp/x	<nil>	<nil>	true	file://host/tmp/x	file://host/tmp/x
+tag:example.com,2024:x	tag	<nil>	<nil>	<nil>	<nil>	example.com,2024:x	<nil>	<nil>	true	tag:example.com,2024:x	tag:example.com,2024%3Ax
+https://www.w3.org/ns/activitystreams	https	www.w3.org	<nil>	www.w3.org	<nil>	/ns/activitystreams	<nil>	<nil>	true	https://www.w3.org/ns/activitystreams	https://www.w3.org/ns/activitystreams
+http://www.w3.org/ns/activitystreams	http	www.w3.org	<nil>	www.w3.org	<nil>	/ns/activitystreams	<nil>	<nil>	true	http://www.w3.org/ns/activitystreams	http://www.w3.org/ns/activitystreams
+https://w3id.org/security/v1	https	w3id.org	<nil>	w3id.org	<nil>	/security/v1	<nil>	<nil>	true	https://w3id.org/security/v1	https://w3id.org/security/v1
+https://example.com/path with space	https	example.com	<nil>	example.com	<nil>	/path with space	<nil>	<nil>	true	https://example.com/path with space	https://example.com/path%20with%20space
+https://example.com/ünïcode/ß	https	example.com	<nil>	example.com	<nil>	/ünïcode/ß	<nil>	<nil>	true	https://example.com/ünïcode/ß	https://example.com/ünïcode/ß
+https://exämple.com/a	https	exämple.com	<nil>	exämple.com	<nil>	/a	<nil>	<nil>	true	https://exämple.com/a	https://exämple.com/a
+https://example.com/a?b=c&d=e#f	https	example.com	<nil>	example.com	<nil>	/a	b=c&d=e	f	true	https://example.com/a?b=c&d=e#f	https://example.com/a?b=c%26d=e#f
+https://example.com/#	https	example.com	<nil>	example.com	<nil>	/	<nil>		true	https://example.com/#	https://example.com/#
+https://example.com/?	https	example.com	<nil>	example.com	<nil>	/		<nil>	true	https://example.com/?	https://example.com/?
+https://example.com/a%2Fb	https	example.com	<nil>	example.com	<nil>	/a%2Fb	<nil>	<nil>	true	https://example.com/a%2Fb	https://example.com/a%2Fb
+https://example.com/a%zz	https	example.com	<nil>	example.com	<nil>	/a%zz	<nil>	<nil>	true	https://example.com/a%zz	https://example.com/a%25zz
+https://example.com/%C3%A9	https	example.com	<nil>	example.com	<nil>	/%C3%A9	<nil>	<nil>	true	https://example.com/%C3%A9	https://example.com/é
+_:b0	_	<nil>	<nil>	<nil>	<nil>	b0	<nil>	<nil>	true	_:b0	_:b0
+bear:?u=https://example.com/a	bear	<nil>	<nil>	<nil>	<nil>	<nil>	u=https://example.com/a	<nil>	true	bear:?u=https://example.com/a	bear:?u=https%3A//example.com/a
+https://[2001:db8::1]:8080/a	https	[2001:db8::1]:8080	<nil>	[2001	0	/a	<nil>	<nil>	true	https://[2001:db8::1]:8080/a	https://[2001:0/a
+https://example.com/a/b/	https	example.com	<nil>	example.com	<nil>	/a/b/	<nil>	<nil>	true	https://example.com/a/b/	https://example.com/a/b/
+https://example.com/a/b/c	https	example.com	<nil>	example.com	<nil>	/a/b/c	<nil>	<nil>	true	https://example.com/a/b/c	https://example.com/a/b/c
+#frag	<nil>	<nil>	<nil>	<nil>	<nil>	<nil>	<nil>	frag	false	#frag	#frag
+?query	<nil>	<nil>	<nil>	<nil>	<nil>	<nil>	query	<nil>	false	?query	?query
+:nocolonstart	<nil>	<nil>	<nil>	<nil>	<nil>	:nocolonstart	<nil>	<nil>	false	:nocolonstart	%3Anocolonstart

@@ -1,0 +1,522 @@
+{
+  "cases": [
+    {
+      "label": "full",
+      "body": "{\"format\":{\"duration\":\"12.340000\",\"bit_rate\":\"128000\"},\"streams\":[{\"codec_type\":\"video\",\"codec_name\":\"h264\",\"pix_fmt\":\"yuv420p\",\"width\":1920,\"height\":1080,\"avg_frame_rate\":\"30/1\",\"r_frame_rate\":\"30/1\"},{\"codec_type\":\"audio\",\"codec_name\":\"aac\"}]}",
+      "valid": true,
+      "duration": 12.34,
+      "bitrate": 128000,
+      "video_codec": "h264",
+      "audio_codec": "aac",
+      "colorspace": "yuv420p",
+      "width": 1920,
+      "height": 1080,
+      "frame_rate": {
+        "s": "30/1",
+        "floor": 30
+      },
+      "r_frame_rate": {
+        "s": "30/1",
+        "floor": 30
+      }
+    },
+    {
+      "label": "no_format",
+      "body": "{\"streams\":[{\"codec_type\":\"video\",\"codec_name\":\"h264\",\"pix_fmt\":\"yuv420p\",\"width\":1920,\"height\":1080,\"avg_frame_rate\":\"30/1\",\"r_frame_rate\":\"30/1\"}]}",
+      "valid": true,
+      "duration": null,
+      "bitrate": null,
+      "video_codec": "h264",
+      "audio_codec": null,
+      "colorspace": "yuv420p",
+      "width": 1920,
+      "height": 1080,
+      "frame_rate": {
+        "s": "30/1",
+        "floor": 30
+      },
+      "r_frame_rate": {
+        "s": "30/1",
+        "floor": 30
+      }
+    },
+    {
+      "label": "no_streams",
+      "body": "{\"format\":{\"duration\":\"5.0\",\"bit_rate\":\"1000\"}}",
+      "valid": true,
+      "duration": 5.0,
+      "bitrate": 1000,
+      "video_codec": null,
+      "audio_codec": null,
+      "colorspace": null,
+      "width": null,
+      "height": null,
+      "frame_rate": null,
+      "r_frame_rate": null
+    },
+    {
+      "label": "empty",
+      "body": "{}",
+      "valid": true,
+      "duration": null,
+      "bitrate": null,
+      "video_codec": null,
+      "audio_codec": null,
+      "colorspace": null,
+      "width": null,
+      "height": null,
+      "frame_rate": null,
+      "r_frame_rate": null
+    },
+    {
+      "label": "error",
+      "body": "{\"error\":{\"code\":-1,\"string\":\"bad\"}}",
+      "valid": false,
+      "duration": null,
+      "bitrate": null,
+      "video_codec": null,
+      "audio_codec": null,
+      "colorspace": null,
+      "width": null,
+      "height": null,
+      "frame_rate": null,
+      "r_frame_rate": null
+    },
+    {
+      "label": "error_with_streams",
+      "body": "{\"streams\":[{\"codec_type\":\"video\",\"codec_name\":\"h264\",\"pix_fmt\":\"yuv420p\",\"width\":1920,\"height\":1080,\"avg_frame_rate\":\"30/1\",\"r_frame_rate\":\"30/1\"}],\"error\":{\"code\":-1}}",
+      "valid": false,
+      "duration": null,
+      "bitrate": null,
+      "video_codec": "h264",
+      "audio_codec": null,
+      "colorspace": "yuv420p",
+      "width": 1920,
+      "height": 1080,
+      "frame_rate": {
+        "s": "30/1",
+        "floor": 30
+      },
+      "r_frame_rate": {
+        "s": "30/1",
+        "floor": 30
+      }
+    },
+    {
+      "label": "duration_na",
+      "body": "{\"format\":{\"duration\":\"N/A\",\"bit_rate\":\"N/A\"},\"streams\":[{\"codec_type\":\"video\",\"codec_name\":\"h264\",\"pix_fmt\":\"yuv420p\",\"width\":1920,\"height\":1080,\"avg_frame_rate\":\"30/1\",\"r_frame_rate\":\"30/1\"}]}",
+      "valid": true,
+      "duration": 0.0,
+      "bitrate": 0,
+      "video_codec": "h264",
+      "audio_codec": null,
+      "colorspace": "yuv420p",
+      "width": 1920,
+      "height": 1080,
+      "frame_rate": {
+        "s": "30/1",
+        "floor": 30
+      },
+      "r_frame_rate": {
+        "s": "30/1",
+        "floor": 30
+      }
+    },
+    {
+      "label": "duration_missing",
+      "body": "{\"format\":{},\"streams\":[{\"codec_type\":\"video\",\"codec_name\":\"h264\",\"pix_fmt\":\"yuv420p\",\"width\":1920,\"height\":1080,\"avg_frame_rate\":\"30/1\",\"r_frame_rate\":\"30/1\"}]}",
+      "valid": true,
+      "duration": 0.0,
+      "bitrate": 0,
+      "video_codec": "h264",
+      "audio_codec": null,
+      "colorspace": "yuv420p",
+      "width": 1920,
+      "height": 1080,
+      "frame_rate": {
+        "s": "30/1",
+        "floor": 30
+      },
+      "r_frame_rate": {
+        "s": "30/1",
+        "floor": 30
+      }
+    },
+    {
+      "label": "duration_number",
+      "body": "{\"format\":{\"duration\":12.5,\"bit_rate\":64000},\"streams\":[{\"codec_type\":\"video\",\"codec_name\":\"h264\",\"pix_fmt\":\"yuv420p\",\"width\":1920,\"height\":1080,\"avg_frame_rate\":\"30/1\",\"r_frame_rate\":\"30/1\"}]}",
+      "valid": true,
+      "duration": 12.5,
+      "bitrate": 64000,
+      "video_codec": "h264",
+      "audio_codec": null,
+      "colorspace": "yuv420p",
+      "width": 1920,
+      "height": 1080,
+      "frame_rate": {
+        "s": "30/1",
+        "floor": 30
+      },
+      "r_frame_rate": {
+        "s": "30/1",
+        "floor": 30
+      }
+    },
+    {
+      "label": "fr_2997",
+      "body": "{\"streams\":[{\"codec_type\":\"video\",\"codec_name\":\"h264\",\"pix_fmt\":\"yuv420p\",\"width\":1920,\"height\":1080,\"avg_frame_rate\":\"30000/1001\",\"r_frame_rate\":\"30000/1001\"}]}",
+      "valid": true,
+      "duration": null,
+      "bitrate": null,
+      "video_codec": "h264",
+      "audio_codec": null,
+      "colorspace": "yuv420p",
+      "width": 1920,
+      "height": 1080,
+      "frame_rate": {
+        "s": "30000/1001",
+        "floor": 29
+      },
+      "r_frame_rate": {
+        "s": "30000/1001",
+        "floor": 29
+      }
+    },
+    {
+      "label": "fr_zero_avg",
+      "body": "{\"streams\":[{\"codec_type\":\"video\",\"codec_name\":\"h264\",\"pix_fmt\":\"yuv420p\",\"width\":1920,\"height\":1080,\"avg_frame_rate\":\"0/0\",\"r_frame_rate\":\"25/1\"}]}",
+      "valid": true,
+      "duration": null,
+      "bitrate": null,
+      "video_codec": "h264",
+      "audio_codec": null,
+      "colorspace": "yuv420p",
+      "width": 1920,
+      "height": 1080,
+      "frame_rate": {
+        "s": "25/1",
+        "floor": 25
+      },
+      "r_frame_rate": {
+        "s": "25/1",
+        "floor": 25
+      }
+    },
+    {
+      "label": "fr_zero_both",
+      "body": "{\"streams\":[{\"codec_type\":\"video\",\"codec_name\":\"h264\",\"pix_fmt\":\"yuv420p\",\"width\":1920,\"height\":1080,\"avg_frame_rate\":\"0/0\",\"r_frame_rate\":\"0/0\"}]}",
+      "valid": true,
+      "duration": null,
+      "bitrate": null,
+      "video_codec": "h264",
+      "audio_codec": null,
+      "colorspace": "yuv420p",
+      "width": 1920,
+      "height": 1080,
+      "frame_rate": null,
+      "r_frame_rate": null
+    },
+    {
+      "label": "fr_reduce",
+      "body": "{\"streams\":[{\"codec_type\":\"video\",\"codec_name\":\"h264\",\"pix_fmt\":\"yuv420p\",\"width\":1920,\"height\":1080,\"avg_frame_rate\":\"60/2\",\"r_frame_rate\":\"48000/1000\"}]}",
+      "valid": true,
+      "duration": null,
+      "bitrate": null,
+      "video_codec": "h264",
+      "audio_codec": null,
+      "colorspace": "yuv420p",
+      "width": 1920,
+      "height": 1080,
+      "frame_rate": {
+        "s": "30/1",
+        "floor": 30
+      },
+      "r_frame_rate": {
+        "s": "48/1",
+        "floor": 48
+      }
+    },
+    {
+      "label": "fr_high",
+      "body": "{\"streams\":[{\"codec_type\":\"video\",\"codec_name\":\"h264\",\"pix_fmt\":\"yuv420p\",\"width\":1920,\"height\":1080,\"avg_frame_rate\":\"120/1\",\"r_frame_rate\":\"240/1\"}]}",
+      "valid": true,
+      "duration": null,
+      "bitrate": null,
+      "video_codec": "h264",
+      "audio_codec": null,
+      "colorspace": "yuv420p",
+      "width": 1920,
+      "height": 1080,
+      "frame_rate": {
+        "s": "120/1",
+        "floor": 120
+      },
+      "r_frame_rate": {
+        "s": "240/1",
+        "floor": 240
+      }
+    },
+    {
+      "label": "rot_90",
+      "body": "{\"streams\":[{\"codec_type\":\"video\",\"codec_name\":\"h264\",\"pix_fmt\":\"yuv420p\",\"width\":1920,\"height\":1080,\"avg_frame_rate\":\"30/1\",\"r_frame_rate\":\"30/1\",\"side_data_list\":[{\"rotation\":90}]}]}",
+      "valid": true,
+      "duration": null,
+      "bitrate": null,
+      "video_codec": "h264",
+      "audio_codec": null,
+      "colorspace": "yuv420p",
+      "width": 1080,
+      "height": 1920,
+      "frame_rate": {
+        "s": "30/1",
+        "floor": 30
+      },
+      "r_frame_rate": {
+        "s": "30/1",
+        "floor": 30
+      }
+    },
+    {
+      "label": "rot_neg90",
+      "body": "{\"streams\":[{\"codec_type\":\"video\",\"codec_name\":\"h264\",\"pix_fmt\":\"yuv420p\",\"width\":1920,\"height\":1080,\"avg_frame_rate\":\"30/1\",\"r_frame_rate\":\"30/1\",\"side_data_list\":[{\"rotation\":-90}]}]}",
+      "valid": true,
+      "duration": null,
+      "bitrate": null,
+      "video_codec": "h264",
+      "audio_codec": null,
+      "colorspace": "yuv420p",
+      "width": 1080,
+      "height": 1920,
+      "frame_rate": {
+        "s": "30/1",
+        "floor": 30
+      },
+      "r_frame_rate": {
+        "s": "30/1",
+        "floor": 30
+      }
+    },
+    {
+      "label": "rot_180",
+      "body": "{\"streams\":[{\"codec_type\":\"video\",\"codec_name\":\"h264\",\"pix_fmt\":\"yuv420p\",\"width\":1920,\"height\":1080,\"avg_frame_rate\":\"30/1\",\"r_frame_rate\":\"30/1\",\"side_data_list\":[{\"rotation\":180}]}]}",
+      "valid": true,
+      "duration": null,
+      "bitrate": null,
+      "video_codec": "h264",
+      "audio_codec": null,
+      "colorspace": "yuv420p",
+      "width": 1920,
+      "height": 1080,
+      "frame_rate": {
+        "s": "30/1",
+        "floor": 30
+      },
+      "r_frame_rate": {
+        "s": "30/1",
+        "floor": 30
+      }
+    },
+    {
+      "label": "rot_0",
+      "body": "{\"streams\":[{\"codec_type\":\"video\",\"codec_name\":\"h264\",\"pix_fmt\":\"yuv420p\",\"width\":1920,\"height\":1080,\"avg_frame_rate\":\"30/1\",\"r_frame_rate\":\"30/1\",\"side_data_list\":[{\"rotation\":0}]}]}",
+      "valid": true,
+      "duration": null,
+      "bitrate": null,
+      "video_codec": "h264",
+      "audio_codec": null,
+      "colorspace": "yuv420p",
+      "width": 1920,
+      "height": 1080,
+      "frame_rate": {
+        "s": "30/1",
+        "floor": 30
+      },
+      "r_frame_rate": {
+        "s": "30/1",
+        "floor": 30
+      }
+    },
+    {
+      "label": "rot_missing_val",
+      "body": "{\"streams\":[{\"codec_type\":\"video\",\"codec_name\":\"h264\",\"pix_fmt\":\"yuv420p\",\"width\":1920,\"height\":1080,\"avg_frame_rate\":\"30/1\",\"r_frame_rate\":\"30/1\",\"side_data_list\":[{\"foo\":1}]}]}",
+      "valid": true,
+      "duration": null,
+      "bitrate": null,
+      "video_codec": "h264",
+      "audio_codec": null,
+      "colorspace": "yuv420p",
+      "width": 1920,
+      "height": 1080,
+      "frame_rate": {
+        "s": "30/1",
+        "floor": 30
+      },
+      "r_frame_rate": {
+        "s": "30/1",
+        "floor": 30
+      }
+    },
+    {
+      "label": "rot_multi",
+      "body": "{\"streams\":[{\"codec_type\":\"video\",\"codec_name\":\"h264\",\"pix_fmt\":\"yuv420p\",\"width\":1920,\"height\":1080,\"avg_frame_rate\":\"30/1\",\"r_frame_rate\":\"30/1\",\"side_data_list\":[{\"rotation\":0},{\"rotation\":90}]}]}",
+      "valid": true,
+      "duration": null,
+      "bitrate": null,
+      "video_codec": "h264",
+      "audio_codec": null,
+      "colorspace": "yuv420p",
+      "width": 1080,
+      "height": 1920,
+      "frame_rate": {
+        "s": "30/1",
+        "floor": 30
+      },
+      "r_frame_rate": {
+        "s": "30/1",
+        "floor": 30
+      }
+    },
+    {
+      "label": "audio_only",
+      "body": "{\"streams\":[{\"codec_type\":\"audio\",\"codec_name\":\"aac\"}]}",
+      "valid": true,
+      "duration": null,
+      "bitrate": null,
+      "video_codec": null,
+      "audio_codec": "aac",
+      "colorspace": null,
+      "width": null,
+      "height": null,
+      "frame_rate": null,
+      "r_frame_rate": null
+    },
+    {
+      "label": "two_video",
+      "body": "{\"streams\":[{\"codec_type\":\"video\",\"codec_name\":\"first\",\"pix_fmt\":\"yuv420p\",\"width\":1920,\"height\":1080,\"avg_frame_rate\":\"30/1\",\"r_frame_rate\":\"30/1\"},{\"codec_type\":\"video\",\"codec_name\":\"second\",\"pix_fmt\":\"yuv420p\",\"width\":1920,\"height\":1080,\"avg_frame_rate\":\"30/1\",\"r_frame_rate\":\"30/1\"},{\"codec_type\":\"audio\",\"codec_name\":\"aac\"}]}",
+      "valid": true,
+      "duration": null,
+      "bitrate": null,
+      "video_codec": "first",
+      "audio_codec": "aac",
+      "colorspace": "yuv420p",
+      "width": 1920,
+      "height": 1080,
+      "frame_rate": {
+        "s": "30/1",
+        "floor": 30
+      },
+      "r_frame_rate": {
+        "s": "30/1",
+        "floor": 30
+      }
+    },
+    {
+      "label": "two_audio",
+      "body": "{\"streams\":[{\"codec_type\":\"audio\",\"codec_name\":\"a1\"},{\"codec_type\":\"audio\",\"codec_name\":\"a2\"}]}",
+      "valid": true,
+      "duration": null,
+      "bitrate": null,
+      "video_codec": null,
+      "audio_codec": "a1",
+      "colorspace": null,
+      "width": null,
+      "height": null,
+      "frame_rate": null,
+      "r_frame_rate": null
+    },
+    {
+      "label": "no_codec_name",
+      "body": "{\"streams\":[{\"codec_type\":\"video\",\"width\":640,\"height\":480,\"avg_frame_rate\":\"15/1\",\"r_frame_rate\":\"15/1\"}]}",
+      "valid": true,
+      "duration": null,
+      "bitrate": null,
+      "video_codec": null,
+      "audio_codec": null,
+      "colorspace": null,
+      "width": 640,
+      "height": 480,
+      "frame_rate": {
+        "s": "15/1",
+        "floor": 15
+      },
+      "r_frame_rate": {
+        "s": "15/1",
+        "floor": 15
+      }
+    },
+    {
+      "label": "other_stream",
+      "body": "{\"streams\":[{\"codec_type\":\"subtitle\",\"codec_name\":\"srt\"},{\"codec_type\":\"video\",\"codec_name\":\"h264\",\"pix_fmt\":\"yuv420p\",\"width\":1920,\"height\":1080,\"avg_frame_rate\":\"30/1\",\"r_frame_rate\":\"30/1\"}]}",
+      "valid": true,
+      "duration": null,
+      "bitrate": null,
+      "video_codec": "h264",
+      "audio_codec": null,
+      "colorspace": "yuv420p",
+      "width": 1920,
+      "height": 1080,
+      "frame_rate": {
+        "s": "30/1",
+        "floor": 30
+      },
+      "r_frame_rate": {
+        "s": "30/1",
+        "floor": 30
+      }
+    },
+    {
+      "label": "width_missing",
+      "body": "{\"streams\":[{\"codec_type\":\"video\",\"codec_name\":\"h264\",\"pix_fmt\":\"yuv420p\",\"width\":null,\"height\":null,\"avg_frame_rate\":\"30/1\",\"r_frame_rate\":\"30/1\"}]}",
+      "valid": true,
+      "duration": null,
+      "bitrate": null,
+      "video_codec": "h264",
+      "audio_codec": null,
+      "colorspace": "yuv420p",
+      "width": null,
+      "height": null,
+      "frame_rate": {
+        "s": "30/1",
+        "floor": 30
+      },
+      "r_frame_rate": {
+        "s": "30/1",
+        "floor": 30
+      }
+    },
+    {
+      "label": "invalid_json",
+      "body": "{not json",
+      "valid": false,
+      "duration": null,
+      "bitrate": null,
+      "video_codec": null,
+      "audio_codec": null,
+      "colorspace": null,
+      "width": null,
+      "height": null,
+      "frame_rate": null,
+      "r_frame_rate": null
+    },
+    {
+      "label": "neg_duration",
+      "body": "{\"format\":{\"duration\":\"-1.5\",\"bit_rate\":\"-200\"},\"streams\":[{\"codec_type\":\"video\",\"codec_name\":\"h264\",\"pix_fmt\":\"yuv420p\",\"width\":1920,\"height\":1080,\"avg_frame_rate\":\"30/1\",\"r_frame_rate\":\"30/1\"}]}",
+      "valid": true,
+      "duration": -1.5,
+      "bitrate": -200,
+      "video_codec": "h264",
+      "audio_codec": null,
+      "colorspace": "yuv420p",
+      "width": 1920,
+      "height": 1080,
+      "frame_rate": {
+        "s": "30/1",
+        "floor": 30
+      },
+      "r_frame_rate": {
+        "s": "30/1",
+        "floor": 30
+      }
+    }
+  ]
+}

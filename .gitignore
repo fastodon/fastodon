@@ -1,0 +1,10 @@
+.DS_Store
+/target
+/tmp
+
+# Written by the frontend builds, mastodon-tasks and local uploads; never committed.
+/public/assets
+/public/packs
+/public/packs-dev
+/public/system
+node_modules/

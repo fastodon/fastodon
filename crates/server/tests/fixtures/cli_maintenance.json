@@ -1,0 +1,8 @@
+{
+  "minimum": 20191001213028,
+  "maximum": 20231023105620,
+  "too_old": "Your version of the database schema is too old and is not supported by this script.\nPlease update to at least Mastodon 3.0.0 before running this script.\n",
+  "too_new": "Stopping maintenance script because data is more recent than script version.",
+  "newer_warning": "Your version of the database schema is more recent than this script, this may cause unexpected errors.\n",
+  "finished": "Finished!\n"
+}

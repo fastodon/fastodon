@@ -1,0 +1,17 @@
+host	port	db	user	password	uri
+localhost	6379	0	<nil>	<nil>	redis://localhost:6379/0
+localhost	6379	2	<nil>	<nil>	redis://localhost:6379/2
+localhost	<nil>	0	<nil>	<nil>	redis://localhost/0
+localhost	6379	<nil>	<nil>	<nil>	redis://localhost:6379/
+localhost	6379	0	user	<nil>	redis://user@localhost:6379/0
+localhost	6379	0	<nil>	password	redis://:password@localhost:6379/0
+localhost	6379	0	user	password	redis://user:password@localhost:6379/0
+localhost	6379	0	user	p@ss#word	<Addressable::URI::InvalidURIError>
+localhost	6379	0	u/ser	p ass	<Addressable::URI::InvalidURIError>
+localhost	6379	0			redis://localhost:6379/0
+redis.example.com	6379	0	<nil>	<nil>	redis://redis.example.com:6379/0
+127.0.0.1	6379	0	<nil>	<nil>	redis://127.0.0.1:6379/0
+EXAMPLE.com	6379	0	<nil>	<nil>	redis://example.com:6379/0
+mymaster	<nil>	0	<nil>	<nil>	redis://mymaster/0
+<nil>	6379	0	<nil>	<nil>	<nil>
+	6379	0	<nil>	<nil>	<nil>

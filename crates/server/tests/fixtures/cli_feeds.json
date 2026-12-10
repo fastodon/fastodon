@@ -1,0 +1,23 @@
+{
+  "all": "Regenerated feeds for 2 accounts \n",
+  "implicit_all": "Regenerated feeds for 2 accounts \n",
+  "all_dry_run": "Regenerated feeds for 2 accounts  (DRY RUN)\n",
+  "single": "OK \n",
+  "single_dry_run": "OK  (DRY RUN)\n",
+  "service_calls": [
+    [
+      42,
+      "false"
+    ]
+  ],
+  "missing": "No such account",
+  "blank": "No account(s) given",
+  "clear": {
+    "output": "OK\n",
+    "deleted": [
+      "feed:home:1",
+      "feed:list:2"
+    ]
+  },
+  "vacuum": "Deleting orphaned home feeds…\nDeleting orphaned list feeds…\n"
+}

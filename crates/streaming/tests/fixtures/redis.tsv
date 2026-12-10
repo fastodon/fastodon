@@ -1,0 +1,5 @@
+{}	{"options":{"host":"127.0.0.1","port":6379,"db":0,"family":0}}
+{"REDIS_URL":"redis://example:123"}	{"url":"redis://example:123","options":{"family":0}}
+{"REDIS_HOST":"","REDIS_PORT":"42abc","REDIS_DB":"3","REDIS_USER":"u","REDIS_PASSWORD":"p"}	{"options":{"host":"","port":42,"db":3,"username":"u","password":"p","family":0}}
+{"REDIS_SENTINELS":"one:1234,two","REDIS_SENTINEL_MASTER":"master","REDIS_SENTINEL_PORT":"9999","REDIS_DB":"2"}	{"options":{"db":2,"name":"master","sentinels":[{"host":"one","port":"1234","family":0},{"host":"two","port":9999,"family":0}],"family":0}}
+{"REDIS_SENTINELS":" one:1234,two:5678 ","REDIS_SENTINEL_MASTER":"master"}	{"options":{"db":0,"name":"master","sentinels":[{"host":" one","port":"1234","family":0},{"host":"two","port":"5678 ","family":0}],"family":0}}

@@ -1,0 +1,177 @@
+{
+  "cases": [
+    {
+      "label": "blank_username",
+      "error": "Validation failed",
+      "aliases": {},
+      "details": [
+        {
+          "attribute": "username",
+          "errors": [
+            "blank"
+          ],
+          "messages": [
+            "can't be blank"
+          ]
+        }
+      ],
+      "as_json": {
+        "error": "Validation failed",
+        "details": {
+          "username": [
+            {
+              "error": "ERR_BLANK",
+              "description": "can't be blank"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "too_long_username",
+      "error": "Validation failed",
+      "aliases": {},
+      "details": [
+        {
+          "attribute": "username",
+          "errors": [
+            "too_long"
+          ],
+          "messages": [
+            "is too long (maximum is 30 characters)"
+          ]
+        }
+      ],
+      "as_json": {
+        "error": "Validation failed",
+        "details": {
+          "username": [
+            {
+              "error": "ERR_TOO_LONG",
+              "description": "is too long (maximum is 30 characters)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "invalid_username",
+      "error": "Record invalid",
+      "aliases": {},
+      "details": [
+        {
+          "attribute": "username",
+          "errors": [
+            "invalid"
+          ],
+          "messages": [
+            "must contain only letters, numbers and underscores"
+          ]
+        }
+      ],
+      "as_json": {
+        "error": "Record invalid",
+        "details": {
+          "username": [
+            {
+              "error": "ERR_INVALID",
+              "description": "must contain only letters, numbers and underscores"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "aliased",
+      "error": "Validation failed",
+      "aliases": {
+        "username": "account_username"
+      },
+      "details": [
+        {
+          "attribute": "username",
+          "errors": [
+            "blank"
+          ],
+          "messages": [
+            "can't be blank"
+          ]
+        }
+      ],
+      "as_json": {
+        "error": "Validation failed",
+        "details": {
+          "account_username": [
+            {
+              "error": "ERR_BLANK",
+              "description": "can't be blank"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "bad_domain",
+      "error": "Validation failed",
+      "aliases": {},
+      "details": [
+        {
+          "attribute": "domain",
+          "errors": [
+            "invalid"
+          ],
+          "messages": [
+            "is invalid"
+          ]
+        },
+        {
+          "attribute": "uri",
+          "errors": [
+            "blank",
+            "taken"
+          ],
+          "messages": [
+            "can't be blank",
+            "has already been taken"
+          ]
+        },
+        {
+          "attribute": "inbox_url",
+          "errors": [
+            "blank"
+          ],
+          "messages": [
+            "can't be blank"
+          ]
+        }
+      ],
+      "as_json": {
+        "error": "Validation failed",
+        "details": {
+          "domain": [
+            {
+              "error": "ERR_INVALID",
+              "description": "is invalid"
+            }
+          ],
+          "uri": [
+            {
+              "error": "ERR_BLANK",
+              "description": "can't be blank"
+            },
+            {
+              "error": "ERR_TAKEN",
+              "description": "has already been taken"
+            }
+          ],
+          "inbox_url": [
+            {
+              "error": "ERR_BLANK",
+              "description": "can't be blank"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

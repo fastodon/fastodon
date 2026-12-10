@@ -1,0 +1,12 @@
+# context	https://www.w3.org/ns/activitystreams
+# public	https://www.w3.org/ns/activitystreams#Public
+uri	public_collection
+https://www.w3.org/ns/activitystreams#Public	true
+as:Public	true
+Public	true
+public	false
+AS:PUBLIC	false
+https://www.w3.org/ns/activitystreams#public	false
+	false
+<nil>	false
+https://example.com/x	false

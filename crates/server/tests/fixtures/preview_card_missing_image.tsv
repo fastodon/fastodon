@@ -1,0 +1,37 @@
+width	height	image_file_name	missing_image
+nil	nil	nil	false
+nil	nil	<blank>	false
+nil	nil	  	false
+nil	nil	pic.jpg	false
+nil	0	nil	false
+nil	0	<blank>	false
+nil	0	  	false
+nil	0	pic.jpg	false
+nil	360	nil	false
+nil	360	<blank>	false
+nil	360	  	false
+nil	360	pic.jpg	false
+0	nil	nil	false
+0	nil	<blank>	false
+0	nil	  	false
+0	nil	pic.jpg	false
+0	0	nil	true
+0	0	<blank>	true
+0	0	  	true
+0	0	pic.jpg	false
+0	360	nil	true
+0	360	<blank>	true
+0	360	  	true
+0	360	pic.jpg	false
+640	nil	nil	false
+640	nil	<blank>	false
+640	nil	  	false
+640	nil	pic.jpg	false
+640	0	nil	true
+640	0	<blank>	true
+640	0	  	true
+640	0	pic.jpg	false
+640	360	nil	true
+640	360	<blank>	true
+640	360	  	true
+640	360	pic.jpg	false

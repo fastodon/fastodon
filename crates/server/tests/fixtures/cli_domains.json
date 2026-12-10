@@ -1,0 +1,12 @@
+{
+  "normalized": [
+    "example.com",
+    "*.xn--bcher-kva.example"
+  ],
+  "no_domains": "No domain(s) given",
+  "limited_with_domain": "DOMAIN parameter not supported with --limited-federation-mode",
+  "purge_dry_run": "Removed 0 accounts (DRY RUN)\nRemoved 0 domain blocks (DRY RUN)\nRemoved 0 custom emojis (DRY RUN)\n",
+  "crawl_summary": "Visited 2 domains, 1 failed (0s elapsed)\nTotal servers: 1\nTotal registered: 12\nTotal active last week: 5\nTotal joined last week: 3\n",
+  "crawl_domains": "alpha.example\nfailed.example\n",
+  "crawl_json": "{\"alpha.example\":{\"stats\":{\"user_count\":\"12 users\"},\"activity\":[{},{\"logins\":\"5\",\"registrations\":3},{}]}}\n"
+}

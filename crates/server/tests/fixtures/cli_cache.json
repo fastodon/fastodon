@@ -1,0 +1,9 @@
+{
+  "clear": {
+    "output": "OK\n",
+    "cleared": true
+  },
+  "accounts": "\nOK, recounted 2 records\n",
+  "statuses": "\nOK, recounted 3 records\n",
+  "unknown": "Unknown type: other-type"
+}

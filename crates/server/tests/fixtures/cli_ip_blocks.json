@@ -1,0 +1,16 @@
+{
+  "add_mixed": "320.15.175.0 is invalid\n198.51.100.202 is already blocked\nAdded 1, skipped 1, failed 1\n",
+  "add_force": "Added 1, skipped 0, failed 0\n",
+  "forced": {
+    "severity": "sign_up_requires_approval",
+    "comment": "Keep",
+    "expires": false
+  },
+  "add_duration": "Added 1, skipped 0, failed 0\n",
+  "duration_expires": true,
+  "remove_mixed": "198.51.100.250 is not yet blocked\n320.15.175.0 is invalid\nRemoved 1, skipped 2\n",
+  "remove_force": "Removed 1, skipped 0\n",
+  "export_plain": "198.51.102.0/24\n198.51.103.4/32\n",
+  "export_nginx": "deny 198.51.102.0/24;\ndeny 198.51.103.4/32;\n",
+  "no_addresses": "No IP(s) given"
+}

@@ -1,0 +1,494 @@
+{
+  "incorrect_content_types": [
+    "audio/vorbis",
+    "audio/opus",
+    "video/ogg",
+    "video/webm"
+  ],
+  "max_matrix_limit": 33177600,
+  "gif_matrix_limit": 921600,
+  "cases": [
+    {
+      "file_name": "a.png",
+      "content_type": "image/png",
+      "basename": {
+        "value": "a"
+      },
+      "original_extension": {
+        "value": "png"
+      },
+      "appropriate_extension": {
+        "value": "png"
+      },
+      "set_file_extension": {
+        "value": "a.png"
+      }
+    },
+    {
+      "file_name": "a.PNG",
+      "content_type": "image/png",
+      "basename": {
+        "value": "a"
+      },
+      "original_extension": {
+        "value": "PNG"
+      },
+      "appropriate_extension": {
+        "value": "png"
+      },
+      "set_file_extension": {
+        "value": "a.png"
+      }
+    },
+    {
+      "file_name": "a.jpg",
+      "content_type": "image/jpeg",
+      "basename": {
+        "value": "a"
+      },
+      "original_extension": {
+        "value": "jpg"
+      },
+      "appropriate_extension": {
+        "value": "jpg"
+      },
+      "set_file_extension": {
+        "value": "a.jpg"
+      }
+    },
+    {
+      "file_name": "a.jpeg",
+      "content_type": "image/jpeg",
+      "basename": {
+        "value": "a"
+      },
+      "original_extension": {
+        "value": "jpeg"
+      },
+      "appropriate_extension": {
+        "value": "jpeg"
+      },
+      "set_file_extension": {
+        "value": "a.jpeg"
+      }
+    },
+    {
+      "file_name": "a.jpe",
+      "content_type": "image/jpeg",
+      "basename": {
+        "value": "a"
+      },
+      "original_extension": {
+        "value": "jpe"
+      },
+      "appropriate_extension": {
+        "value": "jpeg"
+      },
+      "set_file_extension": {
+        "value": "a.jpeg"
+      }
+    },
+    {
+      "file_name": "a.jfif",
+      "content_type": "image/jpeg",
+      "basename": {
+        "value": "a"
+      },
+      "original_extension": {
+        "value": "jfif"
+      },
+      "appropriate_extension": {
+        "value": "jpeg"
+      },
+      "set_file_extension": {
+        "value": "a.jpeg"
+      }
+    },
+    {
+      "file_name": "a.jif",
+      "content_type": "image/jpeg",
+      "basename": {
+        "value": "a"
+      },
+      "original_extension": {
+        "value": "jif"
+      },
+      "appropriate_extension": {
+        "value": "jif"
+      },
+      "set_file_extension": {
+        "value": "a.jif"
+      }
+    },
+    {
+      "file_name": "a.gif",
+      "content_type": "image/gif",
+      "basename": {
+        "value": "a"
+      },
+      "original_extension": {
+        "value": "gif"
+      },
+      "appropriate_extension": {
+        "value": "gif"
+      },
+      "set_file_extension": {
+        "value": "a.gif"
+      }
+    },
+    {
+      "file_name": "a.webp",
+      "content_type": "image/webp",
+      "basename": {
+        "value": "a"
+      },
+      "original_extension": {
+        "value": "webp"
+      },
+      "appropriate_extension": {
+        "value": "webp"
+      },
+      "set_file_extension": {
+        "value": "a.webp"
+      }
+    },
+    {
+      "file_name": "a.png",
+      "content_type": "image/jpeg",
+      "basename": {
+        "value": "a"
+      },
+      "original_extension": {
+        "value": "png"
+      },
+      "appropriate_extension": {
+        "value": "jpeg"
+      },
+      "set_file_extension": {
+        "value": "a.jpeg"
+      }
+    },
+    {
+      "file_name": "a",
+      "content_type": "image/png",
+      "basename": {
+        "value": "a"
+      },
+      "original_extension": {
+        "value": ""
+      },
+      "appropriate_extension": {
+        "value": "png"
+      },
+      "set_file_extension": {
+        "value": "a.png"
+      }
+    },
+    {
+      "file_name": "a.",
+      "content_type": "image/png",
+      "basename": {
+        "value": "a"
+      },
+      "original_extension": {
+        "value": ""
+      },
+      "appropriate_extension": {
+        "value": "png"
+      },
+      "set_file_extension": {
+        "value": "a.png"
+      }
+    },
+    {
+      "file_name": ".png",
+      "content_type": "image/png",
+      "basename": {
+        "value": ".png"
+      },
+      "original_extension": {
+        "value": ""
+      },
+      "appropriate_extension": {
+        "value": "png"
+      },
+      "set_file_extension": {
+        "value": ".png.png"
+      }
+    },
+    {
+      "file_name": "...png",
+      "content_type": "image/png",
+      "basename": {
+        "value": "...png"
+      },
+      "original_extension": {
+        "value": ""
+      },
+      "appropriate_extension": {
+        "value": "png"
+      },
+      "set_file_extension": {
+        "value": "...png.png"
+      }
+    },
+    {
+      "file_name": "a.b.c.gif",
+      "content_type": "image/gif",
+      "basename": {
+        "value": "a.b.c"
+      },
+      "original_extension": {
+        "value": "gif"
+      },
+      "appropriate_extension": {
+        "value": "gif"
+      },
+      "set_file_extension": {
+        "value": "a.b.c.gif"
+      }
+    },
+    {
+      "file_name": "a.png",
+      "content_type": "nonsense/nonsense",
+      "basename": {
+        "value": "a"
+      },
+      "original_extension": {
+        "value": "png"
+      },
+      "appropriate_extension": {
+        "value": ""
+      },
+      "set_file_extension": {
+        "value": "a"
+      }
+    },
+    {
+      "file_name": "a",
+      "content_type": "nonsense/nonsense",
+      "basename": {
+        "value": "a"
+      },
+      "original_extension": {
+        "value": ""
+      },
+      "appropriate_extension": {
+        "value": ""
+      },
+      "set_file_extension": {
+        "value": "a"
+      }
+    },
+    {
+      "file_name": "a.png",
+      "content_type": "",
+      "basename": {
+        "value": "a"
+      },
+      "original_extension": {
+        "value": "png"
+      },
+      "appropriate_extension": {
+        "value": ""
+      },
+      "set_file_extension": {
+        "value": "a"
+      }
+    },
+    {
+      "file_name": "a.png",
+      "content_type": null,
+      "basename": {
+        "value": "a"
+      },
+      "original_extension": {
+        "value": "png"
+      },
+      "appropriate_extension": {
+        "value": ""
+      },
+      "set_file_extension": {
+        "value": "a"
+      }
+    },
+    {
+      "file_name": "",
+      "content_type": "image/png",
+      "basename": {
+        "value": ""
+      },
+      "original_extension": {
+        "value": ""
+      },
+      "appropriate_extension": {
+        "value": "png"
+      },
+      "set_file_extension": {
+        "value": ""
+      }
+    },
+    {
+      "file_name": null,
+      "content_type": "image/png",
+      "basename": {
+        "raise": "TypeError"
+      },
+      "original_extension": {
+        "raise": "TypeError"
+      },
+      "appropriate_extension": {
+        "raise": "TypeError"
+      },
+      "set_file_extension": {
+        "value": null
+      }
+    },
+    {
+      "file_name": "a.mp4",
+      "content_type": "video/mp4",
+      "basename": {
+        "value": "a"
+      },
+      "original_extension": {
+        "value": "mp4"
+      },
+      "appropriate_extension": {
+        "value": "mp4"
+      },
+      "set_file_extension": {
+        "value": "a.mp4"
+      }
+    },
+    {
+      "file_name": "a.ogg",
+      "content_type": "audio/ogg",
+      "basename": {
+        "value": "a"
+      },
+      "original_extension": {
+        "value": "ogg"
+      },
+      "appropriate_extension": {
+        "value": "ogg"
+      },
+      "set_file_extension": {
+        "value": "a.ogg"
+      }
+    },
+    {
+      "file_name": "a.ogg",
+      "content_type": "video/ogg",
+      "basename": {
+        "value": "a"
+      },
+      "original_extension": {
+        "value": "ogg"
+      },
+      "appropriate_extension": {
+        "value": "ogg"
+      },
+      "set_file_extension": {
+        "value": "a.ogg"
+      }
+    },
+    {
+      "file_name": "a.zip",
+      "content_type": "application/zip",
+      "basename": {
+        "value": "a"
+      },
+      "original_extension": {
+        "value": "zip"
+      },
+      "appropriate_extension": {
+        "value": "zip"
+      },
+      "set_file_extension": {
+        "value": "a.zip"
+      }
+    },
+    {
+      "file_name": "a.png",
+      "content_type": "image/png; charset=utf-8",
+      "basename": {
+        "value": "a"
+      },
+      "original_extension": {
+        "value": "png"
+      },
+      "appropriate_extension": {
+        "value": "png"
+      },
+      "set_file_extension": {
+        "value": "a.png"
+      }
+    },
+    {
+      "file_name": "dir/a.png",
+      "content_type": "image/png",
+      "basename": {
+        "value": "a"
+      },
+      "original_extension": {
+        "value": "png"
+      },
+      "appropriate_extension": {
+        "value": "png"
+      },
+      "set_file_extension": {
+        "value": "a.png"
+      }
+    },
+    {
+      "file_name": "a b.png",
+      "content_type": "image/png",
+      "basename": {
+        "value": "a b"
+      },
+      "original_extension": {
+        "value": "png"
+      },
+      "appropriate_extension": {
+        "value": "png"
+      },
+      "set_file_extension": {
+        "value": "a b.png"
+      }
+    }
+  ],
+  "dimension_cases": [
+    {
+      "file_name": "600x400.png",
+      "length": 32,
+      "size": [
+        600,
+        400
+      ]
+    },
+    {
+      "file_name": "attachment.gif",
+      "length": 16,
+      "size": [
+        600,
+        400
+      ]
+    },
+    {
+      "file_name": "600x400.webp",
+      "length": 32,
+      "size": [
+        600,
+        400
+      ]
+    },
+    {
+      "file_name": "600x400.jpeg",
+      "length": 256,
+      "size": [
+        600,
+        400
+      ]
+    }
+  ]
+}

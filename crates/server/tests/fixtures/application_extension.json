@@ -1,0 +1,190 @@
+{
+  "cases": [
+    {
+      "redirect_uri": "https://a.example",
+      "confirmation_redirect_uri": "https://a.example",
+      "redirect_uris": [
+        "https://a.example"
+      ]
+    },
+    {
+      "redirect_uri": "https://a.example\nhttps://b.example",
+      "confirmation_redirect_uri": "https://a.example",
+      "redirect_uris": [
+        "https://a.example",
+        "https://b.example"
+      ]
+    },
+    {
+      "redirect_uri": "https://a.example\nhttps://b.example\nhttps://c.example",
+      "confirmation_redirect_uri": "https://a.example",
+      "redirect_uris": [
+        "https://a.example",
+        "https://b.example",
+        "https://c.example"
+      ]
+    },
+    {
+      "redirect_uri": "  https://a.example  ",
+      "confirmation_redirect_uri": "https://a.example",
+      "redirect_uris": [
+        "https://a.example"
+      ]
+    },
+    {
+      "redirect_uri": "  https://a.example  \n  https://b.example  ",
+      "confirmation_redirect_uri": "https://a.example",
+      "redirect_uris": [
+        "https://a.example",
+        "https://b.example"
+      ]
+    },
+    {
+      "redirect_uri": "\nhttps://b.example",
+      "confirmation_redirect_uri": "",
+      "redirect_uris": [
+        "https://b.example"
+      ]
+    },
+    {
+      "redirect_uri": "\n\nhttps://c.example",
+      "confirmation_redirect_uri": "",
+      "redirect_uris": [
+        "https://c.example"
+      ]
+    },
+    {
+      "redirect_uri": "urn:ietf:wg:oauth:2.0:oob",
+      "confirmation_redirect_uri": "urn:ietf:wg:oauth:2.0:oob",
+      "redirect_uris": [
+        "urn:ietf:wg:oauth:2.0:oob"
+      ]
+    },
+    {
+      "redirect_uri": "urn:ietf:wg:oauth:2.0:oob\nhttps://a.example",
+      "confirmation_redirect_uri": "urn:ietf:wg:oauth:2.0:oob",
+      "redirect_uris": [
+        "urn:ietf:wg:oauth:2.0:oob",
+        "https://a.example"
+      ]
+    },
+    {
+      "redirect_uri": "https://a.example https://b.example",
+      "confirmation_redirect_uri": "https://a.example https://b.example",
+      "redirect_uris": [
+        "https://a.example",
+        "https://b.example"
+      ]
+    },
+    {
+      "redirect_uri": "a\tb\r\nc",
+      "confirmation_redirect_uri": "a\tb",
+      "redirect_uris": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
+      "redirect_uri": "  \n  ",
+      "confirmation_redirect_uri": "",
+      "redirect_uris": []
+    },
+    {
+      "redirect_uri": "",
+      "confirmation_redirect_uri": "!ERROR:NoMethodError",
+      "redirect_uris": []
+    },
+    {
+      "redirect_uri": " ",
+      "confirmation_redirect_uri": "",
+      "redirect_uris": []
+    },
+    {
+      "redirect_uri": "\n",
+      "confirmation_redirect_uri": "",
+      "redirect_uris": []
+    },
+    {
+      "redirect_uri": "a b",
+      "confirmation_redirect_uri": "a b",
+      "redirect_uris": [
+        "a b"
+      ]
+    },
+    {
+      "redirect_uri": "one two   three\nfour",
+      "confirmation_redirect_uri": "one two   three",
+      "redirect_uris": [
+        "one",
+        "two",
+        "three",
+        "four"
+      ]
+    }
+  ],
+  "validations": [
+    {
+      "label": "valid",
+      "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "redirect_uri": "https://callback.example",
+      "website": "https://website.example",
+      "errors": []
+    },
+    {
+      "label": "name_too_long",
+      "name": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+      "redirect_uri": "https://callback.example",
+      "website": null,
+      "errors": [
+        [
+          "name",
+          "too_long"
+        ]
+      ]
+    },
+    {
+      "label": "redirect_too_long",
+      "name": "App",
+      "redirect_uri": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "website": null,
+      "errors": [
+        [
+          "redirect_uri",
+          "too_long"
+        ]
+      ]
+    },
+    {
+      "label": "website_invalid",
+      "name": "App",
+      "redirect_uri": "https://callback.example",
+      "website": "ftp://website.example",
+      "errors": [
+        [
+          "website",
+          "invalid"
+        ]
+      ]
+    },
+    {
+      "label": "website_blank",
+      "name": "App",
+      "redirect_uri": "https://callback.example",
+      "website": " ",
+      "errors": []
+    },
+    {
+      "label": "website_too_long",
+      "name": "App",
+      "redirect_uri": "https://callback.example",
+      "website": "https://website.example/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "errors": [
+        [
+          "website",
+          "too_long"
+        ]
+      ]
+    }
+  ]
+}

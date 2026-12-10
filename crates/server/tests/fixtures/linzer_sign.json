@@ -1,0 +1,112 @@
+{
+  "private_key_pem": "-----BEGIN PRIVATE KEY-----\nMC4CAQAwBQYDK2VwBCIEIOXSddvNW4BwkjJ3zm17Io4EMkw1v/SRWnY+6Di5+4jv\n-----END PRIVATE KEY-----\n",
+  "public_key_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAI3+7lSxDfTyZ8oLx6CkPOrl6OeQT2Dh0mzMpKRgBPyk=\n-----END PUBLIC KEY-----\n",
+  "key_id": "rid-1",
+  "created": 1750000000,
+  "components": [
+    "@method",
+    "@target-uri",
+    "content-digest"
+  ],
+  "cases": [
+    {
+      "verb": "post",
+      "url": "https://fasp.example/provider_info",
+      "body": "",
+      "content_digest": "sha-256=:47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=:",
+      "base": "\"@method\": POST\n\"@target-uri\": https://fasp.example/provider_info\n\"content-digest\": sha-256=:47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=:\n\"@signature-params\": (\"@method\" \"@target-uri\" \"content-digest\");created=1750000000;keyid=\"rid-1\"",
+      "signature_input": "sig1=(\"@method\" \"@target-uri\" \"content-digest\");created=1750000000;keyid=\"rid-1\"",
+      "signature": "sig1=:WDrkI1/7c6rlteVRo6QZfQ4qqA9PUXiDhWcNu/kBu1LKRY+IB5860Z3qeAhmRfh2BrfXi2Qm5mjKzb7gvun5DQ==:"
+    },
+    {
+      "verb": "get",
+      "url": "https://fasp.example/provider_info",
+      "body": "",
+      "content_digest": "sha-256=:47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=:",
+      "base": "\"@method\": GET\n\"@target-uri\": https://fasp.example/provider_info\n\"content-digest\": sha-256=:47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=:\n\"@signature-params\": (\"@method\" \"@target-uri\" \"content-digest\");created=1750000000;keyid=\"rid-1\"",
+      "signature_input": "sig1=(\"@method\" \"@target-uri\" \"content-digest\");created=1750000000;keyid=\"rid-1\"",
+      "signature": "sig1=:Pqete1w3uYfE7rVdCCK79g9QamljR8vzZ77BB3UlM9sLz7DmQQezq9P7TeWG0BLNXpdv1hMXX4d+JXB15weaDA==:"
+    },
+    {
+      "verb": "delete",
+      "url": "https://fasp.example:8443/capabilities/x/0/activation",
+      "body": "{\"hello\":\"world\"}",
+      "content_digest": "sha-256=:k6I5cakU5erL8KjSUVTNownDwccvu5kU1Hxg88toFYg=:",
+      "base": "\"@method\": DELETE\n\"@target-uri\": https://fasp.example:8443/capabilities/x/0/activation\n\"content-digest\": sha-256=:k6I5cakU5erL8KjSUVTNownDwccvu5kU1Hxg88toFYg=:\n\"@signature-params\": (\"@method\" \"@target-uri\" \"content-digest\");created=1750000000;keyid=\"rid-1\"",
+      "signature_input": "sig1=(\"@method\" \"@target-uri\" \"content-digest\");created=1750000000;keyid=\"rid-1\"",
+      "signature": "sig1=:LIEzxZ1Orr0m0iqXUre7idABVVxwtlgjGYN+WrfkMD3Hq4PyF7S7DHF/K2ddWGU95P2dcpR3hvLcBHsvQYpIAg==:"
+    },
+    {
+      "verb": "post",
+      "url": "https://fasp.example/a/b?x=1&y=2",
+      "body": "{\"a\":1}",
+      "content_digest": "sha-256=:AVq9f1zFei3ZS3WQ8ErYCEJzkF7jPsXOvq5iJ2qX+GI=:",
+      "base": "\"@method\": POST\n\"@target-uri\": https://fasp.example/a/b?x=1&y=2\n\"content-digest\": sha-256=:AVq9f1zFei3ZS3WQ8ErYCEJzkF7jPsXOvq5iJ2qX+GI=:\n\"@signature-params\": (\"@method\" \"@target-uri\" \"content-digest\");created=1750000000;keyid=\"rid-1\"",
+      "signature_input": "sig1=(\"@method\" \"@target-uri\" \"content-digest\");created=1750000000;keyid=\"rid-1\"",
+      "signature": "sig1=:tk0H8XL4xo/4i9Ayxep4jKQRLGzV8c1+Lbp3jdqcbyAyW96No1+thkTptQEFW72N1OTS4Q6QjMX0Ev1qCrraDQ==:"
+    },
+    {
+      "verb": "post",
+      "url": "https://fasp.example:443/default/port",
+      "body": "",
+      "content_digest": "sha-256=:47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=:",
+      "base": "\"@method\": POST\n\"@target-uri\": https://fasp.example/default/port\n\"content-digest\": sha-256=:47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=:\n\"@signature-params\": (\"@method\" \"@target-uri\" \"content-digest\");created=1750000000;keyid=\"rid-1\"",
+      "signature_input": "sig1=(\"@method\" \"@target-uri\" \"content-digest\");created=1750000000;keyid=\"rid-1\"",
+      "signature": "sig1=:6avR1LteBJMmUVeUfHX3GWmOaBr1BMYUSx8FB4KRDIzdh2OOnRTGkwavg8hDCbqg6tYP5hqeSeu/QTNBFWGGCg==:"
+    },
+    {
+      "verb": "put",
+      "url": "https://fasp.example/unicode/%C3%BC",
+      "body": "{}",
+      "content_digest": "sha-256=:RBNvo1WzZ4oRRq0W9+hknpT7T8If536DEMBg9hyq/4o=:",
+      "base": "\"@method\": PUT\n\"@target-uri\": https://fasp.example/unicode/%C3%BC\n\"content-digest\": sha-256=:RBNvo1WzZ4oRRq0W9+hknpT7T8If536DEMBg9hyq/4o=:\n\"@signature-params\": (\"@method\" \"@target-uri\" \"content-digest\");created=1750000000;keyid=\"rid-1\"",
+      "signature_input": "sig1=(\"@method\" \"@target-uri\" \"content-digest\");created=1750000000;keyid=\"rid-1\"",
+      "signature": "sig1=:DouVlJ9oDDy2Kuw0pSrMhB0wGZYDXQQhjswL9LHEi2+e3isUwvYWdHTdr8F1h/G/OEcS3I1uSLq/6THbarVeAQ==:"
+    },
+    {
+      "verb": "post",
+      "url": "https://fasp.example",
+      "body": "",
+      "content_digest": "sha-256=:47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=:",
+      "base": "\"@method\": POST\n\"@target-uri\": https://fasp.example/\n\"content-digest\": sha-256=:47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=:\n\"@signature-params\": (\"@method\" \"@target-uri\" \"content-digest\");created=1750000000;keyid=\"rid-1\"",
+      "signature_input": "sig1=(\"@method\" \"@target-uri\" \"content-digest\");created=1750000000;keyid=\"rid-1\"",
+      "signature": "sig1=:kw4xafEaK0yBzQfPXklVWPFRrpxoyGugX4Tsd25cS2NqpN+qT4w++AvRem64oPBYnCIxQVsfe5Lir/XJS2H2DQ==:"
+    },
+    {
+      "verb": "post",
+      "url": "http://fasp.example:80/x",
+      "body": "",
+      "content_digest": "sha-256=:47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=:",
+      "base": "\"@method\": POST\n\"@target-uri\": http://fasp.example/x\n\"content-digest\": sha-256=:47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=:\n\"@signature-params\": (\"@method\" \"@target-uri\" \"content-digest\");created=1750000000;keyid=\"rid-1\"",
+      "signature_input": "sig1=(\"@method\" \"@target-uri\" \"content-digest\");created=1750000000;keyid=\"rid-1\"",
+      "signature": "sig1=:yWTruRHvxef5W3Uk53ZLFE0BAhq2ZAWmRBPK2NIUjvU2sHqW3JQ89Jafc/ZaW3e5u+pk5WKRtAxWn6uNQ8zRCA==:"
+    },
+    {
+      "verb": "post",
+      "url": "https://FASP.Example/X",
+      "body": "",
+      "content_digest": "sha-256=:47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=:",
+      "base": "\"@method\": POST\n\"@target-uri\": https://fasp.example/X\n\"content-digest\": sha-256=:47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=:\n\"@signature-params\": (\"@method\" \"@target-uri\" \"content-digest\");created=1750000000;keyid=\"rid-1\"",
+      "signature_input": "sig1=(\"@method\" \"@target-uri\" \"content-digest\");created=1750000000;keyid=\"rid-1\"",
+      "signature": "sig1=:1EDZv4blizkjLmJNyRlBq5lD6wIddoDy50qzaeVRA7T7PVkduiXisbJvgoVgIxlKEeeZ37EaHJ1X1pArh09jCA==:"
+    },
+    {
+      "verb": "post",
+      "url": "https://fasp.example:8443",
+      "body": "",
+      "content_digest": "sha-256=:47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=:",
+      "base": "\"@method\": POST\n\"@target-uri\": https://fasp.example:8443/\n\"content-digest\": sha-256=:47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=:\n\"@signature-params\": (\"@method\" \"@target-uri\" \"content-digest\");created=1750000000;keyid=\"rid-1\"",
+      "signature_input": "sig1=(\"@method\" \"@target-uri\" \"content-digest\");created=1750000000;keyid=\"rid-1\"",
+      "signature": "sig1=:9j71v4PfuM3lOmBCcnHcGS8siBoXgLdITbKtaz2GCy3FfEE+pNGNBeujEIAXK1msVLLpyzYVoeCSdPDajE2iDg==:"
+    },
+    {
+      "verb": "post",
+      "url": "https://u:p@fasp.example/x",
+      "body": "",
+      "content_digest": "sha-256=:47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=:",
+      "base": "\"@method\": POST\n\"@target-uri\": https://u:p@fasp.example/x\n\"content-digest\": sha-256=:47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=:\n\"@signature-params\": (\"@method\" \"@target-uri\" \"content-digest\");created=1750000000;keyid=\"rid-1\"",
+      "signature_input": "sig1=(\"@method\" \"@target-uri\" \"content-digest\");created=1750000000;keyid=\"rid-1\"",
+      "signature": "sig1=:2RvGCDDDzkjEYt9H+XTBJQaQHcuBLHsfwNGwEk/f986ylvi+jCuYaqgjAS62XBv7cOX6yhXXkJvYsBJ0KqZ9Dg==:"
+    }
+  ]
+}

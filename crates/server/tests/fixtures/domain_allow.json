@@ -1,0 +1,366 @@
+{
+  "stored": [
+    {
+      "input": "example.com",
+      "saved": true,
+      "domain": "example.com"
+    },
+    {
+      "input": "Example.NET/",
+      "saved": true,
+      "domain": "example.net"
+    },
+    {
+      "input": "  spaced.example  ",
+      "saved": true,
+      "domain": "spaced.example"
+    },
+    {
+      "input": "bücher.example",
+      "saved": true,
+      "domain": "xn--bcher-kva.example"
+    },
+    {
+      "input": "xn--bcher-kva.example.org",
+      "saved": true,
+      "domain": "xn--bcher-kva.example.org"
+    },
+    {
+      "input": "UPPER.EXAMPLE",
+      "saved": true,
+      "domain": "upper.example"
+    },
+    {
+      "input": "sub.deep.example",
+      "saved": true,
+      "domain": "sub.deep.example"
+    },
+    {
+      "input": "",
+      "saved": false,
+      "errors": [
+        "blank"
+      ]
+    },
+    {
+      "input": "   ",
+      "saved": false,
+      "errors": [
+        "blank"
+      ]
+    },
+    {
+      "input": "has space.example",
+      "saved": false,
+      "errors": [
+        "invalid",
+        "invalid"
+      ]
+    },
+    {
+      "input": "ex/ample.example",
+      "saved": false,
+      "errors": [
+        "invalid",
+        "invalid"
+      ]
+    },
+    {
+      "input": "trailing.example/",
+      "saved": true,
+      "domain": "trailing.example"
+    }
+  ],
+  "duplicates": [
+    {
+      "input": "example.com",
+      "saved": false,
+      "errors": [
+        "taken"
+      ]
+    },
+    {
+      "input": "Example.NET/",
+      "saved": false,
+      "errors": [
+        "taken"
+      ]
+    },
+    {
+      "input": "  spaced.example  ",
+      "saved": false,
+      "errors": [
+        "taken"
+      ]
+    },
+    {
+      "input": "bücher.example",
+      "saved": false,
+      "errors": [
+        "taken"
+      ]
+    },
+    {
+      "input": "xn--bcher-kva.example.org",
+      "saved": false,
+      "errors": [
+        "taken"
+      ]
+    },
+    {
+      "input": "UPPER.EXAMPLE",
+      "saved": false,
+      "errors": [
+        "taken"
+      ]
+    },
+    {
+      "input": "sub.deep.example",
+      "saved": false,
+      "errors": [
+        "taken"
+      ]
+    },
+    {
+      "input": "",
+      "saved": false,
+      "errors": [
+        "blank"
+      ]
+    },
+    {
+      "input": "   ",
+      "saved": false,
+      "errors": [
+        "blank"
+      ]
+    },
+    {
+      "input": "has space.example",
+      "saved": false,
+      "errors": [
+        "invalid",
+        "invalid"
+      ]
+    },
+    {
+      "input": "ex/ample.example",
+      "saved": false,
+      "errors": [
+        "invalid",
+        "invalid"
+      ]
+    },
+    {
+      "input": "trailing.example/",
+      "saved": false,
+      "errors": [
+        "taken"
+      ]
+    }
+  ],
+  "lookups": [
+    {
+      "input": "example.com",
+      "allowed": true,
+      "rule_domain": "example.com"
+    },
+    {
+      "input": "EXAMPLE.COM",
+      "allowed": true,
+      "rule_domain": "example.com"
+    },
+    {
+      "input": "example.com/",
+      "allowed": true,
+      "rule_domain": "example.com"
+    },
+    {
+      "input": "/example.com/",
+      "allowed": true,
+      "rule_domain": "example.com"
+    },
+    {
+      "input": " example.com ",
+      "allowed": true,
+      "rule_domain": "example.com"
+    },
+    {
+      "input": "sub.example.com",
+      "allowed": false,
+      "rule_domain": null
+    },
+    {
+      "input": "example.net",
+      "allowed": true,
+      "rule_domain": "example.net"
+    },
+    {
+      "input": "spaced.example",
+      "allowed": true,
+      "rule_domain": "spaced.example"
+    },
+    {
+      "input": "bücher.example",
+      "allowed": true,
+      "rule_domain": "xn--bcher-kva.example"
+    },
+    {
+      "input": "xn--bcher-kva.example",
+      "allowed": true,
+      "rule_domain": "xn--bcher-kva.example"
+    },
+    {
+      "input": "upper.example",
+      "allowed": true,
+      "rule_domain": "upper.example"
+    },
+    {
+      "input": "deep.example",
+      "allowed": false,
+      "rule_domain": null
+    },
+    {
+      "input": "sub.deep.example",
+      "allowed": true,
+      "rule_domain": "sub.deep.example"
+    },
+    {
+      "input": "trailing.example",
+      "allowed": true,
+      "rule_domain": "trailing.example"
+    },
+    {
+      "input": "ex/ample.example",
+      "allowed": false,
+      "rule_domain": null
+    },
+    {
+      "input": "",
+      "allowed": false,
+      "rule_domain": null
+    },
+    {
+      "input": "   ",
+      "allowed": false,
+      "rule_domain": null
+    },
+    {
+      "input": null,
+      "allowed": false,
+      "rule_domain": null
+    },
+    {
+      "input": "has space.example",
+      "crash": "Addressable::URI::InvalidURIError"
+    },
+    {
+      "input": "bad_underscore.example",
+      "allowed": false,
+      "rule_domain": null
+    }
+  ],
+  "allowed_domains": [
+    "example.com",
+    "example.net",
+    "spaced.example",
+    "sub.deep.example",
+    "trailing.example",
+    "upper.example",
+    "xn--bcher-kva.example",
+    "xn--bcher-kva.example.org"
+  ],
+  "pagination": [
+    {
+      "limit": 3,
+      "max_at": null,
+      "since_at": null,
+      "min_at": null,
+      "positions": [
+        7,
+        6,
+        5
+      ]
+    },
+    {
+      "limit": 3,
+      "max_at": -1,
+      "since_at": null,
+      "min_at": null,
+      "positions": [
+        6,
+        5,
+        4
+      ]
+    },
+    {
+      "limit": 3,
+      "max_at": null,
+      "since_at": 0,
+      "min_at": null,
+      "positions": [
+        7,
+        6,
+        5
+      ]
+    },
+    {
+      "limit": 3,
+      "max_at": null,
+      "since_at": null,
+      "min_at": 0,
+      "positions": [
+        3,
+        2,
+        1
+      ]
+    },
+    {
+      "limit": 3,
+      "max_at": -1,
+      "since_at": null,
+      "min_at": 0,
+      "positions": [
+        3,
+        2,
+        1
+      ]
+    },
+    {
+      "limit": 3,
+      "max_at": null,
+      "since_at": 4,
+      "min_at": 4,
+      "positions": [
+        7,
+        6,
+        5
+      ]
+    },
+    {
+      "limit": 100,
+      "max_at": null,
+      "since_at": null,
+      "min_at": null,
+      "positions": [
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ]
+    },
+    {
+      "limit": 1,
+      "max_at": null,
+      "since_at": null,
+      "min_at": 0,
+      "positions": [
+        1
+      ]
+    }
+  ]
+}

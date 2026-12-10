@@ -1,0 +1,577 @@
+{
+  "now": "2026-12-07T19:55:52.492905Z",
+  "web_domain": "cb6e6126.ngrok.io",
+  "local_domain": "cb6e6126.ngrok.io",
+  "use_https": true,
+  "accounts": {
+    "local": {
+      "id": 117746784812801520,
+      "uri": null,
+      "public_key": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAyBhaFGJytj7ydJTc4uy/\nxVDGUwD9PQ3JwZIcVwm7CSO4o7JYQw3f5vFplH3bae1GOZV6tNNStn+FRDdgX42j\nCoFUkp2RBOUO94+cC66Uvyi4KDGBaw1WWft6FpWRAJ60J/cLBX/LlGnANVrvVxG7\npLfP5h0drqFqj1BnRFdJqFSNPVgMmB7IFoPMb3IBLQLMKdCdalOYbAn4vodMaSUU\nMLT3FbyHRIawNXbmTUpDCEhYWIDqP3LFvntnxDZ1aFMIM5gaIjuumy9WuII/1T4t\n3/zXnCfBlASth6gSdZc17WR3P2IFF8Rjfc70mqtdhRpEt5lc/eDhhuaEx0dol2eH\ncQIDAQAB\n-----END PUBLIC KEY-----\n"
+    },
+    "remote": {
+      "id": 117746784812801521,
+      "uri": "https://kp.example/users/kpremote",
+      "inbox_url": "https://kp.example/users/kpremote/inbox",
+      "public_key": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAmVIKl8H7jc5yuqlNj9Y4\nwjBJWWziZ7l6cLhnlS/ibkvcGB5uYhmeJIzKun8+meYer8XUvLG0VtkUYlSbovDp\nxVgCeNaDWxbStNUe/tf0tMAOUqEpuQ+X4xFqa720VcckIrFVMa03owyEBUpUc/7I\nG9JQxOTYUWEnwpuERECtX9joQoPHD50mvIojPQv2b5VXgkA0GqJxM/67eJ72QwD1\nue62T0H9zJzpVEyXuTa/RpmnhQ6TXqAiYXHKa8G1byH1ZTww1lRbLq0eliMaLiSy\nF2rGu3PhNXpca8OOWEWTxbMIRkddoXvHFA3wnnQcAO6m5y/ZJOhGcwhZQAL9tj5P\nEQIDAQAB\n-----END PUBLIC KEY-----\n"
+    }
+  },
+  "rows": {
+    "local_usable": {
+      "id": 1,
+      "account_id": 117746784812801520,
+      "uri": null,
+      "local_fragment": "#local-usable",
+      "public_key": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAyBhaFGJytj7ydJTc4uy/\nxVDGUwD9PQ3JwZIcVwm7CSO4o7JYQw3f5vFplH3bae1GOZV6tNNStn+FRDdgX42j\nCoFUkp2RBOUO94+cC66Uvyi4KDGBaw1WWft6FpWRAJ60J/cLBX/LlGnANVrvVxG7\npLfP5h0drqFqj1BnRFdJqFSNPVgMmB7IFoPMb3IBLQLMKdCdalOYbAn4vodMaSUU\nMLT3FbyHRIawNXbmTUpDCEhYWIDqP3LFvntnxDZ1aFMIM5gaIjuumy9WuII/1T4t\n3/zXnCfBlASth6gSdZc17WR3P2IFF8Rjfc70mqtdhRpEt5lc/eDhhuaEx0dol2eH\ncQIDAQAB\n-----END PUBLIC KEY-----\n",
+      "private_key_ciphertext": "{\"p\":\"TG9WEwYFlBkP1tO1mF4Yk8fE5/DkBT/KmzFezeyS5SfosbAuZhw6c4YQ5nmuK0op6ryJaCiuzhLAmhBKomSlyfwZqbF70Khyokf93Lw8I06X6KMruyAhP2cwBk8owWBwp9omFRjruWWeqRrYpfb8I12H7OPwXW2VI+9vV/PmERWLUxJfVvAYM9atekt/yqAH9QgU2lbG/4mbD+pRmIz0neYYQUGmCzaMkFb0RaIemeKLy7OSebblu/uJRIUw2vt3cHivPOrgDommhxxRqCNZzuR9TXrYe7lFDJBoeaVMsJ0hu/zgAi82So2fGGi203lctdWcoQelpqP5Csn9cpzi61pJ10SSw7oaIRt1t8p4hF1r2uj0v0jrBjpsUnR+acAUzC/kR2DnqZpsCKlGR7nE7huB2F+fOZwtqkaHgyh5sVP+gSyOz2ycngdWby/Cg4kMARWtSd4/A6I5B7w359KAr4NQpq3HWvsono7SAtVRjpeIpE9Nk9fFWpAkHcudL/6HMQHSJNvKnGWXt8cpI3/aXWeh9+jx+izxNWzIK2Pn9T1CiK2LB5JCWwsZ8NsVXeRF6hv/YqUkw0dx/n6Lhyr+QGrKyWP0Z4xD8Vb1qDTqotO8mAUHSY9VP9D9it/O38H0LJUKKYuIIe9QKlyixstbksJ4goMlsyFkaZ8Zhl5Oc8Gf4lS6Q0Tuklr8J1nUgUKhMLVx+4Yp3Ley6MQpDPfrzDX/USgYjtGq0ORj4Msx7d37cbBL0snKRN8OsIdnSn12ge0l/lNorXKrYSQpWKCSRtxCS8bF/yj5yIELSmbCsS4Lg4h9MfPVhWj1jiaorfME9OU/B5LDiCPyXm2fuxN54wl0HlmsfXLuj4qI8nae0viF7HPFuGCmS05TnuJgYgHCtPi4ktwPJRjFTnlghIpUziPPETGhhUGMCpDoNePBInUh6r48rcGiU554bt3g55E5eGLGvtmzkLw4GJylLGsT8s/eVbF8UXJvcdtfJQYq/JHAzCGIozyZKqIzXzQpAG9KzOGIVKlEcs7UCl2rzIcTh194COj9MdCWON2e3xhCx2EbDy+pAmgga9AabVxc3JsOee9KB4m5HrwBtW6klPVmWIXnL0/6n9vYorQBq+8IE3zE6sN4J6Nf61l5VGAvqk0Wc6Ts/JTGt0t4cwL5z3ruvnXYV1nGKReQLt8MXZu/RFPDxApVPsm+HGQid50DiE4d5IVp5VOIHVfn1jIooxuQS7V6Gu48aY1AVeJNKWpdEph4zqij3xIKOm60e37Ns9YJjhWr7GjJjapIzKup3pduQXdTkYQR47/vOOD29pS7NuQRpddgMoGusSjmi4jsfKvJ/3su9Zt45/uNRJqsuNQuozygm4s6teEc7xeBw1Q9U3iWJwcCMrbzI7bluSURPsPB0JHL+cpebDsPfAc0h4vKE3iy8kCJspVPa502ZJWUd/aoUXyQqXIS0F2/7hLQqJhPebrR2LXKrPQxdtFNOn9i6qmah4ZhSjJA4edv62LWAKmVfSViSsBenOT5OOuHY5CjIGR3P5nvvYbzE9WF++6md86MNy81I/dWaEVInwNTo7T4Kf1/MxTOorbMp3l2jX/LEgy8epKImmgJoEcpvz65wBBDQvNrowjgOfAsLBJl/CkM0HTc9wPbdYPK/LRdEk8xTbIhwa3kn3yQOhYH1qR0iQ9KCUMTjSbqhz9U0D+okYR/1//YKW/r994dJ0fj\",\"h\":{\"iv\":\"enbtYZ/L1HShioIj\",\"at\":\"7h5b46B6W94/+uPDlYkq7A==\",\"e\":\"QVNDSUktOEJJVA==\",\"c\":true}}",
+      "revoked": false,
+      "type": 0,
+      "expires_at": null,
+      "created_at": "2026-12-07T19:55:52.467996Z",
+      "updated_at": "2026-12-07T19:55:52.467996Z"
+    },
+    "remote_usable": {
+      "id": 2,
+      "account_id": 117746784812801521,
+      "uri": "https://kp.example/keys/remote-usable",
+      "local_fragment": null,
+      "public_key": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAmVIKl8H7jc5yuqlNj9Y4\nwjBJWWziZ7l6cLhnlS/ibkvcGB5uYhmeJIzKun8+meYer8XUvLG0VtkUYlSbovDp\nxVgCeNaDWxbStNUe/tf0tMAOUqEpuQ+X4xFqa720VcckIrFVMa03owyEBUpUc/7I\nG9JQxOTYUWEnwpuERECtX9joQoPHD50mvIojPQv2b5VXgkA0GqJxM/67eJ72QwD1\nue62T0H9zJzpVEyXuTa/RpmnhQ6TXqAiYXHKa8G1byH1ZTww1lRbLq0eliMaLiSy\nF2rGu3PhNXpca8OOWEWTxbMIRkddoXvHFA3wnnQcAO6m5y/ZJOhGcwhZQAL9tj5P\nEQIDAQAB\n-----END PUBLIC KEY-----\n",
+      "private_key_ciphertext": null,
+      "revoked": false,
+      "type": 0,
+      "expires_at": null,
+      "created_at": "2026-12-07T19:55:52.487594Z",
+      "updated_at": "2026-12-07T19:55:52.487594Z"
+    },
+    "remote_revoked": {
+      "id": 3,
+      "account_id": 117746784812801521,
+      "uri": "https://kp.example/keys/remote-revoked",
+      "local_fragment": null,
+      "public_key": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAmVIKl8H7jc5yuqlNj9Y4\nwjBJWWziZ7l6cLhnlS/ibkvcGB5uYhmeJIzKun8+meYer8XUvLG0VtkUYlSbovDp\nxVgCeNaDWxbStNUe/tf0tMAOUqEpuQ+X4xFqa720VcckIrFVMa03owyEBUpUc/7I\nG9JQxOTYUWEnwpuERECtX9joQoPHD50mvIojPQv2b5VXgkA0GqJxM/67eJ72QwD1\nue62T0H9zJzpVEyXuTa/RpmnhQ6TXqAiYXHKa8G1byH1ZTww1lRbLq0eliMaLiSy\nF2rGu3PhNXpca8OOWEWTxbMIRkddoXvHFA3wnnQcAO6m5y/ZJOhGcwhZQAL9tj5P\nEQIDAQAB\n-----END PUBLIC KEY-----\n",
+      "private_key_ciphertext": null,
+      "revoked": true,
+      "type": 0,
+      "expires_at": null,
+      "created_at": "2026-12-07T19:55:52.489126Z",
+      "updated_at": "2026-12-07T19:55:52.489126Z"
+    },
+    "remote_expired": {
+      "id": 4,
+      "account_id": 117746784812801521,
+      "uri": "https://kp.example/keys/remote-expired",
+      "local_fragment": null,
+      "public_key": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAmVIKl8H7jc5yuqlNj9Y4\nwjBJWWziZ7l6cLhnlS/ibkvcGB5uYhmeJIzKun8+meYer8XUvLG0VtkUYlSbovDp\nxVgCeNaDWxbStNUe/tf0tMAOUqEpuQ+X4xFqa720VcckIrFVMa03owyEBUpUc/7I\nG9JQxOTYUWEnwpuERECtX9joQoPHD50mvIojPQv2b5VXgkA0GqJxM/67eJ72QwD1\nue62T0H9zJzpVEyXuTa/RpmnhQ6TXqAiYXHKa8G1byH1ZTww1lRbLq0eliMaLiSy\nF2rGu3PhNXpca8OOWEWTxbMIRkddoXvHFA3wnnQcAO6m5y/ZJOhGcwhZQAL9tj5P\nEQIDAQAB\n-----END PUBLIC KEY-----\n",
+      "private_key_ciphertext": null,
+      "revoked": false,
+      "type": 0,
+      "expires_at": "2026-12-05T19:55:52.489660Z",
+      "created_at": "2026-12-07T19:55:52.490097Z",
+      "updated_at": "2026-12-07T19:55:52.490097Z"
+    },
+    "remote_future": {
+      "id": 5,
+      "account_id": 117746784812801521,
+      "uri": "https://kp.example/keys/remote-future",
+      "local_fragment": null,
+      "public_key": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAmVIKl8H7jc5yuqlNj9Y4\nwjBJWWziZ7l6cLhnlS/ibkvcGB5uYhmeJIzKun8+meYer8XUvLG0VtkUYlSbovDp\nxVgCeNaDWxbStNUe/tf0tMAOUqEpuQ+X4xFqa720VcckIrFVMa03owyEBUpUc/7I\nG9JQxOTYUWEnwpuERECtX9joQoPHD50mvIojPQv2b5VXgkA0GqJxM/67eJ72QwD1\nue62T0H9zJzpVEyXuTa/RpmnhQ6TXqAiYXHKa8G1byH1ZTww1lRbLq0eliMaLiSy\nF2rGu3PhNXpca8OOWEWTxbMIRkddoXvHFA3wnnQcAO6m5y/ZJOhGcwhZQAL9tj5P\nEQIDAQAB\n-----END PUBLIC KEY-----\n",
+      "private_key_ciphertext": null,
+      "revoked": false,
+      "type": 0,
+      "expires_at": "2026-12-09T19:55:52.490575Z",
+      "created_at": "2026-12-07T19:55:52.490958Z",
+      "updated_at": "2026-12-07T19:55:52.490958Z"
+    },
+    "remote_boundary": {
+      "id": 6,
+      "account_id": 117746784812801521,
+      "uri": "https://kp.example/keys/remote-boundary",
+      "local_fragment": null,
+      "public_key": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAmVIKl8H7jc5yuqlNj9Y4\nwjBJWWziZ7l6cLhnlS/ibkvcGB5uYhmeJIzKun8+meYer8XUvLG0VtkUYlSbovDp\nxVgCeNaDWxbStNUe/tf0tMAOUqEpuQ+X4xFqa720VcckIrFVMa03owyEBUpUc/7I\nG9JQxOTYUWEnwpuERECtX9joQoPHD50mvIojPQv2b5VXgkA0GqJxM/67eJ72QwD1\nue62T0H9zJzpVEyXuTa/RpmnhQ6TXqAiYXHKa8G1byH1ZTww1lRbLq0eliMaLiSy\nF2rGu3PhNXpca8OOWEWTxbMIRkddoXvHFA3wnnQcAO6m5y/ZJOhGcwhZQAL9tj5P\nEQIDAQAB\n-----END PUBLIC KEY-----\n",
+      "private_key_ciphertext": null,
+      "revoked": false,
+      "type": 0,
+      "expires_at": "2026-12-10T19:55:52.000000Z",
+      "created_at": "2026-12-07T19:55:52.491765Z",
+      "updated_at": "2026-12-07T19:55:52.491765Z"
+    },
+    "remote_expired_and_revoked": {
+      "id": 7,
+      "account_id": 117746784812801521,
+      "uri": "https://kp.example/keys/remote-expired-revoked",
+      "local_fragment": null,
+      "public_key": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAmVIKl8H7jc5yuqlNj9Y4\nwjBJWWziZ7l6cLhnlS/ibkvcGB5uYhmeJIzKun8+meYer8XUvLG0VtkUYlSbovDp\nxVgCeNaDWxbStNUe/tf0tMAOUqEpuQ+X4xFqa720VcckIrFVMa03owyEBUpUc/7I\nG9JQxOTYUWEnwpuERECtX9joQoPHD50mvIojPQv2b5VXgkA0GqJxM/67eJ72QwD1\nue62T0H9zJzpVEyXuTa/RpmnhQ6TXqAiYXHKa8G1byH1ZTww1lRbLq0eliMaLiSy\nF2rGu3PhNXpca8OOWEWTxbMIRkddoXvHFA3wnnQcAO6m5y/ZJOhGcwhZQAL9tj5P\nEQIDAQAB\n-----END PUBLIC KEY-----\n",
+      "private_key_ciphertext": null,
+      "revoked": true,
+      "type": 0,
+      "expires_at": "2026-12-05T19:55:52.492215Z",
+      "created_at": "2026-12-07T19:55:52.492590Z",
+      "updated_at": "2026-12-07T19:55:52.492590Z"
+    }
+  },
+  "scopes": {
+    "unexpired": [
+      1,
+      2,
+      3,
+      5,
+      6
+    ],
+    "usable": [
+      1,
+      2,
+      5,
+      6
+    ]
+  },
+  "boundary_scopes": {
+    "now": "2026-12-10T19:55:52.000000Z",
+    "unexpired": [
+      1,
+      2,
+      3
+    ],
+    "usable": [
+      1,
+      2
+    ],
+    "expired?": false,
+    "usable?": true
+  },
+  "predicates": [
+    {
+      "name": "local_usable",
+      "expires?": false,
+      "expired?": false,
+      "usable?": true,
+      "private_key": "-----BEGIN RSA PRIVATE KEY-----\nMIIEpQIBAAKCAQEAyBhaFGJytj7ydJTc4uy/xVDGUwD9PQ3JwZIcVwm7CSO4o7JY\nQw3f5vFplH3bae1GOZV6tNNStn+FRDdgX42jCoFUkp2RBOUO94+cC66Uvyi4KDGB\naw1WWft6FpWRAJ60J/cLBX/LlGnANVrvVxG7pLfP5h0drqFqj1BnRFdJqFSNPVgM\nmB7IFoPMb3IBLQLMKdCdalOYbAn4vodMaSUUMLT3FbyHRIawNXbmTUpDCEhYWIDq\nP3LFvntnxDZ1aFMIM5gaIjuumy9WuII/1T4t3/zXnCfBlASth6gSdZc17WR3P2IF\nF8Rjfc70mqtdhRpEt5lc/eDhhuaEx0dol2eHcQIDAQABAoIBAAvSyIvYz19uc8Qo\nwa6U/7Xoknd4IP6ZEHlkKVGJTSh6mF/v22BG8xqB3FO+ZhcpwpMHfqMts37+JQFF\nZmfvBhnKT5WEQvvvjwVY0ocsLzTmco9JcZTCSn5xqiKoftNzDUEpS1jtVrmzz/w3\nHdpevWA7zkiSIt1dQ18piJiUsdEE5xZjat7Y/QLFtcubA3IVA1FTx/Z2OOW6XCSz\nVIY4dtHyE7fYxhmI9hyDBnhvVdvvSykLaXRAlCArMzNtqm9ZRampowj69+BGRVM8\nc9keJD+ljDYbKYAbuSkRBbzSuoMDPl0xCpBnMX28NP26KEmIyOgXpES8RIMPhHHd\nMCodS7sCgYEA/CAYSGy8rswEyQcX1pJwFppy/bYsleyiY98jGqeU3ORcbp0AK3B+\nPTdIfozdtLlVSl36SHtIq6O6E1aOgzenqVo8t2P89bxXndXE64hGwSo6uAmu0Mt3\nWzBrEq5Grq+y/1z4Cs7DawbQIaYYaW5W35Vq4mMU2ZtQRAgAamBgpdMCgYEAyyuP\nm0w2+SVL14ZPt9Xfuw628tFCpuBd58Ra9SHqUUBSNYMdeUIyUYLqWWBAPqGjr8le\n1eGDjZPPFrV1DXVXUIITYcbfLHnSOo3wU03s/RGpJOqq8Y8OnAf2tQWGDY4HlL6X\nFDPugCeN9tKmt/On1Q+io28ZB4jz/hYASh54fysCgYEAxpP4zEJosjwaoMMncWdR\nRVxMqavsngENPiAno/zN8NUkQDMESTKHG2wJezM0A/3dQX+Xe7MuX5HLIyQPhyY0\ntdxO6hqkyF+ZmsUeHmztXYMHUKC/wdAfqAEQtFvza+8SyrLM4qZLoGZzU61gmNnB\nLsSetMRZTbNYmty6hw510OUCgYEAid+D0sWDwMt4jkfNLVnsPAqeSGWNr6Uu1KtB\ndnyPgJf/seTKSZGMiBgpZIGW12nlpNMokkg5eAhITobRalKo8C91a7MDnDEHY0kT\nP9Tv8ETd3fmKC+ci6OvWlb2r3OL3bg9wgvtC7KDrDAajsM2epU249uPbvmtH+LOB\nesr2xoUCgYEAoEgNm9+j0P5vFD3HbCkturoeltaS9IvK7oa+nZCGeDp5ej+UNeyI\nVJw1rWaJfdSk6/gTZineoFeaawsU9t4jWHdzUAjxrFOtYvCOumiMJpqAwFHAettN\nD2U1SnTovezD9htK3wldt6q0b76I2avnzqo7o6PnMP1rzu6tf1qVozc=\n-----END RSA PRIVATE KEY-----\n",
+      "full_uri": "https://cb6e6126.ngrok.io/ap/users/117746784812801520#local-usable",
+      "keypair_public_pem": {
+        "value": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAyBhaFGJytj7ydJTc4uy/\nxVDGUwD9PQ3JwZIcVwm7CSO4o7JYQw3f5vFplH3bae1GOZV6tNNStn+FRDdgX42j\nCoFUkp2RBOUO94+cC66Uvyi4KDGBaw1WWft6FpWRAJ60J/cLBX/LlGnANVrvVxG7\npLfP5h0drqFqj1BnRFdJqFSNPVgMmB7IFoPMb3IBLQLMKdCdalOYbAn4vodMaSUU\nMLT3FbyHRIawNXbmTUpDCEhYWIDqP3LFvntnxDZ1aFMIM5gaIjuumy9WuII/1T4t\n3/zXnCfBlASth6gSdZc17WR3P2IFF8Rjfc70mqtdhRpEt5lc/eDhhuaEx0dol2eH\ncQIDAQAB\n-----END PUBLIC KEY-----\n"
+      },
+      "keypair_private?": {
+        "value": true
+      },
+      "actor_id": 117746784812801520
+    },
+    {
+      "name": "remote_usable",
+      "expires?": false,
+      "expired?": false,
+      "usable?": true,
+      "private_key": null,
+      "full_uri": "https://kp.example/keys/remote-usable",
+      "keypair_public_pem": {
+        "value": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAmVIKl8H7jc5yuqlNj9Y4\nwjBJWWziZ7l6cLhnlS/ibkvcGB5uYhmeJIzKun8+meYer8XUvLG0VtkUYlSbovDp\nxVgCeNaDWxbStNUe/tf0tMAOUqEpuQ+X4xFqa720VcckIrFVMa03owyEBUpUc/7I\nG9JQxOTYUWEnwpuERECtX9joQoPHD50mvIojPQv2b5VXgkA0GqJxM/67eJ72QwD1\nue62T0H9zJzpVEyXuTa/RpmnhQ6TXqAiYXHKa8G1byH1ZTww1lRbLq0eliMaLiSy\nF2rGu3PhNXpca8OOWEWTxbMIRkddoXvHFA3wnnQcAO6m5y/ZJOhGcwhZQAL9tj5P\nEQIDAQAB\n-----END PUBLIC KEY-----\n"
+      },
+      "keypair_private?": {
+        "value": false
+      },
+      "actor_id": 117746784812801521
+    },
+    {
+      "name": "remote_revoked",
+      "expires?": false,
+      "expired?": false,
+      "usable?": false,
+      "private_key": null,
+      "full_uri": "https://kp.example/keys/remote-revoked",
+      "keypair_public_pem": {
+        "value": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAmVIKl8H7jc5yuqlNj9Y4\nwjBJWWziZ7l6cLhnlS/ibkvcGB5uYhmeJIzKun8+meYer8XUvLG0VtkUYlSbovDp\nxVgCeNaDWxbStNUe/tf0tMAOUqEpuQ+X4xFqa720VcckIrFVMa03owyEBUpUc/7I\nG9JQxOTYUWEnwpuERECtX9joQoPHD50mvIojPQv2b5VXgkA0GqJxM/67eJ72QwD1\nue62T0H9zJzpVEyXuTa/RpmnhQ6TXqAiYXHKa8G1byH1ZTww1lRbLq0eliMaLiSy\nF2rGu3PhNXpca8OOWEWTxbMIRkddoXvHFA3wnnQcAO6m5y/ZJOhGcwhZQAL9tj5P\nEQIDAQAB\n-----END PUBLIC KEY-----\n"
+      },
+      "keypair_private?": {
+        "value": false
+      },
+      "actor_id": 117746784812801521
+    },
+    {
+      "name": "remote_expired",
+      "expires?": true,
+      "expired?": true,
+      "usable?": false,
+      "private_key": null,
+      "full_uri": "https://kp.example/keys/remote-expired",
+      "keypair_public_pem": {
+        "value": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAmVIKl8H7jc5yuqlNj9Y4\nwjBJWWziZ7l6cLhnlS/ibkvcGB5uYhmeJIzKun8+meYer8XUvLG0VtkUYlSbovDp\nxVgCeNaDWxbStNUe/tf0tMAOUqEpuQ+X4xFqa720VcckIrFVMa03owyEBUpUc/7I\nG9JQxOTYUWEnwpuERECtX9joQoPHD50mvIojPQv2b5VXgkA0GqJxM/67eJ72QwD1\nue62T0H9zJzpVEyXuTa/RpmnhQ6TXqAiYXHKa8G1byH1ZTww1lRbLq0eliMaLiSy\nF2rGu3PhNXpca8OOWEWTxbMIRkddoXvHFA3wnnQcAO6m5y/ZJOhGcwhZQAL9tj5P\nEQIDAQAB\n-----END PUBLIC KEY-----\n"
+      },
+      "keypair_private?": {
+        "value": false
+      },
+      "actor_id": 117746784812801521
+    },
+    {
+      "name": "remote_future",
+      "expires?": true,
+      "expired?": false,
+      "usable?": true,
+      "private_key": null,
+      "full_uri": "https://kp.example/keys/remote-future",
+      "keypair_public_pem": {
+        "value": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAmVIKl8H7jc5yuqlNj9Y4\nwjBJWWziZ7l6cLhnlS/ibkvcGB5uYhmeJIzKun8+meYer8XUvLG0VtkUYlSbovDp\nxVgCeNaDWxbStNUe/tf0tMAOUqEpuQ+X4xFqa720VcckIrFVMa03owyEBUpUc/7I\nG9JQxOTYUWEnwpuERECtX9joQoPHD50mvIojPQv2b5VXgkA0GqJxM/67eJ72QwD1\nue62T0H9zJzpVEyXuTa/RpmnhQ6TXqAiYXHKa8G1byH1ZTww1lRbLq0eliMaLiSy\nF2rGu3PhNXpca8OOWEWTxbMIRkddoXvHFA3wnnQcAO6m5y/ZJOhGcwhZQAL9tj5P\nEQIDAQAB\n-----END PUBLIC KEY-----\n"
+      },
+      "keypair_private?": {
+        "value": false
+      },
+      "actor_id": 117746784812801521
+    },
+    {
+      "name": "remote_boundary",
+      "expires?": true,
+      "expired?": false,
+      "usable?": true,
+      "private_key": null,
+      "full_uri": "https://kp.example/keys/remote-boundary",
+      "keypair_public_pem": {
+        "value": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAmVIKl8H7jc5yuqlNj9Y4\nwjBJWWziZ7l6cLhnlS/ibkvcGB5uYhmeJIzKun8+meYer8XUvLG0VtkUYlSbovDp\nxVgCeNaDWxbStNUe/tf0tMAOUqEpuQ+X4xFqa720VcckIrFVMa03owyEBUpUc/7I\nG9JQxOTYUWEnwpuERECtX9joQoPHD50mvIojPQv2b5VXgkA0GqJxM/67eJ72QwD1\nue62T0H9zJzpVEyXuTa/RpmnhQ6TXqAiYXHKa8G1byH1ZTww1lRbLq0eliMaLiSy\nF2rGu3PhNXpca8OOWEWTxbMIRkddoXvHFA3wnnQcAO6m5y/ZJOhGcwhZQAL9tj5P\nEQIDAQAB\n-----END PUBLIC KEY-----\n"
+      },
+      "keypair_private?": {
+        "value": false
+      },
+      "actor_id": 117746784812801521
+    },
+    {
+      "name": "remote_expired_and_revoked",
+      "expires?": true,
+      "expired?": true,
+      "usable?": false,
+      "private_key": null,
+      "full_uri": "https://kp.example/keys/remote-expired-revoked",
+      "keypair_public_pem": {
+        "value": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAmVIKl8H7jc5yuqlNj9Y4\nwjBJWWziZ7l6cLhnlS/ibkvcGB5uYhmeJIzKun8+meYer8XUvLG0VtkUYlSbovDp\nxVgCeNaDWxbStNUe/tf0tMAOUqEpuQ+X4xFqa720VcckIrFVMa03owyEBUpUc/7I\nG9JQxOTYUWEnwpuERECtX9joQoPHD50mvIojPQv2b5VXgkA0GqJxM/67eJ72QwD1\nue62T0H9zJzpVEyXuTa/RpmnhQ6TXqAiYXHKa8G1byH1ZTww1lRbLq0eliMaLiSy\nF2rGu3PhNXpca8OOWEWTxbMIRkddoXvHFA3wnnQcAO6m5y/ZJOhGcwhZQAL9tj5P\nEQIDAQAB\n-----END PUBLIC KEY-----\n"
+      },
+      "keypair_private?": {
+        "value": false
+      },
+      "actor_id": 117746784812801521
+    }
+  ],
+  "from_keyid": [
+    {
+      "uri": "https://kp.example/keys/remote-usable",
+      "value": {
+        "persisted": true,
+        "id": 2,
+        "uri": "https://kp.example/keys/remote-usable",
+        "account_id": 117746784812801521,
+        "public_key": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAmVIKl8H7jc5yuqlNj9Y4\nwjBJWWziZ7l6cLhnlS/ibkvcGB5uYhmeJIzKun8+meYer8XUvLG0VtkUYlSbovDp\nxVgCeNaDWxbStNUe/tf0tMAOUqEpuQ+X4xFqa720VcckIrFVMa03owyEBUpUc/7I\nG9JQxOTYUWEnwpuERECtX9joQoPHD50mvIojPQv2b5VXgkA0GqJxM/67eJ72QwD1\nue62T0H9zJzpVEyXuTa/RpmnhQ6TXqAiYXHKa8G1byH1ZTww1lRbLq0eliMaLiSy\nF2rGu3PhNXpca8OOWEWTxbMIRkddoXvHFA3wnnQcAO6m5y/ZJOhGcwhZQAL9tj5P\nEQIDAQAB\n-----END PUBLIC KEY-----\n",
+        "has_private_key": false,
+        "type": 0
+      }
+    },
+    {
+      "uri": "https://kp.example/keys/remote-revoked",
+      "value": {
+        "persisted": true,
+        "id": 3,
+        "uri": "https://kp.example/keys/remote-revoked",
+        "account_id": 117746784812801521,
+        "public_key": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAmVIKl8H7jc5yuqlNj9Y4\nwjBJWWziZ7l6cLhnlS/ibkvcGB5uYhmeJIzKun8+meYer8XUvLG0VtkUYlSbovDp\nxVgCeNaDWxbStNUe/tf0tMAOUqEpuQ+X4xFqa720VcckIrFVMa03owyEBUpUc/7I\nG9JQxOTYUWEnwpuERECtX9joQoPHD50mvIojPQv2b5VXgkA0GqJxM/67eJ72QwD1\nue62T0H9zJzpVEyXuTa/RpmnhQ6TXqAiYXHKa8G1byH1ZTww1lRbLq0eliMaLiSy\nF2rGu3PhNXpca8OOWEWTxbMIRkddoXvHFA3wnnQcAO6m5y/ZJOhGcwhZQAL9tj5P\nEQIDAQAB\n-----END PUBLIC KEY-----\n",
+        "has_private_key": false,
+        "type": 0
+      }
+    },
+    {
+      "uri": "https://kp.example/users/kpremote",
+      "value": {
+        "persisted": false,
+        "id": null,
+        "uri": "https://kp.example/users/kpremote",
+        "account_id": 117746784812801521,
+        "public_key": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAmVIKl8H7jc5yuqlNj9Y4\nwjBJWWziZ7l6cLhnlS/ibkvcGB5uYhmeJIzKun8+meYer8XUvLG0VtkUYlSbovDp\nxVgCeNaDWxbStNUe/tf0tMAOUqEpuQ+X4xFqa720VcckIrFVMa03owyEBUpUc/7I\nG9JQxOTYUWEnwpuERECtX9joQoPHD50mvIojPQv2b5VXgkA0GqJxM/67eJ72QwD1\nue62T0H9zJzpVEyXuTa/RpmnhQ6TXqAiYXHKa8G1byH1ZTww1lRbLq0eliMaLiSy\nF2rGu3PhNXpca8OOWEWTxbMIRkddoXvHFA3wnnQcAO6m5y/ZJOhGcwhZQAL9tj5P\nEQIDAQAB\n-----END PUBLIC KEY-----\n",
+        "has_private_key": false,
+        "type": 0
+      }
+    },
+    {
+      "uri": "https://kp.example/users/kpremote#main-key",
+      "value": {
+        "persisted": false,
+        "id": null,
+        "uri": "https://kp.example/users/kpremote#main-key",
+        "account_id": 117746784812801521,
+        "public_key": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAmVIKl8H7jc5yuqlNj9Y4\nwjBJWWziZ7l6cLhnlS/ibkvcGB5uYhmeJIzKun8+meYer8XUvLG0VtkUYlSbovDp\nxVgCeNaDWxbStNUe/tf0tMAOUqEpuQ+X4xFqa720VcckIrFVMa03owyEBUpUc/7I\nG9JQxOTYUWEnwpuERECtX9joQoPHD50mvIojPQv2b5VXgkA0GqJxM/67eJ72QwD1\nue62T0H9zJzpVEyXuTa/RpmnhQ6TXqAiYXHKa8G1byH1ZTww1lRbLq0eliMaLiSy\nF2rGu3PhNXpca8OOWEWTxbMIRkddoXvHFA3wnnQcAO6m5y/ZJOhGcwhZQAL9tj5P\nEQIDAQAB\n-----END PUBLIC KEY-----\n",
+        "has_private_key": false,
+        "type": 0
+      }
+    },
+    {
+      "uri": "https://kp.example/users/nobody",
+      "value": null
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/users/kplocal#main-key",
+      "value": {
+        "persisted": false,
+        "id": null,
+        "uri": "https://cb6e6126.ngrok.io/users/kplocal#main-key",
+        "account_id": 117746784812801520,
+        "public_key": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAyBhaFGJytj7ydJTc4uy/\nxVDGUwD9PQ3JwZIcVwm7CSO4o7JYQw3f5vFplH3bae1GOZV6tNNStn+FRDdgX42j\nCoFUkp2RBOUO94+cC66Uvyi4KDGBaw1WWft6FpWRAJ60J/cLBX/LlGnANVrvVxG7\npLfP5h0drqFqj1BnRFdJqFSNPVgMmB7IFoPMb3IBLQLMKdCdalOYbAn4vodMaSUU\nMLT3FbyHRIawNXbmTUpDCEhYWIDqP3LFvntnxDZ1aFMIM5gaIjuumy9WuII/1T4t\n3/zXnCfBlASth6gSdZc17WR3P2IFF8Rjfc70mqtdhRpEt5lc/eDhhuaEx0dol2eH\ncQIDAQAB\n-----END PUBLIC KEY-----\n",
+        "has_private_key": false,
+        "type": 0
+      }
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/users/kplocal#local-usable",
+      "value": {
+        "persisted": false,
+        "id": null,
+        "uri": "https://cb6e6126.ngrok.io/users/kplocal#local-usable",
+        "account_id": 117746784812801520,
+        "public_key": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAyBhaFGJytj7ydJTc4uy/\nxVDGUwD9PQ3JwZIcVwm7CSO4o7JYQw3f5vFplH3bae1GOZV6tNNStn+FRDdgX42j\nCoFUkp2RBOUO94+cC66Uvyi4KDGBaw1WWft6FpWRAJ60J/cLBX/LlGnANVrvVxG7\npLfP5h0drqFqj1BnRFdJqFSNPVgMmB7IFoPMb3IBLQLMKdCdalOYbAn4vodMaSUU\nMLT3FbyHRIawNXbmTUpDCEhYWIDqP3LFvntnxDZ1aFMIM5gaIjuumy9WuII/1T4t\n3/zXnCfBlASth6gSdZc17WR3P2IFF8Rjfc70mqtdhRpEt5lc/eDhhuaEx0dol2eH\ncQIDAQAB\n-----END PUBLIC KEY-----\n",
+        "has_private_key": false,
+        "type": 0
+      }
+    },
+    {
+      "uri": "",
+      "value": null
+    }
+  ],
+  "validations": [
+    {
+      "name": "local_complete",
+      "account": "local",
+      "local_fragment": "#main-key",
+      "public_key": "pub",
+      "private_key": "priv",
+      "value": []
+    },
+    {
+      "name": "local_with_uri",
+      "account": "local",
+      "uri": "https://v.example/1",
+      "local_fragment": "#k1",
+      "public_key": "pub",
+      "private_key": "priv",
+      "value": [
+        [
+          "uri",
+          "present"
+        ]
+      ]
+    },
+    {
+      "name": "local_without_fragment",
+      "account": "local",
+      "public_key": "pub",
+      "private_key": "priv",
+      "value": [
+        [
+          "local_fragment",
+          "blank"
+        ],
+        [
+          "local_fragment",
+          "invalid"
+        ]
+      ]
+    },
+    {
+      "name": "local_blank_fragment",
+      "account": "local",
+      "local_fragment": " ",
+      "public_key": "pub",
+      "private_key": "priv",
+      "value": [
+        [
+          "local_fragment",
+          "blank"
+        ],
+        [
+          "local_fragment",
+          "invalid"
+        ]
+      ]
+    },
+    {
+      "name": "local_fragment_without_hash",
+      "account": "local",
+      "local_fragment": "main-key",
+      "public_key": "pub",
+      "private_key": "priv",
+      "value": [
+        [
+          "local_fragment",
+          "invalid"
+        ]
+      ]
+    },
+    {
+      "name": "local_fragment_underscore",
+      "account": "local",
+      "local_fragment": "#main_key",
+      "public_key": "pub",
+      "private_key": "priv",
+      "value": [
+        [
+          "local_fragment",
+          "invalid"
+        ]
+      ]
+    },
+    {
+      "name": "local_fragment_trailing_newline",
+      "account": "local",
+      "local_fragment": "#main-key\n",
+      "public_key": "pub",
+      "private_key": "priv",
+      "value": []
+    },
+    {
+      "name": "local_fragment_two_newlines",
+      "account": "local",
+      "local_fragment": "#main-key\n\n",
+      "public_key": "pub",
+      "private_key": "priv",
+      "value": [
+        [
+          "local_fragment",
+          "invalid"
+        ]
+      ]
+    },
+    {
+      "name": "local_fragment_kelvin_sign",
+      "account": "local",
+      "local_fragment": "#Key",
+      "public_key": "pub",
+      "private_key": "priv",
+      "value": []
+    },
+    {
+      "name": "local_fragment_taken",
+      "account": "local",
+      "local_fragment": "#local-usable",
+      "public_key": "pub",
+      "private_key": "priv",
+      "value": [
+        [
+          "local_fragment",
+          "taken"
+        ]
+      ]
+    },
+    {
+      "name": "local_without_private_key",
+      "account": "local",
+      "local_fragment": "#k2",
+      "public_key": "pub",
+      "value": [
+        [
+          "private_key",
+          "blank"
+        ]
+      ]
+    },
+    {
+      "name": "local_blank_public_key",
+      "account": "local",
+      "local_fragment": "#k3",
+      "public_key": "",
+      "private_key": "priv",
+      "value": [
+        [
+          "public_key",
+          "blank"
+        ]
+      ]
+    },
+    {
+      "name": "remote_public_only",
+      "account": "remote",
+      "uri": "https://kp.example/keys/v1",
+      "public_key": "pub",
+      "value": []
+    },
+    {
+      "name": "remote_host_case",
+      "account": "remote",
+      "uri": "https://KP.example/keys/v2",
+      "public_key": "pub",
+      "value": []
+    },
+    {
+      "name": "remote_cross_origin",
+      "account": "remote",
+      "uri": "https://other.example/keys/v3",
+      "public_key": "pub",
+      "value": [
+        [
+          "uri",
+          "cross_origin"
+        ]
+      ]
+    },
+    {
+      "name": "remote_with_fragment",
+      "account": "remote",
+      "uri": "https://kp.example/keys/v4",
+      "local_fragment": "#k",
+      "public_key": "pub",
+      "value": [
+        [
+          "local_fragment",
+          "present"
+        ]
+      ]
+    },
+    {
+      "name": "remote_with_private_key",
+      "account": "remote",
+      "uri": "https://kp.example/keys/v5",
+      "public_key": "pub",
+      "private_key": "priv",
+      "value": [
+        [
+          "private_key",
+          "present"
+        ]
+      ]
+    },
+    {
+      "name": "remote_blank_public_key",
+      "account": "remote",
+      "uri": "https://kp.example/keys/v6",
+      "public_key": "",
+      "value": [
+        [
+          "public_key",
+          "blank"
+        ]
+      ]
+    },
+    {
+      "name": "remote_duplicate_uri",
+      "account": "remote",
+      "uri": "https://kp.example/keys/remote-usable",
+      "public_key": "pub",
+      "value": [
+        [
+          "uri",
+          "taken"
+        ]
+      ]
+    },
+    {
+      "name": "remote_blank_uri",
+      "account": "remote",
+      "uri": "",
+      "public_key": "pub",
+      "raise": "NoMethodError",
+      "message": "undefined method 'casecmp' for nil"
+    },
+    {
+      "name": "remote_hostless_uri",
+      "account": "remote",
+      "uri": "keys/v7",
+      "public_key": "pub",
+      "raise": "NoMethodError",
+      "message": "undefined method 'casecmp' for nil"
+    }
+  ],
+  "active_record_encryption": {
+    "primary_key": "test_primary_key_DO_NOT_USE_IN_PRODUCTION",
+    "deterministic_key": "test_determinist_key_DO_NOT_USE_IN_PRODUCTION",
+    "key_derivation_salt": "test_salt_DO_NOT_USE_IN_PRODUCTION"
+  }
+}

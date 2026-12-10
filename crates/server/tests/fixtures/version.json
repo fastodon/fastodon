@@ -1,0 +1,121 @@
+{
+  "cases": [
+    {
+      "config": {
+        "prerelease": null,
+        "metadata": null,
+        "base_url": null,
+        "repository": "mastodon/mastodon",
+        "tag": null
+      },
+      "to_s": "5.0.0",
+      "gem_version": "5.0.0",
+      "source_base_url": "https://github.com/mastodon/mastodon",
+      "source_url": "https://github.com/mastodon/mastodon"
+    },
+    {
+      "config": {
+        "prerelease": "beta1",
+        "metadata": null,
+        "base_url": null,
+        "repository": "mastodon/mastodon",
+        "tag": null
+      },
+      "to_s": "5.0.0-beta1",
+      "gem_version": "5.0.0.pre.beta1",
+      "source_base_url": "https://github.com/mastodon/mastodon",
+      "source_url": "https://github.com/mastodon/mastodon"
+    },
+    {
+      "config": {
+        "prerelease": null,
+        "metadata": "nightly.2026",
+        "base_url": null,
+        "repository": "mastodon/mastodon",
+        "tag": null
+      },
+      "to_s": "5.0.0+nightly.2026",
+      "gem_version": "5.0.0",
+      "source_base_url": "https://github.com/mastodon/mastodon",
+      "source_url": "https://github.com/mastodon/mastodon"
+    },
+    {
+      "config": {
+        "prerelease": "rc2",
+        "metadata": "sha.abc123",
+        "base_url": null,
+        "repository": "me/fork",
+        "tag": null
+      },
+      "to_s": "5.0.0-rc2+sha.abc123",
+      "gem_version": "5.0.0.pre.rc2",
+      "source_base_url": "https://github.com/me/fork",
+      "source_url": "https://github.com/me/fork"
+    },
+    {
+      "config": {
+        "prerelease": "",
+        "metadata": "",
+        "base_url": null,
+        "repository": "mastodon/mastodon",
+        "tag": null
+      },
+      "to_s": "5.0.0",
+      "gem_version": "5.0.0",
+      "source_base_url": "https://github.com/mastodon/mastodon",
+      "source_url": "https://github.com/mastodon/mastodon"
+    },
+    {
+      "config": {
+        "prerelease": null,
+        "metadata": null,
+        "base_url": null,
+        "repository": "me/fork",
+        "tag": "v5.0.0-rc.2"
+      },
+      "to_s": "5.0.0",
+      "gem_version": "5.0.0",
+      "source_base_url": "https://github.com/me/fork",
+      "source_url": "https://github.com/me/fork/tree/v5.0.0-rc.2"
+    },
+    {
+      "config": {
+        "prerelease": null,
+        "metadata": null,
+        "base_url": "https://git.example/m",
+        "repository": "ignored",
+        "tag": null
+      },
+      "to_s": "5.0.0",
+      "gem_version": "5.0.0",
+      "source_base_url": "https://git.example/m",
+      "source_url": "https://git.example/m"
+    },
+    {
+      "config": {
+        "prerelease": null,
+        "metadata": null,
+        "base_url": "https://git.example/m",
+        "repository": "ignored",
+        "tag": "main"
+      },
+      "to_s": "5.0.0",
+      "gem_version": "5.0.0",
+      "source_base_url": "https://git.example/m",
+      "source_url": "https://git.example/m/tree/main"
+    },
+    {
+      "config": {
+        "prerelease": "beta",
+        "metadata": "meta",
+        "base_url": "https://git.example/m",
+        "repository": "x",
+        "tag": "v1"
+      },
+      "to_s": "5.0.0-beta+meta",
+      "gem_version": "5.0.0.pre.beta",
+      "source_base_url": "https://git.example/m",
+      "source_url": "https://git.example/m/tree/v1"
+    }
+  ]
+}

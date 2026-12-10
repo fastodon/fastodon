@@ -1,0 +1,17 @@
+input	normalized	valid
+home	home	true
+home|notifications|public|thread|account	home|notifications|public|thread|account	true
+unknown	unknown	false
+home|unknown	home|unknown	false
+  home  	home	true
+home|	home	true
+home|   	home	true
+|		false
+		false
+HOME	HOME	false
+home|home	home|home	true
+home\t	home	true
+ home	home	true
+ home	 home	false
+ 		false
+home| 	home	true

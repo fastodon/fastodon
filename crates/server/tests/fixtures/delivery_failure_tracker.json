@@ -1,0 +1,163 @@
+{
+  "failure_thresholds": {
+    "days": 7,
+    "minutes": 5
+  },
+  "host_cases": [
+    {
+      "url": "https://mastodon.social/inbox",
+      "host": "mastodon.social"
+    },
+    {
+      "url": "https://Example.COM/inbox",
+      "host": "example.com"
+    },
+    {
+      "url": "http://xn--n3h.com",
+      "host": "xn--n3h.com"
+    },
+    {
+      "url": "https://user:p@Host.example:443/x",
+      "host": "host.example"
+    },
+    {
+      "url": "https://[::1]/y",
+      "host": "[::1]"
+    },
+    {
+      "url": "https://exämple.com/x",
+      "host": "xn--exmple-cua.com"
+    },
+    {
+      "url": "example.com",
+      "host": "example.com"
+    },
+    {
+      "url": "not a url",
+      "host": "not a url"
+    },
+    {
+      "url": "ftp://x.example",
+      "host": "ftp://x.example"
+    },
+    {
+      "url": "  ",
+      "host": "  "
+    },
+    {
+      "url": "https://",
+      "error": "!ERROR:Addressable::URI::InvalidURIError"
+    },
+    {
+      "url": "http://",
+      "error": "!ERROR:Addressable::URI::InvalidURIError"
+    },
+    {
+      "url": "https://a.b.c.example/inbox/actor",
+      "host": "a.b.c.example"
+    },
+    {
+      "url": "HTTPS://upper.example/x",
+      "host": "HTTPS://upper.example/x"
+    }
+  ],
+  "without_unavailable": [
+    {
+      "urls": [
+        "https://bad.example/i",
+        "https://good.example/i",
+        "https://gone.example/x",
+        "example.com",
+        "http://",
+        "not a url"
+      ],
+      "kept": [
+        "https://good.example/i",
+        "example.com",
+        "not a url"
+      ]
+    },
+    {
+      "urls": [
+        "https://good.example/i"
+      ],
+      "kept": [
+        "https://good.example/i"
+      ]
+    },
+    {
+      "urls": [],
+      "kept": []
+    },
+    {
+      "urls": [
+        "https://BAD.example/i",
+        "https://sub.bad.example/i"
+      ],
+      "kept": [
+        "https://sub.bad.example/i"
+      ]
+    }
+  ],
+  "date_cases": [
+    {
+      "members": [
+        "20260721",
+        "20260101",
+        "20260721",
+        "20251231"
+      ],
+      "dates": [
+        [
+          2025,
+          12,
+          31
+        ],
+        [
+          2026,
+          1,
+          1
+        ],
+        [
+          2026,
+          7,
+          21
+        ]
+      ]
+    },
+    {
+      "members": [
+        "20260301",
+        "20260228"
+      ],
+      "dates": [
+        [
+          2026,
+          2,
+          28
+        ],
+        [
+          2026,
+          3,
+          1
+        ]
+      ]
+    },
+    {
+      "members": [],
+      "dates": []
+    },
+    {
+      "members": [
+        "20260721"
+      ],
+      "dates": [
+        [
+          2026,
+          7,
+          21
+        ]
+      ]
+    }
+  ]
+}

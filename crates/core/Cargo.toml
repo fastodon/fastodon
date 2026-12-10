@@ -1,0 +1,15 @@
+[package]
+name = "mastodon-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lib]
+doctest = false
+
+[dependencies]
+unicode-normalization = "0.1"
+
+[dev-dependencies]
+regex = "1"

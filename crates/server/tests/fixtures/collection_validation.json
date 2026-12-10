@@ -1,0 +1,356 @@
+{
+  "collection": [
+    {
+      "label": "ok local",
+      "attrs": {
+        "local": true,
+        "sensitive": false,
+        "discoverable": false,
+        "name": "n"
+      },
+      "messages": []
+    },
+    {
+      "label": "blank name",
+      "attrs": {
+        "local": true,
+        "sensitive": false,
+        "discoverable": false
+      },
+      "messages": [
+        "Name can't be blank"
+      ]
+    },
+    {
+      "label": "whitespace name",
+      "attrs": {
+        "local": true,
+        "sensitive": false,
+        "discoverable": false,
+        "name": "   "
+      },
+      "messages": [
+        "Name can't be blank"
+      ]
+    },
+    {
+      "label": "long local name and description",
+      "attrs": {
+        "local": true,
+        "sensitive": false,
+        "discoverable": false,
+        "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "description": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "messages": [
+        "Name is too long (maximum is 40 characters)",
+        "Description is too long (maximum is 100 characters)"
+      ]
+    },
+    {
+      "label": "local name at limit",
+      "attrs": {
+        "local": true,
+        "sensitive": false,
+        "discoverable": false,
+        "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "description": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "messages": []
+    },
+    {
+      "label": "nil flags",
+      "attrs": {
+        "name": "n"
+      },
+      "messages": [
+        "Local is not included in the list",
+        "Sensitive is not included in the list",
+        "Discoverable is not included in the list",
+        "Uri can't be blank",
+        "Original number of items can't be blank",
+        "Original number of items is not a number"
+      ]
+    },
+    {
+      "label": "remote missing uri and count",
+      "attrs": {
+        "local": false,
+        "sensitive": false,
+        "discoverable": false,
+        "name": "n"
+      },
+      "messages": [
+        "Uri can't be blank",
+        "Original number of items can't be blank",
+        "Original number of items is not a number"
+      ]
+    },
+    {
+      "label": "remote negative count",
+      "attrs": {
+        "local": false,
+        "sensitive": false,
+        "discoverable": false,
+        "name": "n",
+        "uri": "https://x/1",
+        "original_number_of_items": -5
+      },
+      "messages": [],
+      "port": [
+        "Original number of items must be greater than or equal to 0"
+      ]
+    },
+    {
+      "label": "remote zero count",
+      "attrs": {
+        "local": false,
+        "sensitive": false,
+        "discoverable": false,
+        "name": "n",
+        "uri": "https://x/1",
+        "original_number_of_items": 0
+      },
+      "messages": []
+    },
+    {
+      "label": "remote long name and html",
+      "attrs": {
+        "local": false,
+        "sensitive": false,
+        "discoverable": false,
+        "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "uri": "https://x/2",
+        "original_number_of_items": 1,
+        "description_html": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      },
+      "messages": [
+        "Name is too long (maximum is 256 characters)",
+        "Description html is too long (maximum is 2048 characters)"
+      ]
+    },
+    {
+      "label": "remote at hard limits",
+      "attrs": {
+        "local": false,
+        "sensitive": false,
+        "discoverable": false,
+        "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "uri": "https://x/3",
+        "original_number_of_items": 1,
+        "description_html": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      },
+      "messages": []
+    },
+    {
+      "label": "bad language",
+      "attrs": {
+        "local": true,
+        "sensitive": false,
+        "discoverable": false,
+        "name": "n",
+        "language": "zzzzz"
+      },
+      "messages": [
+        "Language is invalid"
+      ]
+    },
+    {
+      "label": "good language",
+      "attrs": {
+        "local": true,
+        "sensitive": false,
+        "discoverable": false,
+        "name": "n",
+        "language": "fr"
+      },
+      "messages": []
+    },
+    {
+      "label": "unusable tag",
+      "attrs": {
+        "local": true,
+        "sensitive": false,
+        "discoverable": false,
+        "name": "n",
+        "tag_id": 9696100001
+      },
+      "messages": [
+        "Tag name Translation missing. Options considered were:\n- en.activerecord.errors.models.collection.attributes.tag_name.unusable\n- en.activerecord.errors.models.collection.unusable\n- en.activerecord.errors.messages.unusable\n- en.errors.attributes.tag_name.unusable\n- en.errors.messages.unusable"
+      ],
+      "port": [
+        "Tag name may not be used"
+      ]
+    },
+    {
+      "label": "usable tag",
+      "attrs": {
+        "local": true,
+        "sensitive": false,
+        "discoverable": false,
+        "name": "n",
+        "tag_id": 9696100002
+      },
+      "messages": []
+    },
+    {
+      "label": "remote long description ignored",
+      "attrs": {
+        "local": false,
+        "sensitive": false,
+        "discoverable": false,
+        "name": "n",
+        "uri": "https://x/4",
+        "original_number_of_items": 1,
+        "description": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "messages": []
+    },
+    {
+      "label": "local long html ignored",
+      "attrs": {
+        "local": true,
+        "sensitive": false,
+        "discoverable": false,
+        "name": "n",
+        "description_html": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      },
+      "messages": []
+    },
+    {
+      "label": "too many items",
+      "attrs": {
+        "local": true,
+        "sensitive": false,
+        "discoverable": false,
+        "name": "over"
+      },
+      "items": 26,
+      "messages": [
+        "Collection items are too many, no more than 25 are allowed"
+      ]
+    },
+    {
+      "label": "too many collections",
+      "attrs": {
+        "local": true,
+        "sensitive": false,
+        "discoverable": false,
+        "name": "limited"
+      },
+      "on_create": [
+        0,
+        0
+      ],
+      "messages": [
+        "Translation missing. Options considered were:\n- en.activerecord.errors.models.collection.attributes.base.too_many\n- en.activerecord.errors.models.collection.too_many\n- en.activerecord.errors.messages.too_many\n- en.errors.attributes.base.too_many\n- en.errors.messages.too_many"
+      ],
+      "port": [
+        "are too many, no more than 0 are allowed"
+      ]
+    }
+  ],
+  "collection_item": [
+    {
+      "label": "local no account no object uri",
+      "kind": "local",
+      "attrs": {},
+      "messages": [
+        "Object uri can't be blank"
+      ]
+    },
+    {
+      "label": "local no account with object uri",
+      "kind": "local",
+      "attrs": {
+        "object_uri": "https://x/o"
+      },
+      "messages": []
+    },
+    {
+      "label": "local remote account",
+      "kind": "local",
+      "attrs": {
+        "account_id": 9696000003
+      },
+      "messages": []
+    },
+    {
+      "label": "local local account accepted",
+      "kind": "local",
+      "attrs": {
+        "account_id": 9696000001,
+        "state": "accepted"
+      },
+      "messages": []
+    },
+    {
+      "label": "remote remote account accepted",
+      "kind": "remote",
+      "attrs": {
+        "account_id": 9696000003,
+        "state": "accepted"
+      },
+      "messages": [
+        "Approval uri can't be blank",
+        "Uri can't be blank"
+      ]
+    },
+    {
+      "label": "remote remote account accepted with uris",
+      "kind": "remote",
+      "attrs": {
+        "account_id": 9696000003,
+        "state": "accepted",
+        "uri": "https://x/i",
+        "approval_uri": "https://x/a"
+      },
+      "messages": []
+    },
+    {
+      "label": "zero position",
+      "kind": "local",
+      "attrs": {
+        "account_id": 9696000001,
+        "position": 0
+      },
+      "messages": [
+        "Position must be greater than 0"
+      ]
+    },
+    {
+      "label": "negative position",
+      "kind": "local",
+      "attrs": {
+        "account_id": 9696000001,
+        "position": -3
+      },
+      "messages": [
+        "Position must be greater than 0"
+      ]
+    },
+    {
+      "label": "accepted without account",
+      "kind": "local",
+      "attrs": {
+        "state": "accepted",
+        "object_uri": "https://x/o"
+      },
+      "messages": [
+        "Account can't be blank"
+      ]
+    },
+    {
+      "label": "remote local account accepted",
+      "kind": "remote",
+      "attrs": {
+        "account_id": 9696000001,
+        "state": "accepted"
+      },
+      "messages": []
+    }
+  ],
+  "max_items": 25,
+  "name_hard_limit": 256,
+  "description_hard_limit": 2048
+}

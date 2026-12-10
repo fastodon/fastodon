@@ -1,0 +1,284 @@
+name: Build
+
+# Builds the release binary for every target, and the share tree the archives and the image ship.
+# Runs on pull requests and by hand, never on push; release.yml calls it.
+on:
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  RUST_TOOLCHAIN: '1.100'
+  # Prebuilt musl cross toolchains (GCC, binutils, musl) from github.com/cross-tools/musl-cross.
+  MUSL_CROSS_RELEASE: '20261001'
+
+jobs:
+  share:
+    # The error page is rendered by the x86_64 binary, so this waits for the glibc builds.
+    needs: linux
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+      # Installs the Bun version pinned by packageManager in package.json.
+      - uses: oven-sh/setup-bun@v2
+      - name: Build the frontend
+        env:
+          DO_NOT_TRACK: '1'
+        run: |
+          bun install --frozen-lockfile
+          bun run build:production
+      - uses: actions/download-artifact@v8
+        with:
+          name: bin-linux-x86_64
+          path: bin
+      - name: Assemble the runtime files
+        run: |
+          share=share/mastodon
+          mkdir -p "${share}/app/assets" "${share}/config" "${share}/tmp"
+          cp -a public "${share}/public"
+          cp -a app/assets/images app/assets/material-icons app/assets/phosphor-icons "${share}/app/assets/"
+          cp -a config/locales config/templates "${share}/config/"
+          install -m 0644 config/settings.yml config/themes.yml config/vite.yml "${share}/config/"
+          chmod 0755 bin/mastodon
+          ln -s mastodon bin/mastodon-tasks
+          env -i PATH=/usr/bin:/bin RAILS_ENV=production RAILS_ROOT="${PWD}/${share}" \
+            bin/mastodon-tasks assets-generate-static-pages
+          test -s "${share}/public/packs/.vite/manifest.json"
+          test -s "${share}/public/packs/.vite/manifest-assets.json"
+          test -s "${share}/public/packs/sw.js"
+          test -s "${share}/public/assets/500.html"
+          test -s "${share}/public/500.html"
+          test -s "${share}/app/assets/images/wordmark.light.png"
+          test -s "${share}/app/assets/images/logo.svg"
+          test -s "${share}/app/assets/material-icons/400-24px/close.svg"
+          test -s "${share}/app/assets/phosphor-icons/regular/arrows-clockwise.svg"
+          test ! -e "${share}/public/system"
+          grep -q 'out_dir: public/packs' "${share}/config/vite.yml"
+          tar -czf share.tar.gz share
+      - uses: actions/upload-artifact@v7
+        with:
+          name: share
+          path: share.tar.gz
+          if-no-files-found: error
+
+  # glibc builds on the native runners, in manylinux containers: they need glibc 2.28 or newer.
+  linux:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - architecture: x86_64
+            runner: ubuntu-26.04
+          - architecture: aarch64
+            runner: ubuntu-26.04-arm
+    runs-on: ${{ matrix.runner }}
+    container: quay.io/pypa/manylinux_2_28_${{ matrix.architecture }}
+    steps:
+      - uses: actions/checkout@v7
+      # .cargo/config.toml links Linux builds with clang and lld; OpenSSL's build needs the Perl modules.
+      - run: dnf install -y clang lld perl-FindBin perl-IPC-Cmd
+      - run: |
+          curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain "${RUST_TOOLCHAIN}"
+          echo "${HOME}/.cargo/bin" >> "${GITHUB_PATH}"
+      - run: cargo build --locked --release -p mastodon --bins --features vendored-openssl
+      - name: Verify the binary only needs glibc
+        run: |
+          bin=target/release/mastodon
+          readelf -d "${bin}" | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p' | grep -vxE 'ld-linux.*|lib(c|m|dl|pthread|rt|gcc_s|util)\.so\.[0-9]+' && exit 1
+          objdump -T "${bin}" | grep -oE 'GLIBC_[0-9.]+' | sort -uV | tail -1
+          env -i PATH=/usr/bin:/bin RAILS_ENV=production "${bin}" tootctl --help > /dev/null
+      - run: |
+          mkdir -p bin
+          cp target/release/mastodon bin/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: bin-linux-${{ matrix.architecture }}
+          path: bin
+          if-no-files-found: error
+
+  # armv7 glibc, cross-compiled in Ubuntu 22.04 with its cross GCC: it needs glibc 2.35 or newer.
+  linux-armv7:
+    runs-on: ubuntu-26.04
+    container: ubuntu:22.04
+    env:
+      TARGET: armv7-unknown-linux-gnueabihf
+      CROSS: arm-linux-gnueabihf
+      CARGO_TARGET_ARMV7_UNKNOWN_LINUX_GNUEABIHF_LINKER: arm-linux-gnueabihf-gcc
+      CC_armv7_unknown_linux_gnueabihf: arm-linux-gnueabihf-gcc
+      AR_armv7_unknown_linux_gnueabihf: arm-linux-gnueabihf-ar
+    steps:
+      # clang and lld link the build scripts (.cargo/config.toml); gcc cross-compiles OpenSSL.
+      - run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            build-essential ca-certificates clang curl gcc-arm-linux-gnueabihf git lld make perl \
+            qemu-user
+      - uses: actions/checkout@v7
+      - run: |
+          curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain "${RUST_TOOLCHAIN}" --target "${TARGET}"
+          echo "${HOME}/.cargo/bin" >> "${GITHUB_PATH}"
+      - run: cargo build --locked --release -p mastodon --bins --features vendored-openssl --target "${TARGET}"
+      - name: Verify the binary only needs glibc
+        run: |
+          bin="target/${TARGET}/release/mastodon"
+          readelf -d "${bin}" | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p' | grep -vxE 'ld-linux.*|lib(c|m|dl|pthread|rt|gcc_s|util)\.so\.[0-9]+' && exit 1
+          "${CROSS}-objdump" -T "${bin}" | grep -oE 'GLIBC_[0-9.]+' | sort -uV | tail -1
+          env -i PATH=/usr/bin:/bin RAILS_ENV=production qemu-arm -L "/usr/${CROSS}" "${bin}" tootctl --help > /dev/null
+      - run: |
+          mkdir -p bin
+          cp "target/${TARGET}/release/mastodon" bin/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: bin-linux-armv7
+          path: bin
+          if-no-files-found: error
+
+  # Fully static musl builds, cross-compiled from x86_64 with the musl-cross toolchains.
+  linux-musl:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - architecture: x86_64
+            target: x86_64-unknown-linux-musl
+            toolchain-sha256: faeaf3c7c377cb4351490988d9a1c8fed7d403a5b8066e5103af5d4dd96450fe
+            runner: ''
+          - architecture: aarch64
+            target: aarch64-unknown-linux-musl
+            toolchain-sha256: 7bf54ef24ecbca3f418e6b74ddc055e3a23b2cbf31ffc0b9a25775189df344ad
+            runner: qemu-aarch64
+          - architecture: armv7
+            target: armv7-unknown-linux-musleabihf
+            toolchain-sha256: 6148dad77a465411e422393d3f31424c2b65b9abe42c67e7a106d0a92ab86023
+            runner: qemu-arm
+    runs-on: ubuntu-26.04
+    env:
+      TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@v7
+      # clang and lld link the build scripts (.cargo/config.toml).
+      - run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends clang lld qemu-user
+      - name: Install the musl cross toolchain
+        env:
+          SHA256: ${{ matrix.toolchain-sha256 }}
+        run: |
+          archive="${TARGET}.tar.xz"
+          curl -fsSL -o "${RUNNER_TEMP}/${archive}" "https://github.com/cross-tools/musl-cross/releases/download/${MUSL_CROSS_RELEASE}/${archive}"
+          echo "${SHA256}  ${RUNNER_TEMP}/${archive}" | sha256sum -c -
+          mkdir -p "${RUNNER_TEMP}/x-tools"
+          tar -xJf "${RUNNER_TEMP}/${archive}" -C "${RUNNER_TEMP}/x-tools"
+          tools="${RUNNER_TEMP}/x-tools/${TARGET}/bin"
+          test -x "${tools}/${TARGET}-gcc"
+          echo "${tools}" >> "${GITHUB_PATH}"
+          target_env="$(echo "${TARGET}" | tr - _)"
+          target_upper="$(echo "${target_env}" | tr '[:lower:]' '[:upper:]')"
+          {
+            echo "CARGO_TARGET_${target_upper}_LINKER=${TARGET}-gcc"
+            echo "CC_${target_env}=${TARGET}-gcc"
+            echo "AR_${target_env}=${TARGET}-ar"
+            # Link with the toolchain's crt files and libc, which match the headers the C code (OpenSSL,
+            # mimalloc) is compiled against, rather than the copies rustup ships.
+            echo "CARGO_TARGET_${target_upper}_RUSTFLAGS=-C link-self-contained=no"
+          } >> "${GITHUB_ENV}"
+      - run: rustup toolchain install "${RUST_TOOLCHAIN}" --profile minimal --target "${TARGET}" && rustup default "${RUST_TOOLCHAIN}"
+      - run: cargo build --locked --release -p mastodon --bins --features vendored-openssl --target "${TARGET}"
+      - name: Verify the binary is static
+        env:
+          RUNNER: ${{ matrix.runner }}
+        run: |
+          bin="target/${TARGET}/release/mastodon"
+          file "${bin}"
+          readelf -d "${bin}" | grep NEEDED && exit 1
+          readelf -lW "${bin}" | grep 'program interpreter' && exit 1
+          env -i PATH=/usr/bin:/bin RAILS_ENV=production ${RUNNER} "${bin}" tootctl --help > /dev/null
+      - run: |
+          mkdir -p bin
+          cp "target/${TARGET}/release/mastodon" bin/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: bin-linux-musl-${{ matrix.architecture }}
+          path: bin
+          if-no-files-found: error
+
+  macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - architecture: x86_64
+            runner: macos-26-intel
+          - architecture: aarch64
+            runner: macos-26
+    runs-on: ${{ matrix.runner }}
+    env:
+      MACOSX_DEPLOYMENT_TARGET: '11.0'
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install "${RUST_TOOLCHAIN}" --profile minimal && rustup default "${RUST_TOOLCHAIN}"
+      - run: cargo build --locked --release -p mastodon --bins --features vendored-openssl
+      - name: Verify the binary only needs system libraries
+        run: |
+          bin=target/release/mastodon
+          otool -L "${bin}" | tail -n +2 | awk '{print $1}' | grep -vE '^/usr/lib/|^/System/Library/' && exit 1
+          env -i PATH=/usr/bin:/bin RAILS_ENV=production "${bin}" tootctl --help > /dev/null
+      - run: |
+          mkdir -p bin
+          cp target/release/mastodon bin/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: bin-macos-${{ matrix.architecture }}
+          path: bin
+          if-no-files-found: error
+
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - architecture: x86_64
+            runner: windows-2025
+            msvc: x64
+          - architecture: aarch64
+            runner: windows-11-arm
+            msvc: arm64
+    runs-on: ${{ matrix.runner }}
+    env:
+      RUSTFLAGS: -C target-feature=+crt-static
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install "${RUST_TOOLCHAIN}" --profile minimal && rustup default "${RUST_TOOLCHAIN}"
+      # For dumpbin below.
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: ${{ matrix.msvc }}
+      - run: cargo build --locked --release -p mastodon --bins --features vendored-openssl
+      - name: Verify the binary only needs Windows system DLLs
+        shell: pwsh
+        env:
+          RAILS_ENV: production
+        run: |
+          $dlls = dumpbin /dependents 'target\release\mastodon.exe' | Select-String -Pattern '^\s+(\S+\.dll)$' | ForEach-Object { $_.Matches[0].Groups[1].Value }
+          $foreign = $dlls | Where-Object { $_ -notmatch '^(kernel32|kernelbase|ntdll|advapi32|bcrypt|bcryptprimitives|crypt32|secur32|ncrypt|user32|ws2_32|iphlpapi|dnsapi|userenv|ole32|oleaut32|shell32|shlwapi|psapi|powrprof|synchronization|api-ms-win-[a-z0-9-]+)\.dll$' }
+          if ($foreign) { Write-Error "mastodon.exe depends on: $foreign"; exit 1 }
+          & 'target\release\mastodon.exe' tootctl --help | Out-Null
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - run: |
+          mkdir -p bin
+          cp target/release/mastodon.exe bin/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: bin-windows-${{ matrix.architecture }}
+          path: bin
+          if-no-files-found: error

@@ -1,0 +1,8 @@
+input	normalized	invalid	required_permissions
+account.created	account.created	false	manage_users
+ account.created ||  |report.created|account.created	account.created|report.created|account.created	false	manage_users|manage_reports
+account.created|bogus	account.created|bogus	true	manage_users|<nil>
+status.created|status.updated|report.created	status.created|status.updated|report.created	false	view_devops|manage_reports
+		true	
+|   		true	
+\taccount.updated\t	account.updated	false	manage_users

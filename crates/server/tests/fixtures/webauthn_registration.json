@@ -1,0 +1,57 @@
+{
+  "options": {
+    "challenge": "QlYNouoNq5aPGAJOCs6-4178_gqOdvdLE1Csavy5JwM",
+    "timeout": 120000,
+    "extensions": {},
+    "rp": {
+      "name": "Mastodon"
+    },
+    "user": {
+      "name": "alice",
+      "id": "user-id",
+      "displayName": "alice"
+    },
+    "pubKeyCredParams": [
+      {
+        "type": "public-key",
+        "alg": -7
+      },
+      {
+        "type": "public-key",
+        "alg": -37
+      },
+      {
+        "type": "public-key",
+        "alg": -257
+      }
+    ],
+    "authenticatorSelection": {
+      "userVerification": "discouraged"
+    },
+    "excludeCredentials": [
+      {
+        "type": "public-key",
+        "id": "existing-id"
+      }
+    ]
+  },
+  "challenge": "QlYNouoNq5aPGAJOCs6-4178_gqOdvdLE1Csavy5JwM",
+  "credential": {
+    "type": "public-key",
+    "id": "FWagWoggATyfBro0jq90wg",
+    "rawId": "FWagWoggATyfBro0jq90wg",
+    "authenticatorAttachment": "platform",
+    "clientExtensionResults": null,
+    "response": {
+      "attestationObject": "o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YViUuYgIuCW_XV4Lst6kl6ld3mFcxCvfH96QG5eyz8k9qTRBAAAAAFDQDG9rrYHM6jWEGFR6M80AEBVmoFqIIAE8nwa6NI6vdMKlAyYgASFYIGNew6QeYHBxpsTW5vj8TMoozUkiVBczO6RggPMAu5VgAQIiWCDnR_9oI_a3NAZdRzyX8P-MD3FsWxPyYk5-YXXzu2YrZw",
+      "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiUWxZTm91b05xNWFQR0FKT0NzNi00MTc4X2dxT2R2ZExFMUNzYXZ5NUp3TSIsIm9yaWdpbiI6Imh0dHBzOi8vc29jaWFsLmV4YW1wbGUifQ",
+      "transports": [
+        "internal"
+      ]
+    }
+  },
+  "verified": true,
+  "id": "FWagWoggATyfBro0jq90wg",
+  "public_key": "pQMmIAEhWCBjXsOkHmBwcabE1ub4_EzKKM1JIlQXMzukYIDzALuVYAECIlgg50f_aCP2tzQGXUc8l_D_jA9xbFsT8mJOfmF187tmK2c",
+  "sign_count": "0"
+}

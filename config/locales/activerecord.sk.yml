@@ -1,0 +1,83 @@
+---
+sk:
+  activerecord:
+    attributes:
+      poll:
+        expires_at: Trvá do
+        options: Možnosti
+      user:
+        agreement: Dohoda o poskytovaní služieb
+        email: E-mailová adresa
+        locale: Jazyk
+        password: Heslo
+      user/account:
+        username: Používateľské meno
+      user/invite_request:
+        text: Dôvod
+    errors:
+      attributes:
+        domain:
+          invalid: nie je platný tvar domény
+      messages:
+        invalid_domain_on_line: "%{value} nie je platný tvar domény"
+      models:
+        account:
+          attributes:
+            fields:
+              fields_with_values_missing_labels: obsahuje hodnoty bez názvov
+            username:
+              invalid: iba písmená, číslice a podčiarkovníky
+              reserved: je obsadené
+        admin/webhook:
+          attributes:
+            url:
+              invalid: nie je platnou URL
+        collection:
+          attributes:
+            collection_items:
+              too_many: je ich príliš veľa, povolený počet je najviac %{count}
+            tag:
+              unusable: sa nesmie použiť
+        doorkeeper/application:
+          attributes:
+            website:
+              invalid: nie je platnou URL
+        import:
+          attributes:
+            data:
+              malformed: je deformovaný
+        list_account:
+          attributes:
+            account_id:
+              taken: už je v zozname
+          must_be_following: musí ísť o účet, ktorý sledujete
+        status:
+          attributes:
+            reblog:
+              taken: príspevku už existuje
+        terms_of_service:
+          attributes:
+            effective_date:
+              too_soon: je príliš skoro, musí byť po %{date}
+        user:
+          attributes:
+            date_of_birth:
+              below_limit: nedosahuje minimálnu vekovú hranicu
+            email:
+              blocked: používa nepovoleného poskytovateľa e-mailu
+              unreachable: vyzerá, že neexistuje
+            role_id:
+              elevated: nemôže byť viac ako vaša súčasná rola
+        user_role:
+          attributes:
+            permissions_as_keys:
+              dangerous: zahrnúť povolenia, ktoré nie sú bezpečné pre základnú rolu
+              elevated: nemôže obsahovať povolenia, ktoré vaša aktuálna rola nemá
+              own_role: nie je možné zmeniť s vašou aktuálnou rolou
+            position:
+              elevated: nemôže byť viac ako vaša súčasná rola
+              own_role: nie je možné zmeniť s vašou aktuálnou rolou
+        webhook:
+          attributes:
+            events:
+              invalid_permissions: nemôže zahrnúť udalosti, ku ktorým nemáte práva

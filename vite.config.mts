@@ -1,0 +1,318 @@
+import { readdir } from 'node:fs/promises';
+import path from 'node:path';
+
+import formatjs from '@formatjs/unplugin/vite';
+import { optimizeLodashImports } from '@optimize-lodash/rollup-plugin';
+import babel, { defineRolldownBabelPreset } from '@rolldown/plugin-babel';
+import legacy from '@vitejs/plugin-legacy';
+import react from '@vitejs/plugin-react';
+import postcssPresetEnv from 'postcss-preset-env';
+import Compress from 'rollup-plugin-gzip';
+import {
+  Plugin,
+  PluginOption,
+  defineConfig,
+  UserConfigFnPromise,
+  UserConfig,
+} from 'vite';
+import manifestSRI from 'vite-plugin-manifest-sri';
+import svgr from 'vite-plugin-svgr';
+import { configDefaults } from 'vitest/config';
+
+import { MastodonAssetsManifest } from './config/vite/plugin-assets-manifest.mts';
+import { MastodonThemes } from './config/vite/plugin-mastodon-themes.mts';
+import { MastodonServiceWorkerChunkPaths } from './config/vite/plugin-sw-chunk-paths.mts';
+import { MastodonServiceWorkerLocales } from './config/vite/plugin-sw-locales.mts';
+
+const jsRoot = path.resolve(import.meta.dirname, 'app');
+
+const cssAliasClasses: ReadonlyArray<string> = ['components', 'features'];
+
+// Browsers the bundle supports: picks the polyfills and the CSS transforms.
+const browserTargets = [
+  'defaults',
+  '> 0.2% and not ios < 15.6',
+  'firefox >= 91',
+  'ios >= 15.6',
+  'not dead',
+  'not OperaMini all',
+];
+
+// Avoid parsing files which don't reference `propTypes`
+const removePropTypesPreset = defineRolldownBabelPreset({
+  preset: () => ({ plugins: ['transform-react-remove-prop-types'] }),
+  rolldown: {
+    filter: {
+      code: /propTypes/i,
+    },
+  },
+});
+
+// Safari before 16.4 cannot parse a regex lookbehind, and uts58 builds one as soon as its module
+// loads, which stops the composer from loading. Check the preceding character in code instead.
+const uts58WithoutLookbehind: Plugin = {
+  name: 'uts58-without-lookbehind',
+  transform: {
+    filter: { id: /[\\/]@agulbra[\\/]uts58[\\/]src[\\/]extractor\.js$/ },
+    handler(code) {
+      const edits: [string, string][] = [
+        ['`(?<![-${ALNUM}\\\\p{M}.\\\\/@])(?=', '`(?='],
+        [
+          'const SCHEME_RE = new RegExp(',
+          "const PREV_BLOCKED_RE = new RegExp(`^[-${ALNUM}\\\\p{M}.\\\\/@]$`, 'u');\n\nconst SCHEME_RE = new RegExp(",
+        ],
+        [
+          '      // post_match: everything from the trigger onward, as a\n',
+          [
+            '      if (triggerU16 > 0) {',
+            '        const prevUnit = joined.charCodeAt(triggerU16 - 1);',
+            '        const prevStart = prevUnit >= 0xdc00 && prevUnit <= 0xdfff && triggerU16 > 1 ? triggerU16 - 2 : triggerU16 - 1;',
+            '        if (PREV_BLOCKED_RE.test(joined.slice(prevStart, triggerU16))) continue;',
+            '      }',
+            '',
+            '      // post_match: everything from the trigger onward, as a',
+            '',
+          ].join('\n'),
+        ],
+      ];
+      for (const [from, to] of edits) {
+        const parts = code.split(from);
+        if (parts.length !== 2) {
+          this.error(
+            `uts58 changed: expected exactly one "${from.trim()}" in src/extractor.js`,
+          );
+        }
+        code = parts.join(to);
+      }
+      return { code, map: null };
+    },
+  },
+};
+
+export const config: UserConfigFnPromise = async ({ mode, command }) => {
+  const isProdBuild = mode === 'production' && command === 'build';
+
+  let outDirName = 'packs-dev';
+  if (mode === 'test' || mode === 'production') {
+    outDirName = 'packs';
+  }
+  const outDir = path.resolve('public', outDirName);
+
+  return {
+    root: jsRoot,
+    base: `/${outDirName}/`,
+    envDir: import.meta.dirname,
+    test: {
+      environment: 'jsdom',
+      include: [
+        ...configDefaults.include,
+        '**/__tests__/**/*.{js,mjs,cjs,ts,mts,cts,jsx,tsx}',
+      ],
+      globals: true,
+      setupFiles: ['fake-indexeddb/auto'],
+    },
+    resolve: {
+      tsconfigPaths: true,
+      alias: {
+        '~/': `${jsRoot}/`,
+        '@/': `${jsRoot}/`,
+      },
+    },
+    css: {
+      modules: {
+        generateScopedName(name, filename) {
+          let prefix = '';
+
+          // Use the top two segments of the path as the prefix.
+          const [parentDirName, dirName] = path
+            .dirname(filename)
+            .split(path.sep)
+            .slice(-2)
+            .map((dir) => dir.toLowerCase());
+
+          // If the parent directory is in the cssAliasClasses list, use
+          // the first four letters of it as the prefix, otherwise use the full name.
+          if (parentDirName) {
+            if (cssAliasClasses.includes(parentDirName)) {
+              prefix = parentDirName.slice(0, 4);
+            } else {
+              prefix = parentDirName;
+            }
+          }
+
+          // If we have a directory name, append it to the prefix.
+          if (dirName) {
+            prefix = `${prefix}_${dirName}`;
+          }
+
+          // If the file is not styles.module.scss or style.module.scss,
+          // append the file base name to the prefix.
+          const baseName = path.basename(
+            filename,
+            `.module${path.extname(filename)}`,
+          );
+          if (baseName !== 'styles' && baseName !== 'style') {
+            prefix = `${prefix}_${baseName}`;
+          }
+
+          return `_${prefix}__${name}`;
+        },
+      },
+      postcss: {
+        plugins: [
+          postcssPresetEnv({
+            browsers: browserTargets,
+            features: {
+              'logical-properties-and-values': false,
+            },
+          }),
+        ],
+      },
+    },
+    server: {
+      headers: {
+        // This is needed in dev environment because we load the worker from `/dev-sw/dev-sw.js`,
+        // but it needs to be scoped to the whole domain
+        'Service-Worker-Allowed': '/',
+      },
+      hmr: true,
+      ws: {
+        // Forcing the protocol to be insecure helps if you are proxying your dev server with SSL,
+        // because Vite still tries to connect to localhost.
+        protocol: 'ws',
+        // The client can't connect through the main Rails app proxy since it doesn't support
+        // WebSockets. It needs to connect directly to Vite's server, that's why we set the port again
+        clientPort: 3036,
+      },
+      port: 3036,
+    },
+    build: {
+      commonjsOptions: { transformMixedEsModules: true },
+      chunkSizeWarningLimit: 1 * 1024 * 1024, // 1MB
+      sourcemap: true,
+      emptyOutDir: mode !== 'production',
+      manifest: true,
+      outDir,
+      assetsDir: 'assets',
+      assetsInlineLimit: (filePath) =>
+        /\.woff2?$/.exec(filePath) ? false : undefined,
+      rolldownOptions: {
+        input: await findEntrypoints(),
+        output: {
+          chunkFileNames({ facadeModuleId, name }) {
+            if (!facadeModuleId) {
+              return '[name]-[hash].js';
+            }
+            if (/mastodon\/locales\/[a-zA-Z-]+\.json/.exec(facadeModuleId)) {
+              // put all locale files in `intl/`
+              return 'intl/[name]-[hash].js';
+            } else if (/node_modules\/@formatjs\//.exec(facadeModuleId)) {
+              // use a custom name for formatjs polyfill files
+              const newName = /node_modules\/@formatjs\/([^/]+)\//.exec(
+                facadeModuleId,
+              );
+
+              if (newName?.[1]) {
+                return `intl/[name]-${newName[1]}-[hash].js`;
+              }
+            } else if (name === 'index') {
+              // Use a custom name for chunks, to avoid having too many of them called "index"
+              const parts = facadeModuleId.split('/');
+
+              const parent = parts.at(-2);
+
+              if (parent) {
+                return `${parent}-[name]-[hash].js`;
+              }
+            }
+            return '[name]-[hash].js';
+          },
+          entryFileNames({ name }) {
+            // If this is the service worker, don't add the hash to the name.
+            if (name === 'sw') {
+              return '[name].js';
+            }
+            // Otherwise, use the same value as chunkFileNames.
+            return '[name]-[hash].js';
+          },
+        },
+      },
+    },
+    experimental: {
+      /**
+       * Setting this causes Vite to not rely on the base config for import URLs,
+       * and instead uses import.meta.url, which is what we want for proper CDN support.
+       * @see https://github.com/mastodon/mastodon/pull/37310
+       */
+      renderBuiltUrl: () => undefined,
+    },
+    worker: {
+      format: 'es',
+    },
+    plugins: [
+      uts58WithoutLookbehind,
+      react(),
+      babel({
+        presets: [removePropTypesPreset],
+      }),
+      formatjs(),
+      MastodonThemes(),
+      MastodonAssetsManifest(),
+      MastodonServiceWorkerLocales(),
+      MastodonServiceWorkerChunkPaths(),
+      legacy({
+        renderLegacyChunks: false,
+        modernPolyfills: true,
+        modernTargets: browserTargets,
+      }),
+      isProdBuild && (Compress() as PluginOption),
+      command === 'build' &&
+        manifestSRI({
+          manifestPaths: ['.vite/manifest.json'],
+        }),
+      svgr(),
+      // Old library types need to be converted
+      optimizeLodashImports() as PluginOption,
+    ],
+  } satisfies UserConfig;
+};
+
+async function findEntrypoints() {
+  const entrypoints: Record<string, string> = {
+    sw: path.resolve(jsRoot, 'mastodon/service_worker/sw.ts'),
+  };
+
+  // First, JS entrypoints
+  const jsEntrypointsDir = path.resolve(jsRoot, 'entrypoints');
+  const jsEntrypoints = await readdir(jsEntrypointsDir, {
+    withFileTypes: true,
+  });
+  const jsExtTest = /\.[jt]sx?$/;
+  for (const file of jsEntrypoints) {
+    if (file.isFile() && jsExtTest.test(file.name)) {
+      entrypoints[file.name.replace(jsExtTest, '')] = path.resolve(
+        jsEntrypointsDir,
+        file.name,
+      );
+    }
+  }
+
+  // Next, SCSS entrypoints
+  const scssEntrypointsDir = path.resolve(jsRoot, 'styles/entrypoints');
+  const scssEntrypoints = await readdir(scssEntrypointsDir, {
+    withFileTypes: true,
+  });
+  const scssExtTest = /\.s?css$/;
+  for (const file of scssEntrypoints) {
+    if (file.isFile() && scssExtTest.test(file.name)) {
+      entrypoints[file.name.replace(scssExtTest, '')] = path.resolve(
+        scssEntrypointsDir,
+        file.name,
+      );
+    }
+  }
+
+  return entrypoints;
+}
+
+export default defineConfig(config);

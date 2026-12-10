@@ -1,0 +1,12 @@
+{
+  "followers": {
+    "body": "<div class=\"notranslate app-holder\" data-props=\"{&quot;locale&quot;:&quot;en&quot;}\" id=\"mastodon\">\n<noscript>\n<img alt=\"Mastodon\" src=\"/packs/images/logo.svg\" />\n<div>\nYou need JavaScript. <a href=\"https://joinmastodon.org/apps\">Get an app</a>\n</div>\n</noscript>\n</div>\n\n",
+    "page_title": "",
+    "header_tags": "<meta content=\"noindex\" name=\"robots\">\n<meta content=\"Hello &lt;world&gt;\" name=\"description\">\n<meta content=\"https://example.test/users/alice/followers\" property=\"og:url\">\n<meta content=\"Mastodon Test\" property=\"og:site_name\">\n<meta content=\"\" property=\"og:title\">\n<meta content=\"Hello &lt;world&gt;\" property=\"og:description\">\n<meta content=\"https://example.test/avatar.png\" property=\"og:image\">\n<meta content=\"400\" property=\"og:image:width\">\n<meta content=\"400\" property=\"og:image:height\">\n<meta content=\"summary\" property=\"twitter:card\">\n<meta content=\"alice@example.test\" property=\"profile:username\">\n\n<meta content=\"VAPID&lt;&amp;\" name=\"applicationServerKey\">\n<script id=\"initial-state\">STATE</script>\n<script src=\"/packs/application.ts\"></script>\n"
+  },
+  "following": {
+    "body": "<div class=\"notranslate app-holder\" data-props=\"{&quot;locale&quot;:&quot;en&quot;}\" id=\"mastodon\">\n<noscript>\n<img alt=\"Mastodon\" src=\"/packs/images/logo.svg\" />\n<div>\nYou need JavaScript. <a href=\"https://joinmastodon.org/apps\">Get an app</a>\n</div>\n</noscript>\n</div>\n\n",
+    "page_title": "",
+    "header_tags": "<meta content=\"noindex\" name=\"robots\">\n<meta content=\"Hello &lt;world&gt;\" name=\"description\">\n<meta content=\"https://example.test/users/alice/followers\" property=\"og:url\">\n<meta content=\"Mastodon Test\" property=\"og:site_name\">\n<meta content=\"\" property=\"og:title\">\n<meta content=\"Hello &lt;world&gt;\" property=\"og:description\">\n<meta content=\"https://example.test/avatar.png\" property=\"og:image\">\n<meta content=\"400\" property=\"og:image:width\">\n<meta content=\"400\" property=\"og:image:height\">\n<meta content=\"summary\" property=\"twitter:card\">\n<meta content=\"alice@example.test\" property=\"profile:username\">\n\n<meta content=\"VAPID&lt;&amp;\" name=\"applicationServerKey\">\n<script id=\"initial-state\">STATE</script>\n<script src=\"/packs/application.ts\"></script>\n"
+  }
+}

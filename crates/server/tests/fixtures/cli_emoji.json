@@ -1,0 +1,20 @@
+{
+  "import": "Failure/Error: Beta.gif\n    invalid image\nImported 0, skipped 1, failed to import 1\n",
+  "import_records": [
+    [
+      "preBetaSuf",
+      "Beta.gif",
+      false
+    ]
+  ],
+  "export": "Adding 'party'...\nExported 1\n",
+  "export_entries": [
+    [
+      "party.gif",
+      420,
+      "GIF89a"
+    ]
+  ],
+  "archive_exists": "Archive already exists! Use '--overwrite' to overwrite it!",
+  "purge": "OK\n"
+}

@@ -1,0 +1,14 @@
+acct	valid
+user@example.com	true
+user@under_score.com	false
+user@exämple.com	true
+example.com	true
+user@	true
+@example.com	true
+a@example.com@junk	true
+a@b@c	true
+user@a b.com	false
+@	true
+	true
+user@例え.jp	true
+user@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com	false

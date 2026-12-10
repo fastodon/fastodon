@@ -1,0 +1,347 @@
+[
+  {
+    "name": "link_minimal",
+    "embed": {
+      "type": "link"
+    },
+    "endpoint": "https://provider.example/oembed?url=x",
+    "result": {
+      "value": true
+    },
+    "card": {
+      "type": "link",
+      "title": "",
+      "author_name": "",
+      "author_url": "",
+      "provider_name": "",
+      "provider_url": "",
+      "width": 0,
+      "height": 0,
+      "html": "",
+      "embed_url": "",
+      "image_remote_url": null
+    }
+  },
+  {
+    "name": "link_full",
+    "embed": {
+      "type": "link",
+      "title": "T",
+      "author_name": "A",
+      "author_url": "/a",
+      "provider_name": "P",
+      "provider_url": "https://other.example/p",
+      "thumbnail_url": "/thumb.png"
+    },
+    "endpoint": "https://provider.example/oembed?url=x",
+    "result": {
+      "value": true
+    },
+    "card": {
+      "type": "link",
+      "title": "T",
+      "author_name": "A",
+      "author_url": "https://provider.example/a",
+      "provider_name": "P",
+      "provider_url": "https://other.example/p",
+      "width": 0,
+      "height": 0,
+      "html": "",
+      "embed_url": "",
+      "image_remote_url": "https://provider.example/thumb.png"
+    }
+  },
+  {
+    "name": "link_blank_author_url",
+    "embed": {
+      "type": "link",
+      "author_url": "",
+      "provider_url": "   "
+    },
+    "endpoint": "https://provider.example/oembed?url=x",
+    "result": {
+      "value": true
+    },
+    "card": {
+      "type": "link",
+      "title": "",
+      "author_name": "",
+      "author_url": "",
+      "provider_name": "",
+      "provider_url": "",
+      "width": 0,
+      "height": 0,
+      "html": "",
+      "embed_url": "",
+      "image_remote_url": null
+    }
+  },
+  {
+    "name": "photo_with_url",
+    "embed": {
+      "type": "photo",
+      "url": "/img.png",
+      "width": 100,
+      "height": 50
+    },
+    "endpoint": "https://provider.example/oembed?url=x",
+    "result": {
+      "value": true
+    },
+    "card": {
+      "type": "photo",
+      "title": "",
+      "author_name": "",
+      "author_url": "",
+      "provider_name": "",
+      "provider_url": "",
+      "width": 100,
+      "height": 50,
+      "html": "",
+      "embed_url": "https://provider.example/img.png",
+      "image_remote_url": "https://provider.example/img.png"
+    }
+  },
+  {
+    "name": "photo_string_dims",
+    "embed": {
+      "type": "photo",
+      "url": "/img.png",
+      "width": "100",
+      "height": "50"
+    },
+    "endpoint": "https://provider.example/oembed?url=x",
+    "result": {
+      "value": true
+    },
+    "card": {
+      "type": "photo",
+      "title": "",
+      "author_name": "",
+      "author_url": "",
+      "provider_name": "",
+      "provider_url": "",
+      "width": 100,
+      "height": 50,
+      "html": "",
+      "embed_url": "https://provider.example/img.png",
+      "image_remote_url": "https://provider.example/img.png"
+    }
+  },
+  {
+    "name": "photo_blank_url",
+    "embed": {
+      "type": "photo",
+      "url": ""
+    },
+    "endpoint": "https://provider.example/oembed?url=x",
+    "result": {
+      "value": false
+    },
+    "card": {
+      "type": "photo",
+      "title": "",
+      "author_name": "",
+      "author_url": "",
+      "provider_name": "",
+      "provider_url": "",
+      "width": 0,
+      "height": 0,
+      "html": "",
+      "embed_url": "",
+      "image_remote_url": null
+    }
+  },
+  {
+    "name": "photo_missing_url",
+    "embed": {
+      "type": "photo"
+    },
+    "endpoint": "https://provider.example/oembed?url=x",
+    "result": {
+      "value": false
+    },
+    "card": {
+      "type": "photo",
+      "title": "",
+      "author_name": "",
+      "author_url": "",
+      "provider_name": "",
+      "provider_url": "",
+      "width": 0,
+      "height": 0,
+      "html": "",
+      "embed_url": "",
+      "image_remote_url": null
+    }
+  },
+  {
+    "name": "video_full",
+    "embed": {
+      "type": "video",
+      "width": 640,
+      "height": 480,
+      "html": "<iframe src=\"https://v.example/e\"></iframe><script>x</script>",
+      "thumbnail_url": "https://cdn.example/t.png"
+    },
+    "endpoint": "https://provider.example/oembed?url=x",
+    "result": {
+      "value": true
+    },
+    "card": {
+      "type": "video",
+      "title": "",
+      "author_name": "",
+      "author_url": "",
+      "provider_name": "",
+      "provider_url": "",
+      "width": 640,
+      "height": 480,
+      "html": "<iframe src=\"https://v.example/e\" sandbox=\"allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms\"></iframe>",
+      "embed_url": "",
+      "image_remote_url": "https://cdn.example/t.png"
+    }
+  },
+  {
+    "name": "video_no_dims",
+    "embed": {
+      "type": "video",
+      "html": "<iframe src=\"https://v.example/e\"></iframe>"
+    },
+    "endpoint": "https://provider.example/oembed?url=x",
+    "result": {
+      "value": true
+    },
+    "card": {
+      "type": "video",
+      "title": "",
+      "author_name": "",
+      "author_url": "",
+      "provider_name": "",
+      "provider_url": "",
+      "width": 0,
+      "height": 0,
+      "html": "<iframe src=\"https://v.example/e\" sandbox=\"allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms\"></iframe>",
+      "embed_url": "",
+      "image_remote_url": null
+    }
+  },
+  {
+    "name": "rich",
+    "embed": {
+      "type": "rich",
+      "html": "<div>x</div>"
+    },
+    "endpoint": "https://provider.example/oembed?url=x",
+    "result": {
+      "value": false
+    },
+    "card": {
+      "type": "rich",
+      "title": "",
+      "author_name": "",
+      "author_url": "",
+      "provider_name": "",
+      "provider_url": "",
+      "width": 0,
+      "height": 0,
+      "html": "",
+      "embed_url": "",
+      "image_remote_url": null
+    }
+  },
+  {
+    "name": "type_bogus",
+    "embed": {
+      "type": "bogus"
+    },
+    "endpoint": "https://provider.example/oembed?url=x",
+    "result": {
+      "raise": "ArgumentError"
+    },
+    "card": {
+      "type": "link",
+      "title": "",
+      "author_name": "",
+      "author_url": "",
+      "provider_name": "",
+      "provider_url": "",
+      "width": 0,
+      "height": 0,
+      "html": "",
+      "embed_url": "",
+      "image_remote_url": null
+    }
+  },
+  {
+    "name": "type_capitalized",
+    "embed": {
+      "type": "Link"
+    },
+    "endpoint": "https://provider.example/oembed?url=x",
+    "result": {
+      "raise": "ArgumentError"
+    },
+    "card": {
+      "type": "link",
+      "title": "",
+      "author_name": "",
+      "author_url": "",
+      "provider_name": "",
+      "provider_url": "",
+      "width": 0,
+      "height": 0,
+      "html": "",
+      "embed_url": "",
+      "image_remote_url": null
+    }
+  },
+  {
+    "name": "type_integer",
+    "embed": {
+      "type": 1,
+      "url": "/img.png"
+    },
+    "endpoint": "https://provider.example/oembed?url=x",
+    "result": {
+      "value": true
+    },
+    "card": {
+      "type": "photo",
+      "title": "",
+      "author_name": "",
+      "author_url": "",
+      "provider_name": "",
+      "provider_url": "",
+      "width": 0,
+      "height": 0,
+      "html": "",
+      "embed_url": "https://provider.example/img.png",
+      "image_remote_url": "https://provider.example/img.png"
+    }
+  },
+  {
+    "name": "relative_against_endpoint",
+    "embed": {
+      "type": "link",
+      "thumbnail_url": "thumb.png"
+    },
+    "endpoint": "https://provider.example/oembed?url=x",
+    "result": {
+      "value": true
+    },
+    "card": {
+      "type": "link",
+      "title": "",
+      "author_name": "",
+      "author_url": "",
+      "provider_name": "",
+      "provider_url": "",
+      "width": 0,
+      "height": 0,
+      "html": "",
+      "embed_url": "",
+      "image_remote_url": "https://provider.example/thumb.png"
+    }
+  }
+]

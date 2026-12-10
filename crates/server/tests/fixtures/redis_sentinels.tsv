@@ -1,0 +1,33 @@
+list	default_port	parsed
+<nil>	26379	null
+<nil>	1234	null
+	26379	null
+	1234	null
+host	26379	[{"host":"host","port":26379}]
+host	1234	[{"host":"host","port":1234}]
+host:1234	26379	[{"host":"host","port":1234}]
+host:1234	1234	[{"host":"host","port":1234}]
+127.0.0.1:26379	26379	[{"host":"127.0.0.1","port":26379}]
+127.0.0.1:26379	1234	[{"host":"127.0.0.1","port":26379}]
+a:1,b:2	26379	[{"host":"a","port":1},{"host":"b","port":2}]
+a:1,b:2	1234	[{"host":"a","port":1},{"host":"b","port":2}]
+a,b	26379	[{"host":"a","port":26379},{"host":"b","port":26379}]
+a,b	1234	[{"host":"a","port":1234},{"host":"b","port":1234}]
+a:1,b	26379	[{"host":"a","port":1},{"host":"b","port":26379}]
+a:1,b	1234	[{"host":"a","port":1},{"host":"b","port":1234}]
+ a : 1 	26379	[{"host":" a ","port":1}]
+ a : 1 	1234	[{"host":" a ","port":1}]
+[::1]:26379	26379	[{"host":"[","port":0}]
+[::1]:26379	1234	[{"host":"[","port":0}]
+::1:26379	26379	[{"host":"","port":0}]
+::1:26379	1234	[{"host":"","port":0}]
+[fe80::1]:1,[::2]:2	26379	[{"host":"[fe80","port":0},{"host":"[","port":0}]
+[fe80::1]:1,[::2]:2	1234	[{"host":"[fe80","port":0},{"host":"[","port":0}]
+a:notanumber	26379	[{"host":"a","port":0}]
+a:notanumber	1234	[{"host":"a","port":0}]
+a:	26379	[{"host":"a","port":26379}]
+a:	1234	[{"host":"a","port":1234}]
+:1234	26379	[{"host":"","port":1234}]
+:1234	1234	[{"host":"","port":1234}]
+,	26379	null
+,	1234	null

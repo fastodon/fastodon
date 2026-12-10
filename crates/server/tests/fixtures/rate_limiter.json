@@ -1,0 +1,344 @@
+{
+  "families": {
+    "follows": {
+      "limit": 400,
+      "period": 86400
+    },
+    "statuses": {
+      "limit": 300,
+      "period": 10800
+    },
+    "reports": {
+      "limit": 400,
+      "period": 86400
+    }
+  },
+  "arithmetic": [
+    {
+      "by_id": 4711,
+      "family": "follows",
+      "now_epoch": 0,
+      "key": "rate_limit:4711:follows:0",
+      "expire_seconds": 86401,
+      "reset_epoch": 86400
+    },
+    {
+      "by_id": 4711,
+      "family": "follows",
+      "now_epoch": 1,
+      "key": "rate_limit:4711:follows:0",
+      "expire_seconds": 86400,
+      "reset_epoch": 86400
+    },
+    {
+      "by_id": 4711,
+      "family": "follows",
+      "now_epoch": 10799,
+      "key": "rate_limit:4711:follows:0",
+      "expire_seconds": 75602,
+      "reset_epoch": 86400
+    },
+    {
+      "by_id": 4711,
+      "family": "follows",
+      "now_epoch": 10800,
+      "key": "rate_limit:4711:follows:0",
+      "expire_seconds": 75601,
+      "reset_epoch": 86400
+    },
+    {
+      "by_id": 4711,
+      "family": "follows",
+      "now_epoch": 10801,
+      "key": "rate_limit:4711:follows:0",
+      "expire_seconds": 75600,
+      "reset_epoch": 86400
+    },
+    {
+      "by_id": 4711,
+      "family": "follows",
+      "now_epoch": 86399,
+      "key": "rate_limit:4711:follows:0",
+      "expire_seconds": 2,
+      "reset_epoch": 86400
+    },
+    {
+      "by_id": 4711,
+      "family": "follows",
+      "now_epoch": 86400,
+      "key": "rate_limit:4711:follows:1",
+      "expire_seconds": 86401,
+      "reset_epoch": 172800
+    },
+    {
+      "by_id": 4711,
+      "family": "follows",
+      "now_epoch": 1753000000,
+      "key": "rate_limit:4711:follows:20289",
+      "expire_seconds": 56001,
+      "reset_epoch": 1753056000
+    },
+    {
+      "by_id": 4711,
+      "family": "follows",
+      "now_epoch": 1753048321,
+      "key": "rate_limit:4711:follows:20289",
+      "expire_seconds": 7680,
+      "reset_epoch": 1753056000
+    },
+    {
+      "by_id": 4711,
+      "family": "statuses",
+      "now_epoch": 0,
+      "key": "rate_limit:4711:statuses:0",
+      "expire_seconds": 10801,
+      "reset_epoch": 10800
+    },
+    {
+      "by_id": 4711,
+      "family": "statuses",
+      "now_epoch": 1,
+      "key": "rate_limit:4711:statuses:0",
+      "expire_seconds": 10800,
+      "reset_epoch": 10800
+    },
+    {
+      "by_id": 4711,
+      "family": "statuses",
+      "now_epoch": 10799,
+      "key": "rate_limit:4711:statuses:0",
+      "expire_seconds": 2,
+      "reset_epoch": 10800
+    },
+    {
+      "by_id": 4711,
+      "family": "statuses",
+      "now_epoch": 10800,
+      "key": "rate_limit:4711:statuses:1",
+      "expire_seconds": 10801,
+      "reset_epoch": 21600
+    },
+    {
+      "by_id": 4711,
+      "family": "statuses",
+      "now_epoch": 10801,
+      "key": "rate_limit:4711:statuses:1",
+      "expire_seconds": 10800,
+      "reset_epoch": 21600
+    },
+    {
+      "by_id": 4711,
+      "family": "statuses",
+      "now_epoch": 86399,
+      "key": "rate_limit:4711:statuses:7",
+      "expire_seconds": 2,
+      "reset_epoch": 86400
+    },
+    {
+      "by_id": 4711,
+      "family": "statuses",
+      "now_epoch": 86400,
+      "key": "rate_limit:4711:statuses:8",
+      "expire_seconds": 10801,
+      "reset_epoch": 97200
+    },
+    {
+      "by_id": 4711,
+      "family": "statuses",
+      "now_epoch": 1753000000,
+      "key": "rate_limit:4711:statuses:162314",
+      "expire_seconds": 2001,
+      "reset_epoch": 1753002000
+    },
+    {
+      "by_id": 4711,
+      "family": "statuses",
+      "now_epoch": 1753048321,
+      "key": "rate_limit:4711:statuses:162319",
+      "expire_seconds": 7680,
+      "reset_epoch": 1753056000
+    },
+    {
+      "by_id": 4711,
+      "family": "reports",
+      "now_epoch": 0,
+      "key": "rate_limit:4711:reports:0",
+      "expire_seconds": 86401,
+      "reset_epoch": 86400
+    },
+    {
+      "by_id": 4711,
+      "family": "reports",
+      "now_epoch": 1,
+      "key": "rate_limit:4711:reports:0",
+      "expire_seconds": 86400,
+      "reset_epoch": 86400
+    },
+    {
+      "by_id": 4711,
+      "family": "reports",
+      "now_epoch": 10799,
+      "key": "rate_limit:4711:reports:0",
+      "expire_seconds": 75602,
+      "reset_epoch": 86400
+    },
+    {
+      "by_id": 4711,
+      "family": "reports",
+      "now_epoch": 10800,
+      "key": "rate_limit:4711:reports:0",
+      "expire_seconds": 75601,
+      "reset_epoch": 86400
+    },
+    {
+      "by_id": 4711,
+      "family": "reports",
+      "now_epoch": 10801,
+      "key": "rate_limit:4711:reports:0",
+      "expire_seconds": 75600,
+      "reset_epoch": 86400
+    },
+    {
+      "by_id": 4711,
+      "family": "reports",
+      "now_epoch": 86399,
+      "key": "rate_limit:4711:reports:0",
+      "expire_seconds": 2,
+      "reset_epoch": 86400
+    },
+    {
+      "by_id": 4711,
+      "family": "reports",
+      "now_epoch": 86400,
+      "key": "rate_limit:4711:reports:1",
+      "expire_seconds": 86401,
+      "reset_epoch": 172800
+    },
+    {
+      "by_id": 4711,
+      "family": "reports",
+      "now_epoch": 1753000000,
+      "key": "rate_limit:4711:reports:20289",
+      "expire_seconds": 56001,
+      "reset_epoch": 1753056000
+    },
+    {
+      "by_id": 4711,
+      "family": "reports",
+      "now_epoch": 1753048321,
+      "key": "rate_limit:4711:reports:20289",
+      "expire_seconds": 7680,
+      "reset_epoch": 1753056000
+    }
+  ],
+  "remaining": [
+    {
+      "family": "follows",
+      "count": null,
+      "remaining": 400,
+      "over_limit": false
+    },
+    {
+      "family": "follows",
+      "count": 0,
+      "remaining": 400,
+      "over_limit": false
+    },
+    {
+      "family": "follows",
+      "count": 1,
+      "remaining": 399,
+      "over_limit": false
+    },
+    {
+      "family": "follows",
+      "count": 399,
+      "remaining": 1,
+      "over_limit": false
+    },
+    {
+      "family": "follows",
+      "count": 400,
+      "remaining": 0,
+      "over_limit": true
+    },
+    {
+      "family": "follows",
+      "count": 405,
+      "remaining": -5,
+      "over_limit": true
+    },
+    {
+      "family": "statuses",
+      "count": null,
+      "remaining": 300,
+      "over_limit": false
+    },
+    {
+      "family": "statuses",
+      "count": 0,
+      "remaining": 300,
+      "over_limit": false
+    },
+    {
+      "family": "statuses",
+      "count": 1,
+      "remaining": 299,
+      "over_limit": false
+    },
+    {
+      "family": "statuses",
+      "count": 299,
+      "remaining": 1,
+      "over_limit": false
+    },
+    {
+      "family": "statuses",
+      "count": 300,
+      "remaining": 0,
+      "over_limit": true
+    },
+    {
+      "family": "statuses",
+      "count": 305,
+      "remaining": -5,
+      "over_limit": true
+    },
+    {
+      "family": "reports",
+      "count": null,
+      "remaining": 400,
+      "over_limit": false
+    },
+    {
+      "family": "reports",
+      "count": 0,
+      "remaining": 400,
+      "over_limit": false
+    },
+    {
+      "family": "reports",
+      "count": 1,
+      "remaining": 399,
+      "over_limit": false
+    },
+    {
+      "family": "reports",
+      "count": 399,
+      "remaining": 1,
+      "over_limit": false
+    },
+    {
+      "family": "reports",
+      "count": 400,
+      "remaining": 0,
+      "over_limit": true
+    },
+    {
+      "family": "reports",
+      "count": 405,
+      "remaining": -5,
+      "over_limit": true
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "video": "<div data-component=\"Video\" data-props=\"{&quot;alt&quot;:&quot;A description&quot;,&quot;blurhash&quot;:&quot;blurhash1&quot;,&quot;detailed&quot;:true,&quot;editable&quot;:true,&quot;frameRate&quot;:&quot;30/1&quot;,&quot;height&quot;:380,&quot;inline&quot;:true,&quot;media&quot;:[{&quot;id&quot;:&quot;1&quot;,&quot;type&quot;:&quot;video&quot;}],&quot;preview&quot;:&quot;/media/small.png&quot;,&quot;src&quot;:&quot;/media/original.mp4&quot;,&quot;width&quot;:670}\"><video controls=\"controls\">\n<source src=\"/media/original.mp4\">\n</video>\n</div>",
+  "video_header_tags": "<script id=\"initial-state\" type=\"application/json\">STATE</script>\n<script src=\"/packs/public.tsx\"></script>\n",
+  "video_body_classes": "player",
+  "video_thumbnail": "<div data-component=\"Video\" data-props=\"{&quot;alt&quot;:&quot;A description&quot;,&quot;blurhash&quot;:&quot;blurhash1&quot;,&quot;detailed&quot;:true,&quot;editable&quot;:true,&quot;frameRate&quot;:&quot;30/1&quot;,&quot;height&quot;:380,&quot;inline&quot;:true,&quot;media&quot;:[{&quot;id&quot;:&quot;1&quot;,&quot;type&quot;:&quot;video&quot;}],&quot;preview&quot;:&quot;/media/thumb.png&quot;,&quot;src&quot;:&quot;/media/original.mp4&quot;,&quot;width&quot;:670}\"><video controls=\"controls\">\n<source src=\"/media/original.mp4\">\n</video>\n</div>",
+  "video_thumbnail_header_tags": "<script id=\"initial-state\" type=\"application/json\">STATE</script>\n<script src=\"/packs/public.tsx\"></script>\n",
+  "video_thumbnail_body_classes": "player",
+  "gifv": "<div data-component=\"MediaGallery\" data-props=\"{&quot;autoplay&quot;:true,&quot;height&quot;:380,&quot;media&quot;:[{&quot;id&quot;:&quot;1&quot;,&quot;type&quot;:&quot;gifv&quot;}],&quot;standalone&quot;:true}\"><video autoplay=\"autoplay\" loop=\"loop\" muted=\"muted\">\n<source src=\"/media/original.mp4\">\n</video>\n</div>",
+  "gifv_header_tags": "<script id=\"initial-state\" type=\"application/json\">STATE</script>\n<script src=\"/packs/public.tsx\"></script>\n",
+  "gifv_body_classes": "player",
+  "audio": "<div data-component=\"Audio\" data-props=\"{&quot;accentColor&quot;:&quot;#aabbcc&quot;,&quot;alt&quot;:&quot;A description&quot;,&quot;backgroundColor&quot;:&quot;#112233&quot;,&quot;duration&quot;:null,&quot;foregroundColor&quot;:&quot;#ffffff&quot;,&quot;fullscreen&quot;:true,&quot;height&quot;:380,&quot;poster&quot;:&quot;/avatars/original.png&quot;,&quot;src&quot;:&quot;/media/original.mp4&quot;,&quot;width&quot;:670}\"><audio controls=\"controls\">\n<source src=\"/media/original.mp4\">\n</audio>\n</div>",
+  "audio_header_tags": "<script id=\"initial-state\" type=\"application/json\">STATE</script>\n<script src=\"/packs/public.tsx\"></script>\n",
+  "audio_body_classes": "player",
+  "audio_thumbnail": "<div data-component=\"Audio\" data-props=\"{&quot;accentColor&quot;:&quot;#aabbcc&quot;,&quot;alt&quot;:&quot;A description&quot;,&quot;backgroundColor&quot;:&quot;#112233&quot;,&quot;duration&quot;:null,&quot;foregroundColor&quot;:&quot;#ffffff&quot;,&quot;fullscreen&quot;:true,&quot;height&quot;:380,&quot;poster&quot;:&quot;/media/thumb.png&quot;,&quot;src&quot;:&quot;/media/original.mp4&quot;,&quot;width&quot;:670}\"><audio controls=\"controls\">\n<source src=\"/media/original.mp4\">\n</audio>\n</div>",
+  "audio_thumbnail_header_tags": "<script id=\"initial-state\" type=\"application/json\">STATE</script>\n<script src=\"/packs/public.tsx\"></script>\n",
+  "audio_thumbnail_body_classes": "player"
+}

@@ -1,0 +1,231 @@
+{
+  "uri": "acct:alice@example.com",
+  "cases": [
+    {
+      "name": "canonical",
+      "body": "<?xml version=\"1.0\"?><XRD xmlns=\"http://docs.oasis-open.org/ns/xri/xrd-1.0\"><Link rel=\"lrdd\" template=\"https://example.com/.well-known/webfinger?resource={uri}\"/></XRD>",
+      "value": "https://example.com/.well-known/webfinger?resource=acct:alice@example.com"
+    },
+    {
+      "name": "no_xml_declaration",
+      "body": "<XRD xmlns=\"http://docs.oasis-open.org/ns/xri/xrd-1.0\"><Link rel=\"lrdd\" template=\"https://h/wf?r={uri}\"/></XRD>",
+      "value": "https://h/wf?r=acct:alice@example.com"
+    },
+    {
+      "name": "template_without_uri",
+      "body": "<XRD xmlns=\"http://docs.oasis-open.org/ns/xri/xrd-1.0\"><Link rel=\"lrdd\" template=\"https://h/fixed\"/></XRD>",
+      "value": "https://h/fixed"
+    },
+    {
+      "name": "template_twice",
+      "body": "<XRD xmlns=\"http://docs.oasis-open.org/ns/xri/xrd-1.0\"><Link rel=\"lrdd\" template=\"https://h/wf?a={uri}&amp;b={uri}\"/></XRD>",
+      "value": "https://h/wf?a=acct:alice@example.com&b=acct:alice@example.com"
+    },
+    {
+      "name": "template_blank",
+      "body": "<XRD xmlns=\"http://docs.oasis-open.org/ns/xri/xrd-1.0\"><Link rel=\"lrdd\" template=\"\"/></XRD>",
+      "value": ""
+    },
+    {
+      "name": "template_missing",
+      "body": "<XRD xmlns=\"http://docs.oasis-open.org/ns/xri/xrd-1.0\"><Link rel=\"lrdd\"/></XRD>",
+      "raise": "NoMethodError",
+      "message": "undefined method 'gsub' for nil"
+    },
+    {
+      "name": "two_links_first_wins",
+      "body": "<XRD xmlns=\"http://docs.oasis-open.org/ns/xri/xrd-1.0\"><Link rel=\"lrdd\" template=\"https://first/{uri}\"/><Link rel=\"lrdd\" template=\"https://second/{uri}\"/></XRD>",
+      "value": "https://first/acct:alice@example.com"
+    },
+    {
+      "name": "other_rel_first",
+      "body": "<XRD xmlns=\"http://docs.oasis-open.org/ns/xri/xrd-1.0\"><Link rel=\"other\" template=\"https://other/{uri}\"/><Link rel=\"lrdd\" template=\"https://lrdd/{uri}\"/></XRD>",
+      "value": "https://lrdd/acct:alice@example.com"
+    },
+    {
+      "name": "rel_case_mismatch",
+      "body": "<XRD xmlns=\"http://docs.oasis-open.org/ns/xri/xrd-1.0\"><Link rel=\"LRDD\" template=\"https://h/{uri}\"/></XRD>",
+      "raise": "Webfinger::Error",
+      "message": "Request for acct:alice@example.com returned host-meta without link to Webfinger"
+    },
+    {
+      "name": "element_case_mismatch",
+      "body": "<XRD xmlns=\"http://docs.oasis-open.org/ns/xri/xrd-1.0\"><link rel=\"lrdd\" template=\"https://h/{uri}\"/></XRD>",
+      "raise": "Webfinger::Error",
+      "message": "Request for acct:alice@example.com returned host-meta without link to Webfinger"
+    },
+    {
+      "name": "no_lrdd_link",
+      "body": "<XRD xmlns=\"http://docs.oasis-open.org/ns/xri/xrd-1.0\"><Link rel=\"other\" template=\"https://h/{uri}\"/></XRD>",
+      "raise": "Webfinger::Error",
+      "message": "Request for acct:alice@example.com returned host-meta without link to Webfinger"
+    },
+    {
+      "name": "empty_xrd",
+      "body": "<XRD xmlns=\"http://docs.oasis-open.org/ns/xri/xrd-1.0\"></XRD>",
+      "raise": "Webfinger::Error",
+      "message": "Request for acct:alice@example.com returned host-meta without link to Webfinger"
+    },
+    {
+      "name": "no_default_namespace",
+      "body": "<XRD><Link rel=\"lrdd\" template=\"https://h/{uri}\"/></XRD>",
+      "raise": "Webfinger::Error",
+      "message": "Invalid XML encountered in host-meta for acct:alice@example.com"
+    },
+    {
+      "name": "wrong_default_namespace",
+      "body": "<XRD xmlns=\"http://example.com/other\"><Link rel=\"lrdd\" template=\"https://h/{uri}\"/></XRD>",
+      "value": "https://h/acct:alice@example.com"
+    },
+    {
+      "name": "prefixed_elements",
+      "body": "<xrd:XRD xmlns:xrd=\"http://docs.oasis-open.org/ns/xri/xrd-1.0\"><xrd:Link rel=\"lrdd\" template=\"https://h/{uri}\"/></xrd:XRD>",
+      "raise": "Webfinger::Error",
+      "message": "Invalid XML encountered in host-meta for acct:alice@example.com"
+    },
+    {
+      "name": "namespace_on_link_only",
+      "body": "<XRD><Link xmlns=\"http://docs.oasis-open.org/ns/xri/xrd-1.0\" rel=\"lrdd\" template=\"https://h/{uri}\"/></XRD>",
+      "raise": "Webfinger::Error",
+      "message": "Invalid XML encountered in host-meta for acct:alice@example.com"
+    },
+    {
+      "name": "nested_deep",
+      "body": "<XRD xmlns=\"http://docs.oasis-open.org/ns/xri/xrd-1.0\"><a><b><Link rel=\"lrdd\" template=\"https://h/{uri}\"/></b></a></XRD>",
+      "value": "https://h/acct:alice@example.com"
+    },
+    {
+      "name": "with_comment_and_cdata",
+      "body": "<XRD xmlns=\"http://docs.oasis-open.org/ns/xri/xrd-1.0\"><!-- c --><![CDATA[x]]><Link rel=\"lrdd\" template=\"https://h/{uri}\"/></XRD>",
+      "value": "https://h/acct:alice@example.com"
+    },
+    {
+      "name": "unclosed_root",
+      "body": "<XRD xmlns=\"http://docs.oasis-open.org/ns/xri/xrd-1.0\"><Link rel=\"lrdd\" template=\"https://h/{uri}\"/>",
+      "value": "https://h/acct:alice@example.com"
+    },
+    {
+      "name": "unclosed_link",
+      "body": "<XRD xmlns=\"http://docs.oasis-open.org/ns/xri/xrd-1.0\"><Link rel=\"lrdd\" template=\"https://h/{uri}\">",
+      "value": "https://h/acct:alice@example.com"
+    },
+    {
+      "name": "mismatched_tags",
+      "body": "<XRD xmlns=\"http://docs.oasis-open.org/ns/xri/xrd-1.0\"><Link rel=\"lrdd\" template=\"https://h/{uri}\"></Wrong></XRD>",
+      "value": "https://h/acct:alice@example.com"
+    },
+    {
+      "name": "truncated",
+      "body": "<XRD xmlns=\"http://docs.oasis-open.org/ns/xri/xrd-1.0\"><Link rel=\"lrd",
+      "raise": "Webfinger::Error",
+      "message": "Request for acct:alice@example.com returned host-meta without link to Webfinger"
+    },
+    {
+      "name": "doctype_entity",
+      "body": "<?xml version=\"1.0\"?><!DOCTYPE XRD [<!ENTITY e \"https://evil/{uri}\">]><XRD xmlns=\"http://docs.oasis-open.org/ns/xri/xrd-1.0\"><Link rel=\"lrdd\" template=\"&e;\"/></XRD>",
+      "value": "https://evil/acct:alice@example.com"
+    },
+    {
+      "name": "doctype_external_entity",
+      "body": "<?xml version=\"1.0\"?><!DOCTYPE XRD [<!ENTITY e SYSTEM \"file:///etc/passwd\">]><XRD xmlns=\"http://docs.oasis-open.org/ns/xri/xrd-1.0\"><Link rel=\"lrdd\" template=\"&e;\"/></XRD>",
+      "value": ""
+    },
+    {
+      "name": "html_not_xml",
+      "body": "<html><body><a rel=\"lrdd\" href=\"https://h/\">x</a></body></html>",
+      "raise": "Webfinger::Error",
+      "message": "Invalid XML encountered in host-meta for acct:alice@example.com"
+    },
+    {
+      "name": "plain_text",
+      "body": "not xml at all",
+      "raise": "Webfinger::Error",
+      "message": "Invalid XML encountered in host-meta for acct:alice@example.com"
+    },
+    {
+      "name": "empty",
+      "body": "",
+      "raise": "Webfinger::Error",
+      "message": "Invalid XML encountered in host-meta for acct:alice@example.com"
+    },
+    {
+      "name": "whitespace",
+      "body": "  \n\t ",
+      "raise": "Webfinger::Error",
+      "message": "Invalid XML encountered in host-meta for acct:alice@example.com"
+    },
+    {
+      "name": "json_body",
+      "body": "{\"links\":[{\"rel\":\"lrdd\",\"template\":\"https://h/{uri}\"}]}",
+      "raise": "Webfinger::Error",
+      "message": "Invalid XML encountered in host-meta for acct:alice@example.com"
+    },
+    {
+      "name": "template_with_entities",
+      "body": "<XRD xmlns=\"http://docs.oasis-open.org/ns/xri/xrd-1.0\"><Link rel=\"lrdd\" template=\"https://h/?a=&amp;b&lt;c{uri}\"/></XRD>",
+      "value": "https://h/?a=&b<cacct:alice@example.com"
+    },
+    {
+      "name": "template_with_newline",
+      "body": "<XRD xmlns=\"http://docs.oasis-open.org/ns/xri/xrd-1.0\"><Link rel=\"lrdd\" template=\"https://h/\n{uri}\"/></XRD>",
+      "value": "https://h/ acct:alice@example.com"
+    },
+    {
+      "name": "template_non_ascii",
+      "body": "<XRD xmlns=\"http://docs.oasis-open.org/ns/xri/xrd-1.0\"><Link rel=\"lrdd\" template=\"https://h/ünï/{uri}\"/></XRD>",
+      "value": "https://h/ünï/acct:alice@example.com"
+    },
+    {
+      "name": "attributes_reordered",
+      "body": "<XRD xmlns=\"http://docs.oasis-open.org/ns/xri/xrd-1.0\"><Link template=\"https://h/{uri}\" rel=\"lrdd\"/></XRD>",
+      "value": "https://h/acct:alice@example.com"
+    },
+    {
+      "name": "extra_attributes",
+      "body": "<XRD xmlns=\"http://docs.oasis-open.org/ns/xri/xrd-1.0\"><Link type=\"application/xrd+xml\" rel=\"lrdd\" template=\"https://h/{uri}\" foo=\"bar\"/></XRD>",
+      "value": "https://h/acct:alice@example.com"
+    },
+    {
+      "name": "utf16_declaration",
+      "body": "<?xml version=\"1.0\" encoding=\"UTF-16\"?><XRD xmlns=\"http://docs.oasis-open.org/ns/xri/xrd-1.0\"><Link rel=\"lrdd\" template=\"https://h/{uri}\"/></XRD>",
+      "raise": "Webfinger::Error",
+      "message": "Invalid XML encountered in host-meta for acct:alice@example.com"
+    },
+    {
+      "name": "utf32_declaration",
+      "body": "<?xml version=\"1.0\" encoding=\"UTF-32\"?><XRD xmlns=\"http://docs.oasis-open.org/ns/xri/xrd-1.0\"><Link rel=\"lrdd\" template=\"https://h/{uri}\"/></XRD>",
+      "raise": "Nokogiri::XML::SyntaxError",
+      "message": "1:38: FATAL: Invalid bytes in character encoding"
+    },
+    {
+      "name": "utf8_declaration",
+      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><XRD xmlns=\"http://docs.oasis-open.org/ns/xri/xrd-1.0\"><Link rel=\"lrdd\" template=\"https://h/{uri}\"/></XRD>",
+      "value": "https://h/acct:alice@example.com"
+    },
+    {
+      "name": "ascii_declaration",
+      "body": "<?xml version=\"1.0\" encoding=\"US-ASCII\"?><XRD xmlns=\"http://docs.oasis-open.org/ns/xri/xrd-1.0\"><Link rel=\"lrdd\" template=\"https://h/{uri}\"/></XRD>",
+      "value": "https://h/acct:alice@example.com"
+    },
+    {
+      "name": "latin1_declaration_ascii_body",
+      "body": "<?xml version=\"1.0\" encoding=\"ISO-8859-1\"?><XRD xmlns=\"http://docs.oasis-open.org/ns/xri/xrd-1.0\"><Link rel=\"lrdd\" template=\"https://h/{uri}\"/></XRD>",
+      "value": "https://h/acct:alice@example.com"
+    },
+    {
+      "name": "latin1_declaration_utf8_body",
+      "body": "<?xml version=\"1.0\" encoding=\"ISO-8859-1\"?><XRD xmlns=\"http://docs.oasis-open.org/ns/xri/xrd-1.0\"><Link rel=\"lrdd\" template=\"https://h/ünï{uri}\"/></XRD>",
+      "value": "https://h/Ã¼nÃ¯acct:alice@example.com"
+    },
+    {
+      "name": "unknown_declaration",
+      "body": "<?xml version=\"1.0\" encoding=\"X-NOT-A-CHARSET\"?><XRD xmlns=\"http://docs.oasis-open.org/ns/xri/xrd-1.0\"><Link rel=\"lrdd\" template=\"https://h/{uri}\"/></XRD>",
+      "value": "https://h/acct:alice@example.com"
+    },
+    {
+      "name": "huge_prefix",
+      "body": "<XRD xmlns=\"http://docs.oasis-open.org/ns/xri/xrd-1.0\"><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><pad/><Link rel=\"lrdd\" template=\"https://h/{uri}\"/></XRD>",
+      "value": "https://h/acct:alice@example.com"
+    }
+  ]
+}

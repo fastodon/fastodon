@@ -1,0 +1,56 @@
+{
+  "by_domain_and_subdomains": [
+    {
+      "argument": "example.com",
+      "sql": "SELECT \"custom_emojis\".* FROM \"custom_emojis\" WHERE (\"custom_emojis\".\"domain\" = 'example.com' OR \"custom_emojis\".\"domain\" ILIKE '%.example.com')"
+    },
+    {
+      "argument": "ex_am%ple.com",
+      "sql": "SELECT \"custom_emojis\".* FROM \"custom_emojis\" WHERE (\"custom_emojis\".\"domain\" = 'ex_am%ple.com' OR \"custom_emojis\".\"domain\" ILIKE '%.ex_am%ple.com')"
+    },
+    {
+      "argument": "a\\b.com",
+      "sql": "SELECT \"custom_emojis\".* FROM \"custom_emojis\" WHERE (\"custom_emojis\".\"domain\" = 'a\\b.com' OR \"custom_emojis\".\"domain\" ILIKE '%.a\\b.com')"
+    },
+    {
+      "argument": "UPPER.example",
+      "sql": "SELECT \"custom_emojis\".* FROM \"custom_emojis\" WHERE (\"custom_emojis\".\"domain\" = 'upper.example' OR \"custom_emojis\".\"domain\" ILIKE '%.upper.example')"
+    }
+  ],
+  "search": [
+    {
+      "argument": "example.com",
+      "sql": "SELECT \"custom_emojis\".* FROM \"custom_emojis\" WHERE \"custom_emojis\".\"shortcode\" ILIKE '%example.com%'"
+    },
+    {
+      "argument": "ex_am%ple.com",
+      "sql": "SELECT \"custom_emojis\".* FROM \"custom_emojis\" WHERE \"custom_emojis\".\"shortcode\" ILIKE '%ex\\_am\\%ple.com%'"
+    },
+    {
+      "argument": "a\\b.com",
+      "sql": "SELECT \"custom_emojis\".* FROM \"custom_emojis\" WHERE \"custom_emojis\".\"shortcode\" ILIKE '%a\\\\b.com%'"
+    },
+    {
+      "argument": "UPPER.example",
+      "sql": "SELECT \"custom_emojis\".* FROM \"custom_emojis\" WHERE \"custom_emojis\".\"shortcode\" ILIKE '%UPPER.example%'"
+    }
+  ],
+  "sanitize_sql_like": [
+    {
+      "argument": "example.com",
+      "sanitized": "example.com"
+    },
+    {
+      "argument": "ex_am%ple.com",
+      "sanitized": "ex\\_am\\%ple.com"
+    },
+    {
+      "argument": "a\\b.com",
+      "sanitized": "a\\\\b.com"
+    },
+    {
+      "argument": "UPPER.example",
+      "sanitized": "UPPER.example"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+input	valid
+en	true
+EN	false
+en-GB	false
+de	true
+zh-CN	true
+xx	false
+	false
+ 	false
+nan	false
+kab	true
+<nil>	true
+<array:en,de>	true
+<array:en,xx>	false
+<array:>	true

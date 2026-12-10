@@ -1,0 +1,315 @@
+{
+  "seed": {
+    "accounts": [
+      {
+        "id": 9650001,
+        "username": "report_fixture_reporter"
+      },
+      {
+        "id": 9650002,
+        "username": "report_fixture_target"
+      },
+      {
+        "id": 9650003,
+        "username": "report_fixture_sibling_target"
+      },
+      {
+        "id": 9650004,
+        "username": "report_fixture_lonely_target"
+      }
+    ],
+    "rules": [
+      {
+        "id": 9650010,
+        "discarded": false
+      },
+      {
+        "id": 9650011,
+        "discarded": false
+      },
+      {
+        "id": 9650012,
+        "discarded": true
+      }
+    ],
+    "statuses": [
+      {
+        "id": 9650101,
+        "account_id": 9650001,
+        "ordered_media_attachment_ids": [
+          9650900,
+          9650901
+        ]
+      },
+      {
+        "id": 9650102,
+        "account_id": 9650001,
+        "ordered_media_attachment_ids": []
+      },
+      {
+        "id": 9650103,
+        "account_id": 9650001,
+        "ordered_media_attachment_ids": null
+      },
+      {
+        "id": 9650104,
+        "account_id": 9650001,
+        "ordered_media_attachment_ids": null
+      }
+    ],
+    "media_attachments": [
+      {
+        "id": 9650201,
+        "status_id": 9650103,
+        "account_id": 9650001
+      },
+      {
+        "id": 9650202,
+        "status_id": 9650103,
+        "account_id": 9650001
+      },
+      {
+        "id": 9650203,
+        "status_id": 9650104,
+        "account_id": 9650001
+      }
+    ]
+  },
+  "reporter_id": 9650001,
+  "target_id": 9650002,
+  "sibling_target_id": 9650003,
+  "lonely_target_id": 9650004,
+  "rule_cases": [
+    {
+      "label": "other_no_rule_ids",
+      "category": "other",
+      "rule_ids": null,
+      "valid": true,
+      "errors": []
+    },
+    {
+      "label": "other_with_rule_ids",
+      "category": "other",
+      "rule_ids": [
+        9650010
+      ],
+      "valid": false,
+      "errors": [
+        "Rule ids must be blank"
+      ]
+    },
+    {
+      "label": "spam_empty_rule_ids",
+      "category": "spam",
+      "rule_ids": [],
+      "valid": true,
+      "errors": []
+    },
+    {
+      "label": "legal_with_rule_ids",
+      "category": "legal",
+      "rule_ids": [
+        9650010
+      ],
+      "valid": false,
+      "errors": [
+        "Rule ids must be blank"
+      ]
+    },
+    {
+      "label": "violation_nil_rule_ids",
+      "category": "violation",
+      "rule_ids": null,
+      "valid": false,
+      "errors": [
+        "Rule ids does not reference valid rules"
+      ]
+    },
+    {
+      "label": "violation_empty_rule_ids",
+      "category": "violation",
+      "rule_ids": [],
+      "valid": true,
+      "errors": []
+    },
+    {
+      "label": "violation_one_real_rule",
+      "category": "violation",
+      "rule_ids": [
+        9650010
+      ],
+      "valid": true,
+      "errors": []
+    },
+    {
+      "label": "violation_two_real_rules",
+      "category": "violation",
+      "rule_ids": [
+        9650010,
+        9650011
+      ],
+      "valid": true,
+      "errors": []
+    },
+    {
+      "label": "violation_discarded_rule_counts",
+      "category": "violation",
+      "rule_ids": [
+        9650012
+      ],
+      "valid": true,
+      "errors": []
+    },
+    {
+      "label": "violation_duplicate_ids",
+      "category": "violation",
+      "rule_ids": [
+        9650010,
+        9650010
+      ],
+      "valid": false,
+      "errors": [
+        "Rule ids does not reference valid rules"
+      ]
+    },
+    {
+      "label": "violation_nonexistent_rule",
+      "category": "violation",
+      "rule_ids": [
+        9650999
+      ],
+      "valid": false,
+      "errors": [
+        "Rule ids does not reference valid rules"
+      ]
+    },
+    {
+      "label": "violation_mixed_real_and_missing",
+      "category": "violation",
+      "rule_ids": [
+        9650010,
+        9650999
+      ],
+      "valid": false,
+      "errors": [
+        "Rule ids does not reference valid rules"
+      ]
+    }
+  ],
+  "comment_cases": [
+    {
+      "label": "exactly_1000_local",
+      "is_local": true,
+      "comment_length": 1000,
+      "valid": true,
+      "errors": []
+    },
+    {
+      "label": "over_1000_local",
+      "is_local": true,
+      "comment_length": 1001,
+      "valid": false,
+      "errors": [
+        "Comment is too long (maximum is 1000 characters)"
+      ]
+    },
+    {
+      "label": "emoji_259_codepoints_37_clusters_local",
+      "is_local": true,
+      "comment_length": 259,
+      "valid": true,
+      "errors": []
+    },
+    {
+      "label": "over_1000_remote_is_exempt",
+      "is_local": false,
+      "comment_length": 1001,
+      "valid": true,
+      "errors": []
+    }
+  ],
+  "media_count_cases": [
+    {
+      "label": "all_four",
+      "status_ids": [
+        9650101,
+        9650102,
+        9650103,
+        9650104
+      ],
+      "expected_count": 5
+    },
+    {
+      "label": "populated_only",
+      "status_ids": [
+        9650101
+      ],
+      "expected_count": 2
+    },
+    {
+      "label": "empty_only",
+      "status_ids": [
+        9650102
+      ],
+      "expected_count": 0
+    },
+    {
+      "label": "nil_only_both",
+      "status_ids": [
+        9650103,
+        9650104
+      ],
+      "expected_count": 3
+    },
+    {
+      "label": "nil_only_one",
+      "status_ids": [
+        9650103
+      ],
+      "expected_count": 2
+    },
+    {
+      "label": "no_statuses",
+      "status_ids": [],
+      "expected_count": 0
+    },
+    {
+      "label": "includes_missing_id",
+      "status_ids": [
+        9650101,
+        10649999
+      ],
+      "expected_count": 2
+    }
+  ],
+  "sibling_cases": [
+    {
+      "label": "before_sibling_resolved",
+      "report_id": 8,
+      "other_report_id": 9,
+      "target_account_id": 9650003,
+      "action_taken_at": [
+        null,
+        null
+      ],
+      "expected": true
+    },
+    {
+      "label": "after_sibling_resolved",
+      "report_id": 8,
+      "other_report_id": 9,
+      "target_account_id": 9650003,
+      "action_taken_at": [
+        null,
+        "resolved"
+      ],
+      "expected": false
+    },
+    {
+      "label": "no_siblings_different_target",
+      "report_id": 10,
+      "target_account_id": 9650004,
+      "expected": false
+    }
+  ]
+}

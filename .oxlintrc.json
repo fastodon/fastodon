@@ -1,0 +1,82 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": [
+    "typescript",
+    "unicorn",
+    "oxc",
+    "react",
+    "jsx-a11y",
+    "import",
+    "promise",
+    "vitest"
+  ],
+  "categories": {
+    "correctness": "error"
+  },
+  "options": {
+    "typeAware": true
+  },
+  "env": {
+    "browser": true,
+    "es2024": true
+  },
+  "settings": {
+    "react": { "version": "19.3.1" }
+  },
+  "ignorePatterns": [
+    "coverage/**",
+    "crates/**",
+    "public/**",
+    "target/**",
+    "tmp/**"
+  ],
+  "rules": {
+    // Destructuring a prop out of `...rest` is how components drop it.
+    "eslint/no-unused-vars": ["error", { "ignoreRestSiblings": true }],
+
+    // The app is not built with the React Compiler, so its purity and memoization checks are advisory.
+    "react/purity": "off",
+    "react/preserve-manual-memoization": "off",
+    // Class components that copy props into state guard the update with a comparison.
+    "react/no-did-update-set-state": "off",
+
+    // Menus, listboxes and sliders are custom widgets built on ARIA roles on purpose.
+    "jsx-a11y/prefer-tag-over-role": "off",
+    "jsx-a11y/no-noninteractive-element-to-interactive-role": "off",
+    "jsx-a11y/no-interactive-element-to-noninteractive-role": "off",
+    "jsx-a11y/no-static-element-interactions": "off",
+    "jsx-a11y/control-has-associated-label": "off",
+    // Notifications take focus so the keyboard shortcuts can move between them.
+    "jsx-a11y/no-noninteractive-tabindex": "off",
+    "jsx-a11y/click-events-have-key-events": "off",
+    // Modals and the composer focus their first field; uploaded media has alt text, not captions.
+    "jsx-a11y/no-autofocus": "off",
+    "jsx-a11y/media-has-caption": "off",
+
+    // `new Array(n).fill(x)` is the idiom for a sized array.
+    "unicorn/no-new-array": "off",
+
+    "vitest/require-mock-type-parameters": "off",
+    "vitest/require-to-throw-message": "off"
+  },
+  "overrides": [
+    {
+      "files": ["*.config.{js,mjs,mts,ts}", "config/**", "smoke/**"],
+      "env": { "node": true }
+    },
+    {
+      // The tests swap in a fresh fake IndexedDB.
+      "files": ["**/*.test.*"],
+      "rules": { "eslint/no-global-assign": "off" }
+    },
+    {
+      // Untyped legacy code: types inferred from defaults and thunks misfire these checks.
+      "files": ["**/*.js", "**/*.jsx"],
+      "rules": {
+        "typescript/no-floating-promises": "off",
+        "typescript/restrict-template-expressions": "off",
+        "typescript/unbound-method": "off"
+      }
+    }
+  ]
+}

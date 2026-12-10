@@ -1,0 +1,32 @@
+# table	blocked.com,false	sub.blocked.com,false	approval.com,true	sub.approval.com,false	xn--exmple-cua.de,false	tld,false
+query	block	requires_approval
+user@blocked.com	true	false
+user@sub.blocked.com	true	false
+user@deep.sub.blocked.com	true	false
+user@approval.com	false	true
+user@sub.approval.com	true	true
+user@clean.com	false	false
+blocked.com	true	false
+sub.blocked.com	true	false
+clean.com	false	false
+user@BLOCKED.COM	true	false
+user@blocked.com.	true	false
+user@exämple.de	true	false
+user@xn--exmple-cua.de	true	false
+user@anything.tld	true	false
+tld	true	false
+a@b@blocked.com	true	true
+a@b@c.com	true	true
+user@blo/cked.com	true	true
+user@clean.com/	true	true
+	true	true
+ 	true	true
+user@	true	true
+@blocked.com	true	false
+nodomain	false	false
+user@ blocked.com	true	true
+<nil>	false	false
+<empty-array>	false	false
+<array:clean.com>	false	false
+<array:clean.com,blocked.com>	true	false
+<array:clean.com,a b>	true	true

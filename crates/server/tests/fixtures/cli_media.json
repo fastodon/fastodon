@@ -1,0 +1,17 @@
+{
+  "conflict": "--prune-profiles and --remove-headers should not be specified simultaneously",
+  "include_follows": "--include-follows can only be used with --prune-profiles or --remove-headers",
+  "no_refresh_source": "Specify the source of media attachments",
+  "invalid_url": "Invalid URL",
+  "not_media_url": "Not a media URL",
+  "remove_attachments": "Removed 3 media attachments (approx. 1.5 KB) (DRY RUN)\n",
+  "remove_profiles": "Visited 4 accounts and removed profile media totaling 2 KB (DRY RUN)\n",
+  "refresh": "Downloaded 5 media attachments (approx. 3 KB) (DRY RUN)\n",
+  "usage": "Object        Total   Local\nAttachments   1.5 KB  1 KB\nCustom Emoji  2 KB    \n",
+  "sizes": [
+    "0 Bytes",
+    "1.5 KB",
+    "2 KB",
+    "3 KB"
+  ]
+}

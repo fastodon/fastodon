@@ -1,0 +1,40 @@
+{
+  "secret_key_base": "a-very-secret-key-base-for-the-port",
+  "salt": "authenticated encrypted cookie",
+  "plain": {
+    "message": "Y6LYmOc=--ilDwQZXOH3AUV7BS--AizUiw2Nkv7aip+Gl2e+Uw==",
+    "value": "hello",
+    "purpose": null
+  },
+  "with_purpose": {
+    "message": "kITaR2keKJt2sMVE8oZNsWE5SrJ3OG/cP0OtIFFgMjjW9hzAjeJ57U724kd6j1UMgKMk853kKJiETnptKfIHf3thS+MvvMzZKRV9nQU=--HTAayBM69PgsO9Za--F/S2HZ0qwnUes7mlWNq/0g==",
+    "value": "hello",
+    "purpose": "cookie._mastodon_session"
+  },
+  "session": {
+    "message": "/nffDxD7F8bnOBlFrzz1UFygjonwnKbh62s1RqXJLLgCvyCFlBl4ricFf+lBj1mD2KRxN0zijg0pgLEdSnSQqueh1o6jszLyayJxi5I4Ub/AUJZcOtqsSVebX3Pn5w1nMPpmDKGNaiaGR8W79CUYuqPYPte3VoS/GqhM7yv4iVDNiccDgVu5q/0LPfIZL/7/pts24lLkqh2qB4rqB2yg1Wnql02BxMhv4xkbxGqTo1BM10QML/pbjQ3bGMdi5tTHz6OPFEBr8gClW2R/oZczu75Hn9jxLH+iu54ZfqyomGfTWwGfGsnvQFhs/h4hj3k41g==--GvRZ312YKugXhK80--DkdvSDGiecWJCwwG38kpeQ==",
+    "value": "{\"session_id\":\"d41d8cd98f00b204e9800998ecf8427e\",\"_csrf_token\":\"CSRFTOKEN\",\"flash\":{\"discard\":[],\"flashes\":{\"notice\":\"Saved\"}}}",
+    "purpose": "cookie._mastodon_session"
+  },
+  "rotated": {
+    "message": "ukJBAcQYCs58TQh1PUvtyXuTPWxG6jj4xifl4RNpTE1iHk1Q8AjlYlilPead7MCMNaAvg2eVmSZcGCfiJsjuuhnMyY3OGFTeGZ0ANhk=--ILKZVVofxR6vYNq9--+T0zVCzTLJiVmrERRZE9Iw==",
+    "value": "legacy",
+    "purpose": "cookie._mastodon_session"
+  },
+  "expired": {
+    "message": "g8fIoQCmA4gawevoQAFCtBzIAIzbZTcRYZxMpXZy+l4V4B8LsdooQSeDBUpfZ4VFe0ZZ0M3/3HKDyPpLEcmKHKRrCJFNFuUdepl/CfLDsKonRGEk11meMBAJHuSdv+5t9zZU--3rVUu6PdCx7Y0Ta1--BMc6irfJ08Dfl8TJK7YBSQ==",
+    "purpose": "cookie._mastodon_session"
+  },
+  "not_expired": {
+    "message": "o0komcfG7c2jECwMPQxDhQxwncpvSpiX4mfRyk9hh3Joi0vkVS6aSxIT9F29jCng+pdlXkVxj4miLa+cW92/bTFy+SY1RNGNPdtfeQDTtam8qd6nFWPpQDEqmB97R32YsggD--L449seECL7v1zL3g--8JLAjTDg5yx5ZyjFqHnkcw==",
+    "value": "here",
+    "purpose": "cookie._mastodon_session"
+  },
+  "envelope": {
+    "_rails": {
+      "message": "aGVsbG8=",
+      "exp": null,
+      "pur": "cookie._mastodon_session"
+    }
+  }
+}

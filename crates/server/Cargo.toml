@@ -1,0 +1,205 @@
+[package]
+name = "mastodon"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+autobins = false
+autotests = false
+license.workspace = true
+description = "Fastodon: Mastodon, ported to Rust"
+
+[lib]
+doctest = false
+
+[features]
+vendored-openssl = ["openssl/vendored", "mastodon-streaming/vendored-openssl"]
+
+[dependencies]
+mastodon-core.workspace = true
+mastodon-data.workspace = true
+mastodon-streaming.workspace = true
+regex = "1"
+scraper = { version = "0.29.0", default-features = false, features = [
+  "deterministic",
+] }
+# Detecting and decoding the charset of fetched pages (link_details_extractor.rs).
+chardetng = "1"
+encoding_rs = "0.8"
+socket2 = "0.6"
+ego-tree = "0.11.0"
+html5ever = "0.40.1"
+unicode-normalization = "0.1"
+unicode-segmentation = "1"
+stringprep = "0.1"
+punycode = "0.4"
+fancy-regex = "0.21"
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+serde_json = { version = "1", features = ["preserve_order", "raw_value"] }
+serde_json_canonicalizer = "0.4.1"
+multibase = "0.9.3"
+sha2 = "0.11"
+openssl = "0.10"
+rustls-native-certs = "0.8"
+qrcode = { version = "0.15.0", default-features = false }
+# Its HTTP calls go through the reqwest below (vendor/omniauth.rs::oidc_send): the default
+# features would add reqwest 0.12 with rustls and webpki-roots.
+openidconnect = { version = "4.0.1", default-features = false }
+# OIDC and CAS requests, and the OTLP exporter's transport. native-tls is the TLS the binary
+# already has for Postgres, SMTP and LDAP (OpenSSL; Security.framework on macOS); without a
+# TLS feature the exporter could not reach an https endpoint.
+reqwest = { version = "0.13", default-features = false, features = [
+  "native-tls",
+] }
+# SAML sign-in. ruby-saml verifies with the IdP certificate's key through OpenSSL (RSA, DSA or
+# EC; SHA-1 to SHA-512): rustcrypto plus the legacy algorithms. The default crypto-bergshamra
+# also accepts post-quantum (ML-DSA, SLH-DSA) XML signatures and PKCS#11 keys.
+samlet = { version = "0.8.0", default-features = false, features = [
+  "crypto-rustcrypto",
+  "crypto-legacy-algorithms",
+] }
+
+serde = { version = "1", features = ["derive"] }
+# serde_yaml 0.9 is deprecated; serde_norway is its maintained fork with the same API, so the
+# `serde_yaml::` paths stay. It parses on unsafe-libyaml-norway, the libyaml port below.
+serde_yaml = { package = "serde_norway", version = "0.9.42" }
+indexmap = { version = "2", features = ["serde"] }
+tokio = { version = "1", features = [
+  "fs",
+  "io-util",
+  "macros",
+  "net",
+  "process",
+  "rt-multi-thread",
+  "signal",
+  "sync",
+  "time",
+] }
+axum = { version = "0.8", features = ["multipart"] }
+tower = "0.5"
+tower-http = { version = "0.7", features = ["fs"] }
+mime_guess = "2"
+sqlx = { version = "0.9", default-features = false, features = [
+  "runtime-tokio",
+  "postgres",
+  "chrono",
+  "macros",
+  "migrate",
+] }
+chrono = { version = "0.4", default-features = false, features = [
+  "clock",
+  "serde",
+] }
+chrono-tz = "0.10"
+httpdate = "1"
+url = "2.5"
+redis = { version = "1.7", default-features = false, features = [
+  "connection-manager",
+  "script",
+  "tokio-comp",
+] }
+clap = { version = "4", features = ["derive"] }
+thiserror = "2"
+# Release builds compile out trace-level events in every crate. The port logs nothing at that
+# level (Rails has none, and nothing calls the streaming server's pino `trace`), so this drops
+# only dependencies' own trace events.
+tracing = { version = "0.1", features = ["release_max_level_debug"] }
+log = { version = "0.4", features = ["release_max_level_debug"] }
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+tracing-opentelemetry = { version = "0.34.0", default-features = false, features = [
+  "tracing-log",
+] }
+opentelemetry = { version = "0.33.1", default-features = false, features = [
+  "trace",
+] }
+opentelemetry_sdk = { version = "0.33.1", default-features = false, features = [
+  "trace",
+] }
+opentelemetry-otlp = { version = "0.33.1", default-features = false, features = [
+  "trace",
+  "http-proto",
+  "reqwest-blocking-client",
+] }
+hickory-resolver = { version = "0.26.1", features = ["tokio", "system-config"] }
+tempfile = "3"
+# Archives are deflated at flate2's default level; "deflate" would add zopfli, which zip only
+# runs above level 9.
+zip = { version = "9", default-features = false, features = [
+  "deflate-flate2-zlib-rs",
+] }
+flate2 = { version = "1", default-features = false, features = [
+  "rust_backend",
+] }
+tar = { version = "0.4", default-features = false }
+# XML: oEmbed, host-meta, SAML responses and the SVG icons (vendor/xml.rs).
+quick-xml = "0.42"
+bcrypt = "0.19"
+ldap3 = { version = "0.12.1", default-features = false, features = ["tls"] }
+# libyaml for the Psych port (vendor/psych.rs); the same crate serde_norway uses, in place of
+# the archived unsafe-libyaml.
+unsafe-libyaml-norway = "0.2.15"
+libc = "0.2"
+lettre = { version = "0.11", default-features = false, features = [
+  "builder",
+  "smtp-transport",
+  "sendmail-transport",
+  "tokio1-native-tls",
+] }
+mail-builder = { version = "2.0", default-features = false }
+css-inline = { version = "0.27.0", default-features = false }
+
+# musl's memory allocator is slow under multi-threaded load, so the static musl builds use mimalloc
+# (src/main.rs).
+[target.'cfg(target_env = "musl")'.dependencies]
+mimalloc = "0.1"
+
+[build-dependencies]
+# Deflates the preloaded JSON-LD contexts (build.rs::deflate_preloaded_json_ld).
+flate2 = { version = "1", default-features = false, features = ["zlib-rs"] }
+
+[dev-dependencies]
+mailparse = "0.19"
+
+[[bin]]
+name = "mastodon"
+path = "src/main.rs"
+test = false
+
+[[test]]
+name = "integration_ab"
+path = "tests/suite_ab.rs"
+
+[[test]]
+name = "integration_cd"
+path = "tests/suite_cd.rs"
+
+[[test]]
+name = "integration_ef"
+path = "tests/suite_ef.rs"
+
+[[test]]
+name = "integration_gh"
+path = "tests/suite_gh.rs"
+
+[[test]]
+name = "integration_il"
+path = "tests/suite_il.rs"
+
+[[test]]
+name = "integration_mo"
+path = "tests/suite_mo.rs"
+
+[[test]]
+name = "integration_pr"
+path = "tests/suite_pr.rs"
+
+[[test]]
+name = "integration_s"
+path = "tests/suite_s.rs"
+
+[[test]]
+name = "integration_tv"
+path = "tests/suite_tv.rs"
+
+[[test]]
+name = "integration_wz"
+path = "tests/suite_wz.rs"

@@ -1,0 +1,20 @@
+{
+  "version": "5.0.0\n",
+  "descriptions": {
+    "media": "Manage media files",
+    "emoji": "Manage custom emoji",
+    "accounts": "Manage accounts",
+    "feeds": "Manage feeds",
+    "search": "Manage the search engine",
+    "settings": "Manage dynamic settings",
+    "statuses": "Manage statuses",
+    "domains": "Manage account domains",
+    "preview_cards": "Manage preview cards",
+    "cache": "Manage cache",
+    "upgrade": "Various version upgrade utilities",
+    "email_domain_blocks": "Manage e-mail domain blocks",
+    "ip_blocks": "Manage IP blocks",
+    "canonical_email_blocks": "Manage canonical e-mail blocks",
+    "maintenance": "Various maintenance utilities"
+  }
+}

@@ -1,0 +1,12 @@
+character	count	valid
+x	1	true
+x	0	false
+ 	1	false
+ 	8	false
+ 	1	false
+a	256	true
+a	257	false
+é	256	true
+é	257	false
+日	256	true
+日	257	false

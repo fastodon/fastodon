@@ -1,0 +1,152 @@
+{
+  "backfill_scope": [
+    {
+      "category": "account",
+      "max_count": 100,
+      "cursor": null,
+      "ids": [
+        9697100004,
+        9697100001
+      ]
+    },
+    {
+      "category": "content",
+      "max_count": 100,
+      "cursor": null,
+      "ids": [
+        9697200004,
+        9697200001
+      ]
+    },
+    {
+      "category": "account",
+      "max_count": 100,
+      "cursor": "9697100004",
+      "ids": [
+        9697100001
+      ]
+    }
+  ],
+  "backfill_validation": [
+    {
+      "category": null,
+      "max_count": 100,
+      "messages": [
+        "Category can't be blank",
+        "Category is not included in the list"
+      ]
+    },
+    {
+      "category": "",
+      "max_count": 100,
+      "messages": [
+        "Category can't be blank",
+        "Category is not included in the list"
+      ]
+    },
+    {
+      "category": "bogus",
+      "max_count": 100,
+      "messages": [
+        "Category is not included in the list"
+      ]
+    },
+    {
+      "category": "account",
+      "max_count": null,
+      "messages": [
+        "Max count can't be blank",
+        "Max count is not a number"
+      ]
+    },
+    {
+      "category": "content",
+      "max_count": 100,
+      "messages": []
+    }
+  ],
+  "subscription_validation": [
+    {
+      "category": null,
+      "subscription_type": "lifecycle",
+      "messages": [
+        "Category can't be blank",
+        "Category is not included in the list"
+      ]
+    },
+    {
+      "category": "",
+      "subscription_type": "trends",
+      "messages": [
+        "Category can't be blank",
+        "Category is not included in the list"
+      ]
+    },
+    {
+      "category": "bogus",
+      "subscription_type": "lifecycle",
+      "messages": [
+        "Category is not included in the list"
+      ]
+    },
+    {
+      "category": "account",
+      "subscription_type": null,
+      "messages": [
+        "Subscription type can't be blank",
+        "Subscription type is not included in the list"
+      ]
+    },
+    {
+      "category": "content",
+      "subscription_type": "bogus",
+      "messages": [
+        "Subscription type is not included in the list"
+      ]
+    },
+    {
+      "category": "content",
+      "subscription_type": "trends",
+      "messages": []
+    }
+  ],
+  "threshold": [
+    {
+      "input": {},
+      "timeframe": 15,
+      "shares": 3,
+      "likes": 3,
+      "replies": 3
+    },
+    {
+      "input": {
+        "timeframe": 5
+      },
+      "timeframe": 5,
+      "shares": 3,
+      "likes": 3,
+      "replies": 3
+    },
+    {
+      "input": {
+        "timeframe": 5,
+        "shares": 1,
+        "likes": 2,
+        "replies": 4
+      },
+      "timeframe": 5,
+      "shares": 1,
+      "likes": 2,
+      "replies": 4
+    }
+  ],
+  "data_categories": [
+    "account",
+    "content"
+  ],
+  "subscription_types": [
+    "lifecycle",
+    "trends"
+  ],
+  "follow_recommendation_max_age": 86400
+}

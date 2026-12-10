@@ -1,0 +1,32 @@
+{
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "allowJs": true,
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "noEmit": true,
+    "strict": true,
+    "isolatedModules": true, // Required by Vite
+    "noImplicitReturns": true,
+    "noUncheckedIndexedAccess": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "types": ["vite/client", "vitest/globals"],
+    "incremental": true,
+    "tsBuildInfoFile": "tmp/cache/tsconfig.tsbuildinfo",
+    "paths": {
+      "@/*": ["./app/*"],
+      "mastodon": ["./app/mastodon"],
+      "mastodon/*": ["./app/mastodon/*"],
+      "images/*": ["./app/assets/images/*"],
+      "styles/*": ["./app/styles/*"]
+    }
+  },
+  "include": [
+    "vite.config.mts",
+    "config/vite",
+    "config/formatjs-formatter.mts",
+    "app",
+    "smoke"
+  ]
+}

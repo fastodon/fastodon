@@ -1,0 +1,12 @@
+offset	expires_in_seconds
+<nil>	<nil>
+10m	1800
+30m	1800
+31m	3600
+1h	3600
+6h	21600
+12h	43200
+1d	86400
+1w	604800
+2w	<nil>
+-1h	1800

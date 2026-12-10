@@ -1,0 +1,14 @@
+{
+  "regular": {
+    "body": "<div id=\"wrapstodon\"></div>\n<script type=\"application/json\" id=\"wrapstodon-data\">{}</script>\n",
+    "page_title": "Wrapstodon 2025 for Alice",
+    "header_tags": "<meta content=\"noindex, noarchive\" name=\"robots\">\n<meta content=\"Mastodon\" property=\"og:site_name\">\n<meta content=\"article\" property=\"og:type\">\n<meta content=\"Wrapstodon 2025 for Alice\" property=\"og:title\">\n<meta content=\"alice\" property=\"profile:username\">\n<meta content=\"See how Alice used Mastodon this year!\" name=\"description\">\n<meta content=\"See how Alice used Mastodon this year!\" property=\"og:description\">\n\n\n<script src=\"/packs/wrapstodon.tsx\"></script>\n",
+    "force_color_scheme": "dark"
+  },
+  "oracle": {
+    "body": "<div id=\"wrapstodon\"></div>\n<script type=\"application/json\" id=\"wrapstodon-data\">{}</script>\n",
+    "page_title": "Wrapstodon 2025 for Alice",
+    "header_tags": "<meta content=\"noindex, noarchive\" name=\"robots\">\n<meta content=\"Mastodon\" property=\"og:site_name\">\n<meta content=\"article\" property=\"og:type\">\n<meta content=\"Wrapstodon 2025 for Alice\" property=\"og:title\">\n<meta content=\"alice\" property=\"profile:username\">\n<meta content=\"See how Alice used Mastodon this year!\" name=\"description\">\n<meta content=\"See how Alice used Mastodon this year!\" property=\"og:description\">\n\n<meta content=\"/packs/images/archetypes/previews/oracle.jpg\" property=\"og:image\">\n<meta content=\"image/jpeg\" property=\"og:image:type\">\n<meta content=\"1200\" property=\"og:image:width\">\n<meta content=\"630\" property=\"og:image:height\">\n<meta content=\"summary_large_image\" property=\"twitter:card\">\n\n<script src=\"/packs/wrapstodon.tsx\"></script>\n",
+    "force_color_scheme": "dark"
+  }
+}

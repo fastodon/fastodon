@@ -1,0 +1,131 @@
+{
+  "cases": [
+    {
+      "name": "registration_create",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "cache_control": "private, no-store",
+      "body": "{\"faspId\":\"1\",\"publicKey\":\"Br4FS4ZBtL4ytiMAFcQkoZq+eD2DOJjScnLz5D2xKmo=\",\"registrationCompletionUri\":\"http://www.example.com/admin/fasp/providers/1/registration/new\"}",
+      "signed": true,
+      "content_digest": "sha-256=:NmLB8oBzr2RwHNSNTT73vo3pOdI2pOrohdn3BYN3Z0I=:"
+    },
+    {
+      "name": "backfill_requests_create",
+      "status": 201,
+      "content_type": "application/json; charset=utf-8",
+      "cache_control": "private, no-store",
+      "body": "{\"backfillRequest\":{\"id\":1}}",
+      "signed": true,
+      "content_digest": "sha-256=:QXieq12lMfLPNimXPNi3/39pxyqlZ+PPDW6X/oIu02g=:"
+    },
+    {
+      "name": "backfill_requests_invalid",
+      "status": 422,
+      "content_type": "application/json",
+      "cache_control": "private, no-store",
+      "body": "",
+      "signed": true,
+      "content_digest": "sha-256=:47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=:"
+    },
+    {
+      "name": "backfill_requests_missing_category",
+      "status": 422,
+      "content_type": "application/json",
+      "cache_control": "private, no-store",
+      "body": "",
+      "signed": true,
+      "content_digest": "sha-256=:47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=:"
+    },
+    {
+      "name": "backfill_requests_bad_digest",
+      "status": 401,
+      "content_type": "application/json",
+      "cache_control": "private, no-store",
+      "body": "",
+      "signed": false,
+      "content_digest": null
+    },
+    {
+      "name": "backfill_requests_unsigned",
+      "status": 401,
+      "content_type": "application/json",
+      "cache_control": "private, no-store",
+      "body": "",
+      "signed": false,
+      "content_digest": null
+    },
+    {
+      "name": "backfill_requests_html_accept",
+      "status": 406,
+      "content_type": "text/html; charset=utf-8",
+      "cache_control": "private, no-store",
+      "body": "<!DOCTYPE html>\n<html data-color-scheme=\"auto\" data-contrast=\"auto\" lang=\"en\">\n<head>\n<meta content=\"text/html; charset=UTF-8\" http-equiv=\"Content-Type\">\n<meta charset=\"utf-8\">\n<title>This page is not available in the requested format.\n - Mastodon</title>\n<meta content=\"width=device-width,initial-scale=1\" name=\"viewport\">\n<script src=\"/packs/@vite/client\" crossorigin=\"anonymous\" type=\"module\"></script>\n<script type=\"module\" nonce=\"oyZyAhH5lvTK9aclhIcsfA==\">\n//<![CDATA[\nimport RefreshRuntime from '/packs/@react-refresh'\nRefreshRuntime.injectIntoGlobalHook(window)\nwindow.$RefreshReg$ = () => {}\nwindow.$RefreshSig$ = () => (type) => type\nwindow.__vite_plugin_react_preamble_installed__ = true\n\n//]]>\n</script>\n\n<script src=\"/packs/entrypoints/theme-selection.ts\" crossorigin=\"anonymous\" type=\"module\" blocking=\"render\"></script>\n<link rel=\"stylesheet\" crossorigin=\"anonymous\" href=\"/packs/themes/default\" media=\"all\" />\n<script src=\"/packs/entrypoints/error.ts\" crossorigin=\"anonymous\" type=\"module\"></script>\n</head>\n<body class=\"error\">\n<main class=\"dialog\">\n<div class=\"dialog__illustration\">\n<img alt=\"Mastodon\" src=\"/oops.png\">\n</div>\n<div class=\"dialog__message\">\n<h1>This page is not available in the requested format.\n</h1>\n<a class=\"button button-secondary\" href=\"/\">Go home</a>\n</div>\n</main>\n</body>\n</html>\n",
+      "signed": false,
+      "content_digest": null
+    },
+    {
+      "name": "continuations_create",
+      "status": 204,
+      "content_type": null,
+      "cache_control": "private, no-store",
+      "body": "",
+      "signed": true,
+      "content_digest": "sha-256=:47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=:"
+    },
+    {
+      "name": "continuations_missing",
+      "status": 404,
+      "content_type": "application/json; charset=utf-8",
+      "cache_control": "private, no-store",
+      "body": "{\"error\":\"Not Found\"}",
+      "signed": false,
+      "content_digest": null
+    },
+    {
+      "name": "event_subscriptions_create",
+      "status": 201,
+      "content_type": "application/json; charset=utf-8",
+      "cache_control": "private, no-store",
+      "body": "{\"subscription\":{\"id\":1}}",
+      "signed": true,
+      "content_digest": "sha-256=:TlGTQoqw0Wl+EsWujUsnB12/DItvo5Fun0gVzAP+9aQ=:"
+    },
+    {
+      "name": "event_subscriptions_destroy",
+      "status": 204,
+      "content_type": null,
+      "cache_control": "private, no-store",
+      "body": "",
+      "signed": true,
+      "content_digest": "sha-256=:47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=:"
+    },
+    {
+      "name": "debug_callback_create",
+      "status": 201,
+      "content_type": "application/json",
+      "cache_control": "private, no-store",
+      "body": "",
+      "signed": true,
+      "content_digest": "sha-256=:47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=:"
+    }
+  ],
+  "stored_subscription": {
+    "category": "content",
+    "subscription_type": "lifecycle",
+    "max_batch_size": 25,
+    "threshold_timeframe": 5,
+    "threshold_shares": 3,
+    "threshold_likes": 3,
+    "threshold_replies": 3
+  },
+  "stored_debug_callback": {
+    "ip": "127.0.0.1",
+    "request_body": "{\"hello\":\"world\"}"
+  },
+  "stored_backfill_request": {
+    "category": "account",
+    "max_count": 10,
+    "fulfilled": false,
+    "cursor": null
+  }
+}

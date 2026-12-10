@@ -1,0 +1,415 @@
+{
+  "now": 1700000000,
+  "expires_in": 3600,
+  "s3_presign": [
+    {
+      "name": "aws-default",
+      "bucket": "files.example",
+      "region": "us-east-1",
+      "endpoint": null,
+      "force_path_style": null,
+      "key": "custom_emojis/images/000/000/001/original/x.png",
+      "presigned_url": "https://s3.amazonaws.com/files.example/custom_emojis/images/000/000/001/original/x.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAIOSFODNN7EXAMPLE%2F20231114%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20231114T221320Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=196bd1b20bdb5bebd3fc603a83ec8eb82d7d4c1f4e43d9dd21026fb833c0985f"
+    },
+    {
+      "name": "aws-eu-region",
+      "bucket": "files-example",
+      "region": "eu-central-1",
+      "endpoint": null,
+      "force_path_style": null,
+      "key": "custom_emojis/images/000/000/001/original/x.png",
+      "presigned_url": "https://files-example.s3.eu-central-1.amazonaws.com/custom_emojis/images/000/000/001/original/x.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAIOSFODNN7EXAMPLE%2F20231114%2Feu-central-1%2Fs3%2Faws4_request&X-Amz-Date=20231114T221320Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=ff642e9b0a6edeb319f3c297fafb880544ec5d866a7d96d521a0b6648fd80008"
+    },
+    {
+      "name": "aws-dotted-bucket-odd-key",
+      "bucket": "files.example",
+      "region": "us-west-2",
+      "endpoint": null,
+      "force_path_style": null,
+      "key": "media_attachments/files/000/000/002/original/a b+c~d(e).png",
+      "presigned_url": "https://s3.us-west-2.amazonaws.com/files.example/media_attachments/files/000/000/002/original/a%20b%2Bc~d%28e%29.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAIOSFODNN7EXAMPLE%2F20231114%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20231114T221320Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=27e59417ca19c12fc9e8ad74e0d7ef4e180542e97226303df2389439aea867b5"
+    },
+    {
+      "name": "endpoint-path-style",
+      "bucket": "mastodata",
+      "region": "us-east-1",
+      "endpoint": "https://minio.example:9000",
+      "force_path_style": true,
+      "key": "custom_emojis/images/000/000/001/original/x.png",
+      "presigned_url": "https://minio.example:9000/mastodata/custom_emojis/images/000/000/001/original/x.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAIOSFODNN7EXAMPLE%2F20231114%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20231114T221320Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=25bc49f3025a2d5fbbaca70c26f53570d6b56d0d0bc896a9c59293fbed077ae1"
+    },
+    {
+      "name": "endpoint-virtual-host",
+      "bucket": "mastodata",
+      "region": "us-east-1",
+      "endpoint": "https://objects.example",
+      "force_path_style": false,
+      "key": "custom_emojis/images/000/000/001/original/x.png",
+      "presigned_url": "https://mastodata.objects.example/custom_emojis/images/000/000/001/original/x.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAIOSFODNN7EXAMPLE%2F20231114%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20231114T221320Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=2068964d3a538595918fadd8ebf01381b8c6b99e315f724779de77aca57972b9"
+    },
+    {
+      "name": "endpoint-path-style-odd-key",
+      "bucket": "mastodata",
+      "region": "us-east-1",
+      "endpoint": "https://minio.example:9000",
+      "force_path_style": true,
+      "key": "media_attachments/files/000/000/002/original/a b+c~d(e).png",
+      "presigned_url": "https://minio.example:9000/mastodata/media_attachments/files/000/000/002/original/a%20b%2Bc~d%28e%29.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAIOSFODNN7EXAMPLE%2F20231114%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20231114T221320Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=88e75acb431ad66aa5595c37cff6d04c0603b7ff60463ae50da4773e8bfe1afb"
+    }
+  ],
+  "s3_sigv4": [
+    {
+      "name": "put-object",
+      "method": "PUT",
+      "url": "https://files.example.s3.us-east-1.amazonaws.com/custom_emojis/images/000/000/001/original/x.png",
+      "region": "us-east-1",
+      "headers": {
+        "content-type": "image/png",
+        "cache-control": "public, max-age=315576000, immutable",
+        "x-amz-acl": "public-read"
+      },
+      "body": "hello paperclip",
+      "authorization": "AWS4-HMAC-SHA256 Credential=AKIAIOSFODNN7EXAMPLE/20231114/us-east-1/s3/aws4_request, SignedHeaders=cache-control;content-type;host;x-amz-acl;x-amz-content-sha256;x-amz-date, Signature=4e3d0042bf5c767a34747ff66b0cd8cbcdcff31fb4dc09890cdeb8af15dc0bfe",
+      "content_sha256": "e92f723b27326db1991d8cb2f468b30db7c2170a7b2c97743f2007d7a89c135a"
+    },
+    {
+      "name": "delete-object",
+      "method": "DELETE",
+      "url": "https://files.example.s3.us-east-1.amazonaws.com/custom_emojis/images/000/000/001/original/x.png",
+      "region": "us-east-1",
+      "headers": {},
+      "body": "",
+      "authorization": "AWS4-HMAC-SHA256 Credential=AKIAIOSFODNN7EXAMPLE/20231114/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=9de13fd3edbc5c075257cacb6e03f91567daf97b5d01c187b7940679513ba0ee",
+      "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "get-object-odd-key",
+      "method": "GET",
+      "url": "https://minio.example:9000/mastodata/media_attachments/files/000/000/002/original/a%20b+c~d(e).png",
+      "region": "eu-central-1",
+      "headers": {},
+      "body": "",
+      "authorization": "AWS4-HMAC-SHA256 Credential=AKIAIOSFODNN7EXAMPLE/20231114/eu-central-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=d68d91d829ab31fdbc99d29e0edf74f69d97f385faddf984564a259170f3a2ff",
+      "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "azure": [
+    {
+      "container": "media",
+      "key": "custom_emojis/images/000/000/001/original/x.png",
+      "account_name": "mastodonmedia",
+      "access_key": "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=",
+      "expiry": "2023-11-14T23:13:20Z",
+      "generate_uri": "https://mastodonmedia.blob.core.windows.net/media/custom_emojis/images/000/000/001/original/x.png",
+      "signed_uri": "https://mastodonmedia.blob.core.windows.net/media/custom_emojis/images/000/000/001/original/x.png?sp=r&sv=2024-05-04&se=2023-11-14T23%3A13%3A20Z&sr=b&sig=aK49UHQ%2FEE7UoDIc9%2BoCkhlb%2FKJZXg4%2FBgsFd%2B8aRGY%3D"
+    },
+    {
+      "container": "media",
+      "key": "media_attachments/files/000/000/002/original/a b+c~d(e).png",
+      "account_name": "mastodonmedia",
+      "access_key": "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=",
+      "expiry": "2023-11-14T23:13:20Z",
+      "generate_uri": "https://mastodonmedia.blob.core.windows.net/media/media_attachments/files/000/000/002/original/a%20b%2Bc~d%28e%29.png",
+      "signed_uri": "https://mastodonmedia.blob.core.windows.net/media/media_attachments/files/000/000/002/original/a%20b%2Bc~d%28e%29.png?sp=r&sv=2024-05-04&se=2023-11-14T23%3A13%3A20Z&sr=b&sig=HNNftUgjBdeTEDBWb3voxJMcnm5WVHT07emOQoNsi8c%3D"
+    },
+    {
+      "container": "other-container",
+      "key": "custom_emojis/images/000/000/001/original/x.png",
+      "account_name": "mastodonmedia",
+      "access_key": "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=",
+      "expiry": "2023-11-14T23:13:20Z",
+      "generate_uri": "https://mastodonmedia.blob.core.windows.net/other-container/custom_emojis/images/000/000/001/original/x.png",
+      "signed_uri": "https://mastodonmedia.blob.core.windows.net/other-container/custom_emojis/images/000/000/001/original/x.png?sp=r&sv=2024-05-04&se=2023-11-14T23%3A13%3A20Z&sr=b&sig=ZCoKGQENnqWVRFNLiSZDwpaB5nR0eh%2BKG51AiPbQui8%3D"
+    },
+    {
+      "container": "other-container",
+      "key": "media_attachments/files/000/000/002/original/a b+c~d(e).png",
+      "account_name": "mastodonmedia",
+      "access_key": "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=",
+      "expiry": "2023-11-14T23:13:20Z",
+      "generate_uri": "https://mastodonmedia.blob.core.windows.net/other-container/media_attachments/files/000/000/002/original/a%20b%2Bc~d%28e%29.png",
+      "signed_uri": "https://mastodonmedia.blob.core.windows.net/other-container/media_attachments/files/000/000/002/original/a%20b%2Bc~d%28e%29.png?sp=r&sv=2024-05-04&se=2023-11-14T23%3A13%3A20Z&sr=b&sig=AyqZE5kcAsRGU6QDKR6cebX%2F0ADU06RjMhiYyawlskU%3D"
+    }
+  ],
+  "swift": [
+    {
+      "management_url": "https://swift.example:443/v1/AUTH_abc",
+      "container": "mastodon-media",
+      "key": "custom_emojis/images/000/000/001/original/x.png",
+      "temp_url_key": "a-swift-temp-url-key",
+      "expires": 1700003600,
+      "directory_public_url": "https://swift.example:443/v1/AUTH_abc/mastodon-media",
+      "file_public_url": "https://swift.example:443/v1/AUTH_abc/mastodon-media/custom_emojis/images/000/000/001/original/x.png",
+      "temp_url": "https://swift.example:443/v1/AUTH_abc/mastodon-media/custom_emojis/images/000/000/001/original/x.png?temp_url_sig=1f22cb0aefa59bc6115773eca40c4b3eec8eee6a&temp_url_expires=1700003600"
+    },
+    {
+      "management_url": "https://swift.example:443/v1/AUTH_abc",
+      "container": "mastodon-media",
+      "key": "media_attachments/files/000/000/002/original/a b+c~d(e).png",
+      "temp_url_key": "a-swift-temp-url-key",
+      "expires": 1700003600,
+      "directory_public_url": "https://swift.example:443/v1/AUTH_abc/mastodon-media",
+      "file_public_url": "https://swift.example:443/v1/AUTH_abc/mastodon-media/media_attachments/files/000/000/002/original/a%20b%2Bc%7Ed%28e%29.png",
+      "temp_url": "https://swift.example:443/v1/AUTH_abc/mastodon-media/media_attachments/files/000/000/002/original/a%20b%2Bc%7Ed%28e%29.png?temp_url_sig=904ca7fe3a4b17cf37912706d2db55347c4fd592&temp_url_expires=1700003600"
+    },
+    {
+      "management_url": "https://swift.example:443/v1/AUTH_abc",
+      "container": "other_container",
+      "key": "custom_emojis/images/000/000/001/original/x.png",
+      "temp_url_key": "a-swift-temp-url-key",
+      "expires": 1700003600,
+      "directory_public_url": "https://swift.example:443/v1/AUTH_abc/other_container",
+      "file_public_url": "https://swift.example:443/v1/AUTH_abc/other_container/custom_emojis/images/000/000/001/original/x.png",
+      "temp_url": "https://swift.example:443/v1/AUTH_abc/other_container/custom_emojis/images/000/000/001/original/x.png?temp_url_sig=54aeeb900328ab98e690b2251096c09aa3b5cdb9&temp_url_expires=1700003600"
+    },
+    {
+      "management_url": "https://swift.example:443/v1/AUTH_abc",
+      "container": "other_container",
+      "key": "media_attachments/files/000/000/002/original/a b+c~d(e).png",
+      "temp_url_key": "a-swift-temp-url-key",
+      "expires": 1700003600,
+      "directory_public_url": "https://swift.example:443/v1/AUTH_abc/other_container",
+      "file_public_url": "https://swift.example:443/v1/AUTH_abc/other_container/media_attachments/files/000/000/002/original/a%20b%2Bc%7Ed%28e%29.png",
+      "temp_url": "https://swift.example:443/v1/AUTH_abc/other_container/media_attachments/files/000/000/002/original/a%20b%2Bc%7Ed%28e%29.png?temp_url_sig=84922530a0d1091e6819d559d9b73676891a2549&temp_url_expires=1700003600"
+    },
+    {
+      "management_url": "http://swift.internal:8080/v1/AUTH_0123456789",
+      "container": "mastodon-media",
+      "key": "custom_emojis/images/000/000/001/original/x.png",
+      "temp_url_key": "a-swift-temp-url-key",
+      "expires": 1700003600,
+      "directory_public_url": "http://swift.internal:8080/v1/AUTH_0123456789/mastodon-media",
+      "file_public_url": "http://swift.internal:8080/v1/AUTH_0123456789/mastodon-media/custom_emojis/images/000/000/001/original/x.png",
+      "temp_url": "http://swift.internal:80/v1/AUTH_0123456789/mastodon-media/custom_emojis/images/000/000/001/original/x.png?temp_url_sig=1cc1930353796127b56b7c902e1568b41c7dda6c&temp_url_expires=1700003600"
+    },
+    {
+      "management_url": "http://swift.internal:8080/v1/AUTH_0123456789",
+      "container": "mastodon-media",
+      "key": "media_attachments/files/000/000/002/original/a b+c~d(e).png",
+      "temp_url_key": "a-swift-temp-url-key",
+      "expires": 1700003600,
+      "directory_public_url": "http://swift.internal:8080/v1/AUTH_0123456789/mastodon-media",
+      "file_public_url": "http://swift.internal:8080/v1/AUTH_0123456789/mastodon-media/media_attachments/files/000/000/002/original/a%20b%2Bc%7Ed%28e%29.png",
+      "temp_url": "http://swift.internal:80/v1/AUTH_0123456789/mastodon-media/media_attachments/files/000/000/002/original/a%20b%2Bc%7Ed%28e%29.png?temp_url_sig=daa6e0770d89f9680e4d6c12bc58ad4009d31e80&temp_url_expires=1700003600"
+    },
+    {
+      "management_url": "http://swift.internal:8080/v1/AUTH_0123456789",
+      "container": "other_container",
+      "key": "custom_emojis/images/000/000/001/original/x.png",
+      "temp_url_key": "a-swift-temp-url-key",
+      "expires": 1700003600,
+      "directory_public_url": "http://swift.internal:8080/v1/AUTH_0123456789/other_container",
+      "file_public_url": "http://swift.internal:8080/v1/AUTH_0123456789/other_container/custom_emojis/images/000/000/001/original/x.png",
+      "temp_url": "http://swift.internal:80/v1/AUTH_0123456789/other_container/custom_emojis/images/000/000/001/original/x.png?temp_url_sig=129f89c1fd1aeb869589c257819976f9b1b60749&temp_url_expires=1700003600"
+    },
+    {
+      "management_url": "http://swift.internal:8080/v1/AUTH_0123456789",
+      "container": "other_container",
+      "key": "media_attachments/files/000/000/002/original/a b+c~d(e).png",
+      "temp_url_key": "a-swift-temp-url-key",
+      "expires": 1700003600,
+      "directory_public_url": "http://swift.internal:8080/v1/AUTH_0123456789/other_container",
+      "file_public_url": "http://swift.internal:8080/v1/AUTH_0123456789/other_container/media_attachments/files/000/000/002/original/a%20b%2Bc%7Ed%28e%29.png",
+      "temp_url": "http://swift.internal:80/v1/AUTH_0123456789/other_container/media_attachments/files/000/000/002/original/a%20b%2Bc%7Ed%28e%29.png?temp_url_sig=8457e871306e9f33c9aa059a5b9799e495234a93&temp_url_expires=1700003600"
+    }
+  ],
+  "swift_escape": [
+    {
+      "input": "",
+      "escaped": "",
+      "escaped_keep_slash": ""
+    },
+    {
+      "input": "plain",
+      "escaped": "plain",
+      "escaped_keep_slash": "plain"
+    },
+    {
+      "input": "a/b",
+      "escaped": "a%2Fb",
+      "escaped_keep_slash": "a/b"
+    },
+    {
+      "input": "a b",
+      "escaped": "a%20b",
+      "escaped_keep_slash": "a%20b"
+    },
+    {
+      "input": "a+b",
+      "escaped": "a%2Bb",
+      "escaped_keep_slash": "a%2Bb"
+    },
+    {
+      "input": "a~b",
+      "escaped": "a%7Eb",
+      "escaped_keep_slash": "a%7Eb"
+    },
+    {
+      "input": "ä",
+      "escaped": "%C3%A4",
+      "escaped_keep_slash": "%C3%A4"
+    },
+    {
+      "input": "x.y-z_0",
+      "escaped": "x.y-z_0",
+      "escaped_keep_slash": "x.y%2Dz_0"
+    },
+    {
+      "input": "a\nb",
+      "escaped": "a%0Ab",
+      "escaped_keep_slash": "a%0Ab"
+    },
+    {
+      "input": "%41",
+      "escaped": "%2541",
+      "escaped_keep_slash": "%2541"
+    },
+    {
+      "input": "😀",
+      "escaped": "%F0%9F%98%80",
+      "escaped_keep_slash": "%F0%9F%98%80"
+    }
+  ],
+  "fog_percent_d": [
+    {
+      "key": "custom_emojis/images/000/000/001/original/x.png",
+      "shards_by_seed": [
+        3,
+        0,
+        2,
+        2,
+        0,
+        3
+      ]
+    },
+    {
+      "key": "media_attachments/files/000/000/002/original/a b+c~d(e).png",
+      "shards_by_seed": [
+        1,
+        3,
+        3,
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "key": "custom_emojis/images/000/000/002/static/y.png",
+      "shards_by_seed": [
+        1,
+        1,
+        1,
+        3,
+        1,
+        2
+      ]
+    }
+  ],
+  "truncated_filename": [
+    {
+      "content_disposition": null,
+      "uri_path": "/a/b/x.png",
+      "filename": "x.png"
+    },
+    {
+      "content_disposition": null,
+      "uri_path": "/a/b/abcdefghijklmnopqrstuvwxyz.jpeg",
+      "filename": "abcdefghijklmnopqrst.jpeg"
+    },
+    {
+      "content_disposition": null,
+      "uri_path": "/a/b/name.verylongextension",
+      "filename": "name.very"
+    },
+    {
+      "content_disposition": null,
+      "uri_path": "/",
+      "filename": "data"
+    },
+    {
+      "content_disposition": null,
+      "uri_path": "",
+      "filename": "data"
+    },
+    {
+      "content_disposition": null,
+      "uri_path": "/a/.hidden",
+      "filename": ".hidden"
+    },
+    {
+      "content_disposition": null,
+      "uri_path": "/a/x.",
+      "filename": "x."
+    },
+    {
+      "content_disposition": null,
+      "uri_path": "/a/..",
+      "filename": ".."
+    },
+    {
+      "content_disposition": null,
+      "uri_path": "/a/b/",
+      "filename": "b"
+    },
+    {
+      "content_disposition": null,
+      "uri_path": "/a/%2e%2e%2fpasswd",
+      "filename": "%2e%2e%2fpasswd"
+    },
+    {
+      "content_disposition": "attachment; filename=\"from-header.png\"",
+      "uri_path": "/a/from-path.png",
+      "filename": "from-header.png"
+    },
+    {
+      "content_disposition": "attachment; filename=\"\"",
+      "uri_path": "/a/from-path.png",
+      "filename": "from-path.png"
+    },
+    {
+      "content_disposition": "inline; filename=\"../../etc/passwd\"",
+      "uri_path": "/a/x",
+      "filename": "passwd"
+    },
+    {
+      "content_disposition": "inline; filename=\"a:b.png\"",
+      "uri_path": "/a/x",
+      "filename": "a_b.png"
+    },
+    {
+      "content_disposition": "attachment; filename=unquoted.png",
+      "uri_path": "/a/from-path.png",
+      "filename": "from-path.png"
+    },
+    {
+      "content_disposition": "attachment; filename*=UTF-8''star.png",
+      "uri_path": "/a/from-path.png",
+      "filename": "from-path.png"
+    },
+    {
+      "content_disposition": "attachment; filename=\"   \"",
+      "uri_path": "/a/from-path.png",
+      "filename": "from-path.png"
+    },
+    {
+      "content_disposition": "attachment; filename=\"ünïcødéünïcødéünïcødé.png\"",
+      "uri_path": "/a/x",
+      "filename": "ünïcødéünïcødéünïcød.png"
+    },
+    {
+      "content_disposition": "attachment; filename=\"😀😀😀.png\"",
+      "uri_path": "/a/x",
+      "filename": "😀😀😀.png"
+    },
+    {
+      "content_disposition": "attachment; filename=\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.tar.gz\"",
+      "uri_path": "/a/x",
+      "filename": "aaaaaaaaaaaaaaaaaaaa.gz"
+    },
+    {
+      "content_disposition": null,
+      "uri_path": "/a/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.png",
+      "filename": "bbbbbbbbbbbbbbbbbbbb.png"
+    }
+  ]
+}

@@ -1,0 +1,1711 @@
+{
+  "json": "application/json",
+  "xml": "text/xml",
+  "html": "text/html",
+  "lookup": [
+    {
+      "input": "application/json",
+      "string": "application/json",
+      "symbol": "json"
+    },
+    {
+      "input": "application/activity+json",
+      "string": "application/json",
+      "symbol": "json"
+    },
+    {
+      "input": "application/ld+json",
+      "string": "application/json",
+      "symbol": "json"
+    },
+    {
+      "input": "application/jrd+json",
+      "string": "application/json",
+      "symbol": "json"
+    },
+    {
+      "input": "application/problem+json",
+      "string": "application/json",
+      "symbol": "json"
+    },
+    {
+      "input": "text/x-json",
+      "string": "application/json",
+      "symbol": "json"
+    },
+    {
+      "input": "application/xml",
+      "string": "text/xml",
+      "symbol": "xml"
+    },
+    {
+      "input": "text/xml",
+      "string": "text/xml",
+      "symbol": "xml"
+    },
+    {
+      "input": "application/xrd+xml",
+      "string": "text/xml",
+      "symbol": "xml"
+    },
+    {
+      "input": "application/atom+xml",
+      "string": "text/xml",
+      "symbol": "xml"
+    },
+    {
+      "input": "application/rss+xml",
+      "string": "application/rss+xml",
+      "symbol": "rss"
+    },
+    {
+      "input": "text/html",
+      "string": "text/html",
+      "symbol": "html"
+    },
+    {
+      "input": "application/xhtml+xml",
+      "string": "text/html",
+      "symbol": "html"
+    },
+    {
+      "input": "application/octet-stream",
+      "string": "application/octet-stream",
+      "symbol": null
+    },
+    {
+      "input": "application/json; charset=utf-8",
+      "string": "application/json",
+      "symbol": "json"
+    },
+    {
+      "input": "text/plain;format=flowed",
+      "string": "text/plain",
+      "symbol": "text"
+    }
+  ],
+  "extensions": [
+    {
+      "input": "json",
+      "string": "application/json",
+      "symbol": "json"
+    },
+    {
+      "input": "xml",
+      "string": "text/xml",
+      "symbol": "xml"
+    },
+    {
+      "input": "html",
+      "string": "text/html",
+      "symbol": "html"
+    },
+    {
+      "input": "rss",
+      "string": "application/rss+xml",
+      "symbol": "rss"
+    },
+    {
+      "input": "atom",
+      "string": "application/atom+xml",
+      "symbol": "atom"
+    },
+    {
+      "input": "txt",
+      "string": "text/plain",
+      "symbol": "text"
+    },
+    {
+      "input": "js",
+      "string": "text/javascript",
+      "symbol": "js"
+    },
+    {
+      "input": "css",
+      "string": "text/css",
+      "symbol": "css"
+    },
+    {
+      "input": "rdf",
+      "string": null,
+      "symbol": null
+    }
+  ],
+  "parse": [
+    {
+      "input": "application/json",
+      "types": [
+        "application/json"
+      ]
+    },
+    {
+      "input": "application/json;q=0.9",
+      "types": [
+        "application/json"
+      ]
+    },
+    {
+      "input": "application/activity+json",
+      "types": [
+        "application/json"
+      ]
+    },
+    {
+      "input": "application/ld+json; profile=\"https://www.w3.org/ns/activitystreams\"",
+      "types": [
+        "application/json"
+      ]
+    },
+    {
+      "input": "*/*",
+      "types": [
+        "*/*"
+      ]
+    },
+    {
+      "input": "text/html",
+      "types": [
+        "text/html"
+      ]
+    },
+    {
+      "input": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+      "types": [
+        "text/html",
+        "text/xml",
+        "*/*"
+      ]
+    },
+    {
+      "input": "text/html, */*",
+      "types": [
+        "text/html",
+        "*/*"
+      ]
+    },
+    {
+      "input": "application/json, text/plain, */*",
+      "types": [
+        "application/json",
+        "text/plain",
+        "*/*"
+      ]
+    },
+    {
+      "input": "text/plain;q=0.5,application/json;q=0.9",
+      "types": [
+        "application/json",
+        "text/plain"
+      ]
+    },
+    {
+      "input": "application/xrd+xml",
+      "types": [
+        "text/xml"
+      ]
+    },
+    {
+      "input": "text/xml,text/html",
+      "types": [
+        "text/html"
+      ]
+    },
+    {
+      "input": "text/html,text/xml",
+      "types": [
+        "text/html"
+      ]
+    },
+    {
+      "input": "text/xml,application/xhtml+xml,text/html",
+      "types": [
+        "text/html"
+      ]
+    },
+    {
+      "input": "application/*",
+      "types": [
+        "text/html",
+        "text/javascript",
+        "application/xml",
+        "application/rss+xml",
+        "application/atom+xml",
+        "application/x-yaml",
+        "application/x-www-form-urlencoded",
+        "application/json",
+        "application/pdf",
+        "application/zip",
+        "application/gzip",
+        "application/json",
+        "text/xml"
+      ]
+    },
+    {
+      "input": "text/*",
+      "types": [
+        "text/html",
+        "text/plain",
+        "text/javascript",
+        "text/css",
+        "text/calendar",
+        "text/csv",
+        "text/vcard",
+        "text/vtt",
+        "text/markdown",
+        "application/xml",
+        "application/x-yaml",
+        "application/json",
+        "application/json",
+        "text/xml"
+      ]
+    },
+    {
+      "input": "   ",
+      "types": []
+    },
+    {
+      "input": "",
+      "types": []
+    },
+    {
+      "input": "application/json;q=0.2,text/html;q=0.8",
+      "types": [
+        "text/html",
+        "application/json"
+      ]
+    },
+    {
+      "input": "application/json,application/json",
+      "types": [
+        "application/json"
+      ]
+    }
+  ],
+  "formats": [
+    {
+      "accept": "application/json",
+      "path": "/api/fasp/registration",
+      "format": null,
+      "xhr": false,
+      "formats": [
+        "application/json"
+      ],
+      "negotiations": [
+        {
+          "order": [
+            "json"
+          ],
+          "result": "application/json"
+        },
+        {
+          "order": [
+            "html",
+            "json"
+          ],
+          "result": "application/json"
+        },
+        {
+          "order": [
+            "json",
+            "html"
+          ],
+          "result": "application/json"
+        },
+        {
+          "order": [
+            "all",
+            "json"
+          ],
+          "result": "application/json"
+        },
+        {
+          "order": [
+            "all"
+          ],
+          "result": "application/json"
+        },
+        {
+          "order": [
+            "rss"
+          ],
+          "result": null
+        }
+      ]
+    },
+    {
+      "accept": "application/json;q=0.9",
+      "path": "/api/fasp/registration",
+      "format": null,
+      "xhr": false,
+      "formats": [
+        "application/json"
+      ],
+      "negotiations": [
+        {
+          "order": [
+            "json"
+          ],
+          "result": "application/json"
+        },
+        {
+          "order": [
+            "html",
+            "json"
+          ],
+          "result": "application/json"
+        },
+        {
+          "order": [
+            "json",
+            "html"
+          ],
+          "result": "application/json"
+        },
+        {
+          "order": [
+            "all",
+            "json"
+          ],
+          "result": "application/json"
+        },
+        {
+          "order": [
+            "all"
+          ],
+          "result": "application/json"
+        },
+        {
+          "order": [
+            "rss"
+          ],
+          "result": null
+        }
+      ]
+    },
+    {
+      "accept": "application/activity+json",
+      "path": "/api/fasp/registration",
+      "format": null,
+      "xhr": false,
+      "formats": [
+        "application/json"
+      ],
+      "negotiations": [
+        {
+          "order": [
+            "json"
+          ],
+          "result": "application/json"
+        },
+        {
+          "order": [
+            "html",
+            "json"
+          ],
+          "result": "application/json"
+        },
+        {
+          "order": [
+            "json",
+            "html"
+          ],
+          "result": "application/json"
+        },
+        {
+          "order": [
+            "all",
+            "json"
+          ],
+          "result": "application/json"
+        },
+        {
+          "order": [
+            "all"
+          ],
+          "result": "application/json"
+        },
+        {
+          "order": [
+            "rss"
+          ],
+          "result": null
+        }
+      ]
+    },
+    {
+      "accept": "application/ld+json; profile=\"https://www.w3.org/ns/activitystreams\"",
+      "path": "/api/fasp/registration",
+      "format": null,
+      "xhr": false,
+      "formats": [
+        "application/json"
+      ],
+      "negotiations": [
+        {
+          "order": [
+            "json"
+          ],
+          "result": "application/json"
+        },
+        {
+          "order": [
+            "html",
+            "json"
+          ],
+          "result": "application/json"
+        },
+        {
+          "order": [
+            "json",
+            "html"
+          ],
+          "result": "application/json"
+        },
+        {
+          "order": [
+            "all",
+            "json"
+          ],
+          "result": "application/json"
+        },
+        {
+          "order": [
+            "all"
+          ],
+          "result": "application/json"
+        },
+        {
+          "order": [
+            "rss"
+          ],
+          "result": null
+        }
+      ]
+    },
+    {
+      "accept": "*/*",
+      "path": "/api/fasp/registration",
+      "format": null,
+      "xhr": false,
+      "formats": [
+        "*/*"
+      ],
+      "negotiations": [
+        {
+          "order": [
+            "json"
+          ],
+          "result": "application/json"
+        },
+        {
+          "order": [
+            "html",
+            "json"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "json",
+            "html"
+          ],
+          "result": "application/json"
+        },
+        {
+          "order": [
+            "all",
+            "json"
+          ],
+          "result": "*/*"
+        },
+        {
+          "order": [
+            "all"
+          ],
+          "result": "*/*"
+        },
+        {
+          "order": [
+            "rss"
+          ],
+          "result": "application/rss+xml"
+        }
+      ]
+    },
+    {
+      "accept": "text/html",
+      "path": "/api/fasp/registration",
+      "format": null,
+      "xhr": false,
+      "formats": [
+        "text/html"
+      ],
+      "negotiations": [
+        {
+          "order": [
+            "json"
+          ],
+          "result": null
+        },
+        {
+          "order": [
+            "html",
+            "json"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "json",
+            "html"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "all",
+            "json"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "all"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "rss"
+          ],
+          "result": null
+        }
+      ]
+    },
+    {
+      "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+      "path": "/api/fasp/registration",
+      "format": null,
+      "xhr": false,
+      "formats": [
+        "text/html"
+      ],
+      "negotiations": [
+        {
+          "order": [
+            "json"
+          ],
+          "result": null
+        },
+        {
+          "order": [
+            "html",
+            "json"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "json",
+            "html"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "all",
+            "json"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "all"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "rss"
+          ],
+          "result": null
+        }
+      ]
+    },
+    {
+      "accept": "text/html, */*",
+      "path": "/api/fasp/registration",
+      "format": null,
+      "xhr": false,
+      "formats": [
+        "text/html"
+      ],
+      "negotiations": [
+        {
+          "order": [
+            "json"
+          ],
+          "result": null
+        },
+        {
+          "order": [
+            "html",
+            "json"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "json",
+            "html"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "all",
+            "json"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "all"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "rss"
+          ],
+          "result": null
+        }
+      ]
+    },
+    {
+      "accept": "application/json, text/plain, */*",
+      "path": "/api/fasp/registration",
+      "format": null,
+      "xhr": false,
+      "formats": [
+        "text/html"
+      ],
+      "negotiations": [
+        {
+          "order": [
+            "json"
+          ],
+          "result": null
+        },
+        {
+          "order": [
+            "html",
+            "json"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "json",
+            "html"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "all",
+            "json"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "all"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "rss"
+          ],
+          "result": null
+        }
+      ]
+    },
+    {
+      "accept": "text/plain;q=0.5,application/json;q=0.9",
+      "path": "/api/fasp/registration",
+      "format": null,
+      "xhr": false,
+      "formats": [
+        "application/json",
+        "text/plain"
+      ],
+      "negotiations": [
+        {
+          "order": [
+            "json"
+          ],
+          "result": "application/json"
+        },
+        {
+          "order": [
+            "html",
+            "json"
+          ],
+          "result": "application/json"
+        },
+        {
+          "order": [
+            "json",
+            "html"
+          ],
+          "result": "application/json"
+        },
+        {
+          "order": [
+            "all",
+            "json"
+          ],
+          "result": "application/json"
+        },
+        {
+          "order": [
+            "all"
+          ],
+          "result": "application/json"
+        },
+        {
+          "order": [
+            "rss"
+          ],
+          "result": null
+        }
+      ]
+    },
+    {
+      "accept": "application/xrd+xml",
+      "path": "/api/fasp/registration",
+      "format": null,
+      "xhr": false,
+      "formats": [
+        "text/xml"
+      ],
+      "negotiations": [
+        {
+          "order": [
+            "json"
+          ],
+          "result": null
+        },
+        {
+          "order": [
+            "html",
+            "json"
+          ],
+          "result": null
+        },
+        {
+          "order": [
+            "json",
+            "html"
+          ],
+          "result": null
+        },
+        {
+          "order": [
+            "all",
+            "json"
+          ],
+          "result": "text/xml"
+        },
+        {
+          "order": [
+            "all"
+          ],
+          "result": "text/xml"
+        },
+        {
+          "order": [
+            "rss"
+          ],
+          "result": null
+        }
+      ]
+    },
+    {
+      "accept": "text/xml,text/html",
+      "path": "/api/fasp/registration",
+      "format": null,
+      "xhr": false,
+      "formats": [
+        "text/html"
+      ],
+      "negotiations": [
+        {
+          "order": [
+            "json"
+          ],
+          "result": null
+        },
+        {
+          "order": [
+            "html",
+            "json"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "json",
+            "html"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "all",
+            "json"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "all"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "rss"
+          ],
+          "result": null
+        }
+      ]
+    },
+    {
+      "accept": "text/html,text/xml",
+      "path": "/api/fasp/registration",
+      "format": null,
+      "xhr": false,
+      "formats": [
+        "text/html"
+      ],
+      "negotiations": [
+        {
+          "order": [
+            "json"
+          ],
+          "result": null
+        },
+        {
+          "order": [
+            "html",
+            "json"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "json",
+            "html"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "all",
+            "json"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "all"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "rss"
+          ],
+          "result": null
+        }
+      ]
+    },
+    {
+      "accept": "text/xml,application/xhtml+xml,text/html",
+      "path": "/api/fasp/registration",
+      "format": null,
+      "xhr": false,
+      "formats": [
+        "text/html"
+      ],
+      "negotiations": [
+        {
+          "order": [
+            "json"
+          ],
+          "result": null
+        },
+        {
+          "order": [
+            "html",
+            "json"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "json",
+            "html"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "all",
+            "json"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "all"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "rss"
+          ],
+          "result": null
+        }
+      ]
+    },
+    {
+      "accept": "application/*",
+      "path": "/api/fasp/registration",
+      "format": null,
+      "xhr": false,
+      "formats": [
+        "text/html",
+        "text/javascript",
+        "application/xml",
+        "application/rss+xml",
+        "application/atom+xml",
+        "application/x-yaml",
+        "application/x-www-form-urlencoded",
+        "application/json",
+        "application/pdf",
+        "application/zip",
+        "application/gzip",
+        "application/json",
+        "text/xml"
+      ],
+      "negotiations": [
+        {
+          "order": [
+            "json"
+          ],
+          "result": "application/json"
+        },
+        {
+          "order": [
+            "html",
+            "json"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "json",
+            "html"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "all",
+            "json"
+          ],
+          "result": "application/json"
+        },
+        {
+          "order": [
+            "all"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "rss"
+          ],
+          "result": "application/rss+xml"
+        }
+      ]
+    },
+    {
+      "accept": "text/*",
+      "path": "/api/fasp/registration",
+      "format": null,
+      "xhr": false,
+      "formats": [
+        "text/html",
+        "text/plain",
+        "text/javascript",
+        "text/css",
+        "text/calendar",
+        "text/csv",
+        "text/vcard",
+        "text/vtt",
+        "text/markdown",
+        "application/xml",
+        "application/x-yaml",
+        "application/json",
+        "application/json",
+        "text/xml"
+      ],
+      "negotiations": [
+        {
+          "order": [
+            "json"
+          ],
+          "result": "application/json"
+        },
+        {
+          "order": [
+            "html",
+            "json"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "json",
+            "html"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "all",
+            "json"
+          ],
+          "result": "application/json"
+        },
+        {
+          "order": [
+            "all"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "rss"
+          ],
+          "result": null
+        }
+      ]
+    },
+    {
+      "accept": "   ",
+      "path": "/api/fasp/registration",
+      "format": null,
+      "xhr": false,
+      "formats": [
+        "text/html"
+      ],
+      "negotiations": [
+        {
+          "order": [
+            "json"
+          ],
+          "result": null
+        },
+        {
+          "order": [
+            "html",
+            "json"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "json",
+            "html"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "all",
+            "json"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "all"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "rss"
+          ],
+          "result": null
+        }
+      ]
+    },
+    {
+      "accept": "",
+      "path": "/api/fasp/registration",
+      "format": null,
+      "xhr": false,
+      "formats": [
+        "text/html"
+      ],
+      "negotiations": [
+        {
+          "order": [
+            "json"
+          ],
+          "result": null
+        },
+        {
+          "order": [
+            "html",
+            "json"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "json",
+            "html"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "all",
+            "json"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "all"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "rss"
+          ],
+          "result": null
+        }
+      ]
+    },
+    {
+      "accept": "application/json;q=0.2,text/html;q=0.8",
+      "path": "/api/fasp/registration",
+      "format": null,
+      "xhr": false,
+      "formats": [
+        "text/html",
+        "application/json"
+      ],
+      "negotiations": [
+        {
+          "order": [
+            "json"
+          ],
+          "result": "application/json"
+        },
+        {
+          "order": [
+            "html",
+            "json"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "json",
+            "html"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "all",
+            "json"
+          ],
+          "result": "application/json"
+        },
+        {
+          "order": [
+            "all"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "rss"
+          ],
+          "result": null
+        }
+      ]
+    },
+    {
+      "accept": "application/json,application/json",
+      "path": "/api/fasp/registration",
+      "format": null,
+      "xhr": false,
+      "formats": [
+        "application/json"
+      ],
+      "negotiations": [
+        {
+          "order": [
+            "json"
+          ],
+          "result": "application/json"
+        },
+        {
+          "order": [
+            "html",
+            "json"
+          ],
+          "result": "application/json"
+        },
+        {
+          "order": [
+            "json",
+            "html"
+          ],
+          "result": "application/json"
+        },
+        {
+          "order": [
+            "all",
+            "json"
+          ],
+          "result": "application/json"
+        },
+        {
+          "order": [
+            "all"
+          ],
+          "result": "application/json"
+        },
+        {
+          "order": [
+            "rss"
+          ],
+          "result": null
+        }
+      ]
+    },
+    {
+      "accept": null,
+      "path": "/api/fasp/registration",
+      "format": null,
+      "xhr": false,
+      "formats": [
+        "text/html"
+      ],
+      "negotiations": [
+        {
+          "order": [
+            "json"
+          ],
+          "result": null
+        },
+        {
+          "order": [
+            "html",
+            "json"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "json",
+            "html"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "all",
+            "json"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "all"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "rss"
+          ],
+          "result": null
+        }
+      ]
+    },
+    {
+      "accept": null,
+      "path": "/x.rss",
+      "format": null,
+      "xhr": false,
+      "formats": [
+        "application/rss+xml"
+      ],
+      "negotiations": [
+        {
+          "order": [
+            "json"
+          ],
+          "result": null
+        },
+        {
+          "order": [
+            "html",
+            "json"
+          ],
+          "result": null
+        },
+        {
+          "order": [
+            "json",
+            "html"
+          ],
+          "result": null
+        },
+        {
+          "order": [
+            "all",
+            "json"
+          ],
+          "result": "application/rss+xml"
+        },
+        {
+          "order": [
+            "all"
+          ],
+          "result": "application/rss+xml"
+        },
+        {
+          "order": [
+            "rss"
+          ],
+          "result": "application/rss+xml"
+        }
+      ]
+    },
+    {
+      "accept": "text/html",
+      "path": "/x.json",
+      "format": null,
+      "xhr": false,
+      "formats": [
+        "text/html"
+      ],
+      "negotiations": [
+        {
+          "order": [
+            "json"
+          ],
+          "result": null
+        },
+        {
+          "order": [
+            "html",
+            "json"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "json",
+            "html"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "all",
+            "json"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "all"
+          ],
+          "result": "text/html"
+        },
+        {
+          "order": [
+            "rss"
+          ],
+          "result": null
+        }
+      ]
+    },
+    {
+      "accept": "text/html",
+      "path": "/x",
+      "format": "json",
+      "xhr": false,
+      "formats": [
+        "application/json"
+      ],
+      "negotiations": [
+        {
+          "order": [
+            "json"
+          ],
+          "result": "application/json"
+        },
+        {
+          "order": [
+            "html",
+            "json"
+          ],
+          "result": "application/json"
+        },
+        {
+          "order": [
+            "json",
+            "html"
+          ],
+          "result": "application/json"
+        },
+        {
+          "order": [
+            "all",
+            "json"
+          ],
+          "result": "application/json"
+        },
+        {
+          "order": [
+            "all"
+          ],
+          "result": "application/json"
+        },
+        {
+          "order": [
+            "rss"
+          ],
+          "result": null
+        }
+      ]
+    },
+    {
+      "accept": null,
+      "path": "/x",
+      "format": "json",
+      "xhr": false,
+      "formats": [
+        "application/json"
+      ],
+      "negotiations": [
+        {
+          "order": [
+            "json"
+          ],
+          "result": "application/json"
+        },
+        {
+          "order": [
+            "html",
+            "json"
+          ],
+          "result": "application/json"
+        },
+        {
+          "order": [
+            "json",
+            "html"
+          ],
+          "result": "application/json"
+        },
+        {
+          "order": [
+            "all",
+            "json"
+          ],
+          "result": "application/json"
+        },
+        {
+          "order": [
+            "all"
+          ],
+          "result": "application/json"
+        },
+        {
+          "order": [
+            "rss"
+          ],
+          "result": null
+        }
+      ]
+    },
+    {
+      "accept": null,
+      "path": "/x",
+      "format": "nope",
+      "xhr": false,
+      "formats": [],
+      "negotiations": [
+        {
+          "order": [
+            "json"
+          ],
+          "result": null
+        },
+        {
+          "order": [
+            "html",
+            "json"
+          ],
+          "result": null
+        },
+        {
+          "order": [
+            "json",
+            "html"
+          ],
+          "result": null
+        },
+        {
+          "order": [
+            "all",
+            "json"
+          ],
+          "result": ""
+        },
+        {
+          "order": [
+            "all"
+          ],
+          "result": ""
+        },
+        {
+          "order": [
+            "rss"
+          ],
+          "result": null
+        }
+      ]
+    },
+    {
+      "accept": null,
+      "path": "/x",
+      "format": null,
+      "xhr": true,
+      "formats": [
+        "text/javascript"
+      ],
+      "negotiations": [
+        {
+          "order": [
+            "json"
+          ],
+          "result": null
+        },
+        {
+          "order": [
+            "html",
+            "json"
+          ],
+          "result": null
+        },
+        {
+          "order": [
+            "json",
+            "html"
+          ],
+          "result": null
+        },
+        {
+          "order": [
+            "all",
+            "json"
+          ],
+          "result": "text/javascript"
+        },
+        {
+          "order": [
+            "all"
+          ],
+          "result": "text/javascript"
+        },
+        {
+          "order": [
+            "rss"
+          ],
+          "result": null
+        }
+      ]
+    },
+    {
+      "accept": "application/json",
+      "path": "/x",
+      "format": null,
+      "xhr": true,
+      "formats": [
+        "application/json"
+      ],
+      "negotiations": [
+        {
+          "order": [
+            "json"
+          ],
+          "result": "application/json"
+        },
+        {
+          "order": [
+            "html",
+            "json"
+          ],
+          "result": "application/json"
+        },
+        {
+          "order": [
+            "json",
+            "html"
+          ],
+          "result": "application/json"
+        },
+        {
+          "order": [
+            "all",
+            "json"
+          ],
+          "result": "application/json"
+        },
+        {
+          "order": [
+            "all"
+          ],
+          "result": "application/json"
+        },
+        {
+          "order": [
+            "rss"
+          ],
+          "result": null
+        }
+      ]
+    }
+  ]
+}

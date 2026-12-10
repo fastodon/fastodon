@@ -1,0 +1,2474 @@
+{
+  "web_domain": "cb6e6126.ngrok.io",
+  "use_https": true,
+  "segment_escape": {
+    "U+0000": "%00",
+    "U+0001": "%01",
+    "U+0002": "%02",
+    "U+0003": "%03",
+    "U+0004": "%04",
+    "U+0005": "%05",
+    "U+0006": "%06",
+    "U+0007": "%07",
+    "U+0008": "%08",
+    "U+0009": "%09",
+    "U+000A": "%0A",
+    "U+000B": "%0B",
+    "U+000C": "%0C",
+    "U+000D": "%0D",
+    "U+000E": "%0E",
+    "U+000F": "%0F",
+    "U+0010": "%10",
+    "U+0011": "%11",
+    "U+0012": "%12",
+    "U+0013": "%13",
+    "U+0014": "%14",
+    "U+0015": "%15",
+    "U+0016": "%16",
+    "U+0017": "%17",
+    "U+0018": "%18",
+    "U+0019": "%19",
+    "U+001A": "%1A",
+    "U+001B": "%1B",
+    "U+001C": "%1C",
+    "U+001D": "%1D",
+    "U+001E": "%1E",
+    "U+001F": "%1F",
+    "U+0020": "%20",
+    "U+0021": "!",
+    "U+0022": "%22",
+    "U+0023": "%23",
+    "U+0024": "$",
+    "U+0025": "%25",
+    "U+0026": "&",
+    "U+0027": "'",
+    "U+0028": "(",
+    "U+0029": ")",
+    "U+002A": "*",
+    "U+002B": "+",
+    "U+002C": ",",
+    "U+002D": "-",
+    "U+002E": ".",
+    "U+002F": "%2F",
+    "U+0030": "0",
+    "U+0031": "1",
+    "U+0032": "2",
+    "U+0033": "3",
+    "U+0034": "4",
+    "U+0035": "5",
+    "U+0036": "6",
+    "U+0037": "7",
+    "U+0038": "8",
+    "U+0039": "9",
+    "U+003A": ":",
+    "U+003B": ";",
+    "U+003C": "%3C",
+    "U+003D": "=",
+    "U+003E": "%3E",
+    "U+003F": "%3F",
+    "U+0040": "@",
+    "U+0041": "A",
+    "U+0042": "B",
+    "U+0043": "C",
+    "U+0044": "D",
+    "U+0045": "E",
+    "U+0046": "F",
+    "U+0047": "G",
+    "U+0048": "H",
+    "U+0049": "I",
+    "U+004A": "J",
+    "U+004B": "K",
+    "U+004C": "L",
+    "U+004D": "M",
+    "U+004E": "N",
+    "U+004F": "O",
+    "U+0050": "P",
+    "U+0051": "Q",
+    "U+0052": "R",
+    "U+0053": "S",
+    "U+0054": "T",
+    "U+0055": "U",
+    "U+0056": "V",
+    "U+0057": "W",
+    "U+0058": "X",
+    "U+0059": "Y",
+    "U+005A": "Z",
+    "U+005B": "%5B",
+    "U+005C": "%5C",
+    "U+005D": "%5D",
+    "U+005E": "%5E",
+    "U+005F": "_",
+    "U+0060": "%60",
+    "U+0061": "a",
+    "U+0062": "b",
+    "U+0063": "c",
+    "U+0064": "d",
+    "U+0065": "e",
+    "U+0066": "f",
+    "U+0067": "g",
+    "U+0068": "h",
+    "U+0069": "i",
+    "U+006A": "j",
+    "U+006B": "k",
+    "U+006C": "l",
+    "U+006D": "m",
+    "U+006E": "n",
+    "U+006F": "o",
+    "U+0070": "p",
+    "U+0071": "q",
+    "U+0072": "r",
+    "U+0073": "s",
+    "U+0074": "t",
+    "U+0075": "u",
+    "U+0076": "v",
+    "U+0077": "w",
+    "U+0078": "x",
+    "U+0079": "y",
+    "U+007A": "z",
+    "U+007B": "%7B",
+    "U+007C": "%7C",
+    "U+007D": "%7D",
+    "U+007E": "~",
+    "U+007F": "%7F",
+    "U+00E9": "%C3%A9",
+    "U+00FC": "%C3%BC",
+    "U+4E2D": "%E4%B8%AD",
+    "U+1F389": "%F0%9F%8E%89",
+    "U+00A0": "%C2%A0"
+  },
+  "helpers": {
+    "account_url": [
+      {
+        "args": {
+          "username": "alice",
+          "id": 1
+        },
+        "url": "https://cb6e6126.ngrok.io/users/alice"
+      },
+      {
+        "args": {
+          "username": "Bob_Smith",
+          "id": 2
+        },
+        "url": "https://cb6e6126.ngrok.io/users/Bob_Smith"
+      },
+      {
+        "args": {
+          "username": "unicode_ünï",
+          "id": 3
+        },
+        "url": "https://cb6e6126.ngrok.io/users/unicode_%C3%BCn%C3%AF"
+      },
+      {
+        "args": {
+          "username": "has space",
+          "id": 4
+        },
+        "url": "https://cb6e6126.ngrok.io/users/has%20space"
+      },
+      {
+        "args": {
+          "username": "slash/name",
+          "id": 5
+        },
+        "url": "https://cb6e6126.ngrok.io/users/slash%2Fname"
+      },
+      {
+        "args": {
+          "username": "plus+name",
+          "id": 6
+        },
+        "url": "https://cb6e6126.ngrok.io/users/plus+name"
+      },
+      {
+        "args": {
+          "username": "negative",
+          "id": -7
+        },
+        "url": "https://cb6e6126.ngrok.io/users/negative"
+      },
+      {
+        "args": {
+          "username": "bigid",
+          "id": 9223372036854775807
+        },
+        "url": "https://cb6e6126.ngrok.io/users/bigid"
+      }
+    ],
+    "short_account_url": [
+      {
+        "args": {
+          "username": "alice",
+          "id": 1
+        },
+        "url": "https://cb6e6126.ngrok.io/@alice"
+      },
+      {
+        "args": {
+          "username": "Bob_Smith",
+          "id": 2
+        },
+        "url": "https://cb6e6126.ngrok.io/@Bob_Smith"
+      },
+      {
+        "args": {
+          "username": "unicode_ünï",
+          "id": 3
+        },
+        "url": "https://cb6e6126.ngrok.io/@unicode_%C3%BCn%C3%AF"
+      },
+      {
+        "args": {
+          "username": "has space",
+          "id": 4
+        },
+        "url": "https://cb6e6126.ngrok.io/@has%20space"
+      },
+      {
+        "args": {
+          "username": "slash/name",
+          "id": 5
+        },
+        "crash": "ActionController::UrlGenerationError"
+      },
+      {
+        "args": {
+          "username": "plus+name",
+          "id": 6
+        },
+        "url": "https://cb6e6126.ngrok.io/@plus+name"
+      },
+      {
+        "args": {
+          "username": "negative",
+          "id": -7
+        },
+        "url": "https://cb6e6126.ngrok.io/@negative"
+      },
+      {
+        "args": {
+          "username": "bigid",
+          "id": 9223372036854775807
+        },
+        "url": "https://cb6e6126.ngrok.io/@bigid"
+      }
+    ],
+    "account_with_domain_url": [
+      {
+        "args": {
+          "username": "alice",
+          "id": 1
+        },
+        "url": "https://cb6e6126.ngrok.io/@alice"
+      },
+      {
+        "args": {
+          "username": "Bob_Smith",
+          "id": 2
+        },
+        "url": "https://cb6e6126.ngrok.io/@Bob_Smith"
+      },
+      {
+        "args": {
+          "username": "unicode_ünï",
+          "id": 3
+        },
+        "url": "https://cb6e6126.ngrok.io/@unicode_%C3%BCn%C3%AF"
+      },
+      {
+        "args": {
+          "username": "has space",
+          "id": 4
+        },
+        "url": "https://cb6e6126.ngrok.io/@has%20space"
+      },
+      {
+        "args": {
+          "username": "slash/name",
+          "id": 5
+        },
+        "crash": "ActionController::UrlGenerationError"
+      },
+      {
+        "args": {
+          "username": "plus+name",
+          "id": 6
+        },
+        "url": "https://cb6e6126.ngrok.io/@plus+name"
+      },
+      {
+        "args": {
+          "username": "negative",
+          "id": -7
+        },
+        "url": "https://cb6e6126.ngrok.io/@negative"
+      },
+      {
+        "args": {
+          "username": "bigid",
+          "id": 9223372036854775807
+        },
+        "url": "https://cb6e6126.ngrok.io/@bigid"
+      }
+    ],
+    "account_followers_url": [
+      {
+        "args": {
+          "username": "alice",
+          "id": 1
+        },
+        "url": "https://cb6e6126.ngrok.io/users/alice/followers"
+      },
+      {
+        "args": {
+          "username": "Bob_Smith",
+          "id": 2
+        },
+        "url": "https://cb6e6126.ngrok.io/users/Bob_Smith/followers"
+      },
+      {
+        "args": {
+          "username": "unicode_ünï",
+          "id": 3
+        },
+        "url": "https://cb6e6126.ngrok.io/users/unicode_%C3%BCn%C3%AF/followers"
+      },
+      {
+        "args": {
+          "username": "has space",
+          "id": 4
+        },
+        "url": "https://cb6e6126.ngrok.io/users/has%20space/followers"
+      },
+      {
+        "args": {
+          "username": "slash/name",
+          "id": 5
+        },
+        "url": "https://cb6e6126.ngrok.io/users/slash%2Fname/followers"
+      },
+      {
+        "args": {
+          "username": "plus+name",
+          "id": 6
+        },
+        "url": "https://cb6e6126.ngrok.io/users/plus+name/followers"
+      },
+      {
+        "args": {
+          "username": "negative",
+          "id": -7
+        },
+        "url": "https://cb6e6126.ngrok.io/users/negative/followers"
+      },
+      {
+        "args": {
+          "username": "bigid",
+          "id": 9223372036854775807
+        },
+        "url": "https://cb6e6126.ngrok.io/users/bigid/followers"
+      }
+    ],
+    "account_following_index_url": [
+      {
+        "args": {
+          "username": "alice",
+          "id": 1
+        },
+        "url": "https://cb6e6126.ngrok.io/users/alice/following"
+      },
+      {
+        "args": {
+          "username": "Bob_Smith",
+          "id": 2
+        },
+        "url": "https://cb6e6126.ngrok.io/users/Bob_Smith/following"
+      },
+      {
+        "args": {
+          "username": "unicode_ünï",
+          "id": 3
+        },
+        "url": "https://cb6e6126.ngrok.io/users/unicode_%C3%BCn%C3%AF/following"
+      },
+      {
+        "args": {
+          "username": "has space",
+          "id": 4
+        },
+        "url": "https://cb6e6126.ngrok.io/users/has%20space/following"
+      },
+      {
+        "args": {
+          "username": "slash/name",
+          "id": 5
+        },
+        "url": "https://cb6e6126.ngrok.io/users/slash%2Fname/following"
+      },
+      {
+        "args": {
+          "username": "plus+name",
+          "id": 6
+        },
+        "url": "https://cb6e6126.ngrok.io/users/plus+name/following"
+      },
+      {
+        "args": {
+          "username": "negative",
+          "id": -7
+        },
+        "url": "https://cb6e6126.ngrok.io/users/negative/following"
+      },
+      {
+        "args": {
+          "username": "bigid",
+          "id": 9223372036854775807
+        },
+        "url": "https://cb6e6126.ngrok.io/users/bigid/following"
+      }
+    ],
+    "account_inbox_url": [
+      {
+        "args": {
+          "username": "alice",
+          "id": 1
+        },
+        "url": "https://cb6e6126.ngrok.io/users/alice/inbox"
+      },
+      {
+        "args": {
+          "username": "Bob_Smith",
+          "id": 2
+        },
+        "url": "https://cb6e6126.ngrok.io/users/Bob_Smith/inbox"
+      },
+      {
+        "args": {
+          "username": "unicode_ünï",
+          "id": 3
+        },
+        "url": "https://cb6e6126.ngrok.io/users/unicode_%C3%BCn%C3%AF/inbox"
+      },
+      {
+        "args": {
+          "username": "has space",
+          "id": 4
+        },
+        "url": "https://cb6e6126.ngrok.io/users/has%20space/inbox"
+      },
+      {
+        "args": {
+          "username": "slash/name",
+          "id": 5
+        },
+        "url": "https://cb6e6126.ngrok.io/users/slash%2Fname/inbox"
+      },
+      {
+        "args": {
+          "username": "plus+name",
+          "id": 6
+        },
+        "url": "https://cb6e6126.ngrok.io/users/plus+name/inbox"
+      },
+      {
+        "args": {
+          "username": "negative",
+          "id": -7
+        },
+        "url": "https://cb6e6126.ngrok.io/users/negative/inbox"
+      },
+      {
+        "args": {
+          "username": "bigid",
+          "id": 9223372036854775807
+        },
+        "url": "https://cb6e6126.ngrok.io/users/bigid/inbox"
+      }
+    ],
+    "account_outbox_url": [
+      {
+        "args": {
+          "username": "alice",
+          "id": 1
+        },
+        "url": "https://cb6e6126.ngrok.io/users/alice/outbox"
+      },
+      {
+        "args": {
+          "username": "Bob_Smith",
+          "id": 2
+        },
+        "url": "https://cb6e6126.ngrok.io/users/Bob_Smith/outbox"
+      },
+      {
+        "args": {
+          "username": "unicode_ünï",
+          "id": 3
+        },
+        "url": "https://cb6e6126.ngrok.io/users/unicode_%C3%BCn%C3%AF/outbox"
+      },
+      {
+        "args": {
+          "username": "has space",
+          "id": 4
+        },
+        "url": "https://cb6e6126.ngrok.io/users/has%20space/outbox"
+      },
+      {
+        "args": {
+          "username": "slash/name",
+          "id": 5
+        },
+        "url": "https://cb6e6126.ngrok.io/users/slash%2Fname/outbox"
+      },
+      {
+        "args": {
+          "username": "plus+name",
+          "id": 6
+        },
+        "url": "https://cb6e6126.ngrok.io/users/plus+name/outbox"
+      },
+      {
+        "args": {
+          "username": "negative",
+          "id": -7
+        },
+        "url": "https://cb6e6126.ngrok.io/users/negative/outbox"
+      },
+      {
+        "args": {
+          "username": "bigid",
+          "id": 9223372036854775807
+        },
+        "url": "https://cb6e6126.ngrok.io/users/bigid/outbox"
+      }
+    ],
+    "ap_account_url": [
+      {
+        "args": {
+          "username": "alice",
+          "id": 1
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/1"
+      },
+      {
+        "args": {
+          "username": "Bob_Smith",
+          "id": 2
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/2"
+      },
+      {
+        "args": {
+          "username": "unicode_ünï",
+          "id": 3
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/3"
+      },
+      {
+        "args": {
+          "username": "has space",
+          "id": 4
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/4"
+      },
+      {
+        "args": {
+          "username": "slash/name",
+          "id": 5
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/5"
+      },
+      {
+        "args": {
+          "username": "plus+name",
+          "id": 6
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/6"
+      },
+      {
+        "args": {
+          "username": "negative",
+          "id": -7
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/-7"
+      },
+      {
+        "args": {
+          "username": "bigid",
+          "id": 9223372036854775807
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/9223372036854775807"
+      }
+    ],
+    "ap_account_inbox_url": [
+      {
+        "args": {
+          "username": "alice",
+          "id": 1
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/1/inbox"
+      },
+      {
+        "args": {
+          "username": "Bob_Smith",
+          "id": 2
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/2/inbox"
+      },
+      {
+        "args": {
+          "username": "unicode_ünï",
+          "id": 3
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/3/inbox"
+      },
+      {
+        "args": {
+          "username": "has space",
+          "id": 4
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/4/inbox"
+      },
+      {
+        "args": {
+          "username": "slash/name",
+          "id": 5
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/5/inbox"
+      },
+      {
+        "args": {
+          "username": "plus+name",
+          "id": 6
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/6/inbox"
+      },
+      {
+        "args": {
+          "username": "negative",
+          "id": -7
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/-7/inbox"
+      },
+      {
+        "args": {
+          "username": "bigid",
+          "id": 9223372036854775807
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/9223372036854775807/inbox"
+      }
+    ],
+    "ap_account_outbox_url": [
+      {
+        "args": {
+          "username": "alice",
+          "id": 1
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/1/outbox"
+      },
+      {
+        "args": {
+          "username": "Bob_Smith",
+          "id": 2
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/2/outbox"
+      },
+      {
+        "args": {
+          "username": "unicode_ünï",
+          "id": 3
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/3/outbox"
+      },
+      {
+        "args": {
+          "username": "has space",
+          "id": 4
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/4/outbox"
+      },
+      {
+        "args": {
+          "username": "slash/name",
+          "id": 5
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/5/outbox"
+      },
+      {
+        "args": {
+          "username": "plus+name",
+          "id": 6
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/6/outbox"
+      },
+      {
+        "args": {
+          "username": "negative",
+          "id": -7
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/-7/outbox"
+      },
+      {
+        "args": {
+          "username": "bigid",
+          "id": 9223372036854775807
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/9223372036854775807/outbox"
+      }
+    ],
+    "ap_account_followers_url": [
+      {
+        "args": {
+          "username": "alice",
+          "id": 1
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/1/followers"
+      },
+      {
+        "args": {
+          "username": "Bob_Smith",
+          "id": 2
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/2/followers"
+      },
+      {
+        "args": {
+          "username": "unicode_ünï",
+          "id": 3
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/3/followers"
+      },
+      {
+        "args": {
+          "username": "has space",
+          "id": 4
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/4/followers"
+      },
+      {
+        "args": {
+          "username": "slash/name",
+          "id": 5
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/5/followers"
+      },
+      {
+        "args": {
+          "username": "plus+name",
+          "id": 6
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/6/followers"
+      },
+      {
+        "args": {
+          "username": "negative",
+          "id": -7
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/-7/followers"
+      },
+      {
+        "args": {
+          "username": "bigid",
+          "id": 9223372036854775807
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/9223372036854775807/followers"
+      }
+    ],
+    "ap_account_following_index_url": [
+      {
+        "args": {
+          "username": "alice",
+          "id": 1
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/1/following"
+      },
+      {
+        "args": {
+          "username": "Bob_Smith",
+          "id": 2
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/2/following"
+      },
+      {
+        "args": {
+          "username": "unicode_ünï",
+          "id": 3
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/3/following"
+      },
+      {
+        "args": {
+          "username": "has space",
+          "id": 4
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/4/following"
+      },
+      {
+        "args": {
+          "username": "slash/name",
+          "id": 5
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/5/following"
+      },
+      {
+        "args": {
+          "username": "plus+name",
+          "id": 6
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/6/following"
+      },
+      {
+        "args": {
+          "username": "negative",
+          "id": -7
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/-7/following"
+      },
+      {
+        "args": {
+          "username": "bigid",
+          "id": 9223372036854775807
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/9223372036854775807/following"
+      }
+    ],
+    "ap_account_featured_collections_url": [
+      {
+        "args": {
+          "username": "alice",
+          "id": 1
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/1/featured_collections"
+      },
+      {
+        "args": {
+          "username": "Bob_Smith",
+          "id": 2
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/2/featured_collections"
+      },
+      {
+        "args": {
+          "username": "unicode_ünï",
+          "id": 3
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/3/featured_collections"
+      },
+      {
+        "args": {
+          "username": "has space",
+          "id": 4
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/4/featured_collections"
+      },
+      {
+        "args": {
+          "username": "slash/name",
+          "id": 5
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/5/featured_collections"
+      },
+      {
+        "args": {
+          "username": "plus+name",
+          "id": 6
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/6/featured_collections"
+      },
+      {
+        "args": {
+          "username": "negative",
+          "id": -7
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/-7/featured_collections"
+      },
+      {
+        "args": {
+          "username": "bigid",
+          "id": 9223372036854775807
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/9223372036854775807/featured_collections"
+      }
+    ],
+    "redirect_account_path": [
+      {
+        "args": {
+          "username": "alice",
+          "id": 1
+        },
+        "url": "/redirect/accounts/1"
+      },
+      {
+        "args": {
+          "username": "Bob_Smith",
+          "id": 2
+        },
+        "url": "/redirect/accounts/2"
+      },
+      {
+        "args": {
+          "username": "unicode_ünï",
+          "id": 3
+        },
+        "url": "/redirect/accounts/3"
+      },
+      {
+        "args": {
+          "username": "has space",
+          "id": 4
+        },
+        "url": "/redirect/accounts/4"
+      },
+      {
+        "args": {
+          "username": "slash/name",
+          "id": 5
+        },
+        "url": "/redirect/accounts/5"
+      },
+      {
+        "args": {
+          "username": "plus+name",
+          "id": 6
+        },
+        "url": "/redirect/accounts/6"
+      },
+      {
+        "args": {
+          "username": "negative",
+          "id": -7
+        },
+        "url": "/redirect/accounts/-7"
+      },
+      {
+        "args": {
+          "username": "bigid",
+          "id": 9223372036854775807
+        },
+        "url": "/redirect/accounts/9223372036854775807"
+      }
+    ],
+    "account_actor_collection_url": [
+      {
+        "args": {
+          "username": "alice",
+          "id": 1,
+          "collection": "featured"
+        },
+        "url": "https://cb6e6126.ngrok.io/users/alice/collections/featured"
+      },
+      {
+        "args": {
+          "username": "alice",
+          "id": 1,
+          "collection": "tagged"
+        },
+        "crash": "ActionController::UrlGenerationError"
+      },
+      {
+        "args": {
+          "username": "Bob_Smith",
+          "id": 2,
+          "collection": "featured"
+        },
+        "url": "https://cb6e6126.ngrok.io/users/Bob_Smith/collections/featured"
+      },
+      {
+        "args": {
+          "username": "Bob_Smith",
+          "id": 2,
+          "collection": "tagged"
+        },
+        "crash": "ActionController::UrlGenerationError"
+      },
+      {
+        "args": {
+          "username": "unicode_ünï",
+          "id": 3,
+          "collection": "featured"
+        },
+        "url": "https://cb6e6126.ngrok.io/users/unicode_%C3%BCn%C3%AF/collections/featured"
+      },
+      {
+        "args": {
+          "username": "unicode_ünï",
+          "id": 3,
+          "collection": "tagged"
+        },
+        "crash": "ActionController::UrlGenerationError"
+      },
+      {
+        "args": {
+          "username": "has space",
+          "id": 4,
+          "collection": "featured"
+        },
+        "url": "https://cb6e6126.ngrok.io/users/has%20space/collections/featured"
+      },
+      {
+        "args": {
+          "username": "has space",
+          "id": 4,
+          "collection": "tagged"
+        },
+        "crash": "ActionController::UrlGenerationError"
+      },
+      {
+        "args": {
+          "username": "slash/name",
+          "id": 5,
+          "collection": "featured"
+        },
+        "url": "https://cb6e6126.ngrok.io/users/slash%2Fname/collections/featured"
+      },
+      {
+        "args": {
+          "username": "slash/name",
+          "id": 5,
+          "collection": "tagged"
+        },
+        "crash": "ActionController::UrlGenerationError"
+      },
+      {
+        "args": {
+          "username": "plus+name",
+          "id": 6,
+          "collection": "featured"
+        },
+        "url": "https://cb6e6126.ngrok.io/users/plus+name/collections/featured"
+      },
+      {
+        "args": {
+          "username": "plus+name",
+          "id": 6,
+          "collection": "tagged"
+        },
+        "crash": "ActionController::UrlGenerationError"
+      },
+      {
+        "args": {
+          "username": "negative",
+          "id": -7,
+          "collection": "featured"
+        },
+        "url": "https://cb6e6126.ngrok.io/users/negative/collections/featured"
+      },
+      {
+        "args": {
+          "username": "negative",
+          "id": -7,
+          "collection": "tagged"
+        },
+        "crash": "ActionController::UrlGenerationError"
+      },
+      {
+        "args": {
+          "username": "bigid",
+          "id": 9223372036854775807,
+          "collection": "featured"
+        },
+        "url": "https://cb6e6126.ngrok.io/users/bigid/collections/featured"
+      },
+      {
+        "args": {
+          "username": "bigid",
+          "id": 9223372036854775807,
+          "collection": "tagged"
+        },
+        "crash": "ActionController::UrlGenerationError"
+      }
+    ],
+    "ap_account_actor_collection_url": [
+      {
+        "args": {
+          "username": "alice",
+          "id": 1,
+          "collection": "featured"
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/1/collections/featured"
+      },
+      {
+        "args": {
+          "username": "alice",
+          "id": 1,
+          "collection": "tagged"
+        },
+        "crash": "ActionController::UrlGenerationError"
+      },
+      {
+        "args": {
+          "username": "Bob_Smith",
+          "id": 2,
+          "collection": "featured"
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/2/collections/featured"
+      },
+      {
+        "args": {
+          "username": "Bob_Smith",
+          "id": 2,
+          "collection": "tagged"
+        },
+        "crash": "ActionController::UrlGenerationError"
+      },
+      {
+        "args": {
+          "username": "unicode_ünï",
+          "id": 3,
+          "collection": "featured"
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/3/collections/featured"
+      },
+      {
+        "args": {
+          "username": "unicode_ünï",
+          "id": 3,
+          "collection": "tagged"
+        },
+        "crash": "ActionController::UrlGenerationError"
+      },
+      {
+        "args": {
+          "username": "has space",
+          "id": 4,
+          "collection": "featured"
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/4/collections/featured"
+      },
+      {
+        "args": {
+          "username": "has space",
+          "id": 4,
+          "collection": "tagged"
+        },
+        "crash": "ActionController::UrlGenerationError"
+      },
+      {
+        "args": {
+          "username": "slash/name",
+          "id": 5,
+          "collection": "featured"
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/5/collections/featured"
+      },
+      {
+        "args": {
+          "username": "slash/name",
+          "id": 5,
+          "collection": "tagged"
+        },
+        "crash": "ActionController::UrlGenerationError"
+      },
+      {
+        "args": {
+          "username": "plus+name",
+          "id": 6,
+          "collection": "featured"
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/6/collections/featured"
+      },
+      {
+        "args": {
+          "username": "plus+name",
+          "id": 6,
+          "collection": "tagged"
+        },
+        "crash": "ActionController::UrlGenerationError"
+      },
+      {
+        "args": {
+          "username": "negative",
+          "id": -7,
+          "collection": "featured"
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/-7/collections/featured"
+      },
+      {
+        "args": {
+          "username": "negative",
+          "id": -7,
+          "collection": "tagged"
+        },
+        "crash": "ActionController::UrlGenerationError"
+      },
+      {
+        "args": {
+          "username": "bigid",
+          "id": 9223372036854775807,
+          "collection": "featured"
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/9223372036854775807/collections/featured"
+      },
+      {
+        "args": {
+          "username": "bigid",
+          "id": 9223372036854775807,
+          "collection": "tagged"
+        },
+        "crash": "ActionController::UrlGenerationError"
+      }
+    ],
+    "short_account_tag_url": [
+      {
+        "args": {
+          "username": "alice",
+          "id": 1,
+          "tag": "mastodon"
+        },
+        "url": "https://cb6e6126.ngrok.io/@alice/tagged/mastodon"
+      },
+      {
+        "args": {
+          "username": "alice",
+          "id": 1,
+          "tag": "ünïcode"
+        },
+        "url": "https://cb6e6126.ngrok.io/@alice/tagged/%C3%BCn%C3%AFcode"
+      },
+      {
+        "args": {
+          "username": "alice",
+          "id": 1,
+          "tag": "with_underscore"
+        },
+        "url": "https://cb6e6126.ngrok.io/@alice/tagged/with_underscore"
+      },
+      {
+        "args": {
+          "username": "alice",
+          "id": 1,
+          "tag": "MiXeD"
+        },
+        "url": "https://cb6e6126.ngrok.io/@alice/tagged/MiXeD"
+      },
+      {
+        "args": {
+          "username": "Bob_Smith",
+          "id": 2,
+          "tag": "mastodon"
+        },
+        "url": "https://cb6e6126.ngrok.io/@Bob_Smith/tagged/mastodon"
+      },
+      {
+        "args": {
+          "username": "Bob_Smith",
+          "id": 2,
+          "tag": "ünïcode"
+        },
+        "url": "https://cb6e6126.ngrok.io/@Bob_Smith/tagged/%C3%BCn%C3%AFcode"
+      },
+      {
+        "args": {
+          "username": "Bob_Smith",
+          "id": 2,
+          "tag": "with_underscore"
+        },
+        "url": "https://cb6e6126.ngrok.io/@Bob_Smith/tagged/with_underscore"
+      },
+      {
+        "args": {
+          "username": "Bob_Smith",
+          "id": 2,
+          "tag": "MiXeD"
+        },
+        "url": "https://cb6e6126.ngrok.io/@Bob_Smith/tagged/MiXeD"
+      },
+      {
+        "args": {
+          "username": "unicode_ünï",
+          "id": 3,
+          "tag": "mastodon"
+        },
+        "url": "https://cb6e6126.ngrok.io/@unicode_%C3%BCn%C3%AF/tagged/mastodon"
+      },
+      {
+        "args": {
+          "username": "unicode_ünï",
+          "id": 3,
+          "tag": "ünïcode"
+        },
+        "url": "https://cb6e6126.ngrok.io/@unicode_%C3%BCn%C3%AF/tagged/%C3%BCn%C3%AFcode"
+      },
+      {
+        "args": {
+          "username": "unicode_ünï",
+          "id": 3,
+          "tag": "with_underscore"
+        },
+        "url": "https://cb6e6126.ngrok.io/@unicode_%C3%BCn%C3%AF/tagged/with_underscore"
+      },
+      {
+        "args": {
+          "username": "unicode_ünï",
+          "id": 3,
+          "tag": "MiXeD"
+        },
+        "url": "https://cb6e6126.ngrok.io/@unicode_%C3%BCn%C3%AF/tagged/MiXeD"
+      },
+      {
+        "args": {
+          "username": "has space",
+          "id": 4,
+          "tag": "mastodon"
+        },
+        "url": "https://cb6e6126.ngrok.io/@has%20space/tagged/mastodon"
+      },
+      {
+        "args": {
+          "username": "has space",
+          "id": 4,
+          "tag": "ünïcode"
+        },
+        "url": "https://cb6e6126.ngrok.io/@has%20space/tagged/%C3%BCn%C3%AFcode"
+      },
+      {
+        "args": {
+          "username": "has space",
+          "id": 4,
+          "tag": "with_underscore"
+        },
+        "url": "https://cb6e6126.ngrok.io/@has%20space/tagged/with_underscore"
+      },
+      {
+        "args": {
+          "username": "has space",
+          "id": 4,
+          "tag": "MiXeD"
+        },
+        "url": "https://cb6e6126.ngrok.io/@has%20space/tagged/MiXeD"
+      },
+      {
+        "args": {
+          "username": "slash/name",
+          "id": 5,
+          "tag": "mastodon"
+        },
+        "crash": "ActionController::UrlGenerationError"
+      },
+      {
+        "args": {
+          "username": "slash/name",
+          "id": 5,
+          "tag": "ünïcode"
+        },
+        "crash": "ActionController::UrlGenerationError"
+      },
+      {
+        "args": {
+          "username": "slash/name",
+          "id": 5,
+          "tag": "with_underscore"
+        },
+        "crash": "ActionController::UrlGenerationError"
+      },
+      {
+        "args": {
+          "username": "slash/name",
+          "id": 5,
+          "tag": "MiXeD"
+        },
+        "crash": "ActionController::UrlGenerationError"
+      },
+      {
+        "args": {
+          "username": "plus+name",
+          "id": 6,
+          "tag": "mastodon"
+        },
+        "url": "https://cb6e6126.ngrok.io/@plus+name/tagged/mastodon"
+      },
+      {
+        "args": {
+          "username": "plus+name",
+          "id": 6,
+          "tag": "ünïcode"
+        },
+        "url": "https://cb6e6126.ngrok.io/@plus+name/tagged/%C3%BCn%C3%AFcode"
+      },
+      {
+        "args": {
+          "username": "plus+name",
+          "id": 6,
+          "tag": "with_underscore"
+        },
+        "url": "https://cb6e6126.ngrok.io/@plus+name/tagged/with_underscore"
+      },
+      {
+        "args": {
+          "username": "plus+name",
+          "id": 6,
+          "tag": "MiXeD"
+        },
+        "url": "https://cb6e6126.ngrok.io/@plus+name/tagged/MiXeD"
+      },
+      {
+        "args": {
+          "username": "negative",
+          "id": -7,
+          "tag": "mastodon"
+        },
+        "url": "https://cb6e6126.ngrok.io/@negative/tagged/mastodon"
+      },
+      {
+        "args": {
+          "username": "negative",
+          "id": -7,
+          "tag": "ünïcode"
+        },
+        "url": "https://cb6e6126.ngrok.io/@negative/tagged/%C3%BCn%C3%AFcode"
+      },
+      {
+        "args": {
+          "username": "negative",
+          "id": -7,
+          "tag": "with_underscore"
+        },
+        "url": "https://cb6e6126.ngrok.io/@negative/tagged/with_underscore"
+      },
+      {
+        "args": {
+          "username": "negative",
+          "id": -7,
+          "tag": "MiXeD"
+        },
+        "url": "https://cb6e6126.ngrok.io/@negative/tagged/MiXeD"
+      },
+      {
+        "args": {
+          "username": "bigid",
+          "id": 9223372036854775807,
+          "tag": "mastodon"
+        },
+        "url": "https://cb6e6126.ngrok.io/@bigid/tagged/mastodon"
+      },
+      {
+        "args": {
+          "username": "bigid",
+          "id": 9223372036854775807,
+          "tag": "ünïcode"
+        },
+        "url": "https://cb6e6126.ngrok.io/@bigid/tagged/%C3%BCn%C3%AFcode"
+      },
+      {
+        "args": {
+          "username": "bigid",
+          "id": 9223372036854775807,
+          "tag": "with_underscore"
+        },
+        "url": "https://cb6e6126.ngrok.io/@bigid/tagged/with_underscore"
+      },
+      {
+        "args": {
+          "username": "bigid",
+          "id": 9223372036854775807,
+          "tag": "MiXeD"
+        },
+        "url": "https://cb6e6126.ngrok.io/@bigid/tagged/MiXeD"
+      }
+    ],
+    "account_status_url": [
+      {
+        "args": {
+          "id": 109123456789012345,
+          "username": "alice",
+          "account_id": 1
+        },
+        "url": "https://cb6e6126.ngrok.io/users/alice/statuses/109123456789012345"
+      },
+      {
+        "args": {
+          "id": 1,
+          "username": "alice",
+          "account_id": 1
+        },
+        "url": "https://cb6e6126.ngrok.io/users/alice/statuses/1"
+      },
+      {
+        "args": {
+          "id": 109123456789012345,
+          "username": "Bob_Smith",
+          "account_id": 2
+        },
+        "url": "https://cb6e6126.ngrok.io/users/Bob_Smith/statuses/109123456789012345"
+      },
+      {
+        "args": {
+          "id": 1,
+          "username": "Bob_Smith",
+          "account_id": 2
+        },
+        "url": "https://cb6e6126.ngrok.io/users/Bob_Smith/statuses/1"
+      },
+      {
+        "args": {
+          "id": 109123456789012345,
+          "username": "unicode_ünï",
+          "account_id": 3
+        },
+        "url": "https://cb6e6126.ngrok.io/users/unicode_%C3%BCn%C3%AF/statuses/109123456789012345"
+      },
+      {
+        "args": {
+          "id": 1,
+          "username": "unicode_ünï",
+          "account_id": 3
+        },
+        "url": "https://cb6e6126.ngrok.io/users/unicode_%C3%BCn%C3%AF/statuses/1"
+      }
+    ],
+    "short_account_status_url": [
+      {
+        "args": {
+          "id": 109123456789012345,
+          "username": "alice",
+          "account_id": 1
+        },
+        "url": "https://cb6e6126.ngrok.io/@alice/109123456789012345"
+      },
+      {
+        "args": {
+          "id": 1,
+          "username": "alice",
+          "account_id": 1
+        },
+        "url": "https://cb6e6126.ngrok.io/@alice/1"
+      },
+      {
+        "args": {
+          "id": 109123456789012345,
+          "username": "Bob_Smith",
+          "account_id": 2
+        },
+        "url": "https://cb6e6126.ngrok.io/@Bob_Smith/109123456789012345"
+      },
+      {
+        "args": {
+          "id": 1,
+          "username": "Bob_Smith",
+          "account_id": 2
+        },
+        "url": "https://cb6e6126.ngrok.io/@Bob_Smith/1"
+      },
+      {
+        "args": {
+          "id": 109123456789012345,
+          "username": "unicode_ünï",
+          "account_id": 3
+        },
+        "url": "https://cb6e6126.ngrok.io/@unicode_%C3%BCn%C3%AF/109123456789012345"
+      },
+      {
+        "args": {
+          "id": 1,
+          "username": "unicode_ünï",
+          "account_id": 3
+        },
+        "url": "https://cb6e6126.ngrok.io/@unicode_%C3%BCn%C3%AF/1"
+      }
+    ],
+    "activity_account_status_url": [
+      {
+        "args": {
+          "id": 109123456789012345,
+          "username": "alice",
+          "account_id": 1
+        },
+        "url": "https://cb6e6126.ngrok.io/users/alice/statuses/109123456789012345/activity"
+      },
+      {
+        "args": {
+          "id": 1,
+          "username": "alice",
+          "account_id": 1
+        },
+        "url": "https://cb6e6126.ngrok.io/users/alice/statuses/1/activity"
+      },
+      {
+        "args": {
+          "id": 109123456789012345,
+          "username": "Bob_Smith",
+          "account_id": 2
+        },
+        "url": "https://cb6e6126.ngrok.io/users/Bob_Smith/statuses/109123456789012345/activity"
+      },
+      {
+        "args": {
+          "id": 1,
+          "username": "Bob_Smith",
+          "account_id": 2
+        },
+        "url": "https://cb6e6126.ngrok.io/users/Bob_Smith/statuses/1/activity"
+      },
+      {
+        "args": {
+          "id": 109123456789012345,
+          "username": "unicode_ünï",
+          "account_id": 3
+        },
+        "url": "https://cb6e6126.ngrok.io/users/unicode_%C3%BCn%C3%AF/statuses/109123456789012345/activity"
+      },
+      {
+        "args": {
+          "id": 1,
+          "username": "unicode_ünï",
+          "account_id": 3
+        },
+        "url": "https://cb6e6126.ngrok.io/users/unicode_%C3%BCn%C3%AF/statuses/1/activity"
+      }
+    ],
+    "account_status_replies_url": [
+      {
+        "args": {
+          "id": 109123456789012345,
+          "username": "alice",
+          "account_id": 1
+        },
+        "url": "https://cb6e6126.ngrok.io/users/alice/statuses/109123456789012345/replies"
+      },
+      {
+        "args": {
+          "id": 1,
+          "username": "alice",
+          "account_id": 1
+        },
+        "url": "https://cb6e6126.ngrok.io/users/alice/statuses/1/replies"
+      },
+      {
+        "args": {
+          "id": 109123456789012345,
+          "username": "Bob_Smith",
+          "account_id": 2
+        },
+        "url": "https://cb6e6126.ngrok.io/users/Bob_Smith/statuses/109123456789012345/replies"
+      },
+      {
+        "args": {
+          "id": 1,
+          "username": "Bob_Smith",
+          "account_id": 2
+        },
+        "url": "https://cb6e6126.ngrok.io/users/Bob_Smith/statuses/1/replies"
+      },
+      {
+        "args": {
+          "id": 109123456789012345,
+          "username": "unicode_ünï",
+          "account_id": 3
+        },
+        "url": "https://cb6e6126.ngrok.io/users/unicode_%C3%BCn%C3%AF/statuses/109123456789012345/replies"
+      },
+      {
+        "args": {
+          "id": 1,
+          "username": "unicode_ünï",
+          "account_id": 3
+        },
+        "url": "https://cb6e6126.ngrok.io/users/unicode_%C3%BCn%C3%AF/statuses/1/replies"
+      }
+    ],
+    "account_status_likes_url": [
+      {
+        "args": {
+          "id": 109123456789012345,
+          "username": "alice",
+          "account_id": 1
+        },
+        "url": "https://cb6e6126.ngrok.io/users/alice/statuses/109123456789012345/likes"
+      },
+      {
+        "args": {
+          "id": 1,
+          "username": "alice",
+          "account_id": 1
+        },
+        "url": "https://cb6e6126.ngrok.io/users/alice/statuses/1/likes"
+      },
+      {
+        "args": {
+          "id": 109123456789012345,
+          "username": "Bob_Smith",
+          "account_id": 2
+        },
+        "url": "https://cb6e6126.ngrok.io/users/Bob_Smith/statuses/109123456789012345/likes"
+      },
+      {
+        "args": {
+          "id": 1,
+          "username": "Bob_Smith",
+          "account_id": 2
+        },
+        "url": "https://cb6e6126.ngrok.io/users/Bob_Smith/statuses/1/likes"
+      },
+      {
+        "args": {
+          "id": 109123456789012345,
+          "username": "unicode_ünï",
+          "account_id": 3
+        },
+        "url": "https://cb6e6126.ngrok.io/users/unicode_%C3%BCn%C3%AF/statuses/109123456789012345/likes"
+      },
+      {
+        "args": {
+          "id": 1,
+          "username": "unicode_ünï",
+          "account_id": 3
+        },
+        "url": "https://cb6e6126.ngrok.io/users/unicode_%C3%BCn%C3%AF/statuses/1/likes"
+      }
+    ],
+    "account_status_shares_url": [
+      {
+        "args": {
+          "id": 109123456789012345,
+          "username": "alice",
+          "account_id": 1
+        },
+        "url": "https://cb6e6126.ngrok.io/users/alice/statuses/109123456789012345/shares"
+      },
+      {
+        "args": {
+          "id": 1,
+          "username": "alice",
+          "account_id": 1
+        },
+        "url": "https://cb6e6126.ngrok.io/users/alice/statuses/1/shares"
+      },
+      {
+        "args": {
+          "id": 109123456789012345,
+          "username": "Bob_Smith",
+          "account_id": 2
+        },
+        "url": "https://cb6e6126.ngrok.io/users/Bob_Smith/statuses/109123456789012345/shares"
+      },
+      {
+        "args": {
+          "id": 1,
+          "username": "Bob_Smith",
+          "account_id": 2
+        },
+        "url": "https://cb6e6126.ngrok.io/users/Bob_Smith/statuses/1/shares"
+      },
+      {
+        "args": {
+          "id": 109123456789012345,
+          "username": "unicode_ünï",
+          "account_id": 3
+        },
+        "url": "https://cb6e6126.ngrok.io/users/unicode_%C3%BCn%C3%AF/statuses/109123456789012345/shares"
+      },
+      {
+        "args": {
+          "id": 1,
+          "username": "unicode_ünï",
+          "account_id": 3
+        },
+        "url": "https://cb6e6126.ngrok.io/users/unicode_%C3%BCn%C3%AF/statuses/1/shares"
+      }
+    ],
+    "ap_account_status_url": [
+      {
+        "args": {
+          "id": 109123456789012345,
+          "username": "alice",
+          "account_id": 1
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/1/statuses/109123456789012345"
+      },
+      {
+        "args": {
+          "id": 1,
+          "username": "alice",
+          "account_id": 1
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/1/statuses/1"
+      },
+      {
+        "args": {
+          "id": 109123456789012345,
+          "username": "Bob_Smith",
+          "account_id": 2
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/2/statuses/109123456789012345"
+      },
+      {
+        "args": {
+          "id": 1,
+          "username": "Bob_Smith",
+          "account_id": 2
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/2/statuses/1"
+      },
+      {
+        "args": {
+          "id": 109123456789012345,
+          "username": "unicode_ünï",
+          "account_id": 3
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/3/statuses/109123456789012345"
+      },
+      {
+        "args": {
+          "id": 1,
+          "username": "unicode_ünï",
+          "account_id": 3
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/3/statuses/1"
+      }
+    ],
+    "activity_ap_account_status_url": [
+      {
+        "args": {
+          "id": 109123456789012345,
+          "username": "alice",
+          "account_id": 1
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/1/statuses/109123456789012345/activity"
+      },
+      {
+        "args": {
+          "id": 1,
+          "username": "alice",
+          "account_id": 1
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/1/statuses/1/activity"
+      },
+      {
+        "args": {
+          "id": 109123456789012345,
+          "username": "Bob_Smith",
+          "account_id": 2
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/2/statuses/109123456789012345/activity"
+      },
+      {
+        "args": {
+          "id": 1,
+          "username": "Bob_Smith",
+          "account_id": 2
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/2/statuses/1/activity"
+      },
+      {
+        "args": {
+          "id": 109123456789012345,
+          "username": "unicode_ünï",
+          "account_id": 3
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/3/statuses/109123456789012345/activity"
+      },
+      {
+        "args": {
+          "id": 1,
+          "username": "unicode_ünï",
+          "account_id": 3
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/3/statuses/1/activity"
+      }
+    ],
+    "ap_account_status_replies_url": [
+      {
+        "args": {
+          "id": 109123456789012345,
+          "username": "alice",
+          "account_id": 1
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/1/statuses/109123456789012345/replies"
+      },
+      {
+        "args": {
+          "id": 1,
+          "username": "alice",
+          "account_id": 1
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/1/statuses/1/replies"
+      },
+      {
+        "args": {
+          "id": 109123456789012345,
+          "username": "Bob_Smith",
+          "account_id": 2
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/2/statuses/109123456789012345/replies"
+      },
+      {
+        "args": {
+          "id": 1,
+          "username": "Bob_Smith",
+          "account_id": 2
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/2/statuses/1/replies"
+      },
+      {
+        "args": {
+          "id": 109123456789012345,
+          "username": "unicode_ünï",
+          "account_id": 3
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/3/statuses/109123456789012345/replies"
+      },
+      {
+        "args": {
+          "id": 1,
+          "username": "unicode_ünï",
+          "account_id": 3
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/3/statuses/1/replies"
+      }
+    ],
+    "ap_account_status_likes_url": [
+      {
+        "args": {
+          "id": 109123456789012345,
+          "username": "alice",
+          "account_id": 1
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/1/statuses/109123456789012345/likes"
+      },
+      {
+        "args": {
+          "id": 1,
+          "username": "alice",
+          "account_id": 1
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/1/statuses/1/likes"
+      },
+      {
+        "args": {
+          "id": 109123456789012345,
+          "username": "Bob_Smith",
+          "account_id": 2
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/2/statuses/109123456789012345/likes"
+      },
+      {
+        "args": {
+          "id": 1,
+          "username": "Bob_Smith",
+          "account_id": 2
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/2/statuses/1/likes"
+      },
+      {
+        "args": {
+          "id": 109123456789012345,
+          "username": "unicode_ünï",
+          "account_id": 3
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/3/statuses/109123456789012345/likes"
+      },
+      {
+        "args": {
+          "id": 1,
+          "username": "unicode_ünï",
+          "account_id": 3
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/3/statuses/1/likes"
+      }
+    ],
+    "ap_account_status_shares_url": [
+      {
+        "args": {
+          "id": 109123456789012345,
+          "username": "alice",
+          "account_id": 1
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/1/statuses/109123456789012345/shares"
+      },
+      {
+        "args": {
+          "id": 1,
+          "username": "alice",
+          "account_id": 1
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/1/statuses/1/shares"
+      },
+      {
+        "args": {
+          "id": 109123456789012345,
+          "username": "Bob_Smith",
+          "account_id": 2
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/2/statuses/109123456789012345/shares"
+      },
+      {
+        "args": {
+          "id": 1,
+          "username": "Bob_Smith",
+          "account_id": 2
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/2/statuses/1/shares"
+      },
+      {
+        "args": {
+          "id": 109123456789012345,
+          "username": "unicode_ünï",
+          "account_id": 3
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/3/statuses/109123456789012345/shares"
+      },
+      {
+        "args": {
+          "id": 1,
+          "username": "unicode_ünï",
+          "account_id": 3
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/3/statuses/1/shares"
+      }
+    ],
+    "embed_short_account_status_url": [
+      {
+        "args": {
+          "id": 109123456789012345,
+          "username": "alice",
+          "account_id": 1
+        },
+        "url": "https://cb6e6126.ngrok.io/@alice/109123456789012345/embed"
+      },
+      {
+        "args": {
+          "id": 1,
+          "username": "alice",
+          "account_id": 1
+        },
+        "url": "https://cb6e6126.ngrok.io/@alice/1/embed"
+      },
+      {
+        "args": {
+          "id": 109123456789012345,
+          "username": "Bob_Smith",
+          "account_id": 2
+        },
+        "url": "https://cb6e6126.ngrok.io/@Bob_Smith/109123456789012345/embed"
+      },
+      {
+        "args": {
+          "id": 1,
+          "username": "Bob_Smith",
+          "account_id": 2
+        },
+        "url": "https://cb6e6126.ngrok.io/@Bob_Smith/1/embed"
+      },
+      {
+        "args": {
+          "id": 109123456789012345,
+          "username": "unicode_ünï",
+          "account_id": 3
+        },
+        "url": "https://cb6e6126.ngrok.io/@unicode_%C3%BCn%C3%AF/109123456789012345/embed"
+      },
+      {
+        "args": {
+          "id": 1,
+          "username": "unicode_ünï",
+          "account_id": 3
+        },
+        "url": "https://cb6e6126.ngrok.io/@unicode_%C3%BCn%C3%AF/1/embed"
+      }
+    ],
+    "redirect_status_path": [
+      {
+        "args": {
+          "id": 109123456789012345,
+          "username": "alice",
+          "account_id": 1
+        },
+        "url": "/redirect/statuses/109123456789012345"
+      },
+      {
+        "args": {
+          "id": 1,
+          "username": "alice",
+          "account_id": 1
+        },
+        "url": "/redirect/statuses/1"
+      },
+      {
+        "args": {
+          "id": 109123456789012345,
+          "username": "Bob_Smith",
+          "account_id": 2
+        },
+        "url": "/redirect/statuses/109123456789012345"
+      },
+      {
+        "args": {
+          "id": 1,
+          "username": "Bob_Smith",
+          "account_id": 2
+        },
+        "url": "/redirect/statuses/1"
+      },
+      {
+        "args": {
+          "id": 109123456789012345,
+          "username": "unicode_ünï",
+          "account_id": 3
+        },
+        "url": "/redirect/statuses/109123456789012345"
+      },
+      {
+        "args": {
+          "id": 1,
+          "username": "unicode_ünï",
+          "account_id": 3
+        },
+        "url": "/redirect/statuses/1"
+      }
+    ],
+    "tag_url": [
+      {
+        "args": {
+          "name": "mastodon"
+        },
+        "url": "https://cb6e6126.ngrok.io/tags/mastodon"
+      },
+      {
+        "args": {
+          "name": "ünïcode"
+        },
+        "url": "https://cb6e6126.ngrok.io/tags/%C3%BCn%C3%AFcode"
+      },
+      {
+        "args": {
+          "name": "with_underscore"
+        },
+        "url": "https://cb6e6126.ngrok.io/tags/with_underscore"
+      },
+      {
+        "args": {
+          "name": "MiXeD"
+        },
+        "url": "https://cb6e6126.ngrok.io/tags/MiXeD"
+      }
+    ],
+    "emoji_url": [
+      {
+        "args": {
+          "id": 1
+        },
+        "url": "https://cb6e6126.ngrok.io/emojis/1"
+      },
+      {
+        "args": {
+          "id": 42
+        },
+        "url": "https://cb6e6126.ngrok.io/emojis/42"
+      },
+      {
+        "args": {
+          "id": 109123456789012345
+        },
+        "url": "https://cb6e6126.ngrok.io/emojis/109123456789012345"
+      }
+    ],
+    "collection_url": [
+      {
+        "args": {
+          "id": 1
+        },
+        "url": "https://cb6e6126.ngrok.io/collections/1"
+      },
+      {
+        "args": {
+          "id": 42
+        },
+        "url": "https://cb6e6126.ngrok.io/collections/42"
+      },
+      {
+        "args": {
+          "id": 109123456789012345
+        },
+        "url": "https://cb6e6126.ngrok.io/collections/109123456789012345"
+      }
+    ],
+    "redirect_collection_path": [
+      {
+        "args": {
+          "id": 1
+        },
+        "url": "/redirect/collections/1"
+      },
+      {
+        "args": {
+          "id": 42
+        },
+        "url": "/redirect/collections/42"
+      },
+      {
+        "args": {
+          "id": 109123456789012345
+        },
+        "url": "/redirect/collections/109123456789012345"
+      }
+    ],
+    "ap_account_collection_url": [
+      {
+        "args": {
+          "account_id": 7,
+          "id": 1
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/7/collections/1"
+      },
+      {
+        "args": {
+          "account_id": 7,
+          "id": 42
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/7/collections/42"
+      },
+      {
+        "args": {
+          "account_id": 7,
+          "id": 109123456789012345
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/7/collections/109123456789012345"
+      }
+    ],
+    "ap_account_collection_item_url": [
+      {
+        "args": {
+          "account_id": 7,
+          "id": 1
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/7/collection_items/1"
+      },
+      {
+        "args": {
+          "account_id": 7,
+          "id": 42
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/7/collection_items/42"
+      },
+      {
+        "args": {
+          "account_id": 7,
+          "id": 109123456789012345
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/7/collection_items/109123456789012345"
+      }
+    ],
+    "ap_account_feature_authorization_url": [
+      {
+        "args": {
+          "account_id": 7,
+          "id": 1
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/7/feature_authorizations/1"
+      },
+      {
+        "args": {
+          "account_id": 7,
+          "id": 42
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/7/feature_authorizations/42"
+      },
+      {
+        "args": {
+          "account_id": 7,
+          "id": 109123456789012345
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/7/feature_authorizations/109123456789012345"
+      }
+    ],
+    "ap_account_quote_authorization_url": [
+      {
+        "args": {
+          "account_id": 7,
+          "id": 1
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/7/quote_authorizations/1"
+      },
+      {
+        "args": {
+          "account_id": 7,
+          "id": 42
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/7/quote_authorizations/42"
+      },
+      {
+        "args": {
+          "account_id": 7,
+          "id": 109123456789012345
+        },
+        "url": "https://cb6e6126.ngrok.io/ap/users/7/quote_authorizations/109123456789012345"
+      }
+    ],
+    "account_quote_authorization_url": [
+      {
+        "args": {
+          "username": "alice",
+          "id": 1
+        },
+        "url": "https://cb6e6126.ngrok.io/users/alice/quote_authorizations/1"
+      },
+      {
+        "args": {
+          "username": "alice",
+          "id": 42
+        },
+        "url": "https://cb6e6126.ngrok.io/users/alice/quote_authorizations/42"
+      },
+      {
+        "args": {
+          "username": "alice",
+          "id": 109123456789012345
+        },
+        "url": "https://cb6e6126.ngrok.io/users/alice/quote_authorizations/109123456789012345"
+      }
+    ],
+    "media_proxy_url": [
+      {
+        "args": {
+          "id": 1
+        },
+        "url": "https://cb6e6126.ngrok.io/media_proxy/1"
+      },
+      {
+        "args": {
+          "id": 42
+        },
+        "url": "https://cb6e6126.ngrok.io/media_proxy/42"
+      },
+      {
+        "args": {
+          "id": 109123456789012345
+        },
+        "url": "https://cb6e6126.ngrok.io/media_proxy/109123456789012345"
+      }
+    ],
+    "context_url": [
+      {
+        "args": {
+          "id": "1-2"
+        },
+        "url": "https://cb6e6126.ngrok.io/contexts/1-2"
+      },
+      {
+        "args": {
+          "id": "109123456789012345-109123456789012346"
+        },
+        "url": "https://cb6e6126.ngrok.io/contexts/109123456789012345-109123456789012346"
+      }
+    ],
+    "items_context_url": [
+      {
+        "args": {
+          "id": "1-2"
+        },
+        "url": "https://cb6e6126.ngrok.io/contexts/1-2/items"
+      },
+      {
+        "args": {
+          "id": "109123456789012345-109123456789012346"
+        },
+        "url": "https://cb6e6126.ngrok.io/contexts/109123456789012345-109123456789012346/items"
+      }
+    ],
+    "root_url": [
+      {
+        "args": {},
+        "url": "https://cb6e6126.ngrok.io/"
+      }
+    ],
+    "about_url": [
+      {
+        "args": {},
+        "url": "https://cb6e6126.ngrok.io/about"
+      }
+    ],
+    "about_more_url": [
+      {
+        "args": {
+          "instance_actor": true
+        },
+        "url": "https://cb6e6126.ngrok.io/about/more?instance_actor=true"
+      }
+    ],
+    "instance_actor_url": [
+      {
+        "args": {},
+        "url": "https://cb6e6126.ngrok.io/actor"
+      }
+    ],
+    "instance_actor_inbox_url": [
+      {
+        "args": {},
+        "url": "https://cb6e6126.ngrok.io/actor/inbox"
+      }
+    ],
+    "instance_actor_outbox_url": [
+      {
+        "args": {},
+        "url": "https://cb6e6126.ngrok.io/actor/outbox"
+      }
+    ],
+    "inbox_url": [
+      {
+        "args": {},
+        "url": "https://cb6e6126.ngrok.io/inbox"
+      }
+    ],
+    "privacy_policy_url": [
+      {
+        "args": {},
+        "url": "https://cb6e6126.ngrok.io/privacy-policy"
+      }
+    ],
+    "terms_of_service_url": [
+      {
+        "args": {},
+        "url": "https://cb6e6126.ngrok.io/terms-of-service"
+      }
+    ],
+    "webfinger_url": [
+      {
+        "args": {},
+        "url": "https://cb6e6126.ngrok.io/.well-known/webfinger"
+      }
+    ],
+    "host_meta_url": [
+      {
+        "args": {},
+        "url": "https://cb6e6126.ngrok.io/.well-known/host-meta"
+      }
+    ],
+    "nodeinfo_url": [
+      {
+        "args": {},
+        "url": "https://cb6e6126.ngrok.io/.well-known/nodeinfo"
+      }
+    ],
+    "nodeinfo_schema_url": [
+      {
+        "args": {},
+        "url": "https://cb6e6126.ngrok.io/nodeinfo/2.0"
+      }
+    ],
+    "share_url": [
+      {
+        "args": {},
+        "url": "https://cb6e6126.ngrok.io/share"
+      }
+    ],
+    "public_wrapstodon_url": [
+      {
+        "args": {
+          "username": "alice",
+          "year": 2024,
+          "share_key": "abc123"
+        },
+        "url": "https://cb6e6126.ngrok.io/@alice/wrapstodon/2024/abc123"
+      },
+      {
+        "args": {
+          "username": "unicode_ünï",
+          "year": 2025,
+          "share_key": "k/ey"
+        },
+        "url": "https://cb6e6126.ngrok.io/@unicode_%C3%BCn%C3%AF/wrapstodon/2025/k%2Fey"
+      }
+    ]
+  }
+}

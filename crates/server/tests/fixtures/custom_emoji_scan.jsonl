@@ -1,0 +1,24 @@
+{"text":"hi :blobcat: and :blobcat: :thumbsup:","shortcodes":["blobcat","thumbsup"]}
+{"text":":foo::bar:","shortcodes":[]}
+{"text":"a:blob:","shortcodes":[]}
+{"text":":blob:z","shortcodes":[]}
+{"text":"(:blob:)","shortcodes":["blob"]}
+{"text":"é:blob:","shortcodes":[]}
+{"text":":blob:é","shortcodes":[]}
+{"text":":a:","shortcodes":[]}
+{"text":":ab:","shortcodes":["ab"]}
+{"text":":wave: hello","shortcodes":["wave"]}
+{"text":"line1\n:emoji:\nline2","shortcodes":["emoji"]}
+{"text":":UP_DOWN123:","shortcodes":["UP_DOWN123"]}
+{"text":":with space:","shortcodes":[]}
+{"text":"::double::","shortcodes":[]}
+{"text":":one::two:","shortcodes":[]}
+{"text":"_:blob:_","shortcodes":["blob"]}
+{"text":"1:blob:","shortcodes":[]}
+{"text":":blob:1","shortcodes":[]}
+{"text":":zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz:","shortcodes":["zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"]}
+{"text":"no shortcodes here","shortcodes":[]}
+{"text":"","shortcodes":[]}
+{"text":":dup::dup: :dup:","shortcodes":["dup"]}
+{"text":"text:notvalid:more","shortcodes":[]}
+{"text":":valid: :valid:","shortcodes":["valid"]}

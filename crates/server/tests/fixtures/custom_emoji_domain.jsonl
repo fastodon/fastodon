@@ -1,0 +1,7 @@
+{"domain":"  Example.COM ","normalized":"example.com"}
+{"domain":"\tfoo.test\n","normalized":"foo.test"}
+{"domain":"İSTANBUL.example","normalized":"i̇stanbul.example"}
+{"domain":"ΟΔΟΣ.gr","normalized":"οδοσ.gr"}
+{"domain":"a.com","normalized":"a.com"}
+{"domain":"   ","normalized":""}
+{"domain":"MiXeD.NET","normalized":"mixed.net"}

@@ -1,0 +1,148 @@
+{
+  "writes": [
+    {
+      "email": "Foo.Bar+tag@Gmail.COM",
+      "saved": true,
+      "canonical_email_hash": "ec3fe428cd3e33246cc5b36bbc373b06f77edbdde90b5f8fc998e99857ec20c2",
+      "canonicalized": "foobar@gmail.com"
+    },
+    {
+      "email": "plain@example.test",
+      "saved": true,
+      "canonical_email_hash": "33b1bb75bf913498cc5909140ee856028ff1bc022002c14e0b25a4b1e935e951",
+      "canonicalized": "plain@example.test"
+    },
+    {
+      "email": "noatsign",
+      "saved": true,
+      "canonical_email_hash": "0df0f3a20bd9d08f5b6df0ba8c69eabade6e8e22b9bd37fd99db1c9c978b7fcb",
+      "canonicalized": "noatsign@"
+    },
+    {
+      "email": "@onlydomain",
+      "saved": true,
+      "canonical_email_hash": "92bc54eba0961f5c2e6431286fd67998b256986727d97d96b4a9db1f563cc66a",
+      "canonicalized": "@onlydomain"
+    },
+    {
+      "email": "İstanbul@example.test",
+      "saved": true,
+      "canonical_email_hash": "036fb650de6772e77ab95f136de546c6bb0cc088bc86a62818e926477def2602",
+      "canonicalized": "i̇stanbul@example.test"
+    }
+  ],
+  "duplicate": {
+    "email": "foo.bar+tag@gmail.com",
+    "saved": false,
+    "errors": [
+      "taken"
+    ]
+  },
+  "probes": [
+    {
+      "email": "foobar@gmail.com",
+      "blocked": true,
+      "digest": "ec3fe428cd3e33246cc5b36bbc373b06f77edbdde90b5f8fc998e99857ec20c2"
+    },
+    {
+      "email": "FOOBAR@GMAIL.COM",
+      "blocked": true,
+      "digest": "ec3fe428cd3e33246cc5b36bbc373b06f77edbdde90b5f8fc998e99857ec20c2"
+    },
+    {
+      "email": "f.o.o.b.a.r@gmail.com",
+      "blocked": true,
+      "digest": "ec3fe428cd3e33246cc5b36bbc373b06f77edbdde90b5f8fc998e99857ec20c2"
+    },
+    {
+      "email": "foobar+other@gmail.com",
+      "blocked": true,
+      "digest": "ec3fe428cd3e33246cc5b36bbc373b06f77edbdde90b5f8fc998e99857ec20c2"
+    },
+    {
+      "email": "foo.bar+a+b@GMAIL.com",
+      "blocked": true,
+      "digest": "ec3fe428cd3e33246cc5b36bbc373b06f77edbdde90b5f8fc998e99857ec20c2"
+    },
+    {
+      "email": "foobar@gmail.example",
+      "blocked": false,
+      "digest": "7d54732ef2cd3fdd952e1766509e90171840349469c5b01542152593cc4b3fa5"
+    },
+    {
+      "email": "plain@example.test",
+      "blocked": true,
+      "digest": "33b1bb75bf913498cc5909140ee856028ff1bc022002c14e0b25a4b1e935e951"
+    },
+    {
+      "email": "p.l.a.i.n@example.test",
+      "blocked": true,
+      "digest": "33b1bb75bf913498cc5909140ee856028ff1bc022002c14e0b25a4b1e935e951"
+    },
+    {
+      "email": "plain+x@example.test",
+      "blocked": true,
+      "digest": "33b1bb75bf913498cc5909140ee856028ff1bc022002c14e0b25a4b1e935e951"
+    },
+    {
+      "email": "plain@example.test.other",
+      "blocked": false,
+      "digest": "00028baadb851ab5748975f5884ab5698ad0cd5248b4f3e9dd0ce5d3372264fc"
+    },
+    {
+      "email": "noatsign",
+      "blocked": true,
+      "digest": "0df0f3a20bd9d08f5b6df0ba8c69eabade6e8e22b9bd37fd99db1c9c978b7fcb"
+    },
+    {
+      "email": "no.at.sign",
+      "blocked": true,
+      "digest": "0df0f3a20bd9d08f5b6df0ba8c69eabade6e8e22b9bd37fd99db1c9c978b7fcb"
+    },
+    {
+      "email": "noatsign@",
+      "blocked": true,
+      "digest": "0df0f3a20bd9d08f5b6df0ba8c69eabade6e8e22b9bd37fd99db1c9c978b7fcb"
+    },
+    {
+      "email": "@onlydomain",
+      "blocked": true,
+      "digest": "92bc54eba0961f5c2e6431286fd67998b256986727d97d96b4a9db1f563cc66a"
+    },
+    {
+      "email": "onlydomain",
+      "blocked": false,
+      "digest": "0b2af68255935619250b96bd559b9b5fef30b6c30ee33748f24e928413b03472"
+    },
+    {
+      "email": "istanbul@example.test",
+      "blocked": false,
+      "digest": "7445f427c69879598e529ea4d606213c12f8b70ca1b12e2eeb1ac7c667802b1e"
+    },
+    {
+      "email": "İstanbul@example.test",
+      "blocked": true,
+      "digest": "036fb650de6772e77ab95f136de546c6bb0cc088bc86a62818e926477def2602"
+    },
+    {
+      "email": "i̇stanbul@example.test",
+      "blocked": true,
+      "digest": "036fb650de6772e77ab95f136de546c6bb0cc088bc86a62818e926477def2602"
+    },
+    {
+      "email": "",
+      "blocked": false,
+      "digest": "c3641f8544d7c02f3580b07c0f9887f0c6a27ff5ab1d4a3e29caf197cfc299ae"
+    },
+    {
+      "email": "@",
+      "blocked": false,
+      "digest": "c3641f8544d7c02f3580b07c0f9887f0c6a27ff5ab1d4a3e29caf197cfc299ae"
+    },
+    {
+      "email": "+@x",
+      "blocked": false,
+      "digest": "37f6276fa87c768f552b56babf0aae27a45a34f9058c4ab939673aa1c9a9232c"
+    }
+  ]
+}

@@ -1,0 +1,656 @@
+{
+  "real_files": [
+    {
+      "name": "600x400.avif",
+      "detect": "image/avif",
+      "from_file_command": "image/avif",
+      "marcel": "image/avif",
+      "possible_types": [
+        "image/avif"
+      ]
+    },
+    {
+      "name": "600x400.heic",
+      "detect": "image/heic",
+      "from_file_command": "image/heic",
+      "marcel": "image/heic",
+      "possible_types": [
+        "image/heic"
+      ]
+    },
+    {
+      "name": "600x400.jpeg",
+      "detect": "image/jpeg",
+      "from_file_command": "image/jpeg",
+      "marcel": "image/jpeg",
+      "possible_types": [
+        "image/jpeg"
+      ]
+    },
+    {
+      "name": "600x400.png",
+      "detect": "image/png",
+      "from_file_command": "image/png",
+      "marcel": "image/png",
+      "possible_types": [
+        "image/png"
+      ]
+    },
+    {
+      "name": "600x400.webp",
+      "detect": "image/webp",
+      "from_file_command": "image/webp",
+      "marcel": "image/webp",
+      "possible_types": [
+        "image/webp"
+      ]
+    },
+    {
+      "name": "attachment-jpg.123456_abcd",
+      "detect": "image/jpeg",
+      "from_file_command": "image/jpeg",
+      "marcel": "image/jpeg",
+      "possible_types": []
+    },
+    {
+      "name": "attachment.gif",
+      "detect": "image/gif",
+      "from_file_command": "image/gif",
+      "marcel": "image/gif",
+      "possible_types": [
+        "image/gif"
+      ]
+    },
+    {
+      "name": "attachment.jpg",
+      "detect": "image/jpeg",
+      "from_file_command": "image/jpeg",
+      "marcel": "image/jpeg",
+      "possible_types": [
+        "image/jpeg"
+      ]
+    },
+    {
+      "name": "attachment.webm",
+      "detect": "video/webm",
+      "from_file_command": "video/webm",
+      "marcel": "video/webm",
+      "possible_types": [
+        "video/webm",
+        "audio/webm"
+      ]
+    },
+    {
+      "name": "avatar-high.gif",
+      "detect": "image/gif",
+      "from_file_command": "image/gif",
+      "marcel": "image/gif",
+      "possible_types": [
+        "image/gif"
+      ]
+    },
+    {
+      "name": "avatar.gif",
+      "detect": "image/gif",
+      "from_file_command": "image/gif",
+      "marcel": "image/gif",
+      "possible_types": [
+        "image/gif"
+      ]
+    },
+    {
+      "name": "bookmark-imports.txt",
+      "detect": "text/plain",
+      "from_file_command": "text/plain",
+      "marcel": "text/plain",
+      "possible_types": [
+        "text/plain"
+      ]
+    },
+    {
+      "name": "boop.mp3",
+      "detect": "audio/mpeg",
+      "from_file_command": "application/octet-stream",
+      "marcel": "audio/mpeg",
+      "possible_types": [
+        "audio/mpeg"
+      ]
+    },
+    {
+      "name": "boop.ogg",
+      "detect": "audio/ogg",
+      "from_file_command": "audio/ogg",
+      "marcel": "audio/ogg",
+      "possible_types": [
+        "audio/vorbis",
+        "video/ogg",
+        "audio/ogg"
+      ]
+    },
+    {
+      "name": "custom_filters.json",
+      "detect": "application/json",
+      "from_file_command": "application/json",
+      "marcel": "application/json",
+      "possible_types": [
+        "application/json"
+      ]
+    },
+    {
+      "name": "domain_allows.csv",
+      "detect": "text/csv",
+      "from_file_command": "text/plain",
+      "marcel": "text/csv",
+      "possible_types": [
+        "text/csv",
+        "text/comma-separated-values"
+      ]
+    },
+    {
+      "name": "domain_blocks.csv",
+      "detect": "text/csv",
+      "from_file_command": "text/csv",
+      "marcel": "text/csv",
+      "possible_types": [
+        "text/csv",
+        "text/comma-separated-values"
+      ]
+    },
+    {
+      "name": "domain_blocks_list.txt",
+      "detect": "text/plain",
+      "from_file_command": "text/plain",
+      "marcel": "text/plain",
+      "possible_types": [
+        "text/plain"
+      ]
+    },
+    {
+      "name": "elite-assets.tar.gz",
+      "detect": "application/gzip",
+      "from_file_command": "application/gzip",
+      "marcel": "application/gzip",
+      "possible_types": [
+        "application/gzip",
+        "application/x-gzip"
+      ]
+    },
+    {
+      "name": "emojo.png",
+      "detect": "image/png",
+      "from_file_command": "image/png",
+      "marcel": "image/png",
+      "possible_types": [
+        "image/png"
+      ]
+    },
+    {
+      "name": "empty.csv",
+      "detect": "inode/x-empty",
+      "from_file_command": "inode/x-empty",
+      "marcel": "text/csv",
+      "possible_types": [
+        "text/csv",
+        "text/comma-separated-values"
+      ]
+    },
+    {
+      "name": "empty.json",
+      "detect": "inode/x-empty",
+      "from_file_command": "inode/x-empty",
+      "marcel": "application/json",
+      "possible_types": [
+        "application/json"
+      ]
+    },
+    {
+      "name": "following_accounts.csv",
+      "detect": "text/csv",
+      "from_file_command": "text/plain",
+      "marcel": "text/csv",
+      "possible_types": [
+        "text/csv",
+        "text/comma-separated-values"
+      ]
+    },
+    {
+      "name": "imports.txt",
+      "detect": "text/plain",
+      "from_file_command": "text/plain",
+      "marcel": "text/plain",
+      "possible_types": [
+        "text/plain"
+      ]
+    },
+    {
+      "name": "lists.csv",
+      "detect": "text/csv",
+      "from_file_command": "text/csv",
+      "marcel": "text/csv",
+      "possible_types": [
+        "text/csv",
+        "text/comma-separated-values"
+      ]
+    },
+    {
+      "name": "mini-static.gif",
+      "detect": "image/gif",
+      "from_file_command": "image/gif",
+      "marcel": "image/gif",
+      "possible_types": [
+        "image/gif"
+      ]
+    },
+    {
+      "name": "monochrome.png",
+      "detect": "image/png",
+      "from_file_command": "image/png",
+      "marcel": "image/png",
+      "possible_types": [
+        "image/png"
+      ]
+    },
+    {
+      "name": "mute-imports.txt",
+      "detect": "text/plain",
+      "from_file_command": "text/plain",
+      "marcel": "text/plain",
+      "possible_types": [
+        "text/plain"
+      ]
+    },
+    {
+      "name": "muted_accounts.csv",
+      "detect": "text/csv",
+      "from_file_command": "text/plain",
+      "marcel": "text/csv",
+      "possible_types": [
+        "text/csv",
+        "text/comma-separated-values"
+      ]
+    },
+    {
+      "name": "new-following-imports.txt",
+      "detect": "text/plain",
+      "from_file_command": "text/plain",
+      "marcel": "text/plain",
+      "possible_types": [
+        "text/plain"
+      ]
+    },
+    {
+      "name": "new-mute-imports.txt",
+      "detect": "text/plain",
+      "from_file_command": "text/plain",
+      "marcel": "text/plain",
+      "possible_types": [
+        "text/plain"
+      ]
+    },
+    {
+      "name": "text.png",
+      "detect": "image/png",
+      "from_file_command": "image/png",
+      "marcel": "image/png",
+      "possible_types": [
+        "image/png"
+      ]
+    },
+    {
+      "name": "utf8-followers.txt",
+      "detect": "text/plain",
+      "from_file_command": "text/plain",
+      "marcel": "text/plain",
+      "possible_types": [
+        "text/plain"
+      ]
+    },
+    {
+      "name": "vite-manifest-assets.json",
+      "detect": "application/json",
+      "from_file_command": "application/json",
+      "marcel": "application/json",
+      "possible_types": [
+        "application/json"
+      ]
+    },
+    {
+      "name": "vite-manifest.json",
+      "detect": "application/json",
+      "from_file_command": "application/json",
+      "marcel": "application/json",
+      "possible_types": [
+        "application/json"
+      ]
+    }
+  ],
+  "synthetic": [
+    {
+      "name": "honest.png",
+      "bytes_base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAAB",
+      "detect": "image/png",
+      "from_file_command": "image/png",
+      "marcel": "image/png",
+      "possible_types": [
+        "image/png"
+      ]
+    },
+    {
+      "name": "evil.txt",
+      "bytes_base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAAB",
+      "detect": "image/png",
+      "from_file_command": "image/png",
+      "marcel": "image/png",
+      "possible_types": [
+        "text/plain"
+      ]
+    },
+    {
+      "name": "evil.png",
+      "bytes_base64": "anVzdCBzb21lIHRleHQ=",
+      "detect": "image/png",
+      "from_file_command": "text/plain",
+      "marcel": "image/png",
+      "possible_types": [
+        "image/png"
+      ]
+    },
+    {
+      "name": "evil.png",
+      "bytes_base64": "AAECAw==",
+      "detect": "image/png",
+      "from_file_command": "application/octet-stream",
+      "marcel": "image/png",
+      "possible_types": [
+        "image/png"
+      ]
+    },
+    {
+      "name": "noextension",
+      "bytes_base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAAB",
+      "detect": "image/png",
+      "from_file_command": "image/png",
+      "marcel": "image/png",
+      "possible_types": []
+    },
+    {
+      "name": ".hidden",
+      "bytes_base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAAB",
+      "detect": "image/png",
+      "from_file_command": "image/png",
+      "marcel": "image/png",
+      "possible_types": []
+    },
+    {
+      "name": "UPPER.PNG",
+      "bytes_base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAAB",
+      "detect": "image/png",
+      "from_file_command": "image/png",
+      "marcel": "image/png",
+      "possible_types": [
+        "image/png"
+      ]
+    },
+    {
+      "name": "double.png.txt",
+      "bytes_base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAAB",
+      "detect": "image/png",
+      "from_file_command": "image/png",
+      "marcel": "image/png",
+      "possible_types": [
+        "text/plain"
+      ]
+    },
+    {
+      "name": "empty.png",
+      "bytes_base64": "",
+      "detect": "inode/x-empty",
+      "from_file_command": "inode/x-empty",
+      "marcel": "image/png",
+      "possible_types": [
+        "image/png"
+      ]
+    },
+    {
+      "name": "empty",
+      "bytes_base64": "",
+      "detect": "inode/x-empty",
+      "from_file_command": "inode/x-empty",
+      "marcel": "application/octet-stream",
+      "possible_types": []
+    },
+    {
+      "name": "short.png",
+      "bytes_base64": "iVBORw0KGg==",
+      "detect": "image/png",
+      "from_file_command": "application/octet-stream",
+      "marcel": "image/png",
+      "possible_types": [
+        "image/png"
+      ]
+    },
+    {
+      "name": "gif.gif",
+      "bytes_base64": "R0lGODlhAQABAA==",
+      "detect": "image/gif",
+      "from_file_command": "image/gif",
+      "marcel": "image/gif",
+      "possible_types": [
+        "image/gif"
+      ]
+    },
+    {
+      "name": "gif.png",
+      "bytes_base64": "R0lGODlhAQABAA==",
+      "detect": "image/gif",
+      "from_file_command": "image/gif",
+      "marcel": "image/gif",
+      "possible_types": [
+        "image/png"
+      ]
+    },
+    {
+      "name": "jpeg.jpg",
+      "bytes_base64": "/9j/4AAQSkZJRgA=",
+      "detect": "image/jpeg",
+      "from_file_command": "image/jpeg",
+      "marcel": "image/jpeg",
+      "possible_types": [
+        "image/jpeg"
+      ]
+    },
+    {
+      "name": "jpeg.jpeg",
+      "bytes_base64": "/9j/4AAQSkZJRgA=",
+      "detect": "image/jpeg",
+      "from_file_command": "image/jpeg",
+      "marcel": "image/jpeg",
+      "possible_types": [
+        "image/jpeg"
+      ]
+    },
+    {
+      "name": "zip.zip",
+      "bytes_base64": "UEsDBBQAAAAIAA==",
+      "detect": "application/zip",
+      "from_file_command": "application/octet-stream",
+      "marcel": "application/zip",
+      "possible_types": [
+        "application/zip",
+        "application/x-zip-compressed"
+      ]
+    },
+    {
+      "name": "doc.docx",
+      "bytes_base64": "UEsDBBQAAAAIAA==",
+      "detect": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "from_file_command": "application/octet-stream",
+      "marcel": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "possible_types": [
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      ]
+    },
+    {
+      "name": "sheet.xlsx",
+      "bytes_base64": "UEsDBBQAAAAIAA==",
+      "detect": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "from_file_command": "application/octet-stream",
+      "marcel": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "possible_types": [
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      ]
+    },
+    {
+      "name": "page.txt",
+      "bytes_base64": "ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxodG1sPjxib2R5PmhpPC9ib2R5PjwvaHRtbD4=",
+      "detect": "text/plain",
+      "from_file_command": "text/html",
+      "marcel": "text/plain",
+      "possible_types": [
+        "text/plain"
+      ]
+    },
+    {
+      "name": "page.txt",
+      "bytes_base64": "ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxodG1sPg==",
+      "detect": "text/plain",
+      "from_file_command": "text/html",
+      "marcel": "text/plain",
+      "possible_types": [
+        "text/plain"
+      ]
+    },
+    {
+      "name": "page.html",
+      "bytes_base64": "cGxhaW4gd29yZHM=",
+      "detect": "text/html",
+      "from_file_command": "text/plain",
+      "marcel": "text/html",
+      "possible_types": [
+        "text/html"
+      ]
+    },
+    {
+      "name": "doc.svg",
+      "bytes_base64": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciLz4=",
+      "detect": "image/svg+xml",
+      "from_file_command": "image/svg+xml",
+      "marcel": "image/svg+xml",
+      "possible_types": [
+        "image/svg+xml"
+      ]
+    },
+    {
+      "name": "doc.txt",
+      "bytes_base64": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciLz4=",
+      "detect": "image/svg+xml",
+      "from_file_command": "image/svg+xml",
+      "marcel": "image/svg+xml",
+      "possible_types": [
+        "text/plain"
+      ]
+    },
+    {
+      "name": "thing.qqq",
+      "bytes_base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAAB",
+      "detect": "image/png",
+      "from_file_command": "image/png",
+      "marcel": "image/png",
+      "possible_types": []
+    },
+    {
+      "name": "thing.qqq",
+      "bytes_base64": "dGV4dA==",
+      "detect": "text/plain",
+      "from_file_command": "text/plain",
+      "marcel": "application/octet-stream",
+      "possible_types": []
+    }
+  ],
+  "marcel": [
+    {
+      "bytes_base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAAB",
+      "name": "a.txt",
+      "extension": null,
+      "declared_type": "text/plain",
+      "type": "image/png"
+    },
+    {
+      "bytes_base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAAB",
+      "name": null,
+      "extension": null,
+      "declared_type": null,
+      "type": "image/png"
+    },
+    {
+      "bytes_base64": null,
+      "name": "a.png",
+      "extension": null,
+      "declared_type": null,
+      "type": "image/png"
+    },
+    {
+      "bytes_base64": null,
+      "name": null,
+      "extension": "png",
+      "declared_type": null,
+      "type": "image/png"
+    },
+    {
+      "bytes_base64": null,
+      "name": null,
+      "extension": null,
+      "declared_type": "image/png",
+      "type": "image/png"
+    },
+    {
+      "bytes_base64": null,
+      "name": "a.png",
+      "extension": null,
+      "declared_type": "application/octet-stream",
+      "type": "image/png"
+    },
+    {
+      "bytes_base64": "UEsDBBQAAAAIAA==",
+      "name": "a.docx",
+      "extension": null,
+      "declared_type": null,
+      "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    },
+    {
+      "bytes_base64": "UEsDBBQAAAAIAA==",
+      "name": null,
+      "extension": null,
+      "declared_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    },
+    {
+      "bytes_base64": null,
+      "name": null,
+      "extension": null,
+      "declared_type": "IMAGE/PNG; charset=utf-8",
+      "type": "image/png"
+    },
+    {
+      "bytes_base64": null,
+      "name": null,
+      "extension": null,
+      "declared_type": "nonsense",
+      "type": "application/octet-stream"
+    },
+    {
+      "bytes_base64": null,
+      "name": null,
+      "extension": null,
+      "declared_type": "",
+      "type": "application/octet-stream"
+    },
+    {
+      "bytes_base64": null,
+      "name": "",
+      "extension": null,
+      "declared_type": null,
+      "type": "application/octet-stream"
+    }
+  ]
+}

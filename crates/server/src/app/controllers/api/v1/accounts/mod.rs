@@ -1,0 +1,13 @@
+pub mod credentials_controller;
+pub mod email_subscriptions_controller;
+pub mod endorsements_controller;
+pub mod familiar_followers_controller;
+pub mod featured_tags_controller;
+pub mod follower_accounts_controller;
+pub mod identity_proofs_controller;
+pub mod lists_controller;
+pub mod lookup_controller;
+pub mod notes_controller;
+pub mod relationships_controller;
+pub mod search_controller;
+pub mod statuses_controller;

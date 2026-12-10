@@ -1,0 +1,800 @@
+{
+  "seed": {
+    "web_domain": "cb6e6126.ngrok.io",
+    "local_domain": "cb6e6126.ngrok.io",
+    "sender_id": 117746646968629683,
+    "sender_uri": "https://remote.example/users/apactalice",
+    "follower_id": 117746646968629684,
+    "follower_username": "apactfollower",
+    "older_follower_id": 117746646968629685,
+    "older_follower_username": "apactmention",
+    "older_follow_id": 2,
+    "newer_follow_id": 3,
+    "other_id": 117746646968629686,
+    "other_uri": "https://other.example/users/apactother",
+    "known_status_id": 117746646968581274,
+    "known_status_uri": "https://remote.example/s/known",
+    "follow_request_id": 1,
+    "follow_request_uri": "https://other.example/fr/1",
+    "inbound_follow_id": 4,
+    "inbound_follow_uri": "https://other.example/f/1",
+    "quote_id": 117746646968606565,
+    "quote_activity_uri": "https://other.example/qr/1",
+    "quoting_status_id": 117746646968581276,
+    "quoting_status_uri": "https://other.example/s/quoting",
+    "foreign_quoting_id": 117746646968581277,
+    "foreign_quoting_uri": "https://other.example/s/quoting2",
+    "foreign_quoted_id": 117746646968581278,
+    "foreign_quote_id": 117746646968606566,
+    "other_own_status_id": 117746646968581275,
+    "other_own_status_uri": "https://remote.example/s/own2",
+    "collection_id": 117746646968578129,
+    "collection_item_id": 117746646968623620,
+    "collection_item_activity_uri": "https://cb6e6126.ngrok.io/ap/users/117746646968629684/feature_requests/0756d02d-67c0-4ba6-a921-9658db0ccda4",
+    "remote_collection_id": 117746646968578130,
+    "remote_item_id": 117746646968623621,
+    "remote_item_activity_uri": "https://remote.example/feature/2",
+    "decoy_follow_request_id": 2,
+    "decoy_follow_request_uri": "https://other.example/fr/decoy",
+    "decoy_follow_id": 5,
+    "decoy_follow_uri": "https://other.example/f/decoy",
+    "decoy_quoting_id": 117746646968581279,
+    "decoy_quote_id": 117746646968606567,
+    "decoy_quote_activity_uri": "https://other.example/qr/decoy",
+    "decoy_quote_quoted_status_id": 117746646968581278,
+    "decoy_quote_quoted_account_id": 117746646968629684,
+    "decoy_collection_id": 117746646968578131,
+    "decoy_item_id": 117746646968623622,
+    "decoy_item_activity_uri": "https://other.example/feature/decoy",
+    "nil_uri_collection_id": 117746646968578132,
+    "nil_uri_item_id": 117746646968623623,
+    "relays": [
+      {
+        "key": "accepted",
+        "account_id": 117746646968629687,
+        "username": "apactrelay",
+        "domain": "relay.example",
+        "uri": "https://relay.example/actor",
+        "inbox_url": "https://relay.example/inbox",
+        "state": 2,
+        "direction": 0
+      },
+      {
+        "key": "idle",
+        "account_id": 117746646968629688,
+        "username": "apactidlerelay",
+        "domain": "idle.example",
+        "uri": "https://idle.example/actor",
+        "inbox_url": "https://idle.example/inbox",
+        "state": 0,
+        "direction": 0
+      },
+      {
+        "key": "broadcast",
+        "account_id": 117746646968629689,
+        "username": "apactbroadcastrelay",
+        "domain": "broadcast.example",
+        "uri": "https://broadcast.example/actor",
+        "inbox_url": "https://broadcast.example/inbox",
+        "state": 2,
+        "direction": 1
+      }
+    ]
+  },
+  "lookups": [
+    {
+      "object": "https://other.example/fr/1",
+      "object_uri": {
+        "value": "https://other.example/fr/1"
+      },
+      "follow_request": {
+        "value": 1
+      },
+      "follow": {
+        "value": null
+      },
+      "quote_request": {
+        "value": null
+      },
+      "feature_request": {
+        "value": null
+      }
+    },
+    {
+      "object": "https://cb6e6126.ngrok.io/ap/users/117746646968629684/feature_requests/0756d02d-67c0-4ba6-a921-9658db0ccda4",
+      "object_uri": {
+        "value": "https://cb6e6126.ngrok.io/ap/users/117746646968629684/feature_requests/0756d02d-67c0-4ba6-a921-9658db0ccda4"
+      },
+      "follow_request": {
+        "value": null
+      },
+      "follow": {
+        "value": null
+      },
+      "quote_request": {
+        "value": null
+      },
+      "feature_request": {
+        "value": 117746646968623620
+      }
+    },
+    {
+      "object": "https://other.example/f/1",
+      "object_uri": {
+        "value": "https://other.example/f/1"
+      },
+      "follow_request": {
+        "value": null
+      },
+      "follow": {
+        "value": 4
+      },
+      "quote_request": {
+        "value": null
+      },
+      "feature_request": {
+        "value": null
+      }
+    },
+    {
+      "object": "https://other.example/qr/1",
+      "object_uri": {
+        "value": "https://other.example/qr/1"
+      },
+      "follow_request": {
+        "value": null
+      },
+      "follow": {
+        "value": null
+      },
+      "quote_request": {
+        "value": 117746646968606565
+      },
+      "feature_request": {
+        "value": null
+      }
+    },
+    {
+      "object": "https://remote.example/feature/1",
+      "object_uri": {
+        "value": "https://remote.example/feature/1"
+      },
+      "follow_request": {
+        "value": null
+      },
+      "follow": {
+        "value": null
+      },
+      "quote_request": {
+        "value": null
+      },
+      "feature_request": {
+        "value": null
+      }
+    },
+    {
+      "object": "https://remote.example/feature/2",
+      "object_uri": {
+        "value": "https://remote.example/feature/2"
+      },
+      "follow_request": {
+        "value": null
+      },
+      "follow": {
+        "value": null
+      },
+      "quote_request": {
+        "value": null
+      },
+      "feature_request": {
+        "value": null
+      }
+    },
+    {
+      "object": "https://example.invalid/nope",
+      "object_uri": {
+        "value": "https://example.invalid/nope"
+      },
+      "follow_request": {
+        "value": null
+      },
+      "follow": {
+        "value": null
+      },
+      "quote_request": {
+        "value": null
+      },
+      "feature_request": {
+        "value": null
+      }
+    },
+    {
+      "object": "https://other.example/fr/decoy",
+      "object_uri": {
+        "value": "https://other.example/fr/decoy"
+      },
+      "follow_request": {
+        "value": null
+      },
+      "follow": {
+        "value": null
+      },
+      "quote_request": {
+        "value": null
+      },
+      "feature_request": {
+        "value": null
+      }
+    },
+    {
+      "object": "https://other.example/f/decoy",
+      "object_uri": {
+        "value": "https://other.example/f/decoy"
+      },
+      "follow_request": {
+        "value": null
+      },
+      "follow": {
+        "value": null
+      },
+      "quote_request": {
+        "value": null
+      },
+      "feature_request": {
+        "value": null
+      }
+    },
+    {
+      "object": "https://other.example/qr/decoy",
+      "object_uri": {
+        "value": "https://other.example/qr/decoy"
+      },
+      "follow_request": {
+        "value": null
+      },
+      "follow": {
+        "value": null
+      },
+      "quote_request": {
+        "value": null
+      },
+      "feature_request": {
+        "value": null
+      }
+    },
+    {
+      "object": "https://other.example/feature/decoy",
+      "object_uri": {
+        "value": "https://other.example/feature/decoy"
+      },
+      "follow_request": {
+        "value": null
+      },
+      "follow": {
+        "value": null
+      },
+      "quote_request": {
+        "value": null
+      },
+      "feature_request": {
+        "value": null
+      }
+    },
+    {
+      "object": {
+        "id": "https://other.example/fr/1"
+      },
+      "object_uri": {
+        "value": "https://other.example/fr/1"
+      },
+      "follow_request": {
+        "value": 1
+      },
+      "follow": {
+        "value": null
+      },
+      "quote_request": {
+        "value": null
+      },
+      "feature_request": {
+        "value": null
+      }
+    },
+    {
+      "object": "bear:?u=https://other.example/fr/1&t=x",
+      "object_uri": {
+        "value": "https://other.example/fr/1"
+      },
+      "follow_request": {
+        "value": 1
+      },
+      "follow": {
+        "value": null
+      },
+      "quote_request": {
+        "value": null
+      },
+      "feature_request": {
+        "value": null
+      }
+    },
+    {
+      "object": {},
+      "object_uri": {
+        "value": null
+      },
+      "follow_request": {
+        "value": null
+      },
+      "follow": {
+        "value": null
+      },
+      "quote_request": {
+        "value": null
+      },
+      "feature_request": {
+        "value": 117746646968623623
+      }
+    }
+  ],
+  "signed_fetch_actor": [
+    {
+      "json": {
+        "to": [
+          "https://cb6e6126.ngrok.io/users/apactfollower"
+        ]
+      },
+      "first_mentioned_local_account": {
+        "value": 117746646968629684
+      },
+      "first_local_follower": {
+        "value": 117746646968629684
+      },
+      "signed_fetch_actor": {
+        "value": 117746646968629684
+      }
+    },
+    {
+      "json": {
+        "cc": [
+          "https://cb6e6126.ngrok.io/users/apactfollower"
+        ]
+      },
+      "first_mentioned_local_account": {
+        "value": 117746646968629684
+      },
+      "first_local_follower": {
+        "value": 117746646968629684
+      },
+      "signed_fetch_actor": {
+        "value": 117746646968629684
+      }
+    },
+    {
+      "json": {
+        "to": [
+          "https://cb6e6126.ngrok.io/users/apactmention"
+        ],
+        "cc": [
+          "https://cb6e6126.ngrok.io/users/apactfollower"
+        ]
+      },
+      "first_mentioned_local_account": {
+        "value": 117746646968629684
+      },
+      "first_local_follower": {
+        "value": 117746646968629684
+      },
+      "signed_fetch_actor": {
+        "value": 117746646968629684
+      }
+    },
+    {
+      "json": {
+        "to": [
+          {
+            "id": "https://cb6e6126.ngrok.io/users/apactfollower"
+          },
+          "https://cb6e6126.ngrok.io/users/apactfollower"
+        ]
+      },
+      "first_mentioned_local_account": {
+        "value": 117746646968629684
+      },
+      "first_local_follower": {
+        "value": 117746646968629684
+      },
+      "signed_fetch_actor": {
+        "value": 117746646968629684
+      }
+    },
+    {
+      "json": {
+        "to": [
+          "https://other.example/users/apactother"
+        ]
+      },
+      "first_mentioned_local_account": {
+        "value": null
+      },
+      "first_local_follower": {
+        "value": 117746646968629684
+      },
+      "signed_fetch_actor": {
+        "value": 117746646968629684
+      }
+    },
+    {
+      "json": {
+        "to": [
+          {
+            "no": "id"
+          }
+        ]
+      },
+      "first_mentioned_local_account": {
+        "value": null
+      },
+      "first_local_follower": {
+        "value": 117746646968629684
+      },
+      "signed_fetch_actor": {
+        "value": 117746646968629684
+      }
+    },
+    {
+      "json": {
+        "to": "https://cb6e6126.ngrok.io/users/apactfollower"
+      },
+      "first_mentioned_local_account": {
+        "value": 117746646968629684
+      },
+      "first_local_follower": {
+        "value": 117746646968629684
+      },
+      "signed_fetch_actor": {
+        "value": 117746646968629684
+      }
+    },
+    {
+      "json": {},
+      "first_mentioned_local_account": {
+        "value": null
+      },
+      "first_local_follower": {
+        "value": 117746646968629684
+      },
+      "signed_fetch_actor": {
+        "value": 117746646968629684
+      }
+    }
+  ],
+  "delivered_to": [
+    {
+      "delivered_to_account_id": 117746646968629684,
+      "signed_fetch_actor": {
+        "value": 117746646968629684
+      }
+    },
+    {
+      "delivered_to_account_id": 999999999,
+      "signed_fetch_actor": {
+        "raise": "ActiveRecord::RecordNotFound"
+      }
+    },
+    {
+      "delivered_to_account_id": null,
+      "signed_fetch_actor": {
+        "value": 117746646968629684
+      }
+    }
+  ],
+  "relay": [
+    {
+      "actor": "accepted",
+      "requested_through_relay": {
+        "value": true
+      }
+    },
+    {
+      "actor": "idle",
+      "requested_through_relay": {
+        "value": false
+      }
+    },
+    {
+      "actor": "broadcast",
+      "requested_through_relay": {
+        "value": false
+      }
+    },
+    {
+      "actor": "not_a_relay",
+      "requested_through_relay": {
+        "value": false
+      }
+    },
+    {
+      "actor": null,
+      "requested_through_relay": {
+        "value": false
+      }
+    }
+  ],
+  "followed_by_local_accounts": [
+    {
+      "account": "sender",
+      "relay": null,
+      "followed_by_local_accounts": {
+        "value": true
+      }
+    },
+    {
+      "account": "other",
+      "relay": null,
+      "followed_by_local_accounts": {
+        "value": true
+      }
+    },
+    {
+      "account": "other",
+      "relay": "sender",
+      "followed_by_local_accounts": {
+        "value": true
+      }
+    },
+    {
+      "account": "other",
+      "relay": "not_an_account",
+      "followed_by_local_accounts": {
+        "value": true
+      }
+    }
+  ],
+  "status_from_object": [
+    {
+      "object": "https://remote.example/s/known",
+      "source": {
+        "value": {
+          "source": "known",
+          "id": 117746646968581274
+        }
+      }
+    },
+    {
+      "object": {
+        "id": "https://remote.example/s/known",
+        "type": "Note"
+      },
+      "source": {
+        "value": {
+          "source": "known",
+          "id": 117746646968581274
+        }
+      }
+    },
+    {
+      "object": {
+        "id": "https://remote.example/s/new",
+        "type": "Note",
+        "attributedTo": "https://remote.example/users/apactalice"
+      },
+      "source": {
+        "value": {
+          "source": "self_boost",
+          "virtual_object": {
+            "type": "Create",
+            "actor": "https://remote.example/users/apactalice",
+            "object": {
+              "id": "https://remote.example/s/new",
+              "type": "Note",
+              "attributedTo": "https://remote.example/users/apactalice"
+            }
+          }
+        }
+      }
+    },
+    {
+      "object": {
+        "id": "https://remote.example/s/new",
+        "type": "Note",
+        "attributedTo": {
+          "id": "https://remote.example/users/apactalice"
+        }
+      },
+      "source": {
+        "value": {
+          "source": "self_boost",
+          "virtual_object": {
+            "type": "Create",
+            "actor": "https://remote.example/users/apactalice",
+            "object": {
+              "id": "https://remote.example/s/new",
+              "type": "Note",
+              "attributedTo": {
+                "id": "https://remote.example/users/apactalice"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "object": {
+        "id": "https://remote.example/s/new",
+        "type": "Note",
+        "attributedTo": [
+          "https://remote.example/users/apactalice",
+          "https://other.example/users/apactother"
+        ]
+      },
+      "source": {
+        "value": {
+          "source": "self_boost",
+          "virtual_object": {
+            "type": "Create",
+            "actor": "https://remote.example/users/apactalice",
+            "object": {
+              "id": "https://remote.example/s/new",
+              "type": "Note",
+              "attributedTo": [
+                "https://remote.example/users/apactalice",
+                "https://other.example/users/apactother"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "object": {
+        "id": "https://remote.example/s/new",
+        "type": "Note",
+        "attributedTo": "https://other.example/users/apactother"
+      },
+      "source": {
+        "value": {
+          "source": "fetch_activitypub",
+          "uri": "https://remote.example/s/new",
+          "on_behalf_of": 117746646968629684
+        }
+      }
+    },
+    {
+      "object": {
+        "id": "https://remote.example/s/new",
+        "type": "Bogus",
+        "attributedTo": "https://remote.example/users/apactalice"
+      },
+      "source": {
+        "value": {
+          "source": "fetch_activitypub",
+          "uri": "https://remote.example/s/new",
+          "on_behalf_of": 117746646968629684
+        }
+      }
+    },
+    {
+      "object": "https://remote.example/s/new",
+      "source": {
+        "value": {
+          "source": "fetch_activitypub",
+          "uri": "https://remote.example/s/new",
+          "on_behalf_of": 117746646968629684
+        }
+      }
+    },
+    {
+      "object": {
+        "id": "https://cb6e6126.ngrok.io/@apactfollower/1",
+        "type": "Note"
+      },
+      "source": {
+        "value": null
+      }
+    },
+    {
+      "object": {
+        "id": "tag:remote.example,2020:1",
+        "type": "Note",
+        "url": "https://remote.example/p/1"
+      },
+      "source": {
+        "value": {
+          "source": "fetch_by_url",
+          "url": "https://remote.example/p/1"
+        }
+      }
+    },
+    {
+      "object": {
+        "id": "tag:remote.example,2020:1",
+        "type": "Note"
+      },
+      "source": {
+        "value": null
+      }
+    },
+    {
+      "object": {
+        "id": "tag:remote.example,2020:1",
+        "type": "Note",
+        "url": ""
+      },
+      "source": {
+        "value": null
+      }
+    },
+    {
+      "object": {
+        "id": "httpfoo:bar",
+        "type": "Note"
+      },
+      "source": {
+        "value": {
+          "source": "fetch_activitypub",
+          "uri": "httpfoo:bar",
+          "on_behalf_of": 117746646968629684
+        }
+      }
+    },
+    {
+      "object": {},
+      "source": {
+        "raise": "NoMethodError"
+      }
+    },
+    {
+      "object": {
+        "foo": 1
+      },
+      "source": {
+        "raise": "NoMethodError"
+      }
+    },
+    {
+      "object": {
+        "type": "Note"
+      },
+      "source": {
+        "raise": "NoMethodError"
+      }
+    },
+    {
+      "object": {
+        "type": "Note",
+        "url": "https://remote.example/p/1"
+      },
+      "source": {
+        "raise": "NoMethodError"
+      }
+    },
+    {
+      "object": {
+        "type": "Note",
+        "attributedTo": "https://remote.example/users/apactalice"
+      },
+      "source": {
+        "value": {
+          "source": "self_boost",
+          "virtual_object": {
+            "type": "Create",
+            "actor": "https://remote.example/users/apactalice",
+            "object": {
+              "type": "Note",
+              "attributedTo": "https://remote.example/users/apactalice"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "delete_tombstone": {
+    "key": "delete_upon_arrival:117746646968629683:https://remote.example/s/gone",
+    "before": false,
+    "after": true,
+    "ttl": 21600,
+    "stored": "true",
+    "other_account_sees_it": false
+  }
+}

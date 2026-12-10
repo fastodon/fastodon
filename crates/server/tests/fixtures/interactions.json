@@ -1,0 +1,388 @@
+{
+  "root_url": "https://cb6e6126.ngrok.io/",
+  "account_ids": {
+    "alice": 9701000001,
+    "bob": 9701000002,
+    "remote": 9701000003
+  },
+  "steps": [
+    {
+      "row": {
+        "show_reblogs": true,
+        "notify": false,
+        "languages": null,
+        "uri": "https://cb6e6126.ngrok.io/1247bccc-6462-485c-be51-085ef70909b8",
+        "persisted": true,
+        "updated_after_created": false
+      },
+      "counters_account": {
+        "following_count": 1,
+        "followers_count": 0
+      },
+      "counters_target": {
+        "following_count": 0,
+        "followers_count": 1
+      },
+      "follow_count": 1,
+      "step": "follow_fresh_defaults",
+      "cache_deletes": [
+        "relationships/9701000001/9701000002",
+        "relationships/9701000002/9701000001",
+        "follow_recommendations/9701000001"
+      ]
+    },
+    {
+      "row": {
+        "show_reblogs": true,
+        "notify": false,
+        "languages": null,
+        "uri": "https://cb6e6126.ngrok.io/1247bccc-6462-485c-be51-085ef70909b8",
+        "persisted": true,
+        "updated_after_created": false
+      },
+      "same_id": true,
+      "counters_account": {
+        "following_count": 1,
+        "followers_count": 0
+      },
+      "counters_target": {
+        "following_count": 0,
+        "followers_count": 1
+      },
+      "step": "follow_again_all_nil",
+      "cache_deletes": []
+    },
+    {
+      "row": {
+        "show_reblogs": false,
+        "notify": true,
+        "languages": [
+          "en",
+          "fr"
+        ],
+        "uri": "https://cb6e6126.ngrok.io/1247bccc-6462-485c-be51-085ef70909b8",
+        "persisted": true,
+        "updated_after_created": true
+      },
+      "same_id": true,
+      "counters_account": {
+        "following_count": 1,
+        "followers_count": 0
+      },
+      "step": "follow_again_updating",
+      "cache_deletes": [
+        "relationships/9701000001/9701000002",
+        "relationships/9701000002/9701000001",
+        "follow_recommendations/9701000001"
+      ]
+    },
+    {
+      "raised": [
+        "invalid"
+      ],
+      "step": "follow_invalid_language",
+      "cache_deletes": []
+    },
+    {
+      "row": {
+        "show_reblogs": true,
+        "notify": false,
+        "languages": null,
+        "uri": "https://cb6e6126.ngrok.io/9790617c-8c3e-40f7-a411-bf50230722ab",
+        "persisted": true,
+        "updated_after_created": false
+      },
+      "synchronization_uri_prefix": "https://remote.example/",
+      "counters_target": {
+        "following_count": 1,
+        "followers_count": 1
+      },
+      "step": "follow_remote_follower",
+      "cache_deletes": [
+        "relationships/9701000003/9701000001",
+        "relationships/9701000001/9701000003",
+        "follow_recommendations/9701000003",
+        "followers_hash:9701000001:https://remote.example/"
+      ]
+    },
+    {
+      "counters_target": {
+        "following_count": 1,
+        "followers_count": 0
+      },
+      "step": "unfollow_remote_follower",
+      "cache_deletes": [
+        "relationships/9701000003/9701000001",
+        "relationships/9701000001/9701000003",
+        "follow_recommendations/9701000003",
+        "followers_hash:9701000001:https://remote.example/"
+      ]
+    },
+    {
+      "pins_before": 1,
+      "pins_after": 0,
+      "counters_account": {
+        "following_count": 0,
+        "followers_count": 0
+      },
+      "counters_target": {
+        "following_count": 0,
+        "followers_count": 0
+      },
+      "follow_present": false,
+      "step": "unfollow_removes_endorsement",
+      "cache_deletes": [
+        "relationships/9701000001/9701000002",
+        "relationships/9701000002/9701000001",
+        "relationships/9701000001/9701000002",
+        "relationships/9701000002/9701000001",
+        "follow_recommendations/9701000001"
+      ]
+    },
+    {
+      "returned_nil": true,
+      "step": "unfollow_when_absent",
+      "cache_deletes": []
+    },
+    {
+      "row": {
+        "show_reblogs": false,
+        "notify": false,
+        "languages": [
+          "en"
+        ],
+        "uri": "https://cb6e6126.ngrok.io/c9a261c4-be04-4a35-9889-5d0960b4497c",
+        "persisted": true,
+        "updated_after_created": false
+      },
+      "counters_account": {
+        "following_count": 0,
+        "followers_count": 0
+      },
+      "counters_target": {
+        "following_count": 0,
+        "followers_count": 0
+      },
+      "step": "request_follow_fresh",
+      "cache_deletes": [
+        "relationships/9701000001/9701000002",
+        "relationships/9701000002/9701000001",
+        "follow_recommendations/9701000001"
+      ]
+    },
+    {
+      "row": {
+        "show_reblogs": false,
+        "notify": false,
+        "languages": [
+          "en"
+        ],
+        "uri": "https://cb6e6126.ngrok.io/c9a261c4-be04-4a35-9889-5d0960b4497c",
+        "persisted": true,
+        "updated_after_created": false
+      },
+      "uri_preserved": true,
+      "request_gone": true,
+      "list_account_follow_id_set": true,
+      "list_account_request_id_nil": true,
+      "counters_account": {
+        "following_count": 1,
+        "followers_count": 0
+      },
+      "counters_target": {
+        "following_count": 0,
+        "followers_count": 1
+      },
+      "step": "authorize_request",
+      "cache_deletes": [
+        "relationships/9701000001/9701000002",
+        "relationships/9701000002/9701000001",
+        "follow_recommendations/9701000001",
+        "relationships/9701000001/9701000002",
+        "relationships/9701000002/9701000001",
+        "follow_recommendations/9701000001"
+      ]
+    },
+    {
+      "destroyed": true,
+      "row": {
+        "show_reblogs": false,
+        "notify": false,
+        "languages": [
+          "en"
+        ],
+        "uri": "https://cb6e6126.ngrok.io/c9a261c4-be04-4a35-9889-5d0960b4497c",
+        "persisted": true,
+        "updated_after_created": false
+      },
+      "uri_preserved": true,
+      "follow_gone": true,
+      "counters_account": {
+        "following_count": 0,
+        "followers_count": 0
+      },
+      "counters_target": {
+        "following_count": 0,
+        "followers_count": 0
+      },
+      "step": "revoke_request",
+      "cache_deletes": [
+        "relationships/9701000001/9701000002",
+        "relationships/9701000002/9701000001",
+        "follow_recommendations/9701000001",
+        "relationships/9701000001/9701000002",
+        "relationships/9701000002/9701000001",
+        "follow_recommendations/9701000001"
+      ]
+    },
+    {
+      "uri": "https://cb6e6126.ngrok.io/6698d9de-7074-41c9-b3fa-88d9c7bab46a",
+      "uri_has_payloads_segment": false,
+      "step": "block_fresh",
+      "cache_deletes": [
+        "relationships/9701000001/9701000002",
+        "relationships/9701000002/9701000001",
+        "exclude_account_ids_for:9701000001",
+        "exclude_account_ids_for:9701000002",
+        "follow_recommendations/9701000001"
+      ]
+    },
+    {
+      "same_id": true,
+      "uri": "https://cb6e6126.ngrok.io/6698d9de-7074-41c9-b3fa-88d9c7bab46a",
+      "step": "block_again_keeps_original_uri",
+      "cache_deletes": []
+    },
+    {
+      "present": false,
+      "step": "unblock",
+      "cache_deletes": [
+        "relationships/9701000001/9701000002",
+        "relationships/9701000002/9701000001",
+        "exclude_account_ids_for:9701000001",
+        "exclude_account_ids_for:9701000002",
+        "follow_recommendations/9701000001"
+      ]
+    },
+    {
+      "row": {
+        "hide_notifications": true,
+        "expires_at_present": false,
+        "expires_in_seconds": null,
+        "updated_after_created": false
+      },
+      "step": "mute_defaults",
+      "cache_deletes": [
+        "relationships/9701000001/9701000002",
+        "relationships/9701000002/9701000001",
+        "exclude_account_ids_for:9701000001",
+        "follow_recommendations/9701000001"
+      ]
+    },
+    {
+      "row": {
+        "hide_notifications": false,
+        "expires_at_present": false,
+        "expires_in_seconds": null,
+        "updated_after_created": true
+      },
+      "same_id": true,
+      "step": "mute_again_notifications_false",
+      "cache_deletes": [
+        "relationships/9701000001/9701000002",
+        "relationships/9701000002/9701000001",
+        "exclude_account_ids_for:9701000001",
+        "follow_recommendations/9701000001",
+        "relationships/9701000001/9701000002",
+        "relationships/9701000002/9701000001",
+        "exclude_account_ids_for:9701000001",
+        "follow_recommendations/9701000001"
+      ]
+    },
+    {
+      "row": {
+        "hide_notifications": false,
+        "expires_at_present": true,
+        "expires_in_seconds": 3600,
+        "updated_after_created": true
+      },
+      "same_id": true,
+      "step": "mute_again_with_duration",
+      "cache_deletes": [
+        "relationships/9701000001/9701000002",
+        "relationships/9701000002/9701000001",
+        "exclude_account_ids_for:9701000001",
+        "follow_recommendations/9701000001"
+      ]
+    },
+    {
+      "row": {
+        "hide_notifications": true,
+        "expires_at_present": false,
+        "expires_in_seconds": null,
+        "updated_after_created": true
+      },
+      "same_id": true,
+      "step": "mute_again_duration_zero_clears_expiry",
+      "cache_deletes": [
+        "relationships/9701000001/9701000002",
+        "relationships/9701000002/9701000001",
+        "exclude_account_ids_for:9701000001",
+        "follow_recommendations/9701000001",
+        "relationships/9701000001/9701000002",
+        "relationships/9701000002/9701000001",
+        "exclude_account_ids_for:9701000001",
+        "follow_recommendations/9701000001"
+      ]
+    },
+    {
+      "present": false,
+      "step": "unmute",
+      "cache_deletes": [
+        "relationships/9701000001/9701000002",
+        "relationships/9701000002/9701000001",
+        "exclude_account_ids_for:9701000001",
+        "follow_recommendations/9701000001"
+      ]
+    },
+    {
+      "domain": "example.com",
+      "step": "block_domain_normalizes",
+      "cache_deletes": [
+        "exclude_domains_for:9701000001",
+        "exclude_domains/9701000001/example.com",
+        "follow_recommendations/9701000001"
+      ]
+    },
+    {
+      "same_id": true,
+      "step": "block_domain_again",
+      "cache_deletes": []
+    },
+    {
+      "present": false,
+      "step": "unblock_domain_normalizes_lookup",
+      "cache_deletes": [
+        "exclude_domains_for:9701000001",
+        "exclude_domains/9701000001/example.com",
+        "follow_recommendations/9701000001"
+      ]
+    },
+    {
+      "muting": true,
+      "id_present": true,
+      "step": "mute_conversation",
+      "cache_deletes": []
+    },
+    {
+      "same_id": true,
+      "step": "mute_conversation_again",
+      "cache_deletes": []
+    },
+    {
+      "muting": false,
+      "step": "unmute_conversation",
+      "cache_deletes": []
+    }
+  ]
+}

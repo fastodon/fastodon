@@ -1,0 +1,1368 @@
+{
+  "rails_env": "test",
+  "mastodon": [
+    {
+      "env": {},
+      "experimental_features": {
+        "value": "testing_only",
+        "class": "String"
+      },
+      "limited_federation_mode": {
+        "value": false,
+        "class": "FalseClass"
+      },
+      "self_destruct_value": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "software_update_url": {
+        "value": "https://api.joinmastodon.org/update-check",
+        "class": "String"
+      },
+      "donation_campaigns_api_url": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "donation_campaigns_environment": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "source_base_url": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "source_repository": {
+        "value": "mastodon/mastodon",
+        "class": "String"
+      },
+      "source_tag": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "version_metadata": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "version_prerelease": {
+        "value": null,
+        "class": "NilClass"
+      }
+    },
+    {
+      "env": {
+        "LIMITED_FEDERATION_MODE": "true"
+      },
+      "experimental_features": {
+        "value": "testing_only",
+        "class": "String"
+      },
+      "limited_federation_mode": {
+        "value": true,
+        "class": "TrueClass"
+      },
+      "self_destruct_value": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "software_update_url": {
+        "value": "https://api.joinmastodon.org/update-check",
+        "class": "String"
+      },
+      "donation_campaigns_api_url": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "donation_campaigns_environment": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "source_base_url": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "source_repository": {
+        "value": "mastodon/mastodon",
+        "class": "String"
+      },
+      "source_tag": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "version_metadata": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "version_prerelease": {
+        "value": null,
+        "class": "NilClass"
+      }
+    },
+    {
+      "env": {
+        "LIMITED_FEDERATION_MODE": "false"
+      },
+      "experimental_features": {
+        "value": "testing_only",
+        "class": "String"
+      },
+      "limited_federation_mode": {
+        "value": false,
+        "class": "FalseClass"
+      },
+      "self_destruct_value": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "software_update_url": {
+        "value": "https://api.joinmastodon.org/update-check",
+        "class": "String"
+      },
+      "donation_campaigns_api_url": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "donation_campaigns_environment": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "source_base_url": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "source_repository": {
+        "value": "mastodon/mastodon",
+        "class": "String"
+      },
+      "source_tag": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "version_metadata": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "version_prerelease": {
+        "value": null,
+        "class": "NilClass"
+      }
+    },
+    {
+      "env": {
+        "LIMITED_FEDERATION_MODE": "TRUE"
+      },
+      "experimental_features": {
+        "value": "testing_only",
+        "class": "String"
+      },
+      "limited_federation_mode": {
+        "value": false,
+        "class": "FalseClass"
+      },
+      "self_destruct_value": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "software_update_url": {
+        "value": "https://api.joinmastodon.org/update-check",
+        "class": "String"
+      },
+      "donation_campaigns_api_url": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "donation_campaigns_environment": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "source_base_url": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "source_repository": {
+        "value": "mastodon/mastodon",
+        "class": "String"
+      },
+      "source_tag": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "version_metadata": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "version_prerelease": {
+        "value": null,
+        "class": "NilClass"
+      }
+    },
+    {
+      "env": {
+        "LIMITED_FEDERATION_MODE": ""
+      },
+      "experimental_features": {
+        "value": "testing_only",
+        "class": "String"
+      },
+      "limited_federation_mode": {
+        "value": false,
+        "class": "FalseClass"
+      },
+      "self_destruct_value": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "software_update_url": {
+        "value": "https://api.joinmastodon.org/update-check",
+        "class": "String"
+      },
+      "donation_campaigns_api_url": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "donation_campaigns_environment": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "source_base_url": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "source_repository": {
+        "value": "mastodon/mastodon",
+        "class": "String"
+      },
+      "source_tag": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "version_metadata": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "version_prerelease": {
+        "value": null,
+        "class": "NilClass"
+      }
+    },
+    {
+      "env": {
+        "WHITELIST_MODE": "true"
+      },
+      "experimental_features": {
+        "value": "testing_only",
+        "class": "String"
+      },
+      "limited_federation_mode": {
+        "value": true,
+        "class": "TrueClass"
+      },
+      "self_destruct_value": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "software_update_url": {
+        "value": "https://api.joinmastodon.org/update-check",
+        "class": "String"
+      },
+      "donation_campaigns_api_url": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "donation_campaigns_environment": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "source_base_url": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "source_repository": {
+        "value": "mastodon/mastodon",
+        "class": "String"
+      },
+      "source_tag": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "version_metadata": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "version_prerelease": {
+        "value": null,
+        "class": "NilClass"
+      }
+    },
+    {
+      "env": {
+        "WHITELIST_MODE": "true",
+        "LIMITED_FEDERATION_MODE": "false"
+      },
+      "experimental_features": {
+        "value": "testing_only",
+        "class": "String"
+      },
+      "limited_federation_mode": {
+        "value": false,
+        "class": "FalseClass"
+      },
+      "self_destruct_value": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "software_update_url": {
+        "value": "https://api.joinmastodon.org/update-check",
+        "class": "String"
+      },
+      "donation_campaigns_api_url": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "donation_campaigns_environment": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "source_base_url": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "source_repository": {
+        "value": "mastodon/mastodon",
+        "class": "String"
+      },
+      "source_tag": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "version_metadata": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "version_prerelease": {
+        "value": null,
+        "class": "NilClass"
+      }
+    },
+    {
+      "env": {
+        "WHITELIST_MODE": "true",
+        "LIMITED_FEDERATION_MODE": ""
+      },
+      "experimental_features": {
+        "value": "testing_only",
+        "class": "String"
+      },
+      "limited_federation_mode": {
+        "value": false,
+        "class": "FalseClass"
+      },
+      "self_destruct_value": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "software_update_url": {
+        "value": "https://api.joinmastodon.org/update-check",
+        "class": "String"
+      },
+      "donation_campaigns_api_url": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "donation_campaigns_environment": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "source_base_url": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "source_repository": {
+        "value": "mastodon/mastodon",
+        "class": "String"
+      },
+      "source_tag": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "version_metadata": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "version_prerelease": {
+        "value": null,
+        "class": "NilClass"
+      }
+    },
+    {
+      "env": {
+        "EXPERIMENTAL_FEATURES": "fasp"
+      },
+      "experimental_features": {
+        "value": "fasp,testing_only",
+        "class": "String"
+      },
+      "limited_federation_mode": {
+        "value": false,
+        "class": "FalseClass"
+      },
+      "self_destruct_value": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "software_update_url": {
+        "value": "https://api.joinmastodon.org/update-check",
+        "class": "String"
+      },
+      "donation_campaigns_api_url": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "donation_campaigns_environment": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "source_base_url": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "source_repository": {
+        "value": "mastodon/mastodon",
+        "class": "String"
+      },
+      "source_tag": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "version_metadata": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "version_prerelease": {
+        "value": null,
+        "class": "NilClass"
+      }
+    },
+    {
+      "env": {
+        "EXPERIMENTAL_FEATURES": "fasp, quotes"
+      },
+      "experimental_features": {
+        "value": "fasp, quotes,testing_only",
+        "class": "String"
+      },
+      "limited_federation_mode": {
+        "value": false,
+        "class": "FalseClass"
+      },
+      "self_destruct_value": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "software_update_url": {
+        "value": "https://api.joinmastodon.org/update-check",
+        "class": "String"
+      },
+      "donation_campaigns_api_url": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "donation_campaigns_environment": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "source_base_url": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "source_repository": {
+        "value": "mastodon/mastodon",
+        "class": "String"
+      },
+      "source_tag": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "version_metadata": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "version_prerelease": {
+        "value": null,
+        "class": "NilClass"
+      }
+    },
+    {
+      "env": {
+        "EXPERIMENTAL_FEATURES": ""
+      },
+      "crash": "RuntimeError"
+    },
+    {
+      "env": {
+        "EXPERIMENTAL_FEATURES": "*anchor"
+      },
+      "crash": "RuntimeError"
+    },
+    {
+      "env": {
+        "EXPERIMENTAL_FEATURES": "true"
+      },
+      "experimental_features": {
+        "value": "true,testing_only",
+        "class": "String"
+      },
+      "limited_federation_mode": {
+        "value": false,
+        "class": "FalseClass"
+      },
+      "self_destruct_value": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "software_update_url": {
+        "value": "https://api.joinmastodon.org/update-check",
+        "class": "String"
+      },
+      "donation_campaigns_api_url": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "donation_campaigns_environment": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "source_base_url": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "source_repository": {
+        "value": "mastodon/mastodon",
+        "class": "String"
+      },
+      "source_tag": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "version_metadata": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "version_prerelease": {
+        "value": null,
+        "class": "NilClass"
+      }
+    },
+    {
+      "env": {
+        "SELF_DESTRUCT": "goodbye"
+      },
+      "experimental_features": {
+        "value": "testing_only",
+        "class": "String"
+      },
+      "limited_federation_mode": {
+        "value": false,
+        "class": "FalseClass"
+      },
+      "self_destruct_value": {
+        "value": "goodbye",
+        "class": "String"
+      },
+      "software_update_url": {
+        "value": "https://api.joinmastodon.org/update-check",
+        "class": "String"
+      },
+      "donation_campaigns_api_url": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "donation_campaigns_environment": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "source_base_url": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "source_repository": {
+        "value": "mastodon/mastodon",
+        "class": "String"
+      },
+      "source_tag": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "version_metadata": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "version_prerelease": {
+        "value": null,
+        "class": "NilClass"
+      }
+    },
+    {
+      "env": {
+        "SELF_DESTRUCT": ""
+      },
+      "experimental_features": {
+        "value": "testing_only",
+        "class": "String"
+      },
+      "limited_federation_mode": {
+        "value": false,
+        "class": "FalseClass"
+      },
+      "self_destruct_value": {
+        "value": "",
+        "class": "String"
+      },
+      "software_update_url": {
+        "value": "https://api.joinmastodon.org/update-check",
+        "class": "String"
+      },
+      "donation_campaigns_api_url": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "donation_campaigns_environment": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "source_base_url": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "source_repository": {
+        "value": "mastodon/mastodon",
+        "class": "String"
+      },
+      "source_tag": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "version_metadata": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "version_prerelease": {
+        "value": null,
+        "class": "NilClass"
+      }
+    },
+    {
+      "env": {
+        "UPDATE_CHECK_URL": "https://updates.example/check"
+      },
+      "experimental_features": {
+        "value": "testing_only",
+        "class": "String"
+      },
+      "limited_federation_mode": {
+        "value": false,
+        "class": "FalseClass"
+      },
+      "self_destruct_value": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "software_update_url": {
+        "value": "https://updates.example/check",
+        "class": "String"
+      },
+      "donation_campaigns_api_url": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "donation_campaigns_environment": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "source_base_url": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "source_repository": {
+        "value": "mastodon/mastodon",
+        "class": "String"
+      },
+      "source_tag": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "version_metadata": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "version_prerelease": {
+        "value": null,
+        "class": "NilClass"
+      }
+    },
+    {
+      "env": {
+        "UPDATE_CHECK_URL": ""
+      },
+      "experimental_features": {
+        "value": "testing_only",
+        "class": "String"
+      },
+      "limited_federation_mode": {
+        "value": false,
+        "class": "FalseClass"
+      },
+      "self_destruct_value": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "software_update_url": {
+        "value": "",
+        "class": "String"
+      },
+      "donation_campaigns_api_url": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "donation_campaigns_environment": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "source_base_url": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "source_repository": {
+        "value": "mastodon/mastodon",
+        "class": "String"
+      },
+      "source_tag": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "version_metadata": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "version_prerelease": {
+        "value": null,
+        "class": "NilClass"
+      }
+    },
+    {
+      "env": {
+        "DONATION_CAMPAIGNS_URL": "https://donate.example",
+        "DONATION_CAMPAIGNS_ENVIRONMENT": "staging"
+      },
+      "experimental_features": {
+        "value": "testing_only",
+        "class": "String"
+      },
+      "limited_federation_mode": {
+        "value": false,
+        "class": "FalseClass"
+      },
+      "self_destruct_value": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "software_update_url": {
+        "value": "https://api.joinmastodon.org/update-check",
+        "class": "String"
+      },
+      "donation_campaigns_api_url": {
+        "value": "https://donate.example",
+        "class": "String"
+      },
+      "donation_campaigns_environment": {
+        "value": "staging",
+        "class": "String"
+      },
+      "source_base_url": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "source_repository": {
+        "value": "mastodon/mastodon",
+        "class": "String"
+      },
+      "source_tag": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "version_metadata": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "version_prerelease": {
+        "value": null,
+        "class": "NilClass"
+      }
+    },
+    {
+      "env": {
+        "SOURCE_BASE_URL": "https://git.example/mastodon"
+      },
+      "experimental_features": {
+        "value": "testing_only",
+        "class": "String"
+      },
+      "limited_federation_mode": {
+        "value": false,
+        "class": "FalseClass"
+      },
+      "self_destruct_value": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "software_update_url": {
+        "value": "https://api.joinmastodon.org/update-check",
+        "class": "String"
+      },
+      "donation_campaigns_api_url": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "donation_campaigns_environment": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "source_base_url": {
+        "value": "https://git.example/mastodon",
+        "class": "String"
+      },
+      "source_repository": {
+        "value": "mastodon/mastodon",
+        "class": "String"
+      },
+      "source_tag": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "version_metadata": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "version_prerelease": {
+        "value": null,
+        "class": "NilClass"
+      }
+    },
+    {
+      "env": {
+        "GITHUB_REPOSITORY": "acme/mastodon"
+      },
+      "experimental_features": {
+        "value": "testing_only",
+        "class": "String"
+      },
+      "limited_federation_mode": {
+        "value": false,
+        "class": "FalseClass"
+      },
+      "self_destruct_value": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "software_update_url": {
+        "value": "https://api.joinmastodon.org/update-check",
+        "class": "String"
+      },
+      "donation_campaigns_api_url": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "donation_campaigns_environment": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "source_base_url": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "source_repository": {
+        "value": "acme/mastodon",
+        "class": "String"
+      },
+      "source_tag": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "version_metadata": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "version_prerelease": {
+        "value": null,
+        "class": "NilClass"
+      }
+    },
+    {
+      "env": {
+        "GITHUB_REPOSITORY": ""
+      },
+      "experimental_features": {
+        "value": "testing_only",
+        "class": "String"
+      },
+      "limited_federation_mode": {
+        "value": false,
+        "class": "FalseClass"
+      },
+      "self_destruct_value": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "software_update_url": {
+        "value": "https://api.joinmastodon.org/update-check",
+        "class": "String"
+      },
+      "donation_campaigns_api_url": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "donation_campaigns_environment": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "source_base_url": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "source_repository": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "source_tag": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "version_metadata": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "version_prerelease": {
+        "value": null,
+        "class": "NilClass"
+      }
+    },
+    {
+      "env": {
+        "SOURCE_TAG": "v4.6.3"
+      },
+      "experimental_features": {
+        "value": "testing_only",
+        "class": "String"
+      },
+      "limited_federation_mode": {
+        "value": false,
+        "class": "FalseClass"
+      },
+      "self_destruct_value": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "software_update_url": {
+        "value": "https://api.joinmastodon.org/update-check",
+        "class": "String"
+      },
+      "donation_campaigns_api_url": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "donation_campaigns_environment": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "source_base_url": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "source_repository": {
+        "value": "mastodon/mastodon",
+        "class": "String"
+      },
+      "source_tag": {
+        "value": "v4.6.3",
+        "class": "String"
+      },
+      "version_metadata": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "version_prerelease": {
+        "value": null,
+        "class": "NilClass"
+      }
+    },
+    {
+      "env": {
+        "SOURCE_TAG": "123"
+      },
+      "experimental_features": {
+        "value": "testing_only",
+        "class": "String"
+      },
+      "limited_federation_mode": {
+        "value": false,
+        "class": "FalseClass"
+      },
+      "self_destruct_value": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "software_update_url": {
+        "value": "https://api.joinmastodon.org/update-check",
+        "class": "String"
+      },
+      "donation_campaigns_api_url": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "donation_campaigns_environment": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "source_base_url": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "source_repository": {
+        "value": "mastodon/mastodon",
+        "class": "String"
+      },
+      "source_tag": {
+        "value": 123,
+        "class": "Integer"
+      },
+      "version_metadata": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "version_prerelease": {
+        "value": null,
+        "class": "NilClass"
+      }
+    },
+    {
+      "env": {
+        "MASTODON_VERSION_METADATA": "build7",
+        "MASTODON_VERSION_PRERELEASE": "beta.1"
+      },
+      "experimental_features": {
+        "value": "testing_only",
+        "class": "String"
+      },
+      "limited_federation_mode": {
+        "value": false,
+        "class": "FalseClass"
+      },
+      "self_destruct_value": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "software_update_url": {
+        "value": "https://api.joinmastodon.org/update-check",
+        "class": "String"
+      },
+      "donation_campaigns_api_url": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "donation_campaigns_environment": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "source_base_url": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "source_repository": {
+        "value": "mastodon/mastodon",
+        "class": "String"
+      },
+      "source_tag": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "version_metadata": {
+        "value": "build7",
+        "class": "String"
+      },
+      "version_prerelease": {
+        "value": "beta.1",
+        "class": "String"
+      }
+    },
+    {
+      "env": {
+        "MASTODON_VERSION_PRERELEASE": ""
+      },
+      "experimental_features": {
+        "value": "testing_only",
+        "class": "String"
+      },
+      "limited_federation_mode": {
+        "value": false,
+        "class": "FalseClass"
+      },
+      "self_destruct_value": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "software_update_url": {
+        "value": "https://api.joinmastodon.org/update-check",
+        "class": "String"
+      },
+      "donation_campaigns_api_url": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "donation_campaigns_environment": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "source_base_url": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "source_repository": {
+        "value": "mastodon/mastodon",
+        "class": "String"
+      },
+      "source_tag": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "version_metadata": {
+        "value": null,
+        "class": "NilClass"
+      },
+      "version_prerelease": {
+        "value": "",
+        "class": "String"
+      }
+    }
+  ],
+  "hosts": [
+    {
+      "env": {},
+      "local_domain": "localhost:3000",
+      "web_domain": "localhost:3000",
+      "use_https": false,
+      "use_s3": false,
+      "use_swift": false,
+      "alternate_domains": [],
+      "streaming_api_base_url": "ws://localhost:4000"
+    },
+    {
+      "env": {
+        "LOCAL_DOMAIN": "example.com"
+      },
+      "local_domain": "example.com",
+      "web_domain": "example.com",
+      "use_https": false,
+      "use_s3": false,
+      "use_swift": false,
+      "alternate_domains": [],
+      "streaming_api_base_url": "ws://example.com:4000"
+    },
+    {
+      "env": {
+        "LOCAL_DOMAIN": "example.com",
+        "WEB_DOMAIN": "web.example.com"
+      },
+      "local_domain": "example.com",
+      "web_domain": "web.example.com",
+      "use_https": false,
+      "use_s3": false,
+      "use_swift": false,
+      "alternate_domains": [],
+      "streaming_api_base_url": "ws://example.com:4000"
+    },
+    {
+      "env": {
+        "PORT": "4321"
+      },
+      "local_domain": "localhost:4321",
+      "web_domain": "localhost:4321",
+      "use_https": false,
+      "use_s3": false,
+      "use_swift": false,
+      "alternate_domains": [],
+      "streaming_api_base_url": "ws://localhost:4000"
+    },
+    {
+      "env": {
+        "PORT": "4321",
+        "WEB_DOMAIN": "web.example.com"
+      },
+      "local_domain": "localhost:4321",
+      "web_domain": "web.example.com",
+      "use_https": false,
+      "use_s3": false,
+      "use_swift": false,
+      "alternate_domains": [],
+      "streaming_api_base_url": "ws://localhost:4000"
+    },
+    {
+      "env": {
+        "LOCAL_DOMAIN": "example.com:8080"
+      },
+      "local_domain": "example.com:8080",
+      "web_domain": "example.com:8080",
+      "use_https": false,
+      "use_s3": false,
+      "use_swift": false,
+      "alternate_domains": [],
+      "streaming_api_base_url": "ws://example.com:4000"
+    },
+    {
+      "env": {
+        "LOCAL_HTTPS": "true",
+        "LOCAL_DOMAIN": "example.com"
+      },
+      "local_domain": "example.com",
+      "web_domain": "example.com",
+      "use_https": true,
+      "use_s3": false,
+      "use_swift": false,
+      "alternate_domains": [],
+      "streaming_api_base_url": "ws://example.com:4000"
+    },
+    {
+      "env": {
+        "LOCAL_HTTPS": "TRUE",
+        "LOCAL_DOMAIN": "example.com"
+      },
+      "local_domain": "example.com",
+      "web_domain": "example.com",
+      "use_https": false,
+      "use_s3": false,
+      "use_swift": false,
+      "alternate_domains": [],
+      "streaming_api_base_url": "ws://example.com:4000"
+    },
+    {
+      "env": {
+        "S3_ENABLED": "true",
+        "SWIFT_ENABLED": "true"
+      },
+      "local_domain": "localhost:3000",
+      "web_domain": "localhost:3000",
+      "use_https": false,
+      "use_s3": true,
+      "use_swift": true,
+      "alternate_domains": [],
+      "streaming_api_base_url": "ws://localhost:4000"
+    },
+    {
+      "env": {
+        "S3_ENABLED": "True"
+      },
+      "local_domain": "localhost:3000",
+      "web_domain": "localhost:3000",
+      "use_https": false,
+      "use_s3": false,
+      "use_swift": false,
+      "alternate_domains": [],
+      "streaming_api_base_url": "ws://localhost:4000"
+    },
+    {
+      "env": {
+        "ALTERNATE_DOMAINS": "a.com,b.com"
+      },
+      "local_domain": "localhost:3000",
+      "web_domain": "localhost:3000",
+      "use_https": false,
+      "use_s3": false,
+      "use_swift": false,
+      "alternate_domains": [
+        "a.com",
+        "b.com"
+      ],
+      "streaming_api_base_url": "ws://localhost:4000"
+    },
+    {
+      "env": {
+        "ALTERNATE_DOMAINS": " a.com , b.com "
+      },
+      "local_domain": "localhost:3000",
+      "web_domain": "localhost:3000",
+      "use_https": false,
+      "use_s3": false,
+      "use_swift": false,
+      "alternate_domains": [
+        " a.com",
+        "b.com "
+      ],
+      "streaming_api_base_url": "ws://localhost:4000"
+    },
+    {
+      "env": {
+        "ALTERNATE_DOMAINS": "a.com,,b.com"
+      },
+      "local_domain": "localhost:3000",
+      "web_domain": "localhost:3000",
+      "use_https": false,
+      "use_s3": false,
+      "use_swift": false,
+      "alternate_domains": [
+        "a.com",
+        "",
+        "b.com"
+      ],
+      "streaming_api_base_url": "ws://localhost:4000"
+    },
+    {
+      "env": {
+        "ALTERNATE_DOMAINS": ""
+      },
+      "local_domain": "localhost:3000",
+      "web_domain": "localhost:3000",
+      "use_https": false,
+      "use_s3": false,
+      "use_swift": false,
+      "alternate_domains": [],
+      "streaming_api_base_url": "ws://localhost:4000"
+    },
+    {
+      "env": {
+        "ALTERNATE_DOMAINS": ",a.com"
+      },
+      "local_domain": "localhost:3000",
+      "web_domain": "localhost:3000",
+      "use_https": false,
+      "use_s3": false,
+      "use_swift": false,
+      "alternate_domains": [
+        "",
+        "a.com"
+      ],
+      "streaming_api_base_url": "ws://localhost:4000"
+    },
+    {
+      "env": {
+        "STREAMING_API_BASE_URL": "wss://stream.example"
+      },
+      "local_domain": "localhost:3000",
+      "web_domain": "localhost:3000",
+      "use_https": false,
+      "use_s3": false,
+      "use_swift": false,
+      "alternate_domains": [],
+      "streaming_api_base_url": "wss://stream.example"
+    },
+    {
+      "env": {
+        "LOCAL_DOMAIN": ""
+      },
+      "local_domain": "",
+      "web_domain": "",
+      "use_https": false,
+      "use_s3": false,
+      "use_swift": false,
+      "alternate_domains": [],
+      "streaming_api_base_url": "ws://:4000"
+    }
+  ]
+}

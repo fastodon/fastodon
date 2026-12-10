@@ -1,0 +1,14 @@
+{
+  "new": {
+    "body": "<form class=\"simple_form new_domain_allow\" id=\"new_domain_allow\" novalidate=\"novalidate\" action=\"/admin/domain_allows\" accept-charset=\"UTF-8\" method=\"post\">\n<div class=\"fields-group\">\n<div class=\"input with_label string required domain_allow_domain field_with_hint\"><div class=\"label_input\"><label class=\"string required\" for=\"domain_allow_domain\">Domain <abbr title=\"required\">*</abbr></label><div class=\"label_input__wrapper\"><input class=\"string required\" required=\"required\" type=\"text\" value=\"\" name=\"domain_allow[domain]\" id=\"domain_allow_domain\" /></div></div><span class=\"hint\">This domain will be able to fetch data from this server and incoming data from it will be processed and stored</span></div>\n</div>\n<div class=\"actions\">\n<button name=\"button\" type=\"submit\" class=\"btn\">Allow federation with domain</button>\n</div>\n</form>",
+    "page_title": "Allow federation with domain\n"
+  },
+  "new_prefilled": {
+    "body": "<form class=\"simple_form new_domain_allow\" id=\"new_domain_allow\" novalidate=\"novalidate\" action=\"/admin/domain_allows\" accept-charset=\"UTF-8\" method=\"post\">\n<div class=\"fields-group\">\n<div class=\"input with_label string required domain_allow_domain field_with_hint\"><div class=\"label_input\"><label class=\"string required\" for=\"domain_allow_domain\">Domain <abbr title=\"required\">*</abbr></label><div class=\"label_input__wrapper\"><input class=\"string required\" required=\"required\" type=\"text\" value=\"friend.example\" name=\"domain_allow[domain]\" id=\"domain_allow_domain\" /></div></div><span class=\"hint\">This domain will be able to fetch data from this server and incoming data from it will be processed and stored</span></div>\n</div>\n<div class=\"actions\">\n<button name=\"button\" type=\"submit\" class=\"btn\">Allow federation with domain</button>\n</div>\n</form>",
+    "page_title": "Allow federation with domain\n"
+  },
+  "export_new": {
+    "body": "<form class=\"simple_form new_admin_import\" id=\"new_admin_import\" novalidate=\"novalidate\" enctype=\"multipart/form-data\" action=\"/admin/export_domain_allows/import\" accept-charset=\"UTF-8\" method=\"post\"><div class=\"fields-row\">\n<div class=\"fields-group fields-row__column fields-row__column-6\">\n<div class=\"input with_block_label file required admin_import_data field_with_hint\"><label class=\"file required\" for=\"admin_import_data\">Data <abbr title=\"required\">*</abbr></label><span class=\"hint\">CSV file exported from another Mastodon server</span><div class=\"label_input\"><input class=\"file required\" type=\"file\" name=\"admin_import[data]\" id=\"admin_import_data\" /></div></div>\n</div>\n</div>\n<div class=\"actions\">\n<button name=\"button\" type=\"submit\" class=\"btn\">Upload</button>\n</div>\n</form>",
+    "page_title": "Import domain allows\n"
+  }
+}

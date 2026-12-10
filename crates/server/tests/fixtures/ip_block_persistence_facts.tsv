@@ -1,0 +1,9 @@
+scenario	a	b	errors
+new_record_default_severity_is_nil	nil	false	Severity is not included in the list; Severity can't be blank
+both_blank			Severity is not included in the list; Ip can't be blank; Severity can't be blank
+bad_severity_and_duplicate_ip			Severity is not included in the list; Ip has already been taken
+masked_write_192_0_2_5_slash_24	192.0.2.0/24	192.0.2.0/24	
+bare_host_write_192_0_2_9	192.0.2.9/32	192.0.2.9/32	
+self_update_same_ip_is_valid	true		
+containing_operator	true	false	
+contained_by_operator	true	false	

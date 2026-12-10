@@ -1,0 +1,28 @@
+# supported	Note,Question
+# converted	Image,Audio,Video,Article,Page,Event
+# max_json_size	1048576
+type	handler
+Create	Create
+Announce	Announce
+Delete	Delete
+Follow	Follow
+Like	Like
+Block	Block
+Update	Update
+Undo	Undo
+Accept	Accept
+Reject	Reject
+Flag	Flag
+Add	Add
+Remove	Remove
+Move	Move
+QuoteRequest	QuoteRequest
+FeatureRequest	FeatureRequest
+Unknown	<nil>
+create	<nil>
+ANNOUNCE	<nil>
+<nil>	<nil>
+	<nil>
+Note	<nil>
+<array:Create>	<nil>
+<array:Create,Note>	<nil>

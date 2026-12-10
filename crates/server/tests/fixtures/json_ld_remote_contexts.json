@@ -1,0 +1,185 @@
+{
+  "contexts": {
+    "https://ctx.example/v1": {
+      "@context": {
+        "ex": "https://ctx.example/ns#",
+        "label": "ex:label",
+        "friend": {
+          "@id": "ex:friend",
+          "@type": "@id"
+        },
+        "tags": {
+          "@id": "ex:tags",
+          "@container": "@set"
+        }
+      }
+    },
+    "https://ctx.example/v2": {
+      "@context": [
+        "https://ctx.example/v1",
+        {
+          "extra": "ex:extra"
+        }
+      ]
+    },
+    "https://ctx.example/vocab": {
+      "@context": {
+        "@vocab": "https://vocab.example/"
+      }
+    }
+  },
+  "documents": {
+    "remote_context": {
+      "@context": "https://ctx.example/v1",
+      "id": "https://a.example/1",
+      "label": "x",
+      "friend": "https://a.example/2",
+      "tags": "one"
+    },
+    "remote_context_nested": {
+      "@context": "https://ctx.example/v2",
+      "id": "https://a.example/1",
+      "label": "x",
+      "extra": "y"
+    },
+    "remote_context_with_local": {
+      "@context": [
+        "https://ctx.example/v1",
+        {
+          "label": "ex:other"
+        }
+      ],
+      "id": "https://a.example/1",
+      "label": "x"
+    },
+    "remote_context_vocab": {
+      "@context": "https://ctx.example/vocab",
+      "id": "https://a.example/1",
+      "anything": "v"
+    },
+    "remote_context_missing": {
+      "@context": "https://ctx.example/nope",
+      "id": "https://a.example/1"
+    },
+    "preloaded_http_spelling": {
+      "@context": "http://www.w3.org/ns/activitystreams",
+      "id": "https://a.example/1",
+      "type": "Note",
+      "content": "x"
+    }
+  },
+  "rows": {
+    "remote_context": {
+      "expand": {
+        "ok": [
+          {
+            "https://ctx.example/ns#label": [
+              {
+                "@value": "x"
+              }
+            ],
+            "https://ctx.example/ns#friend": [
+              {
+                "@id": "https://a.example/2"
+              }
+            ],
+            "https://ctx.example/ns#tags": [
+              {
+                "@value": "one"
+              }
+            ]
+          }
+        ]
+      },
+      "canonicalize": {
+        "ok": "_:c14n0 <https://ctx.example/ns#friend> <https://a.example/2> .\n_:c14n0 <https://ctx.example/ns#label> \"x\" .\n_:c14n0 <https://ctx.example/ns#tags> \"one\" .\n"
+      }
+    },
+    "remote_context_nested": {
+      "expand": {
+        "ok": [
+          {
+            "https://ctx.example/ns#label": [
+              {
+                "@value": "x"
+              }
+            ],
+            "https://ctx.example/ns#extra": [
+              {
+                "@value": "y"
+              }
+            ]
+          }
+        ]
+      },
+      "canonicalize": {
+        "ok": "_:c14n0 <https://ctx.example/ns#extra> \"y\" .\n_:c14n0 <https://ctx.example/ns#label> \"x\" .\n"
+      }
+    },
+    "remote_context_with_local": {
+      "expand": {
+        "ok": [
+          {
+            "https://ctx.example/ns#other": [
+              {
+                "@value": "x"
+              }
+            ]
+          }
+        ]
+      },
+      "canonicalize": {
+        "ok": "_:c14n0 <https://ctx.example/ns#other> \"x\" .\n"
+      }
+    },
+    "remote_context_vocab": {
+      "expand": {
+        "ok": [
+          {
+            "https://vocab.example/id": [
+              {
+                "@value": "https://a.example/1"
+              }
+            ],
+            "https://vocab.example/anything": [
+              {
+                "@value": "v"
+              }
+            ]
+          }
+        ]
+      },
+      "canonicalize": {
+        "ok": "_:c14n0 <https://vocab.example/anything> \"v\" .\n_:c14n0 <https://vocab.example/id> \"https://a.example/1\" .\n"
+      }
+    },
+    "remote_context_missing": {
+      "expand": {
+        "error": "LoadingRemoteContextFailed"
+      },
+      "canonicalize": {
+        "error": "LoadingRemoteContextFailed"
+      }
+    },
+    "preloaded_http_spelling": {
+      "expand": {
+        "ok": [
+          {
+            "@id": "https://a.example/1",
+            "@type": [
+              "https://www.w3.org/ns/activitystreams#Note"
+            ],
+            "https://www.w3.org/ns/activitystreams#content": [
+              {
+                "@value": "x"
+              }
+            ]
+          }
+        ]
+      },
+      "canonicalize": {
+        "ok": "<https://a.example/1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.w3.org/ns/activitystreams#Note> .\n<https://a.example/1> <https://www.w3.org/ns/activitystreams#content> \"x\" .\n"
+      }
+    }
+  }
+}

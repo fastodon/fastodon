@@ -1,0 +1,973 @@
+{
+  "squish": [
+    {
+      "input": "alice",
+      "output": "alice"
+    },
+    {
+      "input": " alice ",
+      "output": "alice"
+    },
+    {
+      "input": "al\tice",
+      "output": "al ice"
+    },
+    {
+      "input": "a  b",
+      "output": "a b"
+    },
+    {
+      "input": " alice",
+      "output": "alice"
+    },
+    {
+      "input": "al\nice",
+      "output": "al ice"
+    },
+    {
+      "input": "",
+      "output": ""
+    },
+    {
+      "input": "   ",
+      "output": ""
+    }
+  ],
+  "validations": [
+    {
+      "attributes": {
+        "username": "alice"
+      },
+      "context": "create",
+      "valid": true,
+      "errors": [],
+      "username_after_normalization": "alice",
+      "username_taken": false,
+      "username_reserved": false
+    },
+    {
+      "attributes": {
+        "username": ""
+      },
+      "context": "create",
+      "valid": false,
+      "errors": [
+        [
+          "username",
+          "blank"
+        ]
+      ],
+      "username_after_normalization": "",
+      "username_taken": false,
+      "username_reserved": false
+    },
+    {
+      "attributes": {
+        "username": "al ice"
+      },
+      "context": "create",
+      "valid": false,
+      "errors": [
+        [
+          "username",
+          "invalid"
+        ]
+      ],
+      "username_after_normalization": "al ice",
+      "username_taken": false,
+      "username_reserved": false
+    },
+    {
+      "attributes": {
+        "username": "alice.bob"
+      },
+      "context": "create",
+      "valid": false,
+      "errors": [
+        [
+          "username",
+          "invalid"
+        ]
+      ],
+      "username_after_normalization": "alice.bob",
+      "username_taken": false,
+      "username_reserved": false
+    },
+    {
+      "attributes": {
+        "username": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "context": "create",
+      "valid": false,
+      "errors": [
+        [
+          "username",
+          "too_long"
+        ]
+      ],
+      "username_after_normalization": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "username_taken": false,
+      "username_reserved": false
+    },
+    {
+      "attributes": {
+        "username": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "context": "create",
+      "valid": true,
+      "errors": [],
+      "username_after_normalization": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "username_taken": false,
+      "username_reserved": false
+    },
+    {
+      "attributes": {
+        "username": "alice.bob",
+        "domain": "remote.example",
+        "uri": "https://remote.example/u/1"
+      },
+      "context": "create",
+      "valid": false,
+      "errors": [
+        [
+          "inbox_url",
+          "blank"
+        ]
+      ],
+      "username_after_normalization": "alice.bob",
+      "username_taken": false,
+      "username_reserved": false
+    },
+    {
+      "attributes": {
+        "username": "alice.bob",
+        "domain": "remote.example"
+      },
+      "context": "create",
+      "valid": false,
+      "errors": [
+        [
+          "inbox_url",
+          "blank"
+        ],
+        [
+          "uri",
+          "blank"
+        ]
+      ],
+      "username_after_normalization": "alice.bob",
+      "username_taken": false,
+      "username_reserved": false
+    },
+    {
+      "attributes": {
+        "username": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "domain": "remote.example",
+        "uri": "https://remote.example/u/1"
+      },
+      "context": "create",
+      "valid": false,
+      "errors": [
+        [
+          "inbox_url",
+          "blank"
+        ],
+        [
+          "username",
+          "too_long"
+        ]
+      ],
+      "username_after_normalization": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "username_taken": false,
+      "username_reserved": false
+    },
+    {
+      "attributes": {
+        "username": "mastodon.internal",
+        "actor_type": "Application"
+      },
+      "context": "create",
+      "valid": true,
+      "errors": [],
+      "username_after_normalization": "mastodon.internal",
+      "username_taken": false,
+      "username_reserved": false
+    },
+    {
+      "attributes": {
+        "username": "mastodon.internal"
+      },
+      "context": "create",
+      "valid": false,
+      "errors": [
+        [
+          "username",
+          "invalid"
+        ]
+      ],
+      "username_after_normalization": "mastodon.internal",
+      "username_taken": false,
+      "username_reserved": false
+    },
+    {
+      "attributes": {
+        "username": "alice",
+        "inbox_url": "https://example.com/inbox"
+      },
+      "context": "create",
+      "valid": false,
+      "errors": [
+        [
+          "inbox_url",
+          "present"
+        ]
+      ],
+      "username_after_normalization": "alice",
+      "username_taken": false,
+      "username_reserved": false
+    },
+    {
+      "attributes": {
+        "username": "alice",
+        "uri": "https://example.com/u/1"
+      },
+      "context": "create",
+      "valid": false,
+      "errors": [
+        [
+          "uri",
+          "present"
+        ]
+      ],
+      "username_after_normalization": "alice",
+      "username_taken": false,
+      "username_reserved": false
+    },
+    {
+      "attributes": {
+        "username": "alice",
+        "followers_url": "https://example.com/f"
+      },
+      "context": "create",
+      "valid": false,
+      "errors": [
+        [
+          "followers_url",
+          "present"
+        ]
+      ],
+      "username_after_normalization": "alice",
+      "username_taken": false,
+      "username_reserved": false
+    },
+    {
+      "attributes": {
+        "username": "alice",
+        "inbox_url": "https://example.com/inbox"
+      },
+      "context": "update",
+      "valid": true,
+      "errors": [],
+      "username_after_normalization": "alice",
+      "username_taken": false,
+      "username_reserved": false
+    },
+    {
+      "attributes": {
+        "username": "alice",
+        "domain": ""
+      },
+      "context": "create",
+      "valid": false,
+      "errors": [
+        [
+          "domain",
+          "exclusion"
+        ],
+        [
+          "inbox_url",
+          "blank"
+        ],
+        [
+          "uri",
+          "blank"
+        ]
+      ],
+      "username_after_normalization": "alice",
+      "username_taken": false,
+      "username_reserved": false
+    },
+    {
+      "attributes": {
+        "username": "alice",
+        "display_name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "context": "create",
+      "valid": false,
+      "errors": [
+        [
+          "display_name",
+          "too_long"
+        ]
+      ],
+      "username_after_normalization": "alice",
+      "username_taken": false,
+      "username_reserved": false
+    },
+    {
+      "attributes": {
+        "username": "alice",
+        "display_name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "context": "create",
+      "valid": true,
+      "errors": [],
+      "username_after_normalization": "alice",
+      "username_taken": false,
+      "username_reserved": false
+    },
+    {
+      "attributes": {
+        "username": "alice",
+        "note": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "context": "create",
+      "valid": false,
+      "errors": [
+        [
+          "note",
+          "too_long"
+        ]
+      ],
+      "username_after_normalization": "alice",
+      "username_taken": false,
+      "username_reserved": false
+    },
+    {
+      "attributes": {
+        "username": "alice",
+        "note": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "context": "create",
+      "valid": true,
+      "errors": [],
+      "username_after_normalization": "alice",
+      "username_taken": false,
+      "username_reserved": false
+    }
+  ],
+  "fields_attributes": [
+    {
+      "existing": [],
+      "attributes": [
+        {
+          "name": "Blog",
+          "value": "https://a.example"
+        }
+      ],
+      "result": [
+        {
+          "name": "Blog",
+          "value": "https://a.example"
+        }
+      ]
+    },
+    {
+      "existing": [],
+      "attributes": [
+        {
+          "name": "",
+          "value": ""
+        },
+        {
+          "name": "X",
+          "value": "y"
+        }
+      ],
+      "result": [
+        {
+          "name": "X",
+          "value": "y"
+        }
+      ]
+    },
+    {
+      "existing": [],
+      "attributes": [
+        {
+          "name": "only name",
+          "value": ""
+        }
+      ],
+      "result": [
+        {
+          "name": "only name",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "existing": [],
+      "attributes": [
+        {
+          "name": "",
+          "value": "only value"
+        }
+      ],
+      "result": [
+        {
+          "name": "",
+          "value": "only value"
+        }
+      ]
+    },
+    {
+      "existing": [
+        {
+          "name": "Blog",
+          "value": "https://a.example",
+          "verified_at": "2026-01-02T03:04:05.000Z"
+        }
+      ],
+      "attributes": [
+        {
+          "name": "Website",
+          "value": "https://a.example",
+          "verified_at": "2026-01-02T03:04:05.000Z"
+        }
+      ],
+      "result": [
+        {
+          "name": "Website",
+          "value": "https://a.example",
+          "verified_at": "2026-01-02T03:04:05.000Z"
+        }
+      ]
+    },
+    {
+      "existing": [
+        {
+          "name": "Blog",
+          "value": "https://a.example",
+          "verified_at": "2026-01-02T03:04:05.000Z"
+        }
+      ],
+      "attributes": [
+        {
+          "name": "Blog",
+          "value": "https://b.example"
+        }
+      ],
+      "result": [
+        {
+          "name": "Blog",
+          "value": "https://b.example"
+        }
+      ]
+    },
+    {
+      "existing": [
+        {
+          "name": "Blog",
+          "value": "https://a.example",
+          "verified_at": null
+        }
+      ],
+      "attributes": [
+        {
+          "name": "Blog",
+          "value": "https://a.example"
+        }
+      ],
+      "result": [
+        {
+          "name": "Blog",
+          "value": "https://a.example"
+        }
+      ]
+    },
+    {
+      "existing": [
+        {
+          "name": "A",
+          "value": "https://a.example",
+          "verified_at": "2026-01-02T03:04:05.000Z"
+        },
+        {
+          "name": "B",
+          "value": "https://a.example",
+          "verified_at": "2020-01-01T00:00:00.000Z"
+        }
+      ],
+      "attributes": [
+        {
+          "name": "C",
+          "value": "https://a.example",
+          "verified_at": "2026-01-02T03:04:05.000Z"
+        }
+      ],
+      "result": [
+        {
+          "name": "C",
+          "value": "https://a.example",
+          "verified_at": "2026-01-02T03:04:05.000Z"
+        }
+      ]
+    }
+  ],
+  "build_fields": [
+    {
+      "existing": null,
+      "result": [
+        {
+          "name": "",
+          "value": ""
+        },
+        {
+          "name": "",
+          "value": ""
+        },
+        {
+          "name": "",
+          "value": ""
+        },
+        {
+          "name": "",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "existing": [],
+      "result": [
+        {
+          "name": "",
+          "value": ""
+        },
+        {
+          "name": "",
+          "value": ""
+        },
+        {
+          "name": "",
+          "value": ""
+        },
+        {
+          "name": "",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "existing": [
+        {
+          "name": "A",
+          "value": "B"
+        }
+      ],
+      "result": [
+        {
+          "name": "A",
+          "value": "B"
+        },
+        {
+          "name": "",
+          "value": ""
+        },
+        {
+          "name": "",
+          "value": ""
+        },
+        {
+          "name": "",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "existing": [
+        {
+          "name": "N0",
+          "value": "V0"
+        },
+        {
+          "name": "N1",
+          "value": "V1"
+        },
+        {
+          "name": "N2",
+          "value": "V2"
+        },
+        {
+          "name": "N3",
+          "value": "V3"
+        }
+      ],
+      "result": [
+        {
+          "name": "N0",
+          "value": "V0"
+        },
+        {
+          "name": "N1",
+          "value": "V1"
+        },
+        {
+          "name": "N2",
+          "value": "V2"
+        },
+        {
+          "name": "N3",
+          "value": "V3"
+        }
+      ]
+    },
+    {
+      "existing": [
+        {
+          "name": "N0",
+          "value": "V0"
+        },
+        {
+          "name": "N1",
+          "value": "V1"
+        },
+        {
+          "name": "N2",
+          "value": "V2"
+        },
+        {
+          "name": "N3",
+          "value": "V3"
+        },
+        {
+          "name": "N4",
+          "value": "V4"
+        }
+      ],
+      "result": [
+        {
+          "name": "N0",
+          "value": "V0"
+        },
+        {
+          "name": "N1",
+          "value": "V1"
+        },
+        {
+          "name": "N2",
+          "value": "V2"
+        },
+        {
+          "name": "N3",
+          "value": "V3"
+        },
+        {
+          "name": "N4",
+          "value": "V4"
+        }
+      ]
+    },
+    {
+      "existing": [
+        {
+          "name": "A",
+          "value": "B"
+        },
+        "garbage",
+        {
+          "name": "C",
+          "value": "D"
+        },
+        {
+          "name": "E",
+          "value": "F"
+        }
+      ],
+      "result": [
+        {
+          "name": "A",
+          "value": "B"
+        },
+        "garbage",
+        {
+          "name": "C",
+          "value": "D"
+        },
+        {
+          "name": "E",
+          "value": "F"
+        }
+      ]
+    }
+  ],
+  "inverse_alias": [
+    {
+      "input": null,
+      "hide_collections": true,
+      "show_collections": false,
+      "locked": true,
+      "unlocked": false
+    },
+    {
+      "input": true,
+      "hide_collections": false,
+      "show_collections": true,
+      "locked": false,
+      "unlocked": true
+    },
+    {
+      "input": false,
+      "hide_collections": true,
+      "show_collections": false,
+      "locked": true,
+      "unlocked": false
+    },
+    {
+      "input": "true",
+      "hide_collections": false,
+      "show_collections": true,
+      "locked": false,
+      "unlocked": true
+    },
+    {
+      "input": "false",
+      "hide_collections": true,
+      "show_collections": false,
+      "locked": true,
+      "unlocked": false
+    },
+    {
+      "input": "1",
+      "hide_collections": false,
+      "show_collections": true,
+      "locked": false,
+      "unlocked": true
+    },
+    {
+      "input": "0",
+      "hide_collections": true,
+      "show_collections": false,
+      "locked": true,
+      "unlocked": false
+    },
+    {
+      "input": "f",
+      "hide_collections": true,
+      "show_collections": false,
+      "locked": true,
+      "unlocked": false
+    },
+    {
+      "input": "",
+      "hide_collections": true,
+      "show_collections": false,
+      "locked": true,
+      "unlocked": false
+    }
+  ],
+  "inverse_alias_readers": [
+    {
+      "hide_collections": null,
+      "show_collections": true
+    },
+    {
+      "hide_collections": true,
+      "show_collections": false
+    },
+    {
+      "hide_collections": false,
+      "show_collections": true
+    }
+  ],
+  "mention_scan": [
+    {
+      "text": "hello @alice",
+      "scanned": [
+        [
+          "alice"
+        ]
+      ],
+      "uniq": [
+        [
+          "alice"
+        ]
+      ]
+    },
+    {
+      "text": "@alice @bob",
+      "scanned": [
+        [
+          "alice"
+        ],
+        [
+          "bob"
+        ]
+      ],
+      "uniq": [
+        [
+          "alice"
+        ],
+        [
+          "bob"
+        ]
+      ]
+    },
+    {
+      "text": "@alice@example.com",
+      "scanned": [
+        [
+          "alice",
+          "example.com"
+        ]
+      ],
+      "uniq": [
+        [
+          "alice",
+          "example.com"
+        ]
+      ]
+    },
+    {
+      "text": "@alice@a@b",
+      "scanned": [
+        [
+          "alice",
+          "a"
+        ]
+      ],
+      "uniq": [
+        [
+          "alice",
+          "a"
+        ]
+      ]
+    },
+    {
+      "text": "email=foo@bar.com",
+      "scanned": [],
+      "uniq": []
+    },
+    {
+      "text": "a/@alice",
+      "scanned": [],
+      "uniq": []
+    },
+    {
+      "text": "@alice @Alice",
+      "scanned": [
+        [
+          "alice"
+        ],
+        [
+          "Alice"
+        ]
+      ],
+      "uniq": [
+        [
+          "alice"
+        ],
+        [
+          "Alice"
+        ]
+      ]
+    },
+    {
+      "text": "@alice@Example.com and @alice@example.com",
+      "scanned": [
+        [
+          "alice",
+          "Example.com"
+        ],
+        [
+          "alice",
+          "example.com"
+        ]
+      ],
+      "uniq": [
+        [
+          "alice",
+          "Example.com"
+        ],
+        [
+          "alice",
+          "example.com"
+        ]
+      ]
+    },
+    {
+      "text": "no mentions here",
+      "scanned": [],
+      "uniq": []
+    },
+    {
+      "text": "",
+      "scanned": [],
+      "uniq": []
+    }
+  ],
+  "followers_hash": {
+    "target_id": 9702000001,
+    "local": "bf9d7f84026e5a3da88b7bac0fc911fddd6b11c2de7295a4c08850382cf63d9a",
+    "remote_peer": "27902543a766f6d66b6eb012aab646706761c45ada1f83755f24e7f1b192aa88",
+    "remote_other": "9f14ab049fb7fb786a1cf32bc78841d1fed7734ea8c6158c3473ef90927f8f1c",
+    "remote_unknown": "0000000000000000000000000000000000000000000000000000000000000000",
+    "remote_garbage": null,
+    "accounts": [
+      {
+        "id": 9702000002,
+        "username": "localnumeric",
+        "domain": null,
+        "uri": null,
+        "id_scheme": "numeric_ap_id"
+      },
+      {
+        "id": 9702000003,
+        "username": "localnamed",
+        "domain": null,
+        "uri": null,
+        "id_scheme": "username_ap_id"
+      },
+      {
+        "id": 9702000004,
+        "username": "ra",
+        "domain": "peer.example",
+        "uri": "https://peer.example/users/ra",
+        "id_scheme": "numeric_ap_id"
+      },
+      {
+        "id": 9702000005,
+        "username": "rb",
+        "domain": "peer.example",
+        "uri": "https://peer.example/users/rb",
+        "id_scheme": "numeric_ap_id"
+      },
+      {
+        "id": 9702000006,
+        "username": "ro",
+        "domain": "other.example",
+        "uri": "https://other.example/users/ro",
+        "id_scheme": "numeric_ap_id"
+      }
+    ],
+    "uri_for_local_numeric": "https://cb6e6126.ngrok.io/ap/users/9702000002",
+    "uri_for_local_named": "https://cb6e6126.ngrok.io/users/localnamed"
+  },
+  "merge": {
+    "survivor_id": 9702000010,
+    "duplicate_id": 9702000011,
+    "bystander_id": 9702000012,
+    "statuses_on_survivor": 1,
+    "statuses_on_duplicate": 0,
+    "follows_from_survivor": [
+      9702000012
+    ],
+    "follows_from_duplicate": [
+      9702000012
+    ],
+    "follows_to_survivor": [
+      9702000012
+    ],
+    "follows_to_duplicate": []
+  }
+}

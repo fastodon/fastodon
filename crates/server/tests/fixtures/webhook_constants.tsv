@@ -1,0 +1,4 @@
+key	value
+events	account.approved,account.created,account.updated,report.created,report.updated,status.created,status.updated
+secret_length_min	12
+secret_size	20

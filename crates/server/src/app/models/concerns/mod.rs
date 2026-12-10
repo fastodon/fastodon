@@ -1,0 +1,14 @@
+pub mod attachmentable;
+pub mod browser_detection;
+pub mod canonical_email;
+pub mod database_view_record;
+pub mod domain_materializable;
+pub mod expireable;
+pub mod lockable;
+pub mod paginable;
+pub mod ranked_trend;
+pub mod relationship_cacheable;
+pub mod remotable;
+pub mod reviewable;
+pub mod status;
+pub mod user;

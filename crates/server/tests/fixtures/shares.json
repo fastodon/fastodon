@@ -1,0 +1,6 @@
+{
+  "show": "<div data-props=\"{&quot;locale&quot;:&quot;en&quot;}\" id=\"mastodon-compose\"></div>\n",
+  "show_header_tags": "<script id=\"initial-state\" type=\"application/json\">STATE</script>\n<script src=\"/packs/share.tsx\"></script>\n",
+  "show_locale": "<div data-props=\"{&quot;locale&quot;:&quot;pt-BR&quot;}\" id=\"mastodon-compose\"></div>\n",
+  "show_locale_header_tags": "<script id=\"initial-state\" type=\"application/json\">STATE</script>\n<script src=\"/packs/share.tsx\"></script>\n"
+}

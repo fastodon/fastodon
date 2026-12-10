@@ -1,0 +1,193 @@
+{
+  "cases": [
+    {
+      "json": "{\"v\":null}",
+      "kind": "parity",
+      "upstream": {
+        "bitmap": 0
+      }
+    },
+    {
+      "json": "{\"v\":{}}",
+      "kind": "parity",
+      "upstream": {
+        "bitmap": 0
+      }
+    },
+    {
+      "json": "{\"v\":{\"automaticApproval\":[\"as:Public\"]}}",
+      "kind": "parity",
+      "upstream": {
+        "bitmap": 131072
+      }
+    },
+    {
+      "json": "{\"v\":{\"manualApproval\":[\"as:Public\"]}}",
+      "kind": "parity",
+      "upstream": {
+        "bitmap": 2
+      }
+    },
+    {
+      "json": "{\"v\":{\"automaticApproval\":[\"https://ex.test/users/a/followers\"]}}",
+      "kind": "parity",
+      "upstream": {
+        "bitmap": 262144
+      }
+    },
+    {
+      "json": "{\"v\":{\"automaticApproval\":[\"https://ex.test/users/a/following\"]}}",
+      "kind": "parity",
+      "upstream": {
+        "bitmap": 524288
+      }
+    },
+    {
+      "json": "{\"v\":{\"automaticApproval\":[\"https://ex.test/users/a\"]}}",
+      "kind": "parity",
+      "upstream": {
+        "bitmap": 1048576
+      }
+    },
+    {
+      "json": "{\"v\":{\"automaticApproval\":[\"as:Public\",\"Public\"]}}",
+      "kind": "parity",
+      "upstream": {
+        "bitmap": 196608
+      }
+    },
+    {
+      "json": "{\"v\":{\"automaticApproval\":[\"as:Public\",\"as:Public\"]}}",
+      "kind": "parity",
+      "upstream": {
+        "bitmap": 131072
+      }
+    },
+    {
+      "json": "{\"v\":{\"automaticApproval\":[\"https://www.w3.org/ns/activitystreams#Public\"]}}",
+      "kind": "parity",
+      "upstream": {
+        "bitmap": 131072
+      }
+    },
+    {
+      "json": "{\"v\":{\"automaticApproval\":[\"https://other.test/x\"]}}",
+      "kind": "parity",
+      "upstream": {
+        "bitmap": 65536
+      }
+    },
+    {
+      "json": "{\"v\":{\"automaticApproval\":[\"https://ex.test/users/a/followers\",\"https://other.test/x\"]}}",
+      "kind": "parity",
+      "upstream": {
+        "bitmap": 327680
+      }
+    },
+    {
+      "json": "{\"v\":{\"automaticApproval\":[\"https://ex.test/users/a/followers\",\"https://ex.test/users/a/following\",\"https://ex.test/users/a\"]}}",
+      "kind": "parity",
+      "upstream": {
+        "bitmap": 786432
+      }
+    },
+    {
+      "json": "{\"v\":{\"automaticApproval\":\"as:Public\"}}",
+      "kind": "parity",
+      "upstream": {
+        "bitmap": 131072
+      }
+    },
+    {
+      "json": "{\"v\":{\"automaticApproval\":[5,false,{\"k\":\"v\"}]}}",
+      "kind": "parity",
+      "upstream": {
+        "bitmap": 65536
+      }
+    },
+    {
+      "json": "{\"v\":{\"automaticApproval\":{}}}",
+      "kind": "parity",
+      "upstream": {
+        "bitmap": 0
+      }
+    },
+    {
+      "json": "{\"v\":{\"automaticApproval\":{\"k\":\"v\"}}}",
+      "kind": "parity",
+      "upstream": {
+        "bitmap": 65536
+      }
+    },
+    {
+      "json": "{\"v\":{\"automaticApproval\":null}}",
+      "kind": "parity",
+      "upstream": {
+        "bitmap": 0
+      }
+    },
+    {
+      "json": "{\"v\":{\"automaticApproval\":[\"https://ex.test/users/a/followers\"],\"manualApproval\":[\"https://ex.test/users/a/following\"]}}",
+      "kind": "parity",
+      "upstream": {
+        "bitmap": 262152
+      }
+    },
+    {
+      "json": "{\"v\":{\"automaticApproval\":[\"https://ex.test/users/a/followers\"],\"manualApproval\":[\"https://ex.test/users/a\"]}}",
+      "kind": "parity",
+      "upstream": {
+        "bitmap": 262160
+      }
+    },
+    {
+      "json": "{\"v\":{\"automaticApproval\":[\"https://ex.test/users/a\",\"https://other.test/x\"]}}",
+      "kind": "parity",
+      "upstream": {
+        "bitmap": 65536
+      }
+    },
+    {
+      "json": "{\"v\":[\"as:Public\"]}",
+      "kind": "fixed",
+      "upstream": {
+        "crash": "TypeError"
+      }
+    },
+    {
+      "json": "{\"v\":5}",
+      "kind": "fixed",
+      "upstream": {
+        "crash": "TypeError"
+      }
+    },
+    {
+      "json": "{\"v\":\"plain string\"}",
+      "kind": "fixed",
+      "upstream": {
+        "bitmap": 0
+      }
+    },
+    {
+      "json": "{\"v\":\"contains automaticApproval token\"}",
+      "kind": "fixed",
+      "upstream": {
+        "bitmap": 65536
+      }
+    },
+    {
+      "json": "{\"v\":false}",
+      "kind": "parity",
+      "upstream": {
+        "bitmap": 0
+      }
+    },
+    {
+      "json": "{\"v\":\"\"}",
+      "kind": "parity",
+      "upstream": {
+        "bitmap": 0
+      }
+    }
+  ]
+}

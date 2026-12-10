@@ -1,0 +1,423 @@
+[
+  {
+    "label": "full",
+    "facts": {
+      "url": "https://cb6e6126.ngrok.io/@alice/105",
+      "date_published": "2024-05-01T01:02:03Z",
+      "date_modified": "2024-05-01T02:02:03Z",
+      "text": "<p class=\"quote-inline\">RE: <a href=\"https://remote.example/@bob/101\" target=\"_blank\" rel=\"nofollow noopener\" translate=\"no\"><span class=\"invisible\">https://</span><span class=\"\">remote.example/@bob/101</span><span class=\"invisible\"></span></a></p><p>hello &amp; goodbye &lt;3<br />second line</p>",
+      "favourites_count": 3,
+      "reblogs_count": 0,
+      "replies_count": 5,
+      "media": [
+        {
+          "type": "audio",
+          "upload_date": "2024-05-01T01:05:27Z",
+          "content_url": "https://cb6e6126.ngrok.io/system/media_attachments/files/000/000/204/original/audio.mp3",
+          "thumbnail_url": "https://cb6e6126.ngrok.io/system/media_attachments/files/000/000/204/small/audio.mp3",
+          "embed_url": "https://cb6e6126.ngrok.io/media/204/player",
+          "description": "sound",
+          "meta": {
+            "original": {
+              "width": 640,
+              "height": 480
+            }
+          }
+        },
+        {
+          "type": "image",
+          "upload_date": "2024-05-01T01:05:24Z",
+          "content_url": "https://cb6e6126.ngrok.io/system/media_attachments/files/000/000/201/original/image.png",
+          "thumbnail_url": "https://cb6e6126.ngrok.io/system/media_attachments/files/000/000/201/small/image.png",
+          "embed_url": "https://cb6e6126.ngrok.io/media/201/player",
+          "description": "an image",
+          "meta": {
+            "original": {
+              "width": 640,
+              "height": 480
+            }
+          }
+        },
+        {
+          "type": "video",
+          "upload_date": "2024-05-01T01:05:25Z",
+          "content_url": "https://cb6e6126.ngrok.io/system/media_attachments/files/000/000/202/original/video.mp4",
+          "thumbnail_url": "https://cb6e6126.ngrok.io/system/media_attachments/thumbnails/000/000/202/original/thumb.png",
+          "embed_url": "https://cb6e6126.ngrok.io/media/202/player",
+          "description": null,
+          "meta": {
+            "original": {
+              "width": 640,
+              "height": 480
+            }
+          }
+        },
+        {
+          "type": "gifv",
+          "upload_date": "2024-05-01T01:05:26Z",
+          "content_url": "https://cb6e6126.ngrok.io/system/media_attachments/files/000/000/203/original/gifv.mp4",
+          "thumbnail_url": "https://cb6e6126.ngrok.io/system/media_attachments/files/000/000/203/small/gifv.mp4",
+          "embed_url": "https://cb6e6126.ngrok.io/media/203/player",
+          "description": "loop",
+          "meta": {
+            "original": {
+              "width": 640,
+              "height": 480
+            }
+          }
+        }
+      ],
+      "quote": {
+        "url": "https://remote.example/@bob/101"
+      },
+      "preview_card_url": "https://news.example/story",
+      "reply": true,
+      "thread_url": "https://cb6e6126.ngrok.io/@alice/100",
+      "author": {
+        "display_name": "Alice <&>",
+        "username": "alice",
+        "local_username_and_domain": "alice@cb6e6126.ngrok.io",
+        "url": "https://cb6e6126.ngrok.io/@alice",
+        "followers_count": 12,
+        "following_count": 0,
+        "statuses_count": 7,
+        "note": "Bio & <b>more</b> \nline",
+        "image": "https://cb6e6126.ngrok.io/avatars/original/missing.png"
+      }
+    },
+    "html": "<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"SocialMediaPosting\",\"url\":\"https://cb6e6126.ngrok.io/@alice/105\",\"datePublished\":\"2024-05-01T01:02:03Z\",\"dateModified\":\"2024-05-01T02:02:03Z\",\"text\":\"\\u003cp class=\\\"quote-inline\\\"\\u003eRE: \\u003ca href=\\\"https://remote.example/@bob/101\\\" target=\\\"_blank\\\" rel=\\\"nofollow noopener\\\" translate=\\\"no\\\"\\u003e\\u003cspan class=\\\"invisible\\\"\\u003ehttps://\\u003c/span\\u003e\\u003cspan class=\\\"\\\"\\u003eremote.example/@bob/101\\u003c/span\\u003e\\u003cspan class=\\\"invisible\\\"\\u003e\\u003c/span\\u003e\\u003c/a\\u003e\\u003c/p\\u003e\\u003cp\\u003ehello \\u0026amp; goodbye \\u0026lt;3\\u003cbr /\\u003esecond line\\u003c/p\\u003e\",\"interactionStatistic\":[{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/LikeAction\",\"userInteractionCount\":3},{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/ShareAction\",\"userInteractionCount\":0},{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/ReplyAction\",\"userInteractionCount\":5}],\"image\":[{\"@type\":\"ImageObject\",\"contentURL\":\"https://cb6e6126.ngrok.io/system/media_attachments/files/000/000/201/original/image.png\",\"thumbnailURL\":\"https://cb6e6126.ngrok.io/system/media_attachments/files/000/000/201/small/image.png\",\"description\":\"an image\",\"width\":640,\"height\":480}],\"video\":[{\"@type\":\"VideoObject\",\"uploadDate\":\"2024-05-01T01:05:25Z\",\"contentURL\":\"https://cb6e6126.ngrok.io/system/media_attachments/files/000/000/202/original/video.mp4\",\"thumbnailURL\":\"https://cb6e6126.ngrok.io/system/media_attachments/thumbnails/000/000/202/original/thumb.png\",\"embedURL\":\"https://cb6e6126.ngrok.io/media/202/player\",\"name\":null},{\"@type\":\"VideoObject\",\"uploadDate\":\"2024-05-01T01:05:26Z\",\"contentURL\":\"https://cb6e6126.ngrok.io/system/media_attachments/files/000/000/203/original/gifv.mp4\",\"thumbnailURL\":\"https://cb6e6126.ngrok.io/system/media_attachments/files/000/000/203/small/gifv.mp4\",\"embedURL\":\"https://cb6e6126.ngrok.io/media/203/player\",\"name\":\"loop\"}],\"audio\":[{\"@type\":\"AudioObject\",\"uploadDate\":\"2024-05-01T01:05:27Z\",\"contentURL\":\"https://cb6e6126.ngrok.io/system/media_attachments/files/000/000/204/original/audio.mp3\",\"thumbnailURL\":\"https://cb6e6126.ngrok.io/system/media_attachments/files/000/000/204/small/audio.mp3\",\"embedURL\":\"https://cb6e6126.ngrok.io/media/204/player\",\"name\":\"sound\"}],\"sharedContent\":{\"@type\":\"SocialMediaPosting\",\"url\":\"https://remote.example/@bob/101\"},\"parentItem\":{\"@type\":\"SocialMediaPosting\",\"url\":\"https://cb6e6126.ngrok.io/@alice/100\"},\"author\":{\"@type\":\"Person\",\"name\":\"Alice \\u003c\\u0026\\u003e\",\"alternateName\":\"alice@cb6e6126.ngrok.io\",\"identifier\":\"alice@cb6e6126.ngrok.io\",\"interactionStatistic\":[{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/FollowAction\",\"userInteractionCount\":12}],\"agentInteractionStatistic\":[{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/WriteAction\",\"userInteractionCount\":7},{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/FollowAction\",\"userInteractionCount\":0}],\"description\":\"Bio \\u0026 \\u003cb\\u003emore\\u003c/b\\u003e\\u2028\\nline\",\"image\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"url\":\"https://cb6e6126.ngrok.io/@alice\"}}</script>"
+  },
+  {
+    "label": "minimal",
+    "facts": {
+      "url": "https://cb6e6126.ngrok.io/@fallback/106",
+      "date_published": "2024-05-01T01:02:03Z",
+      "date_modified": null,
+      "text": "",
+      "favourites_count": 3,
+      "reblogs_count": 0,
+      "replies_count": 5,
+      "media": [],
+      "quote": null,
+      "preview_card_url": null,
+      "reply": false,
+      "thread_url": null,
+      "author": {
+        "display_name": "  　",
+        "username": "fallback",
+        "local_username_and_domain": "fallback@cb6e6126.ngrok.io",
+        "url": "https://cb6e6126.ngrok.io/@fallback",
+        "followers_count": 0,
+        "following_count": 3,
+        "statuses_count": 0,
+        "note": "",
+        "image": "https://cb6e6126.ngrok.io/avatars/original/missing.png"
+      }
+    },
+    "html": "<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"SocialMediaPosting\",\"url\":\"https://cb6e6126.ngrok.io/@fallback/106\",\"datePublished\":\"2024-05-01T01:02:03Z\",\"dateModified\":null,\"text\":\"\",\"interactionStatistic\":[{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/LikeAction\",\"userInteractionCount\":3},{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/ShareAction\",\"userInteractionCount\":0},{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/ReplyAction\",\"userInteractionCount\":5}],\"author\":{\"@type\":\"Person\",\"name\":\"fallback\",\"alternateName\":\"fallback@cb6e6126.ngrok.io\",\"identifier\":\"fallback@cb6e6126.ngrok.io\",\"interactionStatistic\":[{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/FollowAction\",\"userInteractionCount\":0}],\"agentInteractionStatistic\":[{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/WriteAction\",\"userInteractionCount\":0},{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/FollowAction\",\"userInteractionCount\":3}],\"description\":\"\",\"image\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"url\":\"https://cb6e6126.ngrok.io/@fallback\"}}</script>"
+  },
+  {
+    "label": "card_only",
+    "facts": {
+      "url": "https://cb6e6126.ngrok.io/@alice/107",
+      "date_published": "2024-05-01T01:02:03Z",
+      "date_modified": null,
+      "text": "<p>card</p>",
+      "favourites_count": 3,
+      "reblogs_count": 0,
+      "replies_count": 5,
+      "media": [],
+      "quote": null,
+      "preview_card_url": "https://news.example/story",
+      "reply": false,
+      "thread_url": null,
+      "author": {
+        "display_name": "Alice <&>",
+        "username": "alice",
+        "local_username_and_domain": "alice@cb6e6126.ngrok.io",
+        "url": "https://cb6e6126.ngrok.io/@alice",
+        "followers_count": 12,
+        "following_count": 0,
+        "statuses_count": 7,
+        "note": "Bio & <b>more</b> \nline",
+        "image": "https://cb6e6126.ngrok.io/avatars/original/missing.png"
+      }
+    },
+    "html": "<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"SocialMediaPosting\",\"url\":\"https://cb6e6126.ngrok.io/@alice/107\",\"datePublished\":\"2024-05-01T01:02:03Z\",\"dateModified\":null,\"text\":\"\\u003cp\\u003ecard\\u003c/p\\u003e\",\"interactionStatistic\":[{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/LikeAction\",\"userInteractionCount\":3},{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/ShareAction\",\"userInteractionCount\":0},{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/ReplyAction\",\"userInteractionCount\":5}],\"sharedContent\":{\"@type\":\"WebPage\",\"url\":\"https://news.example/story\"},\"author\":{\"@type\":\"Person\",\"name\":\"Alice \\u003c\\u0026\\u003e\",\"alternateName\":\"alice@cb6e6126.ngrok.io\",\"identifier\":\"alice@cb6e6126.ngrok.io\",\"interactionStatistic\":[{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/FollowAction\",\"userInteractionCount\":12}],\"agentInteractionStatistic\":[{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/WriteAction\",\"userInteractionCount\":7},{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/FollowAction\",\"userInteractionCount\":0}],\"description\":\"Bio \\u0026 \\u003cb\\u003emore\\u003c/b\\u003e\\u2028\\nline\",\"image\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"url\":\"https://cb6e6126.ngrok.io/@alice\"}}</script>"
+  },
+  {
+    "label": "quote_missing_with_card",
+    "facts": {
+      "url": "https://cb6e6126.ngrok.io/@alice/108",
+      "date_published": "2024-05-01T01:02:03Z",
+      "date_modified": null,
+      "text": "<p>gone</p>",
+      "favourites_count": 3,
+      "reblogs_count": 0,
+      "replies_count": 5,
+      "media": [],
+      "quote": "missing",
+      "preview_card_url": "https://news.example/story",
+      "reply": false,
+      "thread_url": null,
+      "author": {
+        "display_name": "Alice <&>",
+        "username": "alice",
+        "local_username_and_domain": "alice@cb6e6126.ngrok.io",
+        "url": "https://cb6e6126.ngrok.io/@alice",
+        "followers_count": 12,
+        "following_count": 0,
+        "statuses_count": 7,
+        "note": "Bio & <b>more</b> \nline",
+        "image": "https://cb6e6126.ngrok.io/avatars/original/missing.png"
+      }
+    },
+    "html": "<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"SocialMediaPosting\",\"url\":\"https://cb6e6126.ngrok.io/@alice/108\",\"datePublished\":\"2024-05-01T01:02:03Z\",\"dateModified\":null,\"text\":\"\\u003cp\\u003egone\\u003c/p\\u003e\",\"interactionStatistic\":[{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/LikeAction\",\"userInteractionCount\":3},{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/ShareAction\",\"userInteractionCount\":0},{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/ReplyAction\",\"userInteractionCount\":5}],\"sharedContent\":{\"@type\":\"WebPage\",\"url\":\"https://news.example/story\"},\"author\":{\"@type\":\"Person\",\"name\":\"Alice \\u003c\\u0026\\u003e\",\"alternateName\":\"alice@cb6e6126.ngrok.io\",\"identifier\":\"alice@cb6e6126.ngrok.io\",\"interactionStatistic\":[{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/FollowAction\",\"userInteractionCount\":12}],\"agentInteractionStatistic\":[{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/WriteAction\",\"userInteractionCount\":7},{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/FollowAction\",\"userInteractionCount\":0}],\"description\":\"Bio \\u0026 \\u003cb\\u003emore\\u003c/b\\u003e\\u2028\\nline\",\"image\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"url\":\"https://cb6e6126.ngrok.io/@alice\"}}</script>"
+  },
+  {
+    "label": "quote_missing",
+    "facts": {
+      "url": "https://cb6e6126.ngrok.io/@alice/109",
+      "date_published": "2024-05-01T01:02:03Z",
+      "date_modified": null,
+      "text": "<p>gone</p>",
+      "favourites_count": 3,
+      "reblogs_count": 0,
+      "replies_count": 5,
+      "media": [],
+      "quote": "missing",
+      "preview_card_url": null,
+      "reply": false,
+      "thread_url": null,
+      "author": {
+        "display_name": "Alice <&>",
+        "username": "alice",
+        "local_username_and_domain": "alice@cb6e6126.ngrok.io",
+        "url": "https://cb6e6126.ngrok.io/@alice",
+        "followers_count": 12,
+        "following_count": 0,
+        "statuses_count": 7,
+        "note": "Bio & <b>more</b> \nline",
+        "image": "https://cb6e6126.ngrok.io/avatars/original/missing.png"
+      }
+    },
+    "html": "<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"SocialMediaPosting\",\"url\":\"https://cb6e6126.ngrok.io/@alice/109\",\"datePublished\":\"2024-05-01T01:02:03Z\",\"dateModified\":null,\"text\":\"\\u003cp\\u003egone\\u003c/p\\u003e\",\"interactionStatistic\":[{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/LikeAction\",\"userInteractionCount\":3},{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/ShareAction\",\"userInteractionCount\":0},{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/ReplyAction\",\"userInteractionCount\":5}],\"sharedContent\":null,\"author\":{\"@type\":\"Person\",\"name\":\"Alice \\u003c\\u0026\\u003e\",\"alternateName\":\"alice@cb6e6126.ngrok.io\",\"identifier\":\"alice@cb6e6126.ngrok.io\",\"interactionStatistic\":[{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/FollowAction\",\"userInteractionCount\":12}],\"agentInteractionStatistic\":[{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/WriteAction\",\"userInteractionCount\":7},{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/FollowAction\",\"userInteractionCount\":0}],\"description\":\"Bio \\u0026 \\u003cb\\u003emore\\u003c/b\\u003e\\u2028\\nline\",\"image\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"url\":\"https://cb6e6126.ngrok.io/@alice\"}}</script>"
+  },
+  {
+    "label": "reply_flag_without_parent",
+    "facts": {
+      "url": "https://cb6e6126.ngrok.io/@alice/110",
+      "date_published": "2024-05-01T01:02:03Z",
+      "date_modified": null,
+      "text": "<p>orphan</p>",
+      "favourites_count": 3,
+      "reblogs_count": 0,
+      "replies_count": 5,
+      "media": [],
+      "quote": null,
+      "preview_card_url": null,
+      "reply": true,
+      "thread_url": null,
+      "author": {
+        "display_name": "Alice <&>",
+        "username": "alice",
+        "local_username_and_domain": "alice@cb6e6126.ngrok.io",
+        "url": "https://cb6e6126.ngrok.io/@alice",
+        "followers_count": 12,
+        "following_count": 0,
+        "statuses_count": 7,
+        "note": "Bio & <b>more</b> \nline",
+        "image": "https://cb6e6126.ngrok.io/avatars/original/missing.png"
+      }
+    },
+    "html": "<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"SocialMediaPosting\",\"url\":\"https://cb6e6126.ngrok.io/@alice/110\",\"datePublished\":\"2024-05-01T01:02:03Z\",\"dateModified\":null,\"text\":\"\\u003cp\\u003eorphan\\u003c/p\\u003e\",\"interactionStatistic\":[{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/LikeAction\",\"userInteractionCount\":3},{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/ShareAction\",\"userInteractionCount\":0},{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/ReplyAction\",\"userInteractionCount\":5}],\"parentItem\":{\"@type\":\"SocialMediaPosting\",\"url\":null},\"author\":{\"@type\":\"Person\",\"name\":\"Alice \\u003c\\u0026\\u003e\",\"alternateName\":\"alice@cb6e6126.ngrok.io\",\"identifier\":\"alice@cb6e6126.ngrok.io\",\"interactionStatistic\":[{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/FollowAction\",\"userInteractionCount\":12}],\"agentInteractionStatistic\":[{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/WriteAction\",\"userInteractionCount\":7},{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/FollowAction\",\"userInteractionCount\":0}],\"description\":\"Bio \\u0026 \\u003cb\\u003emore\\u003c/b\\u003e\\u2028\\nline\",\"image\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"url\":\"https://cb6e6126.ngrok.io/@alice\"}}</script>"
+  },
+  {
+    "label": "reply_to_deleted",
+    "facts": {
+      "url": "https://cb6e6126.ngrok.io/@alice/111",
+      "date_published": "2024-05-01T01:02:03Z",
+      "date_modified": null,
+      "text": "<p>orphan</p>",
+      "favourites_count": 3,
+      "reblogs_count": 0,
+      "replies_count": 5,
+      "media": [],
+      "quote": null,
+      "preview_card_url": null,
+      "reply": true,
+      "thread_url": null,
+      "author": {
+        "display_name": "Alice <&>",
+        "username": "alice",
+        "local_username_and_domain": "alice@cb6e6126.ngrok.io",
+        "url": "https://cb6e6126.ngrok.io/@alice",
+        "followers_count": 12,
+        "following_count": 0,
+        "statuses_count": 7,
+        "note": "Bio & <b>more</b> \nline",
+        "image": "https://cb6e6126.ngrok.io/avatars/original/missing.png"
+      }
+    },
+    "html": "<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"SocialMediaPosting\",\"url\":\"https://cb6e6126.ngrok.io/@alice/111\",\"datePublished\":\"2024-05-01T01:02:03Z\",\"dateModified\":null,\"text\":\"\\u003cp\\u003eorphan\\u003c/p\\u003e\",\"interactionStatistic\":[{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/LikeAction\",\"userInteractionCount\":3},{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/ShareAction\",\"userInteractionCount\":0},{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/ReplyAction\",\"userInteractionCount\":5}],\"parentItem\":{\"@type\":\"SocialMediaPosting\",\"url\":null},\"author\":{\"@type\":\"Person\",\"name\":\"Alice \\u003c\\u0026\\u003e\",\"alternateName\":\"alice@cb6e6126.ngrok.io\",\"identifier\":\"alice@cb6e6126.ngrok.io\",\"interactionStatistic\":[{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/FollowAction\",\"userInteractionCount\":12}],\"agentInteractionStatistic\":[{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/WriteAction\",\"userInteractionCount\":7},{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/FollowAction\",\"userInteractionCount\":0}],\"description\":\"Bio \\u0026 \\u003cb\\u003emore\\u003c/b\\u003e\\u2028\\nline\",\"image\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"url\":\"https://cb6e6126.ngrok.io/@alice\"}}</script>"
+  },
+  {
+    "label": "image_without_meta",
+    "facts": {
+      "url": "https://cb6e6126.ngrok.io/@alice/112",
+      "date_published": "2024-05-01T01:02:03Z",
+      "date_modified": null,
+      "text": "<p>img</p>",
+      "favourites_count": 3,
+      "reblogs_count": 0,
+      "replies_count": 5,
+      "media": [
+        {
+          "type": "image",
+          "upload_date": "2024-05-01T01:05:29Z",
+          "content_url": "https://cb6e6126.ngrok.io/system/media_attachments/files/000/000/206/original/bare.png",
+          "thumbnail_url": "https://cb6e6126.ngrok.io/system/media_attachments/files/000/000/206/small/bare.png",
+          "embed_url": "https://cb6e6126.ngrok.io/media/206/player",
+          "description": null,
+          "meta": null
+        }
+      ],
+      "quote": null,
+      "preview_card_url": null,
+      "reply": false,
+      "thread_url": null,
+      "author": {
+        "display_name": "Alice <&>",
+        "username": "alice",
+        "local_username_and_domain": "alice@cb6e6126.ngrok.io",
+        "url": "https://cb6e6126.ngrok.io/@alice",
+        "followers_count": 12,
+        "following_count": 0,
+        "statuses_count": 7,
+        "note": "Bio & <b>more</b> \nline",
+        "image": "https://cb6e6126.ngrok.io/avatars/original/missing.png"
+      }
+    },
+    "error": "NoMethodError"
+  },
+  {
+    "label": "image_without_original",
+    "facts": {
+      "url": "https://cb6e6126.ngrok.io/@alice/113",
+      "date_published": "2024-05-01T01:02:03Z",
+      "date_modified": null,
+      "text": "<p>img</p>",
+      "favourites_count": 3,
+      "reblogs_count": 0,
+      "replies_count": 5,
+      "media": [
+        {
+          "type": "image",
+          "upload_date": "2024-05-01T01:05:30Z",
+          "content_url": "https://cb6e6126.ngrok.io/system/media_attachments/files/000/000/207/original/small.png",
+          "thumbnail_url": "https://cb6e6126.ngrok.io/system/media_attachments/files/000/000/207/small/small.png",
+          "embed_url": "https://cb6e6126.ngrok.io/media/207/player",
+          "description": null,
+          "meta": {
+            "small": {
+              "width": 1
+            }
+          }
+        }
+      ],
+      "quote": null,
+      "preview_card_url": null,
+      "reply": false,
+      "thread_url": null,
+      "author": {
+        "display_name": "Alice <&>",
+        "username": "alice",
+        "local_username_and_domain": "alice@cb6e6126.ngrok.io",
+        "url": "https://cb6e6126.ngrok.io/@alice",
+        "followers_count": 12,
+        "following_count": 0,
+        "statuses_count": 7,
+        "note": "Bio & <b>more</b> \nline",
+        "image": "https://cb6e6126.ngrok.io/avatars/original/missing.png"
+      }
+    },
+    "html": "<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"SocialMediaPosting\",\"url\":\"https://cb6e6126.ngrok.io/@alice/113\",\"datePublished\":\"2024-05-01T01:02:03Z\",\"dateModified\":null,\"text\":\"\\u003cp\\u003eimg\\u003c/p\\u003e\",\"interactionStatistic\":[{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/LikeAction\",\"userInteractionCount\":3},{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/ShareAction\",\"userInteractionCount\":0},{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/ReplyAction\",\"userInteractionCount\":5}],\"image\":[{\"@type\":\"ImageObject\",\"contentURL\":\"https://cb6e6126.ngrok.io/system/media_attachments/files/000/000/207/original/small.png\",\"thumbnailURL\":\"https://cb6e6126.ngrok.io/system/media_attachments/files/000/000/207/small/small.png\",\"description\":null,\"width\":null,\"height\":null}],\"author\":{\"@type\":\"Person\",\"name\":\"Alice \\u003c\\u0026\\u003e\",\"alternateName\":\"alice@cb6e6126.ngrok.io\",\"identifier\":\"alice@cb6e6126.ngrok.io\",\"interactionStatistic\":[{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/FollowAction\",\"userInteractionCount\":12}],\"agentInteractionStatistic\":[{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/WriteAction\",\"userInteractionCount\":7},{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/FollowAction\",\"userInteractionCount\":0}],\"description\":\"Bio \\u0026 \\u003cb\\u003emore\\u003c/b\\u003e\\u2028\\nline\",\"image\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"url\":\"https://cb6e6126.ngrok.io/@alice\"}}</script>"
+  },
+  {
+    "label": "video_without_meta",
+    "facts": {
+      "url": "https://cb6e6126.ngrok.io/@alice/114",
+      "date_published": "2024-05-01T01:02:03Z",
+      "date_modified": null,
+      "text": "<p>vid</p>",
+      "favourites_count": 3,
+      "reblogs_count": 0,
+      "replies_count": 5,
+      "media": [
+        {
+          "type": "video",
+          "upload_date": "2024-05-01T01:05:31Z",
+          "content_url": "https://cb6e6126.ngrok.io/system/media_attachments/files/000/000/208/original/bare.mp4",
+          "thumbnail_url": "https://cb6e6126.ngrok.io/system/media_attachments/files/000/000/208/small/bare.mp4",
+          "embed_url": "https://cb6e6126.ngrok.io/media/208/player",
+          "description": null,
+          "meta": null
+        }
+      ],
+      "quote": null,
+      "preview_card_url": null,
+      "reply": false,
+      "thread_url": null,
+      "author": {
+        "display_name": "Alice <&>",
+        "username": "alice",
+        "local_username_and_domain": "alice@cb6e6126.ngrok.io",
+        "url": "https://cb6e6126.ngrok.io/@alice",
+        "followers_count": 12,
+        "following_count": 0,
+        "statuses_count": 7,
+        "note": "Bio & <b>more</b> \nline",
+        "image": "https://cb6e6126.ngrok.io/avatars/original/missing.png"
+      }
+    },
+    "html": "<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"SocialMediaPosting\",\"url\":\"https://cb6e6126.ngrok.io/@alice/114\",\"datePublished\":\"2024-05-01T01:02:03Z\",\"dateModified\":null,\"text\":\"\\u003cp\\u003evid\\u003c/p\\u003e\",\"interactionStatistic\":[{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/LikeAction\",\"userInteractionCount\":3},{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/ShareAction\",\"userInteractionCount\":0},{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/ReplyAction\",\"userInteractionCount\":5}],\"video\":[{\"@type\":\"VideoObject\",\"uploadDate\":\"2024-05-01T01:05:31Z\",\"contentURL\":\"https://cb6e6126.ngrok.io/system/media_attachments/files/000/000/208/original/bare.mp4\",\"thumbnailURL\":\"https://cb6e6126.ngrok.io/system/media_attachments/files/000/000/208/small/bare.mp4\",\"embedURL\":\"https://cb6e6126.ngrok.io/media/208/player\",\"name\":null}],\"author\":{\"@type\":\"Person\",\"name\":\"Alice \\u003c\\u0026\\u003e\",\"alternateName\":\"alice@cb6e6126.ngrok.io\",\"identifier\":\"alice@cb6e6126.ngrok.io\",\"interactionStatistic\":[{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/FollowAction\",\"userInteractionCount\":12}],\"agentInteractionStatistic\":[{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/WriteAction\",\"userInteractionCount\":7},{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/FollowAction\",\"userInteractionCount\":0}],\"description\":\"Bio \\u0026 \\u003cb\\u003emore\\u003c/b\\u003e\\u2028\\nline\",\"image\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"url\":\"https://cb6e6126.ngrok.io/@alice\"}}</script>"
+  },
+  {
+    "label": "profile",
+    "facts": {
+      "date_published": "2024-04-30T01:02:03Z",
+      "date_modified": "2024-05-01T01:03:03Z",
+      "main_entity": {
+        "display_name": "Alice <&>",
+        "username": "alice",
+        "local_username_and_domain": "alice@cb6e6126.ngrok.io",
+        "url": "https://cb6e6126.ngrok.io/@alice",
+        "followers_count": 12,
+        "following_count": 0,
+        "statuses_count": 7,
+        "note": "Bio & <b>more</b> \nline",
+        "image": "https://cb6e6126.ngrok.io/avatars/original/missing.png"
+      }
+    },
+    "html": "<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"ProfilePage\",\"datePublished\":\"2024-04-30T01:02:03Z\",\"dateModified\":\"2024-05-01T01:03:03Z\",\"mainEntity\":{\"@type\":\"Person\",\"name\":\"Alice \\u003c\\u0026\\u003e\",\"alternateName\":\"alice@cb6e6126.ngrok.io\",\"identifier\":\"alice@cb6e6126.ngrok.io\",\"interactionStatistic\":[{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/FollowAction\",\"userInteractionCount\":12}],\"agentInteractionStatistic\":[{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/WriteAction\",\"userInteractionCount\":7},{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/FollowAction\",\"userInteractionCount\":0}],\"description\":\"Bio \\u0026 \\u003cb\\u003emore\\u003c/b\\u003e\\u2028\\nline\",\"image\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"url\":\"https://cb6e6126.ngrok.io/@alice\"}}</script>"
+  },
+  {
+    "label": "profile_blank_name",
+    "facts": {
+      "date_published": "2024-04-30T01:02:03Z",
+      "date_modified": "2024-05-01T01:03:03Z",
+      "main_entity": {
+        "display_name": "  　",
+        "username": "fallback",
+        "local_username_and_domain": "fallback@cb6e6126.ngrok.io",
+        "url": "https://cb6e6126.ngrok.io/@fallback",
+        "followers_count": 0,
+        "following_count": 3,
+        "statuses_count": 0,
+        "note": "",
+        "image": "https://cb6e6126.ngrok.io/avatars/original/missing.png"
+      }
+    },
+    "html": "<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"ProfilePage\",\"datePublished\":\"2024-04-30T01:02:03Z\",\"dateModified\":\"2024-05-01T01:03:03Z\",\"mainEntity\":{\"@type\":\"Person\",\"name\":\"fallback\",\"alternateName\":\"fallback@cb6e6126.ngrok.io\",\"identifier\":\"fallback@cb6e6126.ngrok.io\",\"interactionStatistic\":[{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/FollowAction\",\"userInteractionCount\":0}],\"agentInteractionStatistic\":[{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/WriteAction\",\"userInteractionCount\":0},{\"@type\":\"InteractionCounter\",\"interactionType\":\"https://schema.org/FollowAction\",\"userInteractionCount\":3}],\"description\":\"\",\"image\":\"https://cb6e6126.ngrok.io/avatars/original/missing.png\",\"url\":\"https://cb6e6126.ngrok.io/@fallback\"}}</script>"
+  }
+]

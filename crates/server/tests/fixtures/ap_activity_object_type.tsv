@@ -1,0 +1,19 @@
+object	supported	converted	unsupported
+null	<NoMethodError>	<NoMethodError>	<NoMethodError>
+"a string"	false	false	true
+"contains type here"	false	false	true
+{}	false	false	true
+{"type":"Note"}	true	false	false
+{"type":"Question"}	true	false	false
+{"type":"Image"}	false	true	false
+{"type":"Audio"}	false	true	false
+{"type":"Video"}	false	true	false
+{"type":"Article"}	false	true	false
+{"type":"Page"}	false	true	false
+{"type":"Event"}	false	true	false
+{"type":"Bogus"}	false	false	true
+{"type":null}	false	false	true
+{"type":[]}	false	false	true
+{"type":["Note","Other"]}	true	false	false
+{"type":["Other","Image"]}	false	true	false
+{"type":["Bogus","Other"]}	false	false	true

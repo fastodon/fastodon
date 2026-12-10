@@ -1,0 +1,6 @@
+request	{"statusCode":400,"errorMessage":"Bad request"}
+authentication	{"statusCode":401,"errorMessage":"Bad token"}
+error	{"statusCode":500,"errorMessage":"An unexpected error occurred"}
+object	{"statusCode":500,"errorMessage":"An unexpected error occurred"}
+null	{"statusCode":500,"errorMessage":"An unexpected error occurred"}
+constant	"An unexpected error occurred"

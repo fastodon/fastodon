@@ -1,0 +1,92 @@
+{
+  "cases": [
+    {
+      "input": "",
+      "status_text": ""
+    },
+    {
+      "input": "plain ascii text",
+      "status_text": "plain ascii text"
+    },
+    {
+      "input": "MixedCase HELLO World",
+      "status_text": "mixedcase hello world"
+    },
+    {
+      "input": "I use https://banned.example urls in my text",
+      "status_text": "i use https://banned.example urls in my text"
+    },
+    {
+      "input": "I use https://𝐛𝐚𝐧𝐧𝐞𝐝.𝐞𝐱𝐚𝐦𝐩𝐥𝐞 urls in my text",
+      "status_text": "i use https://banned.example urls in my text"
+    },
+    {
+      "input": "ﬀ ligature and ½ fraction and ² super",
+      "status_text": "ff ligature and 1⁄2 fraction and 2 super"
+    },
+    {
+      "input": "ｆｕｌｌｗｉｄｔｈ",
+      "status_text": "fullwidth"
+    },
+    {
+      "input": "ｶﾀｶﾅ half-width",
+      "status_text": "カタカナ half-width"
+    },
+    {
+      "input": "ΟΔΟΣ ΣΟΣ ΑΣ",
+      "status_text": "οδοσ σοσ ασ"
+    },
+    {
+      "input": "ΚΑΛΗΜΕΡΑ",
+      "status_text": "καλημερα"
+    },
+    {
+      "input": "İstanbul Straße ẞ",
+      "status_text": "i̇stanbul straße ß"
+    },
+    {
+      "input": "Ǆenan ǅ digraph",
+      "status_text": "dženan dž digraph"
+    },
+    {
+      "input": "K kelvin ohm Ω",
+      "status_text": "k kelvin ohm ω"
+    },
+    {
+      "input": "é café",
+      "status_text": "é café"
+    },
+    {
+      "input": "ⅣⅤⅥ roman numerals",
+      "status_text": "ivvvi roman numerals"
+    },
+    {
+      "input": "①②③ circled",
+      "status_text": "123 circled"
+    },
+    {
+      "input": "ＡＢＣ１２３",
+      "status_text": "abc123"
+    },
+    {
+      "input": "русский текст ПРИВЕТ",
+      "status_text": "русский текст привет"
+    },
+    {
+      "input": "日本語のテキスト",
+      "status_text": "日本語のテキスト"
+    },
+    {
+      "input": "emoji 😀 and ＥＭＯＪＩ",
+      "status_text": "emoji 😀 and emoji"
+    },
+    {
+      "input": "trailing whitespace   ",
+      "status_text": "trailing whitespace   "
+    },
+    {
+      "input": "tab\tand\nnewline",
+      "status_text": "tab\tand\nnewline"
+    }
+  ]
+}

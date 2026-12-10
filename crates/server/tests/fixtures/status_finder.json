@@ -1,0 +1,176 @@
+{
+  "local_domain": "cb6e6126.ngrok.io",
+  "web_domain": "cb6e6126.ngrok.io",
+  "status_finder": [
+    {
+      "url": "https://cb6e6126.ngrok.io/@alice/109252090389951942",
+      "value": "109252090389951942"
+    },
+    {
+      "url": "https://cb6e6126.ngrok.io/users/alice/statuses/12345",
+      "value": "12345"
+    },
+    {
+      "url": "https://cb6e6126.ngrok.io/users/alice/statuses/12345/activity",
+      "raise": "ActiveRecord::RecordNotFound"
+    },
+    {
+      "url": "https://cb6e6126.ngrok.io/@alice/109252090389951942/embed",
+      "raise": "ActiveRecord::RecordNotFound"
+    },
+    {
+      "url": "https://cb6e6126.ngrok.io/@alice",
+      "raise": "ActiveRecord::RecordNotFound"
+    },
+    {
+      "url": "https://cb6e6126.ngrok.io/users/alice",
+      "raise": "ActiveRecord::RecordNotFound"
+    },
+    {
+      "url": "https://cb6e6126.ngrok.io/",
+      "raise": "ActiveRecord::RecordNotFound"
+    },
+    {
+      "url": "https://cb6e6126.ngrok.io/nope/nope/nope",
+      "raise": "ActiveRecord::RecordNotFound"
+    },
+    {
+      "url": "https://cb6e6126.ngrok.io/@alice/notanumber",
+      "value": "notanumber"
+    },
+    {
+      "url": "https://cb6e6126.ngrok.io/@alice/123abc",
+      "value": "123abc"
+    },
+    {
+      "url": "https://cb6e6126.ngrok.io/@alice/0",
+      "value": "0"
+    },
+    {
+      "url": "https://cb6e6126.ngrok.io/@alice/-1",
+      "value": "-1"
+    },
+    {
+      "url": "http://cb6e6126.ngrok.io/@alice/12345",
+      "value": "12345"
+    },
+    {
+      "url": "https://cb6e6126.ngrok.io/@alice/12345",
+      "value": "12345"
+    },
+    {
+      "url": "https://other.example/@alice/12345",
+      "raise": "ActiveRecord::RecordNotFound"
+    },
+    {
+      "url": "https://other.example/users/alice/statuses/12345",
+      "raise": "ActiveRecord::RecordNotFound"
+    },
+    {
+      "url": "not a url",
+      "raise": "ActionController::RoutingError"
+    },
+    {
+      "url": "",
+      "raise": "ActiveRecord::RecordNotFound"
+    },
+    {
+      "url": "/@alice/12345",
+      "raise": "ActiveRecord::RecordNotFound"
+    },
+    {
+      "url": "https://cb6e6126.ngrok.io/@alice/12345?x=1",
+      "value": "12345"
+    },
+    {
+      "url": "https://cb6e6126.ngrok.io/@alice/12345#f",
+      "value": "12345"
+    }
+  ],
+  "unique_tag": {
+    "date": "2016-03-15",
+    "id": 1234,
+    "type": "Status",
+    "value": "tag:cb6e6126.ngrok.io,2016-03-15:objectId=1234:objectType=Status"
+  },
+  "tags": [
+    {
+      "tag": "tag:cb6e6126.ngrok.io,2016-03-15:objectId=1234:objectType=Status",
+      "expected_type": "Status",
+      "local_id": true,
+      "to_local_id": "1234"
+    },
+    {
+      "tag": "tag:cb6e6126.ngrok.io,2016-03-15:objectId=1234:objectType=Status",
+      "expected_type": "Account",
+      "local_id": true,
+      "to_local_id": null
+    },
+    {
+      "tag": "tag:cb6e6126.ngrok.io,2016-03-15:objectId=1234:objectType=status",
+      "expected_type": "Status",
+      "local_id": true,
+      "to_local_id": null
+    },
+    {
+      "tag": "tag:cb6e6126.ngrok.io,2016-03-15:objectId=:objectType=Status",
+      "expected_type": "Status",
+      "local_id": true,
+      "to_local_id": null
+    },
+    {
+      "tag": "tag:cb6e6126.ngrok.io,2016-03-15:objectId=-1:objectType=Status",
+      "expected_type": "Status",
+      "local_id": true,
+      "to_local_id": null
+    },
+    {
+      "tag": "tag:cb6e6126.ngrok.io,2016-03-15:objectId=12 :objectType=Status",
+      "expected_type": "Status",
+      "local_id": true,
+      "to_local_id": null
+    },
+    {
+      "tag": "tag:cb6e6126.ngrok.io,2016-03-15:objectId=12:objectTypeStatus",
+      "expected_type": "Status",
+      "local_id": true,
+      "to_local_id": null
+    },
+    {
+      "tag": "tag:cb6e6126.ngrok.io,x:junk:objectId=99:objectType=Status:more",
+      "expected_type": "Status",
+      "local_id": true,
+      "to_local_id": "99"
+    },
+    {
+      "tag": "tag:cb6e6126.ngrok.io",
+      "expected_type": "Status",
+      "local_id": true,
+      "to_local_id": null
+    },
+    {
+      "tag": "tag:cb6e6126.ngrok.io.evil,2016-03-15:objectId=1:objectType=Status",
+      "expected_type": "Status",
+      "local_id": true,
+      "to_local_id": "1"
+    },
+    {
+      "tag": "tag:sub.cb6e6126.ngrok.io,2016-03-15:objectId=1:objectType=Status",
+      "expected_type": "Status",
+      "local_id": false,
+      "to_local_id": null
+    },
+    {
+      "tag": "tag:other.example,2016-03-15:objectId=1:objectType=Status",
+      "expected_type": "Status",
+      "local_id": false,
+      "to_local_id": null
+    },
+    {
+      "tag": "",
+      "expected_type": "Status",
+      "local_id": false,
+      "to_local_id": null
+    }
+  ]
+}

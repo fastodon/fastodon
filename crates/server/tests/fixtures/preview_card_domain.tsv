@@ -1,0 +1,12 @@
+url	domain
+https://example.com/a	example.com
+https://Example.COM/x	example.com
+http://exämple.com/p	xn--exmple-cua.com
+https://xn--n3h.example/	xn--n3h.example
+not a url	<nil>
+example.com	<nil>
+https://	!ERROR:InvalidURIError
+https://user:pass@host.example/x	host.example
+https://[::1]/	[::1]
+ftp://h.example/x	h.example
+https://例え.テスト/y	xn--r8jz45g.xn--zckzah
