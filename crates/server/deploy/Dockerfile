@@ -156,10 +156,7 @@ RUN ldconfig \
   && ! ldd /usr/local/bin/mastodon /usr/local/bin/ffmpeg /usr/local/bin/vips | grep 'not found' \
   && ffmpeg -hide_banner -version > /dev/null \
   && ffprobe -hide_banner -version > /dev/null \
-  && vips --version > /dev/null \
-  && for applet in mastodon-db mastodon-prometheus-exporter mastodon-streaming mastodon-tasks mastodon-worker tootctl; do \
-  test "$(readlink "/usr/local/bin/${applet}")" = mastodon; \
-  done
+  && vips --version > /dev/null
 
 WORKDIR /opt/mastodon
 ENV RAILS_ROOT=/opt/mastodon \
@@ -178,4 +175,4 @@ ENV RAILS_ROOT=/opt/mastodon \
 USER mastodon
 EXPOSE 3000
 ENTRYPOINT ["/usr/bin/tini", "--"]
-CMD ["mastodon"]
+CMD ["mastodon", "web"]

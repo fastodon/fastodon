@@ -13,7 +13,7 @@ Environment=STREAMING_DIR=/home/mastodon/live/streaming
 Environment=BIND=127.0.0.1
 Environment=PORT=%i
 Environment=MALLOC_ARENA_MAX=2
-ExecStart=/usr/local/bin/mastodon-streaming
+ExecStart=/usr/local/bin/mastodon streaming
 TimeoutSec=15
 Restart=always
 LimitNOFILE=65536

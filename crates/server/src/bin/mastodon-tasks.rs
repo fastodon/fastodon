@@ -1,26 +1,26 @@
-use clap::{Parser, Subcommand};
+use clap::Subcommand;
 
-#[derive(Parser)]
-#[command(name = "mastodon-tasks", arg_required_else_help = true)]
-struct Cli {
-    #[command(subcommand)]
-    command: Command,
-}
-
+/// One-off tasks, ported from Mastodon's rake tasks.
 #[derive(Subcommand)]
-enum Command {
-    AssetsGenerateStaticPages,
+pub(crate) enum Command {
+    /// The interactive setup wizard
+    Setup,
+    /// Print a new VAPID key pair for web push
+    WebpushGenerateVapidKey,
+    /// Print new Active Record encryption secrets
     DbEncryptionInit,
-    DevPopulateSampleData,
-    MastodonWebpushGenerateVapidKey,
-    MastodonSetup,
+    /// Render the static error pages into public/
+    AssetsGenerateStaticPages,
+    /// Clear stuck unique-job locks in Redis
     SidekiqUniqueJobsDeleteAllLocks,
+    /// Fill a development database with sample data
+    DevPopulateSampleData,
 }
 
 #[tokio::main]
-pub async fn start(args: Vec<std::ffi::OsString>) -> Result<(), Box<dyn std::error::Error>> {
+pub async fn start(command: Command) -> Result<(), Box<dyn std::error::Error>> {
     let env = mastodon::config::env::process();
-    match Cli::parse_from(args).command {
+    match command {
         Command::AssetsGenerateStaticPages => {
             let destination =
                 mastodon::support::mastodon::tasks::generate_static_pages(env).await?;
@@ -64,12 +64,12 @@ pub async fn start(args: Vec<std::ffi::OsString>) -> Result<(), Box<dyn std::err
             )
             .await?;
         }
-        Command::MastodonWebpushGenerateVapidKey => {
+        Command::WebpushGenerateVapidKey => {
             let (private, public) = mastodon::vendor::webpush::generate_vapid_key_pair()?;
             println!("VAPID_PRIVATE_KEY={private}");
             println!("VAPID_PUBLIC_KEY={public}");
         }
-        Command::MastodonSetup => mastodon::support::mastodon::setup::run(env).await?,
+        Command::Setup => mastodon::support::mastodon::setup::run(env).await?,
         Command::SidekiqUniqueJobsDeleteAllLocks => {
             let mut redis = mastodon::config::redis::connect().await?;
             let deleted = mastodon::app::jobs::delete_all_unique_locks(&mut redis).await?;

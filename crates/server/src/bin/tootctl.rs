@@ -1,7 +1,7 @@
 use mastodon::vendor::ruby_string::is_blank;
 use std::process::ExitCode;
 
-use clap::{ArgAction, Args, Parser, Subcommand, ValueEnum};
+use clap::{ArgAction, Args, Subcommand, ValueEnum};
 use mastodon::app::chewy::Index;
 use mastodon::config::chewy::Elasticsearch;
 use mastodon::config::database::{self, DbConfig, Role};
@@ -11,17 +11,9 @@ use mastodon::support::mastodon::cli::{
     feeds, ip_blocks, maintenance, media, preview_cards, search, settings, statuses, upgrade,
 };
 
-#[derive(Parser)]
-#[command(name = "tootctl", arg_required_else_help = true)]
-struct Cli {
-    #[arg(short = 'v', long, help = "Show version")]
-    version: bool,
-    #[command(subcommand)]
-    command: Option<Command>,
-}
-
+/// The admin commands, ported from Mastodon's tootctl.
 #[derive(Subcommand)]
-enum Command {
+pub(crate) enum Command {
     #[command(about = "Manage accounts")]
     Accounts(Accounts),
     #[command(about = "Manage cache")]
@@ -64,13 +56,13 @@ enum Command {
 }
 
 #[derive(Args)]
-struct Accounts {
+pub(crate) struct Accounts {
     #[command(subcommand)]
     command: AccountsCommand,
 }
 
 #[derive(Args)]
-struct Maintenance {
+pub(crate) struct Maintenance {
     #[command(subcommand)]
     command: MaintenanceCommand,
 }
@@ -296,7 +288,7 @@ struct AccountsMigrate {
 }
 
 #[derive(Args)]
-struct Cache {
+pub(crate) struct Cache {
     #[command(subcommand)]
     command: CacheCommand,
 }
@@ -322,7 +314,7 @@ struct CacheRecount {
 }
 
 #[derive(Args)]
-struct CanonicalEmailBlocks {
+pub(crate) struct CanonicalEmailBlocks {
     #[command(subcommand)]
     command: CanonicalEmailBlocksCommand,
 }
@@ -347,13 +339,13 @@ struct Email {
 }
 
 #[derive(Args)]
-struct EmailDomainBlocks {
+pub(crate) struct EmailDomainBlocks {
     #[command(subcommand)]
     command: EmailDomainBlocksCommand,
 }
 
 #[derive(Args)]
-struct Domains {
+pub(crate) struct Domains {
     #[command(subcommand)]
     command: DomainsCommand,
 }
@@ -476,7 +468,7 @@ struct EmailDomainBlocksRemove {
 }
 
 #[derive(Args)]
-struct Emoji {
+pub(crate) struct Emoji {
     #[command(subcommand)]
     command: EmojiCommand,
 }
@@ -533,7 +525,7 @@ struct EmojiPurge {
 }
 
 #[derive(Args)]
-struct Feeds {
+pub(crate) struct Feeds {
     #[command(subcommand)]
     command: FeedsCommand,
 }
@@ -570,7 +562,7 @@ struct FeedsBuild {
 }
 
 #[derive(Args)]
-struct IpBlocks {
+pub(crate) struct IpBlocks {
     #[command(subcommand)]
     command: IpBlocksCommand,
 }
@@ -649,7 +641,7 @@ impl From<IpBlockSeverity> for mastodon::models::ip_block::Severity {
 }
 
 #[derive(Args)]
-struct Media {
+pub(crate) struct Media {
     #[command(subcommand)]
     command: MediaCommand,
 }
@@ -716,7 +708,7 @@ struct MediaLookup {
 }
 
 #[derive(Args)]
-struct PreviewCards {
+pub(crate) struct PreviewCards {
     #[command(subcommand)]
     command: PreviewCardsCommand,
 }
@@ -731,13 +723,13 @@ enum PreviewCardsCommand {
 }
 
 #[derive(Args)]
-struct Search {
+pub(crate) struct Search {
     #[command(subcommand)]
     command: SearchCommand,
 }
 
 #[derive(Args)]
-struct Settings {
+pub(crate) struct Settings {
     #[command(subcommand)]
     command: SettingsCommand,
 }
@@ -769,7 +761,7 @@ struct Approved {
 }
 
 #[derive(Args)]
-struct Upgrade {
+pub(crate) struct Upgrade {
     #[command(subcommand)]
     command: UpgradeCommand,
 }
@@ -793,7 +785,7 @@ struct UpgradeStorageSchema {
 }
 
 #[derive(Args)]
-struct Statuses {
+pub(crate) struct Statuses {
     #[command(subcommand)]
     command: StatusesCommand,
 }
@@ -1875,50 +1867,42 @@ async fn cache_recount(arguments: CacheRecount) -> Result<(), Box<dyn std::error
     Ok(())
 }
 
-async fn run(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
-    if cli.version {
-        println!(
-            "{}",
-            mastodon::support::version::to_s_from_env(mastodon::config::env::process())
-        );
-        return Ok(());
-    }
-    match cli.command {
-        Some(Command::Accounts(arguments)) => accounts(arguments.command).await,
-        Some(Command::Cache(cache)) => match cache.command {
+async fn run(command: Command) -> Result<(), Box<dyn std::error::Error>> {
+    match command {
+        Command::Accounts(arguments) => accounts(arguments.command).await,
+        Command::Cache(cache) => match cache.command {
             CacheCommand::Clear => cache_clear().await,
             CacheCommand::Recount(arguments) => cache_recount(arguments).await,
         },
-        Some(Command::CanonicalEmailBlocks(arguments)) => {
+        Command::CanonicalEmailBlocks(arguments) => {
             canonical_email_blocks(arguments.command).await
         }
-        Some(Command::Domains(arguments)) => domains(arguments.command).await,
-        Some(Command::EmailDomainBlocks(arguments)) => email_domain_blocks(arguments.command).await,
-        Some(Command::Emoji(arguments)) => emoji(arguments.command).await,
-        Some(Command::Feeds(arguments)) => feeds(arguments.command).await,
-        Some(Command::IpBlocks(arguments)) => ip_blocks(arguments.command).await,
-        Some(Command::Media(arguments)) => media(arguments.command).await,
-        Some(Command::Maintenance(arguments)) => maintenance(arguments.command).await,
-        Some(Command::PreviewCards(arguments)) => match arguments.command {
+        Command::Domains(arguments) => domains(arguments.command).await,
+        Command::EmailDomainBlocks(arguments) => email_domain_blocks(arguments.command).await,
+        Command::Emoji(arguments) => emoji(arguments.command).await,
+        Command::Feeds(arguments) => feeds(arguments.command).await,
+        Command::IpBlocks(arguments) => ip_blocks(arguments.command).await,
+        Command::Media(arguments) => media(arguments.command).await,
+        Command::Maintenance(arguments) => maintenance(arguments.command).await,
+        Command::PreviewCards(arguments) => match arguments.command {
             PreviewCardsCommand::Remove(arguments) => preview_cards(arguments).await,
         },
-        Some(Command::Search(search)) => match search.command {
+        Command::Search(search) => match search.command {
             SearchCommand::Deploy(arguments) => deploy(arguments).await,
         },
-        Some(Command::Settings(settings)) => match settings.command {
+        Command::Settings(settings) => match settings.command {
             SettingsCommand::Registrations(registrations_command) => {
                 registrations(registrations_command.command).await
             }
         },
-        Some(Command::Statuses(arguments)) => statuses(arguments.command).await,
-        Some(Command::Upgrade(arguments)) => upgrade(arguments.command).await,
-        Some(Command::SelfDestruct) => self_destruct().await,
-        None => Ok(()),
+        Command::Statuses(arguments) => statuses(arguments.command).await,
+        Command::Upgrade(arguments) => upgrade(arguments.command).await,
+        Command::SelfDestruct => self_destruct().await,
     }
 }
 
 #[tokio::main]
-pub async fn start(args: Vec<std::ffi::OsString>) -> ExitCode {
+pub async fn start(command: Command) -> ExitCode {
     let env = mastodon::config::env::process();
     let rails_env = match mastodon::config::env::require_rails_env(env) {
         Ok(rails_env) => rails_env,
@@ -1934,7 +1918,7 @@ pub async fn start(args: Vec<std::ffi::OsString>) -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
-    match run(Cli::parse_from(args)).await {
+    match run(command).await {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
             match error.downcast_ref::<search::Error>() {

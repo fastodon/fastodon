@@ -27,7 +27,7 @@ services:
     image: ${MASTODON_IMAGE:-ghcr.io/fastodon/fastodon:5.0.0}
     user: '${MASTODON_CONTAINER_USER:-991:991}'
     env_file: ${MASTODON_DATA_ROOT:-.}/.env.production
-    command: ['mastodon']
+    command: ['mastodon', 'web']
     networks:
       - external_network
       - internal_network
@@ -50,12 +50,12 @@ services:
     image: ${MASTODON_IMAGE:-ghcr.io/fastodon/fastodon:5.0.0}
     user: '${MASTODON_CONTAINER_USER:-991:991}'
     env_file: ${MASTODON_DATA_ROOT:-.}/.env.production
-    command: ['mastodon-worker']
+    command: ['mastodon', 'worker']
     networks:
       - external_network
       - internal_network
     healthcheck:
-      test: ['CMD-SHELL', 'pgrep -x mastodon-worker >/dev/null || exit 1']
+      test: ['CMD-SHELL', "pgrep -f 'mastodon worker' >/dev/null || exit 1"]
     depends_on:
       - db
       - redis
@@ -69,7 +69,7 @@ services:
     env_file: ${MASTODON_DATA_ROOT:-.}/.env.production
     environment:
       - PORT=4000
-    command: ['mastodon-streaming']
+    command: ['mastodon', 'streaming']
     networks:
       - external_network
       - internal_network

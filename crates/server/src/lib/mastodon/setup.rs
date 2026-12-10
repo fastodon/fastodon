@@ -661,8 +661,7 @@ pub async fn run(process: &crate::config::Env) -> Result<(), Box<dyn std::error:
     if database_works && yes("Do you want to create an admin user straight away?", false)? {
         let username = read("Username", Some("admin"), true)?;
         let email = read("E-mail", None, true)?;
-        let executable = std::env::current_exe()?.with_file_name("tootctl");
-        let status = tokio::process::Command::new(executable)
+        let status = tokio::process::Command::new(std::env::current_exe()?)
             .args([
                 "accounts",
                 "create",

@@ -11,7 +11,7 @@ Environment=RAILS_ROOT=/home/mastodon/live
 Environment=DB_POOL=25
 Environment=SIDEKIQ_CONCURRENCY=25
 Environment=MALLOC_ARENA_MAX=2
-ExecStart=/usr/local/bin/mastodon-worker
+ExecStart=/usr/local/bin/mastodon worker
 TimeoutSec=15
 Restart=always
 ProcSubset=pid
