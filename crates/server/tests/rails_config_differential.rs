@@ -80,8 +80,8 @@ fn mastodon_config_matches_ruby() {
             as_optional_string(&case["self_destruct_value"]),
             "self_destruct_value for {env:?}"
         );
-        // Deviation: without UPDATE_CHECK_URL upstream checks api.joinmastodon.org; the port
-        // leaves the check off.
+        // Deviation: without UPDATE_CHECK_URL upstream checks api.joinmastodon.org; Fastodon
+        // checks api.fastodon.org.
         let expected_update_url = if env.contains_key("UPDATE_CHECK_URL") {
             as_optional_string(&case["software_update_url"])
         } else {
@@ -90,7 +90,7 @@ fn mastodon_config_matches_ruby() {
                 Some("https://api.joinmastodon.org/update-check"),
                 "upstream default for {env:?}"
             );
-            Some(String::new())
+            Some("https://api.fastodon.org/update-check".to_owned())
         };
         assert_eq!(
             Some(got.software_update_url.clone()),

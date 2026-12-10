@@ -30,10 +30,9 @@ pub struct VersionMetadata {
     pub prerelease: Option<String>,
 }
 
-/// Deviation: upstream checks `https://api.joinmastodon.org/update-check` unless
-/// `UPDATE_CHECK_URL` is set. Those notices describe Mastodon releases, not this server, so the
-/// check is off unless an operator sets `UPDATE_CHECK_URL`.
-pub const DEFAULT_SOFTWARE_UPDATE_URL: &str = "";
+/// Deviation: upstream checks `https://api.joinmastodon.org/update-check`, whose notices describe
+/// Mastodon releases. Fastodon checks its own releases; an empty `UPDATE_CHECK_URL` turns it off.
+pub const DEFAULT_SOFTWARE_UPDATE_URL: &str = "https://api.fastodon.org/update-check";
 
 pub const DEFAULT_REPOSITORY: &str = "mastodon/mastodon";
 

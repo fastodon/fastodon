@@ -591,8 +591,14 @@ pub async fn run(process: &crate::config::Env) -> Result<(), Box<dyn std::error:
             }
         }
     }
-    // Deviation: upstream asks whether to check api.joinmastodon.org for updates. The check
-    // is off by default here (see `DEFAULT_SOFTWARE_UPDATE_URL`), so there is nothing to ask.
+    println!();
+    if !yes(
+        "Do you want Mastodon to periodically check for important updates and notify you? (Recommended)",
+        true,
+    )? {
+        set(&mut values, "UPDATE_CHECK_URL", "");
+    }
+    println!();
     println!("This configuration will be written to .env.production");
     if !yes("Save configuration?", true)? {
         eprintln!("Nothing saved. Bye!");
