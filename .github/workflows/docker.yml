@@ -81,6 +81,8 @@ jobs:
           platforms: ${{ matrix.architecture == 'aarch64' && 'linux/arm64' || 'linux/amd64' }}
           labels: ${{ steps.metadata.outputs.labels }}
           outputs: type=image,name=${{ env.REGISTRY_OWNER }}/fastodon,push-by-digest=true,name-canonical=true,push=${{ inputs.push }}
+          # No provenance attestation: registries list it as a platform, unknown/unknown.
+          provenance: false
           # ffmpeg and libvips compile in their own stages; the cache keeps them between runs.
           cache-from: type=gha,scope=image-${{ matrix.architecture }}
           cache-to: type=gha,mode=max,scope=image-${{ matrix.architecture }}
