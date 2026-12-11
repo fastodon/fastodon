@@ -1,15 +1,20 @@
 name: Docker
 
-# Builds the amd64 and arm64 images from the glibc Linux binaries and the share tree that build.yml
-# uploaded earlier in the same run, and pushes them to ghcr.io and Docker Hub when asked to.
-# Only arm64 and amd64: the image copies ffmpeg and libvips from upstream's, which has no others.
+# Builds the amd64 and arm64 images, or only those asked for, from the glibc Linux binaries and the
+# share tree that build.yml uploaded earlier in the same run, and pushes them to ghcr.io and Docker
+# Hub when asked to. Only arm64 and amd64: the image copies ffmpeg and libvips from upstream's,
+# which has no others.
 on:
   workflow_call:
     inputs:
       version:
-        description: The release version, such as v5.0.0.
+        description: The release version, such as v5.0.0, or dev.
         required: true
         type: string
+      architectures:
+        description: The architectures to build, as JSON.
+        type: string
+        default: '["x86_64","aarch64"]'
       push:
         description: Push the images and the multi-platform manifest.
         required: true
@@ -29,14 +34,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - platform: linux/amd64
-            architecture: x86_64
-            runner: ubuntu-26.04
-          - platform: linux/arm64
-            architecture: aarch64
-            runner: ubuntu-26.04-arm
-    runs-on: ${{ matrix.runner }}
+        architecture: ${{ fromJSON(inputs.architectures) }}
+    runs-on: ${{ matrix.architecture == 'aarch64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
@@ -70,7 +69,7 @@ jobs:
           # The context is only what the image copies: package/share and package/bin.
           context: package
           file: crates/server/deploy/Dockerfile
-          platforms: ${{ matrix.platform }}
+          platforms: ${{ matrix.architecture == 'aarch64' && 'linux/arm64' || 'linux/amd64' }}
           labels: ${{ steps.metadata.outputs.labels }}
           outputs: type=image,name=${{ env.REGISTRY_OWNER }}/fastodon,push-by-digest=true,name-canonical=true,push=${{ inputs.push }}
           # ffmpeg and libvips compile in their own stages; the cache keeps them between runs.
@@ -120,8 +119,9 @@ jobs:
       - working-directory: digests
         env:
           SOURCE: ${{ env.REGISTRY_OWNER }}/fastodon
+          ARCHITECTURES: ${{ inputs.architectures }}
         run: |
-          test "$(ls | wc -l)" = 2
+          test "$(ls | wc -l)" = "$(jq length <<< "${ARCHITECTURES}")"
           docker buildx imagetools create \
             $(jq -cr '.tags | map("-t " + .) | join(" ")' <<< "${DOCKER_METADATA_OUTPUT_JSON}") \
             $(printf "${SOURCE}@sha256:%s " *)

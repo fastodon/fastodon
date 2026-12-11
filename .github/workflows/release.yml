@@ -30,6 +30,9 @@ jobs:
   build:
     needs: version
     uses: ./.github/workflows/build.yml
+    with:
+      platform: all
+      profile: release
 
   package:
     needs:

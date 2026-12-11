@@ -24,3 +24,10 @@ debug = false
 codegen-units = 1
 lto = "fat"
 strip = "symbols"
+
+# Dev builds: release, but with thin LTO and parallel codegen, so they build in a fraction of the
+# time for a slightly larger and slower binary.
+[profile.dev-release]
+inherits = "release"
+codegen-units = 16
+lto = "thin"

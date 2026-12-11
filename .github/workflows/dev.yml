@@ -1,0 +1,41 @@
+name: Dev image
+
+# Run by hand: builds the image for the architecture picked and pushes it as fastodon/fastodon:dev
+# to ghcr.io and Docker Hub. The tag holds what the last run built. A newer run cancels the one
+# before it.
+on:
+  workflow_dispatch:
+    inputs:
+      architecture:
+        description: Architecture to build
+        type: choice
+        default: amd64
+        options:
+          - amd64
+          - arm64
+          - all
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dev-image
+  cancel-in-progress: true
+
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+    with:
+      platform: ${{ inputs.architecture == 'amd64' && 'linux-x86_64' || inputs.architecture == 'arm64' && 'linux-aarch64' || 'linux-x86_64 linux-aarch64' }}
+
+  docker:
+    needs: build
+    uses: ./.github/workflows/docker.yml
+    permissions:
+      contents: read
+      packages: write
+    with:
+      version: dev
+      architectures: ${{ inputs.architecture == 'amd64' && '["x86_64"]' || inputs.architecture == 'arm64' && '["aarch64"]' || '["x86_64","aarch64"]' }}
+      push: true
+    secrets: inherit
