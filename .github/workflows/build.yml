@@ -271,10 +271,14 @@ jobs:
             echo "CC_${target_env}=${TARGET}-gcc"
             echo "AR_${target_env}=${TARGET}-ar"
             # Link with the toolchain's crt files and libc, which match the headers the C code (OpenSSL,
-            # mimalloc) is compiled against, rather than the copies rustup ships.
-            echo "CARGO_TARGET_${target_upper}_RUSTFLAGS=-C link-self-contained=no"
+            # mimalloc) is compiled against, rather than the copies rustup ships. Of those copies only
+            # libunwind, which std links and the toolchain lacks, goes on the search path (below).
+            echo "CARGO_TARGET_${target_upper}_RUSTFLAGS=-C link-self-contained=no -L native=${RUNNER_TEMP}/unwind"
           } >> "${GITHUB_ENV}"
-      - run: rustup toolchain install "${RUST_TOOLCHAIN}" --profile minimal --target "${TARGET}" && rustup default "${RUST_TOOLCHAIN}"
+      - run: |
+          rustup toolchain install "${RUST_TOOLCHAIN}" --profile minimal --target "${TARGET}" && rustup default "${RUST_TOOLCHAIN}"
+          mkdir -p "${RUNNER_TEMP}/unwind"
+          cp "$(rustc --print sysroot)/lib/rustlib/${TARGET}/lib/self-contained/libunwind.a" "${RUNNER_TEMP}/unwind/"
       - run: cargo build --locked --profile "${BUILD_PROFILE}" -p mastodon --bins --features vendored-openssl --target "${TARGET}"
       - name: Verify the binary is static
         run: |
