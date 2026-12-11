@@ -113,6 +113,7 @@ mod application_extension_integration;
 mod application_helper_differential;
 mod application_helper_persistence;
 mod ascii_folding_differential;
+mod asset_references;
 mod attachment_batch_differential;
 mod attachment_batch_persistence;
 mod attachment_validation_messages_differential;

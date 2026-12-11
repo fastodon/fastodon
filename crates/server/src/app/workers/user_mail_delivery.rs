@@ -1328,19 +1328,9 @@ fn heading_asset(action: &Action, pending_reconfirmation: bool) -> &'static str 
 
 fn asset_url(
     context: &mail_delivery_job::Context<'_>,
-    path: &str,
+    source: &str,
 ) -> crate::error::AppResult<String> {
-    let source = if path.starts_with('/') || path.contains("://") {
-        path.to_owned()
-    } else {
-        format!("/packs/{path}")
-    };
-    crate::app::helpers::routing_helper::full_asset_url(
-        &source,
-        &context.renderer.ctx.assets,
-        &context.renderer.ctx.routes,
-    )
-    .map_err(|error| crate::error::AppError::Internal(format!("asset URL failed: {error:?}")))
+    mail_delivery_job::frontend_asset_url(context.vite, context.renderer, source)
 }
 
 fn time_zone(value: Option<&str>) -> Option<chrono_tz::Tz> {

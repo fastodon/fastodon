@@ -14,6 +14,8 @@ pub struct Config {
     vite: ViteConfig,
     root: PathBuf,
     asset_host: Option<String>,
+    /// What the CSS's root-relative `url()`s are resolved against: the CDN or the site.
+    base_url: String,
 }
 
 #[derive(Debug)]
@@ -53,10 +55,14 @@ impl Config {
             .then(|| crate::config::env::presence(env, "CDN_HOST"))
             .flatten()
             .map(str::to_owned);
+        let hosts = crate::config::Hosts::resolve(env, rails_env);
+        let base_url = crate::app::lib::inline_renderer::asset_config(env, rails_env, &hosts)
+            .asset_host(&crate::config::Routes::from_hosts(&hosts));
         Self {
             vite: ViteConfig::resolve(env, rails_env, &root.to_string_lossy()),
             root,
             asset_host,
+            base_url,
         }
     }
 
@@ -228,6 +234,7 @@ pub fn inline(config: &Config, html: &str) -> Result<String, Error> {
     let Some((document, css)) = linked_css(config, html)? else {
         return Ok(html.to_owned());
     };
+    let css = absolute_urls(&css, &config.base_url);
     let document = document.replace("data-premailer=\"ignore\"", "data-css-inline=\"ignore\"");
     let inliner = css_inline::CSSInliner::options()
         .load_remote_stylesheets(false)
@@ -239,6 +246,24 @@ pub fn inline(config: &Config, html: &str) -> Result<String, Error> {
     let inlined =
         remove_ids(&inlined).replace("data-css-inline=\"ignore\"", "data-premailer=\"ignore\"");
     Ok(keep_ignored_and_at_rule_styles(&inlined))
+}
+
+/// The CSS's root-relative `url()`s, such as the built `/packs/assets/…` images and fonts, on
+/// `base_url`: an email has no page address to resolve them against. Premailer leaves them
+/// relative in Mastodon, where they don't load.
+fn absolute_urls(css: &str, base_url: &str) -> String {
+    static URL: OnceLock<Regex> = OnceLock::new();
+    let url = URL
+        .get_or_init(|| Regex::new(r#"url\(\s*(['"]?)/([^/'"\s)][^'"\s)]*)['"]?\s*\)"#).unwrap());
+    let base_url = base_url.trim_end_matches('/');
+    url.replace_all(css, |found: &regex::Captures<'_>| {
+        format!(
+            "url({quote}{base_url}/{}{quote})",
+            &found[2],
+            quote = &found[1]
+        )
+    })
+    .into_owned()
 }
 
 pub async fn inline_detached(config: &Config, html: &str) -> Result<String, Error> {
@@ -257,7 +282,13 @@ mod tests {
         let root = tempfile::tempdir().unwrap();
         let output = root.path().join("public/packs");
         std::fs::create_dir_all(&output).unwrap();
-        std::fs::write(output.join("mail.css"), "p { color: red; }").unwrap();
+        std::fs::write(
+            output.join("mail.css"),
+            "p { color: red; } div { background-image: url(/packs/assets/bg.png); } \
+             @font-face { font-family: Inter; src: url('/packs/assets/inter.woff2'); } \
+             a { background: url(https://cdn.example/a.png); }",
+        )
+        .unwrap();
         std::fs::create_dir_all(output.join(".vite")).unwrap();
         std::fs::write(
             output.join(".vite/manifest.json"),
@@ -271,6 +302,7 @@ mod tests {
                 root.path().to_string_lossy().into_owned(),
             ),
             ("VITE_RUBY_PUBLIC_OUTPUT_DIR".to_owned(), "packs".to_owned()),
+            ("LOCAL_DOMAIN".to_owned(), "mail.example".to_owned()),
         ]
         .into_iter()
         .collect();
@@ -286,6 +318,18 @@ mod tests {
         assert!(!output.contains("id=\"unused\""));
         assert!(output.contains("data-premailer=\"ignore\""));
         assert!(!output.contains("<link"));
+        assert!(
+            output.contains("url(https://mail.example/packs/assets/bg.png)"),
+            "{output}"
+        );
+        assert!(
+            output.contains("url('https://mail.example/packs/assets/inter.woff2')"),
+            "{output}"
+        );
+        assert!(
+            !output.contains("url(/") && !output.contains("url('/"),
+            "{output}"
+        );
 
         let missing = "<html><head><link rel='stylesheet' href='/packs/missing.css'></head><body><p id='kept'>Text</p></body></html>";
         assert_eq!(inline(&Config::from_env(&env), missing).unwrap(), missing);

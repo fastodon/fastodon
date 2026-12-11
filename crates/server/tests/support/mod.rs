@@ -8,3 +8,4 @@ pub mod elasticsearch;
 pub mod jobs;
 pub mod smtp;
 pub mod views;
+pub mod vite;

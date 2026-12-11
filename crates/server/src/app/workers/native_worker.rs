@@ -56,6 +56,7 @@ struct WorkerRuntime {
     secret_key_base: String,
     rails_root: PathBuf,
     logo_url: String,
+    vite: crate::ViteRuntime,
     local_domain: String,
     email_subscriptions_configured: bool,
     omniauth_only: bool,
@@ -340,10 +341,17 @@ pub async fn run(
     let mut ready_file = ReadyFile::resolve(env, &rails_root)?;
     let hosts = Hosts::resolve(env, rails_env);
     let renderer = crate::app::lib::inline_renderer::Renderer::resolve(env, rails_env);
-    let logo_url = crate::app::helpers::routing_helper::full_asset_url(
-        "/packs/images/mailer-new/common/logo-header.png",
-        &renderer.ctx.assets,
-        &renderer.ctx.routes,
+    let vite_config =
+        crate::vendor::vite_ruby::Config::resolve(env, rails_env, &rails_root.to_string_lossy());
+    // As the web server does: at boot, building in the test environment when it's missing.
+    let vite = crate::ViteRuntime {
+        manifest: vite_config.load_manifest_or_build().await,
+        config: vite_config,
+    };
+    let logo_url = super::mail_delivery_job::frontend_asset_url(
+        &vite,
+        &renderer,
+        "images/mailer-new/common/logo-header.png",
     )
     .map_err(|error| format!("mailer logo URL failed: {error:?}"))?;
     let secret_key_base = crate::config::env::get(env, "SECRET_KEY_BASE")
@@ -369,6 +377,7 @@ pub async fn run(
         secret_key_base,
         rails_root,
         logo_url,
+        vite,
         local_domain: hosts.local_domain,
         email_subscriptions_configured: crate::config::email_subscriptions::enabled(env),
         omniauth_only: crate::config::env::is_true(env, "OMNIAUTH_ONLY"),
@@ -1377,6 +1386,7 @@ async fn dispatch(
                 local_domain: &runtime.local_domain,
                 rails_root: &runtime.rails_root,
                 logo_url: &runtime.logo_url,
+                vite: &runtime.vite,
                 settings: &runtime.activitypub.settings,
                 omniauth_only: runtime.omniauth_only,
                 sso_account_sign_up: runtime.sso_account_sign_up.as_deref(),

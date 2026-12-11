@@ -478,6 +478,8 @@ pub struct Context<'a> {
     pub local_domain: &'a str,
     pub rails_root: &'a std::path::Path,
     pub logo_url: &'a str,
+    /// The frontend build, whose files the emails' images are.
+    pub vite: &'a crate::ViteRuntime,
     pub settings: &'a crate::app::services::activitypub_context::Settings,
     pub omniauth_only: bool,
     pub sso_account_sign_up: Option<&'a str>,
@@ -924,14 +926,15 @@ async fn prepare_notification(
             followers_count: &followers_count,
             followers_label: &followers_label,
         });
-    let footer_logo_url =
-        full_asset_url(context, "/packs/images/mailer-new/common/logo-footer.png")?;
-    let heading_image_url = full_asset_url(
-        context,
-        &format!(
-            "/packs/images/mailer-new/heading/{}",
-            action.heading_image()
-        ),
+    let footer_logo_url = frontend_asset_url(
+        context.vite,
+        context.renderer,
+        "images/mailer-new/common/logo-footer.png",
+    )?;
+    let heading_image_url = frontend_asset_url(
+        context.vite,
+        context.renderer,
+        &format!("images/mailer-new/heading/{}", action.heading_image()),
     )?;
     let root_url = routes.root_url();
     let notifications_url = routes.settings_notifications_url();
@@ -1249,6 +1252,24 @@ fn full_asset_url(context: &Context<'_>, path: &str) -> crate::error::AppResult<
         path,
         &context.renderer.ctx.assets,
         &context.renderer.ctx.routes,
+    )
+    .map_err(|error| crate::error::AppError::Internal(format!("asset URL failed: {error:?}")))
+}
+
+/// `frontend_asset_url(source)`: the build's file for `source`, such as
+/// `images/mailer-new/common/logo-footer.png`, on the asset host.
+pub(super) fn frontend_asset_url(
+    vite: &crate::ViteRuntime,
+    renderer: &crate::app::lib::inline_renderer::Renderer,
+    source: &str,
+) -> crate::error::AppResult<String> {
+    crate::app::helpers::routing_helper::frontend_asset_url(
+        source,
+        None,
+        &vite.config,
+        &vite.manifest,
+        &renderer.ctx.assets,
+        &renderer.ctx.routes,
     )
     .map_err(|error| crate::error::AppError::Internal(format!("asset URL failed: {error:?}")))
 }

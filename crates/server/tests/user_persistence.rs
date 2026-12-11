@@ -367,7 +367,8 @@ async fn user_associations_tokens_two_factor_and_revocation_are_wired() {
         secret_key_base: "native-user-mail-secret",
         local_domain: "social.example",
         rails_root,
-        logo_url: "https://web.example/packs/images/mailer-new/common/logo-header.png",
+        logo_url: &crate::support::vite::url("images/mailer-new/common/logo-header.png"),
+        vite: &crate::support::vite::runtime(),
         settings: &settings,
         omniauth_only: false,
         sso_account_sign_up: None,
@@ -386,6 +387,11 @@ async fn user_associations_tokens_two_factor_and_revocation_are_wired() {
     assert!(text.contains(&format!(
         "https://web.example/auth/password/edit?reset_password_token={raw_reset}"
     )));
+    let html = parsed.subparts[1].get_body().unwrap();
+    assert!(html.contains(&crate::support::vite::path(
+        "images/mailer-new/heading/password.png"
+    )));
+    crate::support::vite::assert_links_resolve(&html);
     mail_delivery_job::perform(&mut context, &payload, now)
         .await
         .unwrap();

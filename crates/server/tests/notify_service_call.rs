@@ -193,7 +193,8 @@ async fn a_follow_notification_schedules_the_real_mail_delivery_job() {
         secret_key_base: "native-notification-mail-secret",
         local_domain: "social.example",
         rails_root,
-        logo_url: "https://web.example/packs/images/mailer-new/common/logo-header.png",
+        logo_url: &crate::support::vite::url("images/mailer-new/common/logo-header.png"),
+        vite: &crate::support::vite::runtime(),
         settings: &settings,
         omniauth_only: false,
         sso_account_sign_up: None,
@@ -223,7 +224,10 @@ async fn a_follow_notification_schedules_the_real_mail_delivery_job() {
     assert!(text.contains("https://web.example/web/@notify-call-sender"));
     assert!(text.contains("type=follow"));
     assert!(html.contains("notify-call-sender@social.example"));
-    assert!(html.contains("/packs/images/mailer-new/heading/user.png"));
+    assert!(html.contains(&crate::support::vite::path(
+        "images/mailer-new/heading/user.png"
+    )));
+    crate::support::vite::assert_links_resolve(&html);
     assert!(html.contains("https://web.example/settings/preferences/notifications"));
     mail_delivery_job::perform(&mut context, &payload, before)
         .await

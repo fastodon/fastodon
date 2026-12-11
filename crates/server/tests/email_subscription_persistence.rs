@@ -175,7 +175,8 @@ async fn email_subscription_validation_confirmation_association_and_mail_are_wir
             secret_key_base: "native-mail-secret",
             local_domain: "social.example",
             rails_root,
-            logo_url: "https://web.example/packs/images/mailer-new/common/logo-header.png",
+            logo_url: &crate::support::vite::url("images/mailer-new/common/logo-header.png"),
+            vite: &crate::support::vite::runtime(),
             settings: &settings,
             omniauth_only: false,
             sso_account_sign_up: None,
@@ -194,6 +195,7 @@ async fn email_subscription_validation_confirmation_association_and_mail_are_wir
         assert_eq!(parsed.subparts.len(), 2);
         let text = parsed.subparts[0].get_body().unwrap();
         let html = parsed.subparts[1].get_body().unwrap();
+        crate::support::vite::assert_links_resolve(&html);
         let confirmation_token = subscription.confirmation_token.as_deref().unwrap();
         assert!(text.contains(&format!(
             "https://web.example/?confirmation_token={confirmation_token}"
@@ -382,7 +384,8 @@ async fn email_subscription_validation_confirmation_association_and_mail_are_wir
             secret_key_base: "native-mail-secret",
             local_domain: "social.example",
             rails_root,
-            logo_url: "https://web.example/packs/images/mailer-new/common/logo-header.png",
+            logo_url: &crate::support::vite::url("images/mailer-new/common/logo-header.png"),
+            vite: &crate::support::vite::runtime(),
             settings: &settings,
             omniauth_only: false,
             sso_account_sign_up: None,
@@ -403,6 +406,7 @@ async fn email_subscription_validation_confirmation_association_and_mail_are_wir
     );
     let text = parsed.subparts[0].get_body().unwrap();
     let html = parsed.subparts[1].get_body().unwrap();
+    crate::support::vite::assert_links_resolve(&html);
     assert!(text.contains("Native public update"));
     assert!(text.contains(&format!(
         "https://web.example/web/@email-subscription-account/{STATUS_ID}"
@@ -429,7 +433,8 @@ async fn email_subscription_validation_confirmation_association_and_mail_are_wir
             secret_key_base: "native-mail-secret",
             local_domain: "social.example",
             rails_root,
-            logo_url: "https://web.example/packs/images/mailer-new/common/logo-header.png",
+            logo_url: &crate::support::vite::url("images/mailer-new/common/logo-header.png"),
+            vite: &crate::support::vite::runtime(),
             settings: &settings,
             omniauth_only: false,
             sso_account_sign_up: None,
