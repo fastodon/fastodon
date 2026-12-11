@@ -336,26 +336,46 @@ jobs:
         architecture: ${{ fromJSON(needs.plan.outputs.windows) }}
     runs-on: ${{ matrix.architecture == 'aarch64' && 'windows-11-arm' || 'windows-2025' }}
     env:
-      RUSTFLAGS: -C target-feature=+crt-static
+      # rustc always links with /DEBUG, so the linker looks for the .pdb each OpenSSL object names,
+      # which openssl-src deletes with OpenSSL's build: without /IGNORE:4099 it warns for each.
+      RUSTFLAGS: -C target-feature=+crt-static -C link-arg=/IGNORE:4099
     defaults:
       run:
         shell: bash
     steps:
       - uses: actions/checkout@v7
       - run: rustup toolchain install "${RUST_TOOLCHAIN}" --profile minimal && rustup default "${RUST_TOOLCHAIN}"
+      # Keeps the compiled dependencies, OpenSSL included, for the next run on the branch: GitHub
+      # drops them after a week unused.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ env.BUILD_PROFILE }}
       # For dumpbin below.
       - uses: ilammy/msvc-dev-cmd@v1
         with:
           arch: ${{ matrix.architecture == 'aarch64' && 'arm64' || 'x64' }}
-      # Not bash: it puts Git's link and perl first in PATH, which Rust and OpenSSL's Configure
-      # can't use.
+      # OpenSSL's makefile runs cl twice for each of its 1,100 or so C files, which nmake does one
+      # at a time. jom runs the same makefile in parallel: named nmake.exe and first in PATH, it is
+      # the one openssl-src runs.
       - shell: pwsh
-        run: cargo build --locked --profile $env:BUILD_PROFILE -p mastodon --bins --features vendored-openssl
+        run: |
+          Invoke-WebRequest https://download.qt.io/official_releases/jom/jom_1_1_7.zip -OutFile "$env:RUNNER_TEMP\jom.zip"
+          if ((Get-FileHash "$env:RUNNER_TEMP\jom.zip").Hash -ne '4C8AF345586A9A08FBFD2F613FCAC748226D91A75627AA3581B297DD513046FE') { Write-Error 'jom.zip is not jom 1.1.7'; exit 1 }
+          Expand-Archive "$env:RUNNER_TEMP\jom.zip" "$env:RUNNER_TEMP\jom"
+          Copy-Item (Get-ChildItem "$env:RUNNER_TEMP\jom" -Recurse -Filter jom.exe)[0].FullName "$env:RUNNER_TEMP\jom\nmake.exe"
+      # Not bash: it puts Git's link and perl first in PATH, which Rust and OpenSSL's Configure
+      # can't use. /FS lets the cl runs jom starts together share OpenSSL's .pdb.
+      - shell: pwsh
+        env:
+          CL: /FS
+        run: |
+          $env:PATH = "$env:RUNNER_TEMP\jom;$env:PATH"
+          cargo build --locked --profile $env:BUILD_PROFILE -p mastodon --bins --features vendored-openssl
       - name: Verify the binary only needs Windows system DLLs
         shell: pwsh
         run: |
           $dlls = dumpbin /dependents "target\$env:BUILD_PROFILE\mastodon.exe" | Select-String -Pattern '^\s+(\S+\.dll)$' | ForEach-Object { $_.Matches[0].Groups[1].Value }
-          $foreign = $dlls | Where-Object { $_ -notmatch '^(kernel32|kernelbase|ntdll|advapi32|bcrypt|bcryptprimitives|crypt32|secur32|ncrypt|user32|ws2_32|iphlpapi|dnsapi|userenv|ole32|oleaut32|shell32|shlwapi|psapi|powrprof|synchronization|api-ms-win-[a-z0-9-]+)\.dll$' }
+          $foreign = $dlls | Where-Object { $_ -notmatch '^(kernel32|kernelbase|ntdll|advapi32|bcrypt|bcryptprimitives|crypt32|secur32|ncrypt|user32|ws2_32|iphlpapi|dnsapi|userenv|combase|ole32|oleaut32|shell32|shlwapi|psapi|powrprof|synchronization|api-ms-win-[a-z0-9-]+)\.dll$' }
           if ($foreign) { Write-Error "mastodon.exe depends on: $foreign"; exit 1 }
           & "target\$env:BUILD_PROFILE\mastodon.exe" --version | Out-Null
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
