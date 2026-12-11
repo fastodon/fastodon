@@ -1,19 +1,16 @@
 name: Dev image
 
-# Run by hand: builds the image from the latest Build of this branch, for the architecture picked,
+# Run by hand: builds the image from the latest Build of this branch, for the architectures ticked,
 # and pushes it as fastodon/fastodon:dev to ghcr.io and Docker Hub. A newer run cancels the one
 # before it.
 on:
   workflow_dispatch:
     inputs:
-      architecture:
-        description: Architecture to build
-        type: choice
-        default: amd64
-        options:
-          - amd64
-          - arm64
-          - all
+      amd64:
+        type: boolean
+        default: true
+      arm64:
+        type: boolean
 
 permissions:
   contents: read
@@ -34,7 +31,9 @@ jobs:
       - id: find
         env:
           GH_TOKEN: ${{ github.token }}
+          TICKED: ${{ inputs.amd64 || inputs.arm64 }}
         run: |
+          [ "${TICKED}" = true ] || { echo "No architecture ticked." >&2; exit 1; }
           id=$(gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts?name=share&per_page=100" \
             --jq "[.artifacts[] | select(.expired | not) | select(.workflow_run.head_branch == \"${GITHUB_REF_NAME}\")]
               | max_by(.created_at) | .workflow_run.id // empty")
@@ -51,6 +50,6 @@ jobs:
     with:
       version: dev
       run-id: ${{ needs.find.outputs.run-id }}
-      architectures: ${{ inputs.architecture == 'amd64' && '["x86_64"]' || inputs.architecture == 'arm64' && '["aarch64"]' || '["x86_64","aarch64"]' }}
+      architectures: ${{ inputs.amd64 && inputs.arm64 && '["x86_64","aarch64"]' || inputs.arm64 && '["aarch64"]' || '["x86_64"]' }}
       push: true
     secrets: inherit

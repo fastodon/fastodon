@@ -1,27 +1,32 @@
 name: Build
 
 # Builds the release binary and the share tree the archives and the image ship, only on request:
-# release.yml builds every platform with the release profile, and a run by hand builds the one
-# picked, such as one that failed, with the faster dev-release profile.
+# release.yml builds every platform with the release profile, and a run by hand builds the ones
+# ticked, such as one that failed, with the faster dev-release profile.
 on:
   workflow_dispatch:
     inputs:
-      platform:
-        description: Platform to build
-        type: choice
-        default: linux-x86_64
-        options:
-          - linux-x86_64
-          - all
-          - linux-aarch64
-          - linux-armv7
-          - linux-musl-x86_64
-          - linux-musl-aarch64
-          - linux-musl-armv7
-          - macos-x86_64
-          - macos-aarch64
-          - windows-x86_64
-          - windows-aarch64
+      linux-x86_64:
+        type: boolean
+        default: true
+      linux-aarch64:
+        type: boolean
+      linux-armv7:
+        type: boolean
+      linux-musl-x86_64:
+        type: boolean
+      linux-musl-aarch64:
+        type: boolean
+      linux-musl-armv7:
+        type: boolean
+      macos-x86_64:
+        type: boolean
+      macos-aarch64:
+        type: boolean
+      windows-x86_64:
+        type: boolean
+      windows-aarch64:
+        type: boolean
   workflow_call:
     inputs:
       platform:
@@ -46,7 +51,7 @@ env:
   MUSL_CROSS_RELEASE: '20261001'
 
 jobs:
-  # The architectures each job below builds, as JSON: the chosen platform's, or all of them. The
+  # The architectures each job below builds, as JSON: the chosen platforms', or all of them. The
   # jobs pick their runners from the architecture, since a matrix can't skip `include` entries.
   plan:
     runs-on: ubuntu-26.04
@@ -60,7 +65,13 @@ jobs:
       - id: plan
         env:
           PLATFORM: ${{ inputs.platform }}
+          INPUTS: ${{ toJSON(inputs) }}
         run: |
+          # Run by hand, there is no list: the platforms are the ones ticked.
+          if [ -z "${PLATFORM}" ]; then
+            PLATFORM=$(jq -r '[to_entries[] | select(.value == true) | .key] | join(" ")' <<< "${INPUTS}")
+            [ -n "${PLATFORM}" ] || { echo "No platform ticked." >&2; exit 1; }
+          fi
           picked=0
           # pick JOB SYSTEM ARCHITECTURE...: the platforms are SYSTEM-ARCHITECTURE.
           pick() {
