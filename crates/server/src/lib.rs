@@ -297,21 +297,8 @@ pub async fn serve_web(
         web_request_runtime,
         web_request,
     ));
-    let app = match streaming {
-        Some(streaming) => {
-            // As a plain service: `route_service` refuses a `Router`, and `nest` would strip the
-            // path the streaming routes match on.
-            let streaming = streaming
-                .layer(axum::middleware::from_fn(streaming_request))
-                .into_service::<Body>();
-            Router::new()
-                .route_service("/api/v1/streaming", streaming.clone())
-                .route_service("/api/v1/streaming/{*path}", streaming)
-                .fallback_service(app)
-        }
-        None => app,
-    };
-    let app = app.into_make_service_with_connect_info::<config::proxy_protocol::ConnectionInfo>();
+    let app = with_streaming(app, streaming)
+        .into_make_service_with_connect_info::<config::proxy_protocol::ConnectionInfo>();
 
     match bind {
         #[cfg(not(unix))]
@@ -350,6 +337,24 @@ pub async fn serve_web(
             Ok(())
         }
     }
+}
+
+/// `app`, with the streaming API's paths going to `streaming` instead.
+fn with_streaming(app: Router, streaming: Option<Router>) -> Router {
+    let Some(streaming) = streaming else {
+        return app;
+    };
+    // As a plain service: `route_service` refuses a `Router`, and `nest` would strip the path the
+    // streaming routes match on.
+    let streaming = streaming
+        .layer(axum::middleware::from_fn(streaming_request))
+        .into_service::<Body>();
+    Router::new()
+        .route_service("/api/v1/streaming", streaming.clone())
+        // The web app's WebSocket path: `{*path}` doesn't match an empty tail.
+        .route_service("/api/v1/streaming/", streaming.clone())
+        .route_service("/api/v1/streaming/{*path}", streaming)
+        .fallback_service(app)
 }
 
 /// Streaming on the web port: the address it logs, and the connection kept open while a stream
@@ -835,7 +840,7 @@ pub fn router(state: AppState) -> Router {
 mod web_runtime_tests {
     use super::{
         bind_tcp, bind_unix_socket, prepare_unix_socket, wait_for_shutdown, wait_for_web_shutdown,
-        ResponseLifetime, WebRequestRuntime,
+        with_streaming, ResponseLifetime, WebRequestRuntime,
     };
     use axum::body::Body;
     use futures_util::StreamExt as _;
@@ -847,6 +852,32 @@ mod web_runtime_tests {
             path: path.into(),
             mode,
             backlog: crate::config::puma::DEFAULT_BACKLOG,
+        }
+    }
+
+    #[tokio::test]
+    async fn streaming_paths_go_to_streaming_and_the_rest_to_the_web_app() {
+        use tower::ServiceExt as _;
+
+        let answer = |body: &'static str| axum::routing::any(move || async move { body });
+        let app = with_streaming(
+            axum::Router::new().fallback(answer("web")),
+            Some(axum::Router::new().fallback(answer("streaming"))),
+        );
+        for (path, expected) in [
+            ("/api/v1/streaming", "streaming"),
+            ("/api/v1/streaming/", "streaming"),
+            ("/api/v1/streaming/?stream=user", "streaming"),
+            ("/api/v1/streaming/public/local", "streaming"),
+            ("/api/v1/streamingx", "web"),
+            ("/api/v1/statuses", "web"),
+        ] {
+            let request = axum::http::Request::get(path).body(Body::empty()).unwrap();
+            let response = app.clone().oneshot(request).await.unwrap();
+            let body = axum::body::to_bytes(response.into_body(), usize::MAX)
+                .await
+                .unwrap();
+            assert_eq!(body, expected, "{path}");
         }
     }
 

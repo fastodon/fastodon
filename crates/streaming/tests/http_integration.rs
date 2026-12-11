@@ -2,7 +2,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use mastodon_streaming::{
-    app::{router, AppState},
+    app::{api_router, router, AppState},
     database::Database,
     env::Env,
     metrics::StreamingMetrics,
@@ -34,6 +34,10 @@ struct TestServer {
 }
 
 async fn boot() -> Option<TestServer> {
+    boot_with(router).await
+}
+
+async fn boot_with(make_router: fn(AppState) -> axum::Router) -> Option<TestServer> {
     let db_url = std::env::var("TEST_DATABASE_URL").unwrap_or_else(|_| DB_URL.to_string());
     let redis_url = std::env::var("TEST_REDIS_URL").unwrap_or_else(|_| REDIS_URL.to_string());
 
@@ -105,7 +109,7 @@ async fn boot() -> Option<TestServer> {
     let address = listener.local_addr().ok()?.to_string();
 
     tokio::spawn(async move {
-        let _ = axum::serve(listener, router(state)).await;
+        let _ = axum::serve(listener, make_router(state)).await;
     });
 
     Some(TestServer { address, redis })
@@ -390,6 +394,32 @@ async fn websocket_subscribes_and_receives_a_status() {
         received,
         r#"{"stream":["user"],"event":"update","payload":"{\"id\":\"77\"}"}"#
     );
+}
+
+/// `mastodon server` mounts the streaming API on the web server's port, where every other path is
+/// the web server's: the web app's WebSocket path has to reach streaming there too.
+#[tokio::test]
+async fn websocket_on_the_web_port_accepts_the_web_app_path() {
+    use tokio_tungstenite::tungstenite::{client::IntoClientRequest, http::HeaderValue};
+
+    let Some(server) = boot_with(|state| {
+        api_router(state).fallback(|| async { axum::http::StatusCode::NOT_FOUND })
+    })
+    .await
+    else {
+        eprintln!("skipping: Postgres and/or Redis unavailable");
+        return;
+    };
+    let url = format!("ws://{}/api/v1/streaming/?stream=user", server.address);
+    let mut request = url.into_client_request().unwrap();
+    request
+        .headers_mut()
+        .insert("sec-websocket-protocol", HeaderValue::from_static(TOKEN));
+
+    let (_socket, response) = tokio_tungstenite::connect_async(request)
+        .await
+        .expect("websocket handshake succeeds");
+    assert_eq!(response.status().as_u16(), 101);
 }
 
 #[tokio::test]

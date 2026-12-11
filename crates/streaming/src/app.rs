@@ -197,6 +197,9 @@ fn api_routes() -> Router<AppState> {
     Router::new()
         .route("/api/v1/streaming/health", get(health))
         .route("/api/v1/streaming", any(unknown_channel))
+        // The web app's WebSocket path: `{*splat}` doesn't match an empty tail, and on the web
+        // server's port nothing else would.
+        .route("/api/v1/streaming/", any(unknown_channel))
         .route("/api/v1/streaming/{*splat}", get(streaming))
 }
 
