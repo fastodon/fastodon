@@ -1,9 +1,9 @@
 name: Docker
 
 # Builds the amd64 and arm64 images, or only those asked for, from the glibc Linux binaries and the
-# share tree that build.yml uploaded earlier in the same run, and pushes them to ghcr.io and Docker
-# Hub when asked to. Only arm64 and amd64: the image copies ffmpeg and libvips from upstream's,
-# which has no others.
+# share tree that build.yml uploaded earlier in the same run or in run-id, and pushes them to
+# ghcr.io and Docker Hub when asked to. Only arm64 and amd64: the image copies ffmpeg and libvips
+# from upstream's, which has no others.
 on:
   workflow_call:
     inputs:
@@ -15,6 +15,10 @@ on:
         description: The architectures to build, as JSON.
         type: string
         default: '["x86_64","aarch64"]'
+      run-id:
+        description: The Build run to take the binaries from, if not this one.
+        type: string
+        default: ''
       push:
         description: Push the images and the multi-platform manifest.
         required: true
@@ -26,6 +30,7 @@ on:
         required: false
 
 permissions:
+  actions: read
   contents: read
   packages: write
 
@@ -41,10 +46,14 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: share
+          run-id: ${{ inputs.run-id }}
+          github-token: ${{ inputs.run-id && github.token || '' }}
       - uses: actions/download-artifact@v8
         with:
           name: bin-linux-${{ matrix.architecture }}
           path: package/bin
+          run-id: ${{ inputs.run-id }}
+          github-token: ${{ inputs.run-id && github.token || '' }}
       - run: |
           tar -xzf share.tar.gz -C package
           chmod 0755 package/bin/mastodon

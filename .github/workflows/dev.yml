@@ -1,7 +1,7 @@
 name: Dev image
 
-# Run by hand: builds the image for the architecture picked and pushes it as fastodon/fastodon:dev
-# to ghcr.io and Docker Hub. The tag holds what the last run built. A newer run cancels the one
+# Run by hand: builds the image from the latest Build of this branch, for the architecture picked,
+# and pushes it as fastodon/fastodon:dev to ghcr.io and Docker Hub. A newer run cancels the one
 # before it.
 on:
   workflow_dispatch:
@@ -23,19 +23,34 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
-    uses: ./.github/workflows/build.yml
-    with:
-      platform: ${{ inputs.architecture == 'amd64' && 'linux-x86_64' || inputs.architecture == 'arm64' && 'linux-aarch64' || 'linux-x86_64 linux-aarch64' }}
+  # The newest run of this branch with a share artifact, which only a Linux glibc build uploads.
+  find:
+    runs-on: ubuntu-26.04
+    permissions:
+      actions: read
+    outputs:
+      run-id: ${{ steps.find.outputs.run-id }}
+    steps:
+      - id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts?name=share&per_page=100" \
+            --jq "[.artifacts[] | select(.expired | not) | select(.workflow_run.head_branch == \"${GITHUB_REF_NAME}\")]
+              | max_by(.created_at) | .workflow_run.id // empty")
+          [ -n "${id}" ] || { echo "No Build of ${GITHUB_REF_NAME} with Linux binaries." >&2; exit 1; }
+          echo "run-id=${id}" >> "${GITHUB_OUTPUT}"
 
   docker:
-    needs: build
+    needs: find
     uses: ./.github/workflows/docker.yml
     permissions:
+      actions: read
       contents: read
       packages: write
     with:
       version: dev
+      run-id: ${{ needs.find.outputs.run-id }}
       architectures: ${{ inputs.architecture == 'amd64' && '["x86_64"]' || inputs.architecture == 'arm64' && '["aarch64"]' || '["x86_64","aarch64"]' }}
       push: true
     secrets: inherit
