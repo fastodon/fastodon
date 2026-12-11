@@ -1,12 +1,9 @@
 name: Release
 
-# On a version tag: builds every target (build.yml), packs the archives, builds and pushes the
-# images (docker.yml), then publishes the GitHub release. Run by hand, it does all of that without
-# pushing or publishing. Every target must build, or nothing is released.
+# Run by hand: builds every target (build.yml), packs the archives and builds the images
+# (docker.yml); run on a version tag, it also pushes the images and publishes the GitHub release.
+# Every target must build, or nothing is released.
 on:
-  push:
-    tags:
-      - 'v*'
   workflow_dispatch:
 
 permissions:
