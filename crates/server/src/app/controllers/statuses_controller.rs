@@ -303,7 +303,26 @@ async fn render_embed(
             &chrome.content_security_policy,
         );
     let content = crate::app::views::statuses::embed::render(&locale, status.id);
-    let vite_embed_tag = page::typescript_tag(state, "embed.tsx");
+    // `vite_typescript_tag 'embed.tsx', integrity: true, crossorigin: 'anonymous'`, and
+    // `theme_style_tags 'default'` whatever the site's theme.
+    let vite_embed_tag = page::typescript_tag_with(
+        state,
+        "embed.tsx",
+        vec![(
+            "integrity".to_owned(),
+            crate::vendor::action_view::AttrValue::Boolean(true),
+        )],
+    );
+    let theme_style_tags = crate::app::helpers::theme_helper::theme_style_tags(
+        "default",
+        &crate::vendor::vite_rails::Runtime {
+            config: &state.vite.config,
+            manifest: &state.vite.manifest,
+            assets: &state.runtime.renderer.ctx.assets,
+            secure: crate::app::controllers::concerns::request_target::secure(),
+        },
+    )
+    .map_err(|error| crate::error::AppError::Internal(error.to_string()))?;
     let body = crate::app::views::layouts::embedded::render(
         &crate::app::views::layouts::embedded::Layout {
             locale: &locale,
@@ -311,7 +330,7 @@ async fn render_embed(
             storage_host: chrome.storage_host.as_deref(),
             javascript_inline_tag: &chrome.javascript_inline_tag,
             vite_polyfills_tag: chrome.vite_polyfills_tag.as_deref(),
-            theme_style_tags: &chrome.theme_style_tags,
+            theme_style_tags: &theme_style_tags,
             vite_preload_locale: &chrome.vite_preload_locale,
             initial_state: &initial_state,
             vite_embed_tag: &vite_embed_tag,

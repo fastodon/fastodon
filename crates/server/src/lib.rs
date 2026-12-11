@@ -794,7 +794,8 @@ pub fn router(state: AppState) -> Router {
     let router = router.layer(axum::middleware::from_fn(
         app::controllers::concerns::localized::wrap_request,
     ));
-    let router = router.layer(axum::middleware::from_fn(
+    let router = router.layer(axum::middleware::from_fn_with_state(
+        Arc::new(state.env.clone()),
         app::controllers::concerns::request_target::wrap_request,
     ));
     let router = Router::new().fallback_service(<_ as ::tower::Layer<Router>>::layer(

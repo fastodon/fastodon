@@ -368,7 +368,8 @@ mod tests {
             .route("/api/v1/accounts/{id}", get(observed))
             .route("/api/fasp/registration", get(observed))
             .route("/.well-known/nodeinfo", get(observed))
-            .layer(axum::middleware::from_fn(
+            .layer(axum::middleware::from_fn_with_state(
+                std::sync::Arc::new(crate::config::Env::new()),
                 crate::app::controllers::concerns::request_target::wrap_request,
             ));
         let router = axum::Router::new().fallback_service(tower::Layer::layer(

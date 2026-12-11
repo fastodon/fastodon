@@ -43,6 +43,7 @@ pub fn render(state: &crate::AppState, locale: &str, code: u16) -> String {
         &state.runtime.settings.defaults,
         &state.vite.config,
         &state.vite.manifest,
+        crate::app::controllers::concerns::request_target::secure(),
         locale,
         code,
     )
@@ -58,7 +59,18 @@ pub async fn render_from_env(env: &crate::config::Env, locale: &str, code: u16) 
     let manifest = vite_config.load_manifest();
     let hosts = crate::config::Hosts::resolve(env, rails_env);
     let assets = crate::app::lib::inline_renderer::asset_config(env, rails_env, &hosts);
-    render_with(&assets, &defaults, &vite_config, &manifest, locale, code)
+    // `ApplicationController.render` runs on the routes' default env, which is HTTPS as
+    // `force_ssl` is: in production.
+    let secure = rails_env.is_production();
+    render_with(
+        &assets,
+        &defaults,
+        &vite_config,
+        &manifest,
+        secure,
+        locale,
+        code,
+    )
 }
 
 fn render_with(
@@ -66,6 +78,7 @@ fn render_with(
     defaults: &crate::vendor::psych::Value,
     vite_config: &crate::vendor::vite_ruby::Config,
     vite_manifest: &crate::vendor::vite_ruby::Manifest,
+    secure: bool,
     locale: &str,
     code: u16,
 ) -> String {
@@ -79,6 +92,7 @@ fn render_with(
         config: vite_config,
         manifest: vite_manifest,
         assets,
+        secure,
     };
 
     let default = |key: &str| {
@@ -102,8 +116,7 @@ fn render_with(
     };
 
     let theme_style_tags =
-        theme_helper::theme_style_tags(&default("theme"), vite_config, vite_manifest, assets)
-            .unwrap_or_default();
+        theme_helper::theme_style_tags(&default("theme"), &vite).unwrap_or_default();
 
     let page_title = page_title(locale, code);
     let content = content(locale, code);
@@ -111,7 +124,7 @@ fn render_with(
         locale,
         page_title: &page_title,
         site_title: &default("site_title"),
-        vite_polyfills_tag: vite.vite_polyfills_tag(CROSSORIGIN).as_deref(),
+        vite_polyfills_tag: vite.vite_polyfills_tag(&TagOptions::default()).as_deref(),
         vite_theme_selection_tag: &typescript(
             THEME_SELECTION,
             vec![("blocking".to_owned(), AttrValue::str("render"))],

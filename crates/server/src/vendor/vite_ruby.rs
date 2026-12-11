@@ -264,10 +264,8 @@ pub struct Manifest {
     virtual_entries: IndexMap<String, String>,
     resolved:
         std::sync::Mutex<std::collections::HashMap<ResolvedKey, std::sync::Arc<ResolvedEntries>>>,
-    /// Tags `vite_rails` rendered from this manifest, keyed by everything their output
-    /// depends on. Rendering an entrypoint's ~140 preload tags was about a third of a web
-    /// page's CPU time.
-    rendered: std::sync::Mutex<std::collections::HashMap<String, std::sync::Arc<str>>>,
+    /// The tags `vite_rails` rendered from this manifest.
+    pub(crate) tags: crate::vendor::vite_rails::TagCache,
 }
 
 impl Manifest {
@@ -329,7 +327,7 @@ impl Manifest {
             entries,
             virtual_entries,
             resolved: Default::default(),
-            rendered: Default::default(),
+            tags: Default::default(),
         }
     }
 
@@ -451,26 +449,6 @@ impl Manifest {
         Ok(resolved)
     }
 
-    /// The tags rendered for `key`, rendering them on the first call. A failed render is
-    /// not kept.
-    pub fn rendered_tags(
-        &self,
-        key: String,
-        render: impl FnOnce() -> Result<String, Error>,
-    ) -> Result<std::sync::Arc<str>, Error> {
-        let rendered = || {
-            self.rendered
-                .lock()
-                .unwrap_or_else(std::sync::PoisonError::into_inner)
-        };
-        if let Some(tags) = rendered().get(&key) {
-            return Ok(tags.clone());
-        }
-        let tags: std::sync::Arc<str> = render()?.into();
-        rendered().insert(key, tags.clone());
-        Ok(tags)
-    }
-
     fn resolved_entries(
         &self,
     ) -> std::sync::MutexGuard<
@@ -482,6 +460,10 @@ impl Manifest {
             .unwrap_or_else(std::sync::PoisonError::into_inner)
     }
 
+    /// Mastodon's `Vite::Tagger#vite_javascript_tag`: every entry's script, then the imports and
+    /// stylesheets of the last entry only, as the tagger reassigns them per entry. Its
+    /// `Vite::Manifest#resolve_relations` lists both bottom to top: each import's stylesheets
+    /// before the import's own, and the entry's own last, so they override the chunks'.
     fn resolve_entries(
         &self,
         config: &Config,
@@ -502,9 +484,8 @@ impl Manifest {
             .collect();
 
         let mut chunks: Vec<&Entry> = Vec::new();
-        let mut seen = std::collections::HashSet::new();
-        for entry in &entries {
-            self.import_chunks_for(entry, &mut seen, &mut chunks);
+        if let Some(entry) = entries.last() {
+            self.import_chunks_for(entry, &mut std::collections::HashSet::new(), &mut chunks);
         }
 
         let imports = chunks
@@ -517,9 +498,10 @@ impl Manifest {
             .into_iter()
             .collect();
 
-        let stylesheets = entries
+        let stylesheets = chunks
             .iter()
-            .chain(chunks.iter().copied())
+            .copied()
+            .chain(entries.last())
             .flat_map(|entry| entry.css.iter().cloned())
             .collect::<indexmap::IndexSet<_>>()
             .into_iter()
@@ -900,8 +882,8 @@ mod tests {
         assert_eq!(
             resolved.stylesheets,
             vec![
-                "/packs/assets/application-a.css".to_owned(),
                 "/packs/assets/common-b.css".to_owned(),
+                "/packs/assets/application-a.css".to_owned(),
             ]
         );
         assert_eq!(

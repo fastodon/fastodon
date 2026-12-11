@@ -1,8 +1,10 @@
 use crate::vendor::ruby_string::is_blank;
 use std::path::Path;
+use std::sync::{Arc, LazyLock};
 
 use indexmap::IndexMap;
 
+use crate::app::controllers::concerns::request_target;
 use crate::app::helpers::{application_helper, branding_helper, routing_helper, theme_helper};
 use crate::app::lib::inline_script_manager::InlineScriptManager;
 use crate::app::lib::themes::Themes;
@@ -20,6 +22,23 @@ pub const THEME_SELECTION: &str = "theme-selection.js";
 pub const INERT_STYLESHEET: &str = "styles/entrypoints/inert.scss";
 pub const COMMON_ENTRYPOINT: &str = "common.ts";
 pub const CROSSORIGIN: &str = "anonymous";
+
+/// `crossorigin: 'anonymous'`, as the layouts pass it: built once, not per page.
+static ANONYMOUS: LazyLock<TagOptions> = LazyLock::new(|| TagOptions {
+    crossorigin: Some(CROSSORIGIN.to_owned()),
+    ..TagOptions::default()
+});
+
+/// `media: 'all', id: 'inert-style', crossorigin: 'anonymous'`.
+static INERT: LazyLock<TagOptions> = LazyLock::new(|| TagOptions {
+    media: Some("all".to_owned()),
+    crossorigin: Some(CROSSORIGIN.to_owned()),
+    extra: vec![(
+        "id".to_owned(),
+        crate::vendor::action_view::AttrValue::str("inert-style"),
+    )],
+    ..TagOptions::default()
+});
 
 pub struct WebRuntime {
     pub assets: Assets,
@@ -127,11 +146,11 @@ pub struct Chrome<'a> {
     pub javascript_inline_tag: String,
     pub theme_color_tags: String,
     pub site_title: String,
-    pub theme_style_tags: String,
-    pub vite_polyfills_tag: Option<String>,
-    pub vite_inert_stylesheet: String,
-    pub vite_common_tag: String,
-    pub vite_preload_locale: String,
+    pub theme_style_tags: Arc<str>,
+    pub vite_polyfills_tag: Option<Arc<str>>,
+    pub vite_inert_stylesheet: Arc<str>,
+    pub vite_common_tag: Arc<str>,
+    pub vite_preload_locale: Arc<str>,
     pub csrf_meta_tags: Option<String>,
     pub csp_nonce: String,
     pub custom_stylesheet: Option<String>,
@@ -175,6 +194,7 @@ pub async fn chrome<'a>(
         config: &state.vite.config,
         manifest: &state.vite.manifest,
         assets,
+        secure: request_target::secure(),
     };
     let settings = &state.runtime.settings;
     let pool = state.reading();
@@ -317,41 +337,21 @@ pub async fn chrome<'a>(
         &crate::config::content_security_policy::NONCE_DIRECTIVES,
     );
 
-    let theme_style_tags =
-        theme_helper::theme_style_tags(&theme, &state.vite.config, &state.vite.manifest, assets)
-            .map_err(|error| crate::error::AppError::Internal(error.to_string()))?;
+    let theme_style_tags = theme_helper::theme_style_tags(&theme, &vite)
+        .map_err(|error| crate::error::AppError::Internal(error.to_string()))?;
 
     let vite_inert_stylesheet = vite
-        .vite_stylesheet_tag_of(
-            &[INERT_STYLESHEET],
-            StylesheetKind::Stylesheet,
-            &TagOptions {
-                media: Some("all".to_owned()),
-                crossorigin: Some(CROSSORIGIN.to_owned()),
-                extra: vec![(
-                    "id".to_owned(),
-                    crate::vendor::action_view::AttrValue::str("inert-style"),
-                )],
-                ..TagOptions::default()
-            },
-        )
+        .vite_stylesheet_tag_of(&[INERT_STYLESHEET], StylesheetKind::Stylesheet, &INERT)
         .unwrap_or_default();
 
     let vite_common_tag = vite
-        .vite_typescript_tag(
-            &[COMMON_ENTRYPOINT],
-            &TagOptions {
-                crossorigin: Some(CROSSORIGIN.to_owned()),
-                ..TagOptions::default()
-            },
-        )
+        .vite_typescript_tag(&[COMMON_ENTRYPOINT], &ANONYMOUS)
         .unwrap_or_default();
 
     let vite_preload_locale = vite.vite_preload_file_tag(
         &format!("mastodon/locales/{}.json", request.locale),
         EntryType::Javascript,
-        CROSSORIGIN,
-        &[],
+        &TagOptions::default(),
     );
 
     Ok(Chrome {
@@ -378,7 +378,7 @@ pub async fn chrome<'a>(
         theme_color_tags: theme_helper::theme_color_tags(&color_scheme).unwrap_or_default(),
         site_title: application_helper::title(&site_title, rails_env == RailsEnv::Production),
         theme_style_tags,
-        vite_polyfills_tag: vite.vite_polyfills_tag(CROSSORIGIN),
+        vite_polyfills_tag: vite.vite_polyfills_tag(&TagOptions::default()),
         vite_inert_stylesheet,
         vite_common_tag,
         vite_preload_locale,
@@ -419,24 +419,36 @@ pub fn render(chrome: &Chrome<'_>, page: &Page<'_>) -> String {
 
 pub const PUBLIC_ENTRYPOINT: &str = "public.tsx";
 
-pub fn typescript_tag(state: &crate::AppState, entrypoint: &str) -> String {
-    let assets = &state.runtime.renderer.ctx.assets;
+/// `vite_typescript_tag entrypoint, crossorigin: 'anonymous'`.
+pub fn typescript_tag(state: &crate::AppState, entrypoint: &str) -> Arc<str> {
+    typescript_tag_of(state, entrypoint, &ANONYMOUS)
+}
+
+/// `vite_typescript_tag entrypoint, crossorigin: 'anonymous', **extra`.
+pub fn typescript_tag_with(
+    state: &crate::AppState,
+    entrypoint: &str,
+    extra: Vec<(String, crate::vendor::action_view::AttrValue)>,
+) -> Arc<str> {
+    let options = TagOptions {
+        extra,
+        ..ANONYMOUS.clone()
+    };
+    typescript_tag_of(state, entrypoint, &options)
+}
+
+fn typescript_tag_of(state: &crate::AppState, entrypoint: &str, options: &TagOptions) -> Arc<str> {
     ViteRailsRuntime {
         config: &state.vite.config,
         manifest: &state.vite.manifest,
-        assets,
+        assets: &state.runtime.renderer.ctx.assets,
+        secure: request_target::secure(),
     }
-    .vite_typescript_tag(
-        &[entrypoint],
-        &TagOptions {
-            crossorigin: Some(CROSSORIGIN.to_owned()),
-            ..TagOptions::default()
-        },
-    )
+    .vite_typescript_tag(&[entrypoint], options)
     .unwrap_or_default()
 }
 
-pub fn public_tag(state: &crate::AppState) -> String {
+pub fn public_tag(state: &crate::AppState) -> Arc<str> {
     typescript_tag(state, PUBLIC_ENTRYPOINT)
 }
 

@@ -3,14 +3,12 @@ use redis::aio::ConnectionManager;
 use serde_json::Value;
 use sqlx::PgPool;
 
-use crate::app::helpers::routing_helper::AssetConfig;
 use crate::app::lib::inline_script_manager::InlineScriptManager;
 use crate::app::lib::themes::{DARK, LIGHT};
 use crate::app::presenters::instance_presenter::Settings;
 use crate::config::routes::Routes;
 use crate::error::AppResult;
 use crate::vendor::action_view::{self, AttrValue, Content};
-use crate::vendor::vite_ruby::{Config as ViteConfig, Manifest};
 
 pub const CUSTOM_CSS_DIGEST_KEY: &str = "setting_digest_custom_css";
 
@@ -41,18 +39,12 @@ pub fn javascript_inline_tag(
     ))
 }
 
+/// `theme_style_tags`.
 pub fn theme_style_tags(
     theme: &str,
-    vite: &ViteConfig,
-    manifest: &Manifest,
-    assets: &AssetConfig,
-) -> Result<String, Error> {
-    crate::vendor::vite_rails::Runtime {
-        config: vite,
-        manifest,
-        assets,
-    }
-    .vite_stylesheet_tag_of(
+    vite: &crate::vendor::vite_rails::Runtime<'_>,
+) -> Result<std::sync::Arc<str>, Error> {
+    vite.vite_stylesheet_tag_of(
         &[&format!("themes/{theme}")],
         crate::vendor::vite_rails::StylesheetKind::Virtual,
         &crate::vendor::vite_rails::TagOptions {
@@ -258,7 +250,7 @@ mod tests {
         assert_eq!(policy.script_src.len(), 1);
         assert!(policy.script_src[0].starts_with("'sha256-"));
 
-        let vite = ViteConfig {
+        let vite = crate::vendor::vite_ruby::Config {
             source_code_dir: "app".to_owned(),
             entrypoints_dir: "entrypoints".to_owned(),
             public_dir: "public".to_owned(),
@@ -270,20 +262,30 @@ mod tests {
             auto_build: false,
             build_command: crate::vendor::vite_ruby::DEFAULT_BUILD_COMMAND.to_owned(),
         };
-        let manifest = Manifest::load(
+        let manifest = crate::vendor::vite_ruby::Manifest::load(
             &vite,
             &[
                 r#"{"styles/application.scss":{"file":"assets/default-123.css","integrity":"sha384-theme","name":"themes/default","src":"styles/application.scss","isEntry":true}}"#,
             ],
         );
-        let assets = AssetConfig {
+        let assets = crate::app::helpers::routing_helper::AssetConfig {
             asset_host: None,
             relative_url_root: None,
             use_s3: false,
             use_swift: false,
         };
+        let runtime = |secure| crate::vendor::vite_rails::Runtime {
+            config: &vite,
+            manifest: &manifest,
+            assets: &assets,
+            secure,
+        };
         assert_eq!(
-            theme_style_tags("default", &vite, &manifest, &assets).unwrap(),
+            &*theme_style_tags("default", &runtime(false)).unwrap(),
+            "<link rel=\"stylesheet\" crossorigin=\"anonymous\" href=\"/packs/assets/default-123.css\" media=\"all\" />"
+        );
+        assert_eq!(
+            &*theme_style_tags("default", &runtime(true)).unwrap(),
             "<link rel=\"stylesheet\" crossorigin=\"anonymous\" href=\"/packs/assets/default-123.css\" integrity=\"sha384-theme\" media=\"all\" />"
         );
     }
