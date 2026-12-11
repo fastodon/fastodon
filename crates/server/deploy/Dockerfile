@@ -160,7 +160,6 @@ RUN ldconfig \
 
 WORKDIR /opt/mastodon
 ENV RAILS_ROOT=/opt/mastodon \
-  RAILS_ENV=production \
   NODE_ENV=production \
   RAILS_SERVE_STATIC_FILES=true \
   BIND=0.0.0.0 \
@@ -175,4 +174,4 @@ ENV RAILS_ROOT=/opt/mastodon \
 USER mastodon
 EXPOSE 3000
 ENTRYPOINT ["/usr/bin/tini", "--"]
-CMD ["mastodon", "web"]
+CMD ["mastodon", "server"]

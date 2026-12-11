@@ -1,26 +1,30 @@
-use deadpool_postgres::GenericClient;
-
 use crate::channels::{can_view_all_feeds, ChannelBackend, FeedAccess, FeedKind};
+use crate::database::Database;
 use crate::errors::StreamingError;
 use crate::queries;
 
-pub struct PostgresBackend<'a, C: GenericClient> {
-    client: &'a C,
+pub struct PostgresBackend<'a> {
+    database: &'a Database,
 }
 
-impl<'a, C: GenericClient> PostgresBackend<'a, C> {
-    pub fn new(client: &'a C) -> Self {
-        Self { client }
+impl<'a> PostgresBackend<'a> {
+    pub fn new(database: &'a Database) -> Self {
+        Self { database }
     }
 }
 
-impl<C: GenericClient> ChannelBackend for PostgresBackend<'_, C> {
+impl ChannelBackend for PostgresBackend<'_> {
     async fn feed_access(&self, kind: FeedKind, permissions: u64) -> Result<FeedAccess, String> {
         if can_view_all_feeds(permissions) {
             return Ok(FeedAccess::default());
         }
 
-        queries::feed_access_settings(self.client, kind)
+        let mut conn = self
+            .database
+            .acquire()
+            .await
+            .map_err(|err| err.detail().to_string())?;
+        queries::feed_access_settings(&mut *conn, kind)
             .await
             .map_err(|err| err.detail().to_string())
     }
@@ -38,6 +42,7 @@ impl<C: GenericClient> ChannelBackend for PostgresBackend<'_, C> {
             .parse()
             .map_err(|_| StreamingError::Authentication("List not found".to_string()))?;
 
-        queries::authorize_list_access(self.client, list_id, account_id).await
+        let mut conn = self.database.acquire().await?;
+        queries::authorize_list_access(&mut *conn, list_id, account_id).await
     }
 }

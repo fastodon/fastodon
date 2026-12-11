@@ -1,19 +1,16 @@
 use std::process::ExitCode;
 
 use clap::{Parser, Subcommand};
+use mastodon::server::{self, Part};
 
 #[path = "bin/mastodon-db.rs"]
 mod db;
 #[path = "bin/mastodon-prometheus-exporter.rs"]
 mod prometheus_exporter;
-#[path = "bin/mastodon-streaming.rs"]
-mod streaming;
 #[path = "bin/mastodon-tasks.rs"]
 mod tasks;
 #[path = "bin/tootctl.rs"]
 mod tootctl;
-#[path = "bin/mastodon-worker.rs"]
-mod worker;
 
 // musl's memory allocator is slow under multi-threaded load, so the static musl builds use mimalloc.
 #[cfg(target_env = "musl")]
@@ -32,11 +29,13 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
-    /// The web server: the web app, the REST API and ActivityPub
+    /// Web, worker and streaming in one process
+    Server(ServerOptions),
+    /// Only the web server: the web app, the REST API and ActivityPub
     Web,
-    /// The streaming API
+    /// Only the streaming API
     Streaming,
-    /// Background jobs
+    /// Only the background jobs
     Worker,
     /// A Prometheus metrics endpoint
     PrometheusExporter(prometheus_exporter::Options),
@@ -46,6 +45,13 @@ enum Command {
     Tasks(tasks::Command),
     #[command(flatten)]
     Admin(tootctl::Command),
+}
+
+#[derive(clap::Args)]
+struct ServerOptions {
+    /// Run only these parts
+    #[arg(long, value_enum, value_delimiter = ',', value_name = "PARTS")]
+    only: Vec<Part>,
 }
 
 fn main() -> ExitCode {
@@ -59,10 +65,13 @@ fn main() -> ExitCode {
     }
     let success = |()| ExitCode::SUCCESS;
     let result: Result<ExitCode, Box<dyn std::error::Error>> = match cli.command {
-        Some(Command::Web) => web().map(success),
-        Some(Command::Streaming) => streaming::start().map(success),
-        Some(Command::Worker) => worker::start().map(success),
-        Some(Command::PrometheusExporter(options)) => prometheus_exporter::start(options).map(success),
+        Some(Command::Server(options)) => server::start(&options.only).map(success),
+        Some(Command::Web) => server::start(&[Part::Web]).map(success),
+        Some(Command::Streaming) => server::start(&[Part::Streaming]).map(success),
+        Some(Command::Worker) => server::start(&[Part::Worker]).map(success),
+        Some(Command::PrometheusExporter(options)) => {
+            prometheus_exporter::start(options).map(success)
+        }
         Some(Command::Db(command)) => db::start(command).map(success),
         Some(Command::Tasks(command)) => tasks::start(command).map(success),
         Some(Command::Admin(command)) => Ok(tootctl::start(command)),
@@ -74,9 +83,4 @@ fn main() -> ExitCode {
         eprintln!("{error}");
         ExitCode::FAILURE
     })
-}
-
-#[tokio::main]
-async fn web() -> Result<(), Box<dyn std::error::Error>> {
-    mastodon::run().await
 }

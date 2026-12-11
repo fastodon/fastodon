@@ -47,7 +47,7 @@ jobs:
           cp -a config/locales config/templates "${share}/config/"
           install -m 0644 config/settings.yml config/themes.yml config/vite.yml "${share}/config/"
           chmod 0755 bin/mastodon
-          env -i PATH=/usr/bin:/bin RAILS_ENV=production RAILS_ROOT="${PWD}/${share}" \
+          env -i PATH=/usr/bin:/bin RAILS_ROOT="${PWD}/${share}" \
             bin/mastodon assets-generate-static-pages
           test -s "${share}/public/packs/.vite/manifest.json"
           test -s "${share}/public/packs/.vite/manifest-assets.json"
@@ -92,7 +92,7 @@ jobs:
           bin=target/release/mastodon
           readelf -d "${bin}" | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p' | grep -vxE 'ld-linux.*|lib(c|m|dl|pthread|rt|gcc_s|util)\.so\.[0-9]+' && exit 1
           objdump -T "${bin}" | grep -oE 'GLIBC_[0-9.]+' | sort -uV | tail -1
-          env -i PATH=/usr/bin:/bin RAILS_ENV=production "${bin}" --version > /dev/null
+          env -i PATH=/usr/bin:/bin "${bin}" --version > /dev/null
       - run: |
           mkdir -p bin
           cp target/release/mastodon bin/
@@ -129,7 +129,7 @@ jobs:
           bin="target/${TARGET}/release/mastodon"
           readelf -d "${bin}" | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p' | grep -vxE 'ld-linux.*|lib(c|m|dl|pthread|rt|gcc_s|util)\.so\.[0-9]+' && exit 1
           "${CROSS}-objdump" -T "${bin}" | grep -oE 'GLIBC_[0-9.]+' | sort -uV | tail -1
-          env -i PATH=/usr/bin:/bin RAILS_ENV=production qemu-arm -L "/usr/${CROSS}" "${bin}" --version > /dev/null
+          env -i PATH=/usr/bin:/bin qemu-arm -L "/usr/${CROSS}" "${bin}" --version > /dev/null
       - run: |
           mkdir -p bin
           cp "target/${TARGET}/release/mastodon" bin/
@@ -198,7 +198,7 @@ jobs:
           file "${bin}"
           readelf -d "${bin}" | grep NEEDED && exit 1
           readelf -lW "${bin}" | grep 'program interpreter' && exit 1
-          env -i PATH=/usr/bin:/bin RAILS_ENV=production ${RUNNER} "${bin}" --version > /dev/null
+          env -i PATH=/usr/bin:/bin ${RUNNER} "${bin}" --version > /dev/null
       - run: |
           mkdir -p bin
           cp "target/${TARGET}/release/mastodon" bin/
@@ -228,7 +228,7 @@ jobs:
         run: |
           bin=target/release/mastodon
           otool -L "${bin}" | tail -n +2 | awk '{print $1}' | grep -vE '^/usr/lib/|^/System/Library/' && exit 1
-          env -i PATH=/usr/bin:/bin RAILS_ENV=production "${bin}" --version > /dev/null
+          env -i PATH=/usr/bin:/bin "${bin}" --version > /dev/null
       - run: |
           mkdir -p bin
           cp target/release/mastodon bin/
@@ -265,8 +265,6 @@ jobs:
       - run: cargo build --locked --release -p mastodon --bins --features vendored-openssl
       - name: Verify the binary only needs Windows system DLLs
         shell: pwsh
-        env:
-          RAILS_ENV: production
         run: |
           $dlls = dumpbin /dependents 'target\release\mastodon.exe' | Select-String -Pattern '^\s+(\S+\.dll)$' | ForEach-Object { $_.Matches[0].Groups[1].Value }
           $foreign = $dlls | Where-Object { $_ -notmatch '^(kernel32|kernelbase|ntdll|advapi32|bcrypt|bcryptprimitives|crypt32|secur32|ncrypt|user32|ws2_32|iphlpapi|dnsapi|userenv|ole32|oleaut32|shell32|shlwapi|psapi|powrprof|synchronization|api-ms-win-[a-z0-9-]+)\.dll$' }

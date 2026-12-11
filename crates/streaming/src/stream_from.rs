@@ -1,9 +1,9 @@
 use std::sync::{Arc, Mutex};
 
-use deadpool_postgres::Pool;
 use serde_json::Value;
 
 use crate::channels::StreamOptions;
+use crate::database::Database;
 use crate::filters;
 use crate::queries;
 use crate::subscriptions::Listener;
@@ -40,7 +40,7 @@ pub struct Viewer {
 }
 
 pub fn build_listener_with_cache(
-    pool: Pool,
+    pool: Database,
     viewer: Viewer,
     options: StreamOptions,
     transmit: Transmit,
@@ -98,24 +98,32 @@ pub fn build_listener_with_cache(
 }
 
 async fn apply_database_filters(
-    pool: &Pool,
+    pool: &Database,
     account_id: i64,
     payload: Value,
     filter_cache: &FilterCache,
 ) -> Result<Option<Value>, String> {
     let (status_account_id, target_account_ids) = parse_account_ids(&payload)?;
-    let client = pool.get().await.map_err(|err| err.to_string())?;
+    let mut conn = pool
+        .acquire()
+        .await
+        .map_err(|err| err.detail().to_string())?;
 
     if !target_account_ids.is_empty()
-        && queries::is_blocked_or_muted(&client, account_id, status_account_id, &target_account_ids)
-            .await
-            .map_err(|err| err.to_string())?
+        && queries::is_blocked_or_muted(
+            &mut *conn,
+            account_id,
+            status_account_id,
+            &target_account_ids,
+        )
+        .await
+        .map_err(|err| err.to_string())?
     {
         return Ok(None);
     }
 
     if let Some(domain) = filters::account_domain(&payload) {
-        if queries::is_domain_blocked(&client, account_id, &domain)
+        if queries::is_domain_blocked(&mut *conn, account_id, &domain)
             .await
             .map_err(|err| err.to_string())?
         {
@@ -138,7 +146,7 @@ async fn apply_database_filters(
     let cached = match cached {
         Some(cached) => cached,
         None => {
-            let rows = queries::custom_filters(&client, account_id)
+            let rows = queries::custom_filters(&mut *conn, account_id)
                 .await
                 .map_err(|err| err.to_string())?;
             let loaded = Arc::new(filters::build_cached_filters(&rows));
@@ -189,7 +197,7 @@ mod tests {
     type Captured = Arc<Mutex<Vec<(String, String)>>>;
 
     fn build_listener(
-        pool: Pool,
+        pool: Database,
         viewer: Viewer,
         options: StreamOptions,
         transmit: Transmit,
@@ -209,15 +217,14 @@ mod tests {
         (transmit, seen)
     }
 
-    fn offline_pool() -> Pool {
-        let mut config = deadpool_postgres::Config::new();
-        config.url = Some("postgresql://127.0.0.1:1/none".to_string());
-        config
-            .create_pool(
-                Some(deadpool_postgres::Runtime::Tokio1),
-                tokio_postgres::NoTls,
-            )
-            .expect("pool builds")
+    fn offline_pool() -> Database {
+        // No idle timeout or lifetime, so the pool starts no task and needs no runtime.
+        let pool = sqlx::postgres::PgPoolOptions::new()
+            .idle_timeout(None)
+            .max_lifetime(None)
+            .connect_lazy("postgresql://127.0.0.1:1/none")
+            .expect("pool builds");
+        Database::new(pool)
     }
 
     fn viewer() -> Viewer {

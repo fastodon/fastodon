@@ -1,21 +1,23 @@
-use deadpool_postgres::{ClientWrapper, Transaction};
 use mastodon_streaming::channels::{can_view_all_feeds, FeedKind, PERMISSION_VIEW_FEEDS};
 use mastodon_streaming::errors::StreamingError;
 use mastodon_streaming::filters::build_cached_filters;
 use mastodon_streaming::queries::*;
-use tokio_postgres::NoTls;
+use sqlx::{Connection, PgConnection};
 
 const DEFAULT_URL: &str = "postgresql://localhost/mastodon_test";
 
-async fn connect() -> Option<ClientWrapper> {
+async fn connect() -> Option<PgConnection> {
     let url = std::env::var("TEST_DATABASE_URL").unwrap_or_else(|_| DEFAULT_URL.to_string());
+    PgConnection::connect(&url).await.ok()
+}
 
-    let (client, connection) = tokio_postgres::connect(&url, NoTls).await.ok()?;
-    let task = tokio::spawn(async move {
-        let _ = connection.await;
-    });
-
-    Some(ClientWrapper::new(client, task))
+/// Runs one setup statement whose parameters are all ids.
+async fn run(conn: &mut PgConnection, sql: &'static str, ids: &[i64]) {
+    let mut query = sqlx::query(sql);
+    for id in ids {
+        query = query.bind(*id);
+    }
+    query.execute(conn).await.expect(sql);
 }
 
 macro_rules! db {
@@ -39,29 +41,36 @@ const TOKEN_ID: i64 = 900_030;
 const LIST_ID: i64 = 900_040;
 const FILTER_ID: i64 = 900_050;
 
-async fn seed(tx: &Transaction<'_>, scopes: &str, chosen_languages: Option<Vec<String>>) {
-    tx.batch_execute(
+async fn seed(tx: &mut PgConnection, scopes: &str, chosen_languages: Option<Vec<String>>) {
+    run(
+        tx,
         "INSERT INTO accounts (id, username, domain, created_at, updated_at)
          VALUES (900001, 'alice', NULL, NOW(), NOW()),
                 (900002, 'bob', NULL, NOW(), NOW()),
                 (900003, 'carol', 'remote.example', NOW(), NOW())",
+        &[],
     )
-    .await
-    .expect("insert accounts");
+    .await;
 
-    tx.execute(
+    sqlx::query(
         "INSERT INTO users (id, account_id, email, chosen_languages, disabled, created_at, updated_at)
          VALUES ($1, $2, 'alice@example.com', $3, FALSE, NOW(), NOW())",
-        &[&USER_ID, &ACCOUNT_ID, &chosen_languages],
     )
+    .bind(USER_ID)
+    .bind(ACCOUNT_ID)
+    .bind(chosen_languages)
+    .execute(&mut *tx)
     .await
     .expect("insert user");
 
-    tx.execute(
+    sqlx::query(
         "INSERT INTO oauth_access_tokens (id, token, resource_owner_id, scopes, created_at)
          VALUES ($1, 'test-token', $2, $3, NOW())",
-        &[&TOKEN_ID, &USER_ID, &scopes],
     )
+    .bind(TOKEN_ID)
+    .bind(USER_ID)
+    .bind(scopes)
+    .execute(&mut *tx)
     .await
     .expect("insert token");
 }
@@ -69,10 +78,10 @@ async fn seed(tx: &Transaction<'_>, scopes: &str, chosen_languages: Option<Vec<S
 #[tokio::test]
 async fn resolves_an_account_from_a_valid_token() {
     let mut client = db!();
-    let tx = client.transaction().await.unwrap();
-    seed(&tx, "read write", Some(vec!["en".into(), "fr".into()])).await;
+    let mut tx = client.begin().await.unwrap();
+    seed(&mut tx, "read write", Some(vec!["en".into(), "fr".into()])).await;
 
-    let account = account_from_token(&tx, "test-token").await.unwrap();
+    let account = account_from_token(&mut *tx, "test-token").await.unwrap();
 
     assert_eq!(account.access_token_id, TOKEN_ID.to_string());
     assert_eq!(account.account_id, ACCOUNT_ID.to_string());
@@ -89,10 +98,10 @@ async fn resolves_an_account_from_a_valid_token() {
 #[tokio::test]
 async fn rejects_an_unknown_token() {
     let mut client = db!();
-    let tx = client.transaction().await.unwrap();
-    seed(&tx, "read", None).await;
+    let mut tx = client.begin().await.unwrap();
+    seed(&mut tx, "read", None).await;
 
-    let err = account_from_token(&tx, "nope").await.unwrap_err();
+    let err = account_from_token(&mut *tx, "nope").await.unwrap_err();
     assert_eq!(
         err,
         StreamingError::Authentication("Invalid access token".to_string())
@@ -105,62 +114,62 @@ async fn rejects_an_unknown_token() {
 async fn rejects_revoked_disabled_and_suspended() {
     let mut client = db!();
 
-    let tx = client.transaction().await.unwrap();
-    seed(&tx, "read", None).await;
-    tx.execute(
+    let mut tx = client.begin().await.unwrap();
+    seed(&mut tx, "read", None).await;
+    run(
+        &mut tx,
         "UPDATE oauth_access_tokens SET revoked_at = NOW() WHERE id = $1",
-        &[&TOKEN_ID],
+        &[TOKEN_ID],
     )
-    .await
-    .unwrap();
-    assert!(account_from_token(&tx, "test-token").await.is_err());
+    .await;
+    assert!(account_from_token(&mut *tx, "test-token").await.is_err());
     tx.rollback().await.unwrap();
 
-    let tx = client.transaction().await.unwrap();
-    seed(&tx, "read", None).await;
-    tx.execute(
+    let mut tx = client.begin().await.unwrap();
+    seed(&mut tx, "read", None).await;
+    run(
+        &mut tx,
         "UPDATE users SET disabled = TRUE WHERE id = $1",
-        &[&USER_ID],
+        &[USER_ID],
     )
-    .await
-    .unwrap();
-    assert!(account_from_token(&tx, "test-token").await.is_err());
+    .await;
+    assert!(account_from_token(&mut *tx, "test-token").await.is_err());
     tx.rollback().await.unwrap();
 
-    let tx = client.transaction().await.unwrap();
-    seed(&tx, "read", None).await;
-    tx.execute(
+    let mut tx = client.begin().await.unwrap();
+    seed(&mut tx, "read", None).await;
+    run(
+        &mut tx,
         "UPDATE accounts SET suspended_at = NOW() WHERE id = $1",
-        &[&ACCOUNT_ID],
+        &[ACCOUNT_ID],
     )
-    .await
-    .unwrap();
-    assert!(account_from_token(&tx, "test-token").await.is_err());
+    .await;
+    assert!(account_from_token(&mut *tx, "test-token").await.is_err());
     tx.rollback().await.unwrap();
 }
 
 #[tokio::test]
 async fn reads_permissions_from_the_user_role() {
     let mut client = db!();
-    let tx = client.transaction().await.unwrap();
-    seed(&tx, "read", None).await;
+    let mut tx = client.begin().await.unwrap();
+    seed(&mut tx, "read", None).await;
 
     let permissions = PERMISSION_VIEW_FEEDS as i64;
-    tx.execute(
+    run(
+        &mut tx,
         "INSERT INTO user_roles (id, name, permissions, created_at, updated_at)
          VALUES ($1, 'Feeds', $2, NOW(), NOW())",
-        &[&ROLE_ID, &permissions],
+        &[ROLE_ID, permissions],
     )
-    .await
-    .unwrap();
-    tx.execute(
+    .await;
+    run(
+        &mut tx,
         "UPDATE users SET role_id = $1 WHERE id = $2",
-        &[&ROLE_ID, &USER_ID],
+        &[ROLE_ID, USER_ID],
     )
-    .await
-    .unwrap();
+    .await;
 
-    let account = account_from_token(&tx, "test-token").await.unwrap();
+    let account = account_from_token(&mut *tx, "test-token").await.unwrap();
     assert_eq!(account.permissions, PERMISSION_VIEW_FEEDS);
     assert!(can_view_all_feeds(account.permissions));
 
@@ -170,10 +179,10 @@ async fn reads_permissions_from_the_user_role() {
 #[tokio::test]
 async fn null_chosen_languages_disables_language_filtering() {
     let mut client = db!();
-    let tx = client.transaction().await.unwrap();
-    seed(&tx, "read", None).await;
+    let mut tx = client.begin().await.unwrap();
+    seed(&mut tx, "read", None).await;
 
-    let account = account_from_token(&tx, "test-token").await.unwrap();
+    let account = account_from_token(&mut *tx, "test-token").await.unwrap();
     assert_eq!(account.chosen_languages, None);
 
     tx.rollback().await.unwrap();
@@ -182,22 +191,22 @@ async fn null_chosen_languages_disables_language_filtering() {
 #[tokio::test]
 async fn authorizes_only_the_owners_lists() {
     let mut client = db!();
-    let tx = client.transaction().await.unwrap();
-    seed(&tx, "read", None).await;
+    let mut tx = client.begin().await.unwrap();
+    seed(&mut tx, "read", None).await;
 
-    tx.execute(
+    run(
+        &mut tx,
         "INSERT INTO lists (id, account_id, title, created_at, updated_at)
          VALUES ($1, $2, 'My list', NOW(), NOW())",
-        &[&LIST_ID, &ACCOUNT_ID],
+        &[LIST_ID, ACCOUNT_ID],
     )
-    .await
-    .unwrap();
+    .await;
 
-    assert!(authorize_list_access(&tx, LIST_ID, ACCOUNT_ID)
+    assert!(authorize_list_access(&mut *tx, LIST_ID, ACCOUNT_ID)
         .await
         .is_ok());
 
-    let err = authorize_list_access(&tx, LIST_ID, OTHER_ACCOUNT_ID)
+    let err = authorize_list_access(&mut *tx, LIST_ID, OTHER_ACCOUNT_ID)
         .await
         .unwrap_err();
     assert_eq!(
@@ -205,7 +214,7 @@ async fn authorizes_only_the_owners_lists() {
         StreamingError::Authentication("List not found".to_string())
     );
 
-    assert!(authorize_list_access(&tx, 999_999, ACCOUNT_ID)
+    assert!(authorize_list_access(&mut *tx, 999_999, ACCOUNT_ID)
         .await
         .is_err());
 
@@ -215,13 +224,18 @@ async fn authorizes_only_the_owners_lists() {
 #[tokio::test]
 async fn feed_access_defaults_to_enabled_when_unset() {
     let mut client = db!();
-    let tx = client.transaction().await.unwrap();
+    let mut tx = client.begin().await.unwrap();
 
-    tx.execute("DELETE FROM settings WHERE var LIKE '%_feed_access'", &[])
+    run(
+        &mut tx,
+        "DELETE FROM settings WHERE var LIKE '%_feed_access'",
+        &[],
+    )
+    .await;
+
+    let access = feed_access_settings(&mut *tx, FeedKind::Public)
         .await
         .unwrap();
-
-    let access = feed_access_settings(&tx, FeedKind::Public).await.unwrap();
     assert!(access.local_access);
     assert!(access.remote_access);
 
@@ -231,25 +245,32 @@ async fn feed_access_defaults_to_enabled_when_unset() {
 #[tokio::test]
 async fn feed_access_honours_the_disabled_marker() {
     let mut client = db!();
-    let tx = client.transaction().await.unwrap();
+    let mut tx = client.begin().await.unwrap();
 
-    tx.execute("DELETE FROM settings WHERE var LIKE '%_feed_access'", &[])
-        .await
-        .unwrap();
-    tx.execute(
+    run(
+        &mut tx,
+        "DELETE FROM settings WHERE var LIKE '%_feed_access'",
+        &[],
+    )
+    .await;
+    run(
+        &mut tx,
         "INSERT INTO settings (var, value, created_at, updated_at)
          VALUES ('local_live_feed_access', '--- disabled\n', NOW(), NOW()),
                 ('remote_live_feed_access', '--- enabled\n', NOW(), NOW())",
         &[],
     )
-    .await
-    .unwrap();
+    .await;
 
-    let access = feed_access_settings(&tx, FeedKind::Public).await.unwrap();
+    let access = feed_access_settings(&mut *tx, FeedKind::Public)
+        .await
+        .unwrap();
     assert!(!access.local_access);
     assert!(access.remote_access);
 
-    let access = feed_access_settings(&tx, FeedKind::Hashtag).await.unwrap();
+    let access = feed_access_settings(&mut *tx, FeedKind::Hashtag)
+        .await
+        .unwrap();
     assert!(access.local_access);
     assert!(access.remote_access);
 
@@ -259,41 +280,41 @@ async fn feed_access_honours_the_disabled_marker() {
 #[tokio::test]
 async fn detects_blocks_in_both_directions() {
     let mut client = db!();
-    let tx = client.transaction().await.unwrap();
-    seed(&tx, "read", None).await;
+    let mut tx = client.begin().await.unwrap();
+    seed(&mut tx, "read", None).await;
 
     assert!(
-        !is_blocked_or_muted(&tx, ACCOUNT_ID, OTHER_ACCOUNT_ID, &[OTHER_ACCOUNT_ID])
+        !is_blocked_or_muted(&mut *tx, ACCOUNT_ID, OTHER_ACCOUNT_ID, &[OTHER_ACCOUNT_ID])
             .await
             .unwrap()
     );
 
-    tx.execute(
+    run(
+        &mut tx,
         "INSERT INTO blocks (account_id, target_account_id, created_at, updated_at)
          VALUES ($1, $2, NOW(), NOW())",
-        &[&ACCOUNT_ID, &OTHER_ACCOUNT_ID],
+        &[ACCOUNT_ID, OTHER_ACCOUNT_ID],
     )
-    .await
-    .unwrap();
+    .await;
     assert!(
-        is_blocked_or_muted(&tx, ACCOUNT_ID, OTHER_ACCOUNT_ID, &[OTHER_ACCOUNT_ID])
+        is_blocked_or_muted(&mut *tx, ACCOUNT_ID, OTHER_ACCOUNT_ID, &[OTHER_ACCOUNT_ID])
             .await
             .unwrap()
     );
 
     tx.rollback().await.unwrap();
 
-    let tx = client.transaction().await.unwrap();
-    seed(&tx, "read", None).await;
-    tx.execute(
+    let mut tx = client.begin().await.unwrap();
+    seed(&mut tx, "read", None).await;
+    run(
+        &mut tx,
         "INSERT INTO blocks (account_id, target_account_id, created_at, updated_at)
          VALUES ($1, $2, NOW(), NOW())",
-        &[&OTHER_ACCOUNT_ID, &ACCOUNT_ID],
+        &[OTHER_ACCOUNT_ID, ACCOUNT_ID],
     )
-    .await
-    .unwrap();
+    .await;
     assert!(
-        is_blocked_or_muted(&tx, ACCOUNT_ID, OTHER_ACCOUNT_ID, &[OTHER_ACCOUNT_ID])
+        is_blocked_or_muted(&mut *tx, ACCOUNT_ID, OTHER_ACCOUNT_ID, &[OTHER_ACCOUNT_ID])
             .await
             .unwrap()
     );
@@ -304,19 +325,19 @@ async fn detects_blocks_in_both_directions() {
 #[tokio::test]
 async fn detects_mutes_and_mentioned_accounts() {
     let mut client = db!();
-    let tx = client.transaction().await.unwrap();
-    seed(&tx, "read", None).await;
+    let mut tx = client.begin().await.unwrap();
+    seed(&mut tx, "read", None).await;
 
-    tx.execute(
+    run(
+        &mut tx,
         "INSERT INTO mutes (account_id, target_account_id, created_at, updated_at)
          VALUES ($1, $2, NOW(), NOW())",
-        &[&ACCOUNT_ID, &REMOTE_ACCOUNT_ID],
+        &[ACCOUNT_ID, REMOTE_ACCOUNT_ID],
     )
-    .await
-    .unwrap();
+    .await;
 
     assert!(is_blocked_or_muted(
-        &tx,
+        &mut *tx,
         ACCOUNT_ID,
         OTHER_ACCOUNT_ID,
         &[OTHER_ACCOUNT_ID, REMOTE_ACCOUNT_ID]
@@ -330,25 +351,25 @@ async fn detects_mutes_and_mentioned_accounts() {
 #[tokio::test]
 async fn detects_domain_blocks() {
     let mut client = db!();
-    let tx = client.transaction().await.unwrap();
-    seed(&tx, "read", None).await;
+    let mut tx = client.begin().await.unwrap();
+    seed(&mut tx, "read", None).await;
 
-    assert!(!is_domain_blocked(&tx, ACCOUNT_ID, "remote.example")
+    assert!(!is_domain_blocked(&mut *tx, ACCOUNT_ID, "remote.example")
         .await
         .unwrap());
 
-    tx.execute(
+    run(
+        &mut tx,
         "INSERT INTO account_domain_blocks (account_id, domain, created_at, updated_at)
          VALUES ($1, 'remote.example', NOW(), NOW())",
-        &[&ACCOUNT_ID],
+        &[ACCOUNT_ID],
     )
-    .await
-    .unwrap();
+    .await;
 
-    assert!(is_domain_blocked(&tx, ACCOUNT_ID, "remote.example")
+    assert!(is_domain_blocked(&mut *tx, ACCOUNT_ID, "remote.example")
         .await
         .unwrap());
-    assert!(!is_domain_blocked(&tx, ACCOUNT_ID, "other.example")
+    assert!(!is_domain_blocked(&mut *tx, ACCOUNT_ID, "other.example")
         .await
         .unwrap());
 
@@ -358,25 +379,15 @@ async fn detects_domain_blocks() {
 #[tokio::test]
 async fn loads_custom_filters_and_builds_their_regexes() {
     let mut client = db!();
-    let tx = client.transaction().await.unwrap();
-    seed(&tx, "read", None).await;
+    let mut tx = client.begin().await.unwrap();
+    seed(&mut tx, "read", None).await;
 
-    tx.execute(
-        "INSERT INTO custom_filters (id, account_id, phrase, context, action, created_at, updated_at)
-         VALUES ($1, $2, 'Spoilers', ARRAY['home','public'], 1, NOW(), NOW())",
-        &[&FILTER_ID, &ACCOUNT_ID],
-    )
-    .await
-    .unwrap();
-    tx.execute(
-        "INSERT INTO custom_filter_keywords (custom_filter_id, keyword, whole_word, created_at, updated_at)
-         VALUES ($1, 'spoiler', TRUE, NOW(), NOW()), ($1, 'ending', FALSE, NOW(), NOW())",
-        &[&FILTER_ID],
-    )
-    .await
-    .unwrap();
+    run(&mut tx, "INSERT INTO custom_filters (id, account_id, phrase, context, action, created_at, updated_at)
+         VALUES ($1, $2, 'Spoilers', ARRAY['home','public'], 1, NOW(), NOW())", &[FILTER_ID, ACCOUNT_ID]).await;
+    run(&mut tx, "INSERT INTO custom_filter_keywords (custom_filter_id, keyword, whole_word, created_at, updated_at)
+         VALUES ($1, 'spoiler', TRUE, NOW(), NOW()), ($1, 'ending', FALSE, NOW(), NOW())", &[FILTER_ID]).await;
 
-    let rows = custom_filters(&tx, ACCOUNT_ID).await.unwrap();
+    let rows = custom_filters(&mut *tx, ACCOUNT_ID).await.unwrap();
     assert_eq!(rows.len(), 2, "one row per keyword");
     assert_eq!(rows[0].title, "Spoilers");
     assert_eq!(rows[0].context, vec!["home", "public"]);
@@ -400,25 +411,15 @@ async fn loads_custom_filters_and_builds_their_regexes() {
 #[tokio::test]
 async fn excludes_expired_filters() {
     let mut client = db!();
-    let tx = client.transaction().await.unwrap();
-    seed(&tx, "read", None).await;
+    let mut tx = client.begin().await.unwrap();
+    seed(&mut tx, "read", None).await;
 
-    tx.execute(
-        "INSERT INTO custom_filters (id, account_id, phrase, context, action, expires_at, created_at, updated_at)
-         VALUES ($1, $2, 'Old', ARRAY['home'], 0, NOW() - INTERVAL '1 hour', NOW(), NOW())",
-        &[&FILTER_ID, &ACCOUNT_ID],
-    )
-    .await
-    .unwrap();
-    tx.execute(
-        "INSERT INTO custom_filter_keywords (custom_filter_id, keyword, whole_word, created_at, updated_at)
-         VALUES ($1, 'stale', FALSE, NOW(), NOW())",
-        &[&FILTER_ID],
-    )
-    .await
-    .unwrap();
+    run(&mut tx, "INSERT INTO custom_filters (id, account_id, phrase, context, action, expires_at, created_at, updated_at)
+         VALUES ($1, $2, 'Old', ARRAY['home'], 0, NOW() - INTERVAL '1 hour', NOW(), NOW())", &[FILTER_ID, ACCOUNT_ID]).await;
+    run(&mut tx, "INSERT INTO custom_filter_keywords (custom_filter_id, keyword, whole_word, created_at, updated_at)
+         VALUES ($1, 'stale', FALSE, NOW(), NOW())", &[FILTER_ID]).await;
 
-    let rows = custom_filters(&tx, ACCOUNT_ID).await.unwrap();
+    let rows = custom_filters(&mut *tx, ACCOUNT_ID).await.unwrap();
     assert!(rows.is_empty());
 
     tx.rollback().await.unwrap();
@@ -427,27 +428,23 @@ async fn excludes_expired_filters() {
 #[tokio::test]
 async fn filters_are_scoped_to_their_account() {
     let mut client = db!();
-    let tx = client.transaction().await.unwrap();
-    seed(&tx, "read", None).await;
+    let mut tx = client.begin().await.unwrap();
+    seed(&mut tx, "read", None).await;
 
-    tx.execute(
-        "INSERT INTO custom_filters (id, account_id, phrase, context, action, created_at, updated_at)
-         VALUES ($1, $2, 'Theirs', ARRAY['home'], 0, NOW(), NOW())",
-        &[&FILTER_ID, &OTHER_ACCOUNT_ID],
-    )
-    .await
-    .unwrap();
-    tx.execute(
-        "INSERT INTO custom_filter_keywords (custom_filter_id, keyword, whole_word, created_at, updated_at)
-         VALUES ($1, 'private', FALSE, NOW(), NOW())",
-        &[&FILTER_ID],
-    )
-    .await
-    .unwrap();
+    run(&mut tx, "INSERT INTO custom_filters (id, account_id, phrase, context, action, created_at, updated_at)
+         VALUES ($1, $2, 'Theirs', ARRAY['home'], 0, NOW(), NOW())", &[FILTER_ID, OTHER_ACCOUNT_ID]).await;
+    run(&mut tx, "INSERT INTO custom_filter_keywords (custom_filter_id, keyword, whole_word, created_at, updated_at)
+         VALUES ($1, 'private', FALSE, NOW(), NOW())", &[FILTER_ID]).await;
 
-    assert!(custom_filters(&tx, ACCOUNT_ID).await.unwrap().is_empty());
+    assert!(custom_filters(&mut *tx, ACCOUNT_ID)
+        .await
+        .unwrap()
+        .is_empty());
     assert_eq!(
-        custom_filters(&tx, OTHER_ACCOUNT_ID).await.unwrap().len(),
+        custom_filters(&mut *tx, OTHER_ACCOUNT_ID)
+            .await
+            .unwrap()
+            .len(),
         1
     );
 

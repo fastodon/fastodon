@@ -10,6 +10,8 @@ use crate::vendor::ruby_coerce;
 pub const DEFAULT_POOL: u32 = 5;
 pub const CHECKOUT_TIMEOUT_MS: u64 = 5_000;
 pub const CONNECT_TIMEOUT_SECONDS: u64 = 15;
+/// A pooled connection idle this long is pinged before reuse; a busier one is handed out as is.
+pub const IDLE_PING_AFTER: Duration = Duration::from_secs(30);
 pub const DEFAULT_SSLMODE: &str = "prefer";
 pub const DEFAULT_SIDEKIQ_CONCURRENCY: u32 = 5;
 
@@ -193,10 +195,13 @@ impl DbConfig {
     }
 
     fn base_connect_options(&self) -> Result<PgConnectOptions, sqlx::Error> {
-        let ssl_mode = PgSslMode::from_str(&self.sslmode)?;
+        let ssl_mode = PgSslMode::from_str(sslmode_alias(&self.sslmode))?;
 
         let mut opts = match &self.url {
             Some(url) => {
+                let url = url
+                    .replace("sslmode=no-verify", "sslmode=require")
+                    .replace("ssl-mode=no-verify", "ssl-mode=require");
                 let parsed: PgConnectOptions = url.parse()?;
                 if url.contains("sslmode=") || url.contains("ssl-mode=") {
                     parsed
@@ -234,10 +239,33 @@ impl DbConfig {
     }
 }
 
+/// Deviation: Mastodon's streaming server reads `DB_SSLMODE` with node-postgres's rules, where
+/// `no-verify` means "encrypt, but do not check the certificate". Fastodon reads it with
+/// PostgreSQL's rules everywhere, where that is `require`, and keeps `no-verify` as its alias.
+fn sslmode_alias(sslmode: &str) -> &str {
+    match sslmode {
+        "no-verify" => "require",
+        other => other,
+    }
+}
+
 pub async fn connect(config: &DbConfig) -> Result<PgPool, sqlx::Error> {
     let connecting = PgPoolOptions::new()
         .max_connections(config.pool)
         .acquire_timeout(config.checkout_timeout)
+        // sqlx pings every connection before handing it out, a round trip in front of every
+        // query. Only a connection that sat idle long enough to go stale is pinged here; a broken
+        // one is closed and the pool opens another.
+        .test_before_acquire(false)
+        .before_acquire(|conn, meta| {
+            Box::pin(async move {
+                use sqlx::Connection;
+                if meta.idle_for < IDLE_PING_AFTER {
+                    return Ok(true);
+                }
+                Ok(conn.ping().await.is_ok())
+            })
+        })
         .connect_with(config.connect_options()?);
 
     match tokio::time::timeout(config.connect_timeout, connecting).await {
@@ -444,6 +472,26 @@ mod tests {
             DbConfig::resolve(&env(&[]), RailsEnv::Production, Role::Primary, false).sslmode,
             "prefer"
         );
+    }
+
+    #[test]
+    fn no_verify_is_require() {
+        assert_eq!(sslmode_alias("no-verify"), "require");
+        assert_eq!(sslmode_alias("verify-full"), "verify-full");
+        let config = DbConfig::resolve(
+            &env(&[("DB_SSLMODE", "no-verify")]),
+            RailsEnv::Production,
+            Role::Primary,
+            false,
+        );
+        assert!(config.connect_options().is_ok());
+        let url = DbConfig::resolve(
+            &env(&[("DATABASE_URL", "postgres://u@h/db?sslmode=no-verify")]),
+            RailsEnv::Production,
+            Role::Primary,
+            false,
+        );
+        assert!(url.connect_options().is_ok());
     }
 
     #[test]

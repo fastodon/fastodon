@@ -246,9 +246,15 @@ impl Runtime {
             };
         }
         let client = if config.local {
-            let collector = Arc::new(Mutex::new(Collector::default()));
-            start_local_server(config.local_host, config.local_port, collector.clone());
-            Client::Local(collector)
+            // Deviation: `mastodon server` runs web and worker in one process, which shares one
+            // local exporter rather than binding its port twice.
+            static LOCAL: std::sync::OnceLock<Arc<Mutex<Collector>>> = std::sync::OnceLock::new();
+            let collector = LOCAL.get_or_init(|| {
+                let collector = Arc::new(Mutex::new(Collector::default()));
+                start_local_server(config.local_host, config.local_port, collector.clone());
+                collector
+            });
+            Client::Local(collector.clone())
         } else {
             Client::Remote(start_remote_client(config.remote_host, config.remote_port))
         };

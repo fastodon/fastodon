@@ -13,12 +13,12 @@ use axum::{
     routing::{any, get},
     Router,
 };
-use deadpool_postgres::Pool;
 use serde_json::Value;
 use tokio::sync::{mpsc, watch, Mutex};
 use tracing::Instrument;
 
 use crate::channels::{channel_from_path, check_scopes, Channel, StreamParams};
+use crate::database::Database;
 use crate::errors::{extract_status_and_message, StreamingError};
 use crate::logging::{generate_request_id, sanitize_request_url};
 use crate::metrics::{StreamingMetrics, METRICS_CACHE_CONTROL, METRICS_CONTENT_TYPE};
@@ -102,7 +102,7 @@ async fn wait_for_termination(mut terminated: watch::Receiver<bool>) {
 pub struct AppState(Arc<AppStateData>);
 
 pub struct AppStateData {
-    pool: Pool,
+    pool: Database,
     metrics: StreamingMetrics,
     redis: crate::redis_runtime::RedisSubscriber,
     redis_client: crate::redis::RedisConnector,
@@ -122,7 +122,7 @@ impl Deref for AppState {
 
 impl AppState {
     pub fn new(
-        pool: Pool,
+        pool: Database,
         metrics: StreamingMetrics,
         redis: crate::redis_runtime::RedisSubscriber,
         redis_client: impl Into<crate::redis::RedisConnector>,
@@ -176,14 +176,32 @@ impl AppState {
     }
 }
 
+/// Streaming on its own port: its API, `/metrics`, and an error for any other path.
 pub fn router(state: AppState) -> Router {
+    with_layers(
+        api_routes()
+            .route("/favicon.ico", get(favicon))
+            .route("/metrics", get(metrics_handler))
+            .fallback(unknown_channel),
+        state,
+    )
+}
+
+/// Streaming on the web server's port: only its API. `/metrics` stays off the public port, and
+/// every other path is the web server's.
+pub fn api_router(state: AppState) -> Router {
+    with_layers(api_routes(), state)
+}
+
+fn api_routes() -> Router<AppState> {
     Router::new()
-        .route("/favicon.ico", get(favicon))
         .route("/api/v1/streaming/health", get(health))
-        .route("/metrics", get(metrics_handler))
         .route("/api/v1/streaming", any(unknown_channel))
         .route("/api/v1/streaming/{*splat}", get(streaming))
-        .fallback(unknown_channel)
+}
+
+fn with_layers(routes: Router<AppState>, state: AppState) -> Router {
+    routes
         .layer(axum::middleware::from_fn(cors))
         .layer(axum::middleware::from_fn_with_state(
             state.clone(),
@@ -228,9 +246,24 @@ async fn websocket_intercept(
         .cloned()
         .unwrap_or_else(|| RequestId(generate_request_id()));
     let query = crate::session::parse_query_string(parts.uri.query());
+    let guard = parts.extensions.get::<StreamGuard>().cloned();
 
-    upgrade_websocket(state, request_id, query, parts.uri, parts.headers, upgrade).await
+    upgrade_websocket(
+        state,
+        request_id,
+        query,
+        parts.uri,
+        parts.headers,
+        upgrade,
+        guard,
+    )
+    .await
 }
+
+/// Held for as long as a WebSocket stays open. A server that mounts streaming on its own port
+/// puts one in the request, to keep the connection from timing out while the socket is quiet.
+#[derive(Clone)]
+pub struct StreamGuard(pub Arc<dyn std::any::Any + Send + Sync>);
 
 async fn cors(request: Request, next: axum::middleware::Next) -> Response {
     if request.method() == Method::OPTIONS {
@@ -326,10 +359,9 @@ async fn health() -> impl IntoResponse {
 }
 
 async fn metrics_handler(State(state): State<AppState>) -> Response {
-    let status = state.pool.status();
-    state.metrics.pg_pool_total.set(status.size as i64);
-    state.metrics.pg_pool_idle.set(status.available as i64);
-    state.metrics.pg_pool_waiting.set(status.waiting as i64);
+    state.metrics.pg_pool_total.set(state.pool.size());
+    state.metrics.pg_pool_idle.set(state.pool.idle());
+    state.metrics.pg_pool_waiting.set(state.pool.waiting());
 
     let received = state.redis.messages_received();
     let already_counted = state
@@ -392,13 +424,8 @@ async fn authenticate(
 ) -> Result<ResolvedAccount, StreamingError> {
     let token = token_from_headers(headers, query)?;
 
-    let client = state
-        .pool
-        .get()
-        .await
-        .map_err(|err| StreamingError::Internal(format!("Database error: {err}")))?;
-
-    account_from_token(&client, &token).await
+    let mut conn = state.pool.acquire().await?;
+    account_from_token(&mut *conn, &token).await
 }
 
 fn error_response(err: &StreamingError) -> Response {
@@ -640,6 +667,7 @@ async fn upgrade_websocket(
     uri: axum::http::Uri,
     headers: HeaderMap,
     mut upgrade: WebSocketUpgrade,
+    guard: Option<StreamGuard>,
 ) -> Response {
     tracing::info!(
         request_id = %request_id.0,
@@ -685,7 +713,11 @@ async fn upgrade_websocket(
         .max_message_size(WS_MAX_PAYLOAD_BYTES)
         .max_frame_size(WS_MAX_PAYLOAD_BYTES)
         .on_upgrade(move |socket| {
-            handle_socket(socket, state, account, query).instrument(tracing::info_span!(
+            async move {
+                let _guard = guard;
+                handle_socket(socket, state, account, query).await;
+            }
+            .instrument(tracing::info_span!(
                 "websocket",
                 request_id = %request_id.0,
                 account_id = %account_id,
@@ -1062,13 +1094,7 @@ async fn resolve(
 ) -> Result<crate::channels::ResolvedChannel, StreamingError> {
     check_scopes(&account.scopes, channel)?;
 
-    let client = state
-        .pool
-        .get()
-        .await
-        .map_err(|err| StreamingError::Internal(format!("Database error: {err}")))?;
-
-    let backend = crate::backend::PostgresBackend::new(&client);
+    let backend = crate::backend::PostgresBackend::new(&state.pool);
 
     crate::channels::channel_name_to_ids(
         &backend,

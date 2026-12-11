@@ -1,20 +1,24 @@
 services:
   db:
+    container_name: mastodon-db
     restart: always
-    image: postgres:14-alpine
+    # Set POSTGRES_VERSION in .env to keep another version's data, such as Mastodon's 14.
+    image: postgres:${POSTGRES_VERSION:-19}-alpine
     shm_size: 256mb
     networks:
       - internal_network
     healthcheck:
       test: ['CMD', 'pg_isready', '-U', 'postgres']
     volumes:
-      - ${MASTODON_DATA_ROOT:-.}/postgres14:/var/lib/postgresql/data
+      - ${MASTODON_DATA_ROOT:-.}/postgres${POSTGRES_VERSION:-19}:/var/lib/postgresql/data
     environment:
       - POSTGRES_HOST_AUTH_METHOD=trust
+      - PGDATA=/var/lib/postgresql/data
 
   redis:
+    container_name: mastodon-redis
     restart: always
-    image: redis:7-alpine
+    image: redis:8-alpine
     networks:
       - internal_network
     healthcheck:
@@ -22,12 +26,12 @@ services:
     volumes:
       - ${MASTODON_DATA_ROOT:-.}/redis:/data
 
-  web:
+  mastodon:
+    container_name: mastodon
     restart: always
-    image: ${MASTODON_IMAGE:-ghcr.io/fastodon/fastodon:5.0.0}
+    image: ${MASTODON_IMAGE:-fastodon/fastodon:5.0.0}
     user: '${MASTODON_CONTAINER_USER:-991:991}'
     env_file: ${MASTODON_DATA_ROOT:-.}/.env.production
-    command: ['mastodon', 'web']
     networks:
       - external_network
       - internal_network
@@ -35,7 +39,7 @@ services:
       test:
         [
           'CMD-SHELL',
-          "curl -s --noproxy localhost localhost:3000/health | grep -q 'OK' || exit 1",
+          "curl -s --noproxy localhost localhost:3000/health | grep -q 'OK' && curl -s --noproxy localhost localhost:3000/api/v1/streaming/health | grep -q 'OK' || exit 1",
         ]
     ports:
       - '127.0.0.1:3000:3000'
@@ -44,46 +48,6 @@ services:
       - redis
     volumes:
       - ${MASTODON_DATA_ROOT:-.}/public/system:/mastodon/public/system
-
-  worker:
-    restart: always
-    image: ${MASTODON_IMAGE:-ghcr.io/fastodon/fastodon:5.0.0}
-    user: '${MASTODON_CONTAINER_USER:-991:991}'
-    env_file: ${MASTODON_DATA_ROOT:-.}/.env.production
-    command: ['mastodon', 'worker']
-    networks:
-      - external_network
-      - internal_network
-    healthcheck:
-      test: ['CMD-SHELL', "pgrep -f 'mastodon worker' >/dev/null || exit 1"]
-    depends_on:
-      - db
-      - redis
-    volumes:
-      - ${MASTODON_DATA_ROOT:-.}/public/system:/mastodon/public/system
-
-  streaming:
-    restart: always
-    image: ${MASTODON_IMAGE:-ghcr.io/fastodon/fastodon:5.0.0}
-    user: '${MASTODON_CONTAINER_USER:-991:991}'
-    env_file: ${MASTODON_DATA_ROOT:-.}/.env.production
-    environment:
-      - PORT=4000
-    command: ['mastodon', 'streaming']
-    networks:
-      - external_network
-      - internal_network
-    healthcheck:
-      test:
-        [
-          'CMD-SHELL',
-          "curl -s --noproxy localhost localhost:4000/api/v1/streaming/health | grep -q 'OK' || exit 1",
-        ]
-    ports:
-      - '127.0.0.1:4000:4000'
-    depends_on:
-      - db
-      - redis
 
 networks:
   external_network:

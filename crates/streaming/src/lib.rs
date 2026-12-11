@@ -2,13 +2,11 @@ pub mod app;
 pub mod backend;
 pub mod channels;
 pub mod database;
-pub mod dotenv;
 pub mod env;
 pub mod errors;
 pub mod filters;
 pub mod logging;
 pub mod metrics;
-pub mod pg_connection_string;
 pub mod proxy;
 pub mod queries;
 pub mod redis;
@@ -19,26 +17,30 @@ pub mod stream_from;
 pub mod subscriptions;
 pub mod utils;
 
+use std::future::Future;
 use std::sync::Arc;
 
 use tokio::sync::Mutex;
 
 use crate::{
-    app::{router, AppState},
+    app::AppState,
+    database::Database,
     env::Env,
-    logging::{resolve_log_level, LogLevel},
     metrics::StreamingMetrics,
     redis as redis_config,
     server::{bind_target, BindTarget},
     subscriptions::SubscriptionRegistry,
 };
 
-pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
-    let mut env = Env::from_process();
-
+/// Streaming's state over a database pool the server opened: its Redis subscription, metrics and
+/// proxy settings. The environment, its `.env` files and logging are the server's as well.
+pub async fn prepare(
+    env: &Env,
+    pool: sqlx::PgPool,
+) -> Result<AppState, Box<dyn std::error::Error>> {
     // Deviation: Fastodon has no development environment. Upstream defaults `NODE_ENV` to
     // `development`; the port defaults it to `production` and refuses any other value.
-    let environment = env.falsy_or("NODE_ENV", "production").to_string();
+    let environment = env.falsy_or("NODE_ENV", "production");
     if environment != "production" {
         return Err(format!(
             "NODE_ENV is {environment:?}, but Fastodon's streaming server runs only as \"production\"."
@@ -46,44 +48,35 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
         .into());
     }
 
-    let current_dir = std::env::current_dir()?;
-    let streaming_dir = dotenv::streaming_dir(&env, &current_dir);
-    let dotenv_path = dotenv::dotenv_path(&streaming_dir);
-    let loaded = dotenv::load(&mut env, &dotenv_path);
-
-    let level = resolve_log_level(&env);
-    tracing_subscriber::fmt()
-        .json()
-        .with_max_level(match level {
-            LogLevel::Trace => tracing::Level::TRACE,
-            LogLevel::Debug => tracing::Level::DEBUG,
-            LogLevel::Info => tracing::Level::INFO,
-            LogLevel::Warn => tracing::Level::WARN,
-            LogLevel::Error | LogLevel::Fatal => tracing::Level::ERROR,
-        })
-        .init();
-
-    if loaded {
-        tracing::debug!(path = %dotenv_path.display(), "Loaded environment file");
-    }
-
-    let db = database::config_from_env(&env)?;
-    let pool = database::create_pool_with_env(&db, &env)?;
-
-    let redis_configuration = redis_config::config_from_env(&env)?;
+    let redis_configuration = redis_config::config_from_env(env)?;
     let redis = redis_config::create_client(&redis_configuration).await?;
 
     let registry = Arc::new(Mutex::new(SubscriptionRegistry::new(None)));
     let subscriber = redis_runtime::RedisSubscriber::spawn(&redis, registry).await?;
 
     let metrics = StreamingMetrics::new()?;
-    let trusted_proxies = proxy::trusted_proxies(&env)?;
+    let trusted_proxies = proxy::trusted_proxies(env)?;
     tracing::debug!(?trusted_proxies, "Trusted proxy configuration");
 
-    let state = AppState::new(pool, metrics, subscriber, redis.clone(), trusted_proxies);
-    let app = router(state);
+    Ok(AppState::new(
+        Database::new(pool),
+        metrics,
+        subscriber,
+        redis,
+        trusted_proxies,
+    ))
+}
 
-    match bind_target(&env)? {
+/// Streaming on its own port (`BIND` and `PORT`, 4000 by default) or socket (`SOCKET`), until
+/// `shutdown` resolves.
+pub async fn serve(
+    env: &Env,
+    state: AppState,
+    shutdown: impl Future<Output = ()> + Send + 'static,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let app = app::router(state);
+
+    match bind_target(env)? {
         #[cfg(not(unix))]
         BindTarget::UnixSocket(_) => {
             return Err("Unix sockets are not supported on this platform".into());
@@ -94,7 +87,7 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
 
             tracing::info!("Streaming API now listening on {path}");
             axum::serve(listener, app)
-                .with_graceful_shutdown(shutdown_signal())
+                .with_graceful_shutdown(shutdown)
                 .await?;
         }
         BindTarget::Tcp { bind, port } => {
@@ -113,41 +106,10 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
                 listener,
                 app.into_make_service_with_connect_info::<std::net::SocketAddr>(),
             )
-            .with_graceful_shutdown(shutdown_signal())
+            .with_graceful_shutdown(shutdown)
             .await?;
         }
     }
 
     Ok(())
-}
-
-async fn shutdown_signal() {
-    let interrupt = async {
-        tokio::signal::ctrl_c().await.ok();
-    };
-
-    #[cfg(unix)]
-    let terminate = async {
-        tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())
-            .expect("SIGTERM handler installs")
-            .recv()
-            .await;
-    };
-    #[cfg(windows)]
-    let terminate = async {
-        let mut close = tokio::signal::windows::ctrl_close().expect("close handler installs");
-        let mut shutdown =
-            tokio::signal::windows::ctrl_shutdown().expect("shutdown handler installs");
-        tokio::select! {
-            _ = close.recv() => {}
-            _ = shutdown.recv() => {}
-        }
-    };
-
-    tokio::select! {
-        _ = interrupt => {}
-        _ = terminate => {}
-    }
-
-    tracing::info!("Shutting down");
 }

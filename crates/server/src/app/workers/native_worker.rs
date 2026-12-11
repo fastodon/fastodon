@@ -324,7 +324,11 @@ fn shutdown_deadlines(now: Instant) -> ShutdownDeadlines {
     }
 }
 
-pub async fn run(env: &Env) -> Result<(), Box<dyn std::error::Error>> {
+/// Runs jobs until `stop` resolves, then drains them.
+pub async fn run(
+    env: &Env,
+    stop: impl std::future::Future<Output = ()>,
+) -> Result<(), Box<dyn std::error::Error>> {
     let concurrency = crate::config::database::sidekiq_concurrency(env);
     if concurrency == 0 {
         return Err("SIDEKIQ_CONCURRENCY must be greater than zero".into());
@@ -406,7 +410,7 @@ pub async fn run(env: &Env) -> Result<(), Box<dyn std::error::Error>> {
         );
     }
 
-    let mut signal = Box::pin(crate::shutdown_signal());
+    let mut signal = std::pin::pin!(stop);
     let task_error = loop {
         tokio::select! {
             biased;

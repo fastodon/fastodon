@@ -1,9 +1,9 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use deadpool_postgres::{Config as PoolConfig, ManagerConfig, RecyclingMethod, Runtime};
 use mastodon_streaming::{
     app::{router, AppState},
+    database::Database,
     env::Env,
     metrics::StreamingMetrics,
     redis as redis_config, redis_runtime,
@@ -37,21 +37,13 @@ async fn boot() -> Option<TestServer> {
     let db_url = std::env::var("TEST_DATABASE_URL").unwrap_or_else(|_| DB_URL.to_string());
     let redis_url = std::env::var("TEST_REDIS_URL").unwrap_or_else(|_| REDIS_URL.to_string());
 
-    let mut pool_config = PoolConfig::new();
-    pool_config.url = Some(db_url);
-    pool_config.manager = Some(ManagerConfig {
-        recycling_method: RecyclingMethod::Fast,
-    });
-    let pool = pool_config
-        .create_pool(Some(Runtime::Tokio1), tokio_postgres::NoTls)
-        .ok()?;
-    let client = tokio::time::timeout(Duration::from_secs(2), pool.get())
+    let pool = sqlx::postgres::PgPoolOptions::new()
+        .acquire_timeout(Duration::from_secs(2))
+        .connect(&db_url)
         .await
-        .ok()?
         .ok()?;
 
-    client
-        .batch_execute(&format!(
+    sqlx::raw_sql(sqlx::AssertSqlSafe(format!(
             "DELETE FROM oauth_access_tokens WHERE id = {TOKEN_ID};
              DELETE FROM users WHERE id = {USER_ID};
              DELETE FROM blocks WHERE account_id = {ACCOUNT_ID};
@@ -76,10 +68,10 @@ async fn boot() -> Option<TestServer> {
                  VALUES ({KILL_USER_ID}, {KILL_ACCOUNT_ID}, 'killtest@example.com', FALSE, NOW(), NOW());
              INSERT INTO oauth_access_tokens (id, token, resource_owner_id, scopes, created_at)
                  VALUES ({KILL_TOKEN_ID}, '{KILL_TOKEN}', {KILL_USER_ID}, 'read', NOW());"
-        ))
-        .await
-        .ok()?;
-    drop(client);
+    )))
+    .execute(&pool)
+    .await
+    .ok()?;
 
     let env: Env = [("REDIS_URL", redis_url.as_str())].into_iter().collect();
     let configuration = redis_config::config_from_env(&env).ok()?;
@@ -103,7 +95,7 @@ async fn boot() -> Option<TestServer> {
         .ok()?;
 
     let state = AppState::new(
-        pool,
+        Database::new(pool),
         StreamingMetrics::new().ok()?,
         subscriber,
         redis_connector,
@@ -637,30 +629,26 @@ async fn custom_filter_cache_is_invalidated_by_the_system_channel() {
     );
 
     let db_url = std::env::var("TEST_DATABASE_URL").unwrap_or_else(|_| DB_URL.to_string());
-    let (client, connection) = tokio_postgres::connect(&db_url, tokio_postgres::NoTls)
-        .await
-        .unwrap();
-    tokio::spawn(async move {
-        let _ = connection.await;
-    });
-    client
-        .execute(
-            "INSERT INTO custom_filters
-                (id, account_id, phrase, context, action, created_at, updated_at)
-             VALUES ($1, $2, 'Cache test', ARRAY['public'], 0, NOW(), NOW())",
-            &[&FILTER_ID, &ACCOUNT_ID],
-        )
-        .await
-        .unwrap();
-    client
-        .execute(
-            "INSERT INTO custom_filter_keywords
-                (custom_filter_id, keyword, whole_word, created_at, updated_at)
-             VALUES ($1, 'needle', FALSE, NOW(), NOW())",
-            &[&FILTER_ID],
-        )
-        .await
-        .unwrap();
+    let pool = sqlx::PgPool::connect(&db_url).await.unwrap();
+    sqlx::query(
+        "INSERT INTO custom_filters
+            (id, account_id, phrase, context, action, created_at, updated_at)
+         VALUES ($1, $2, 'Cache test', ARRAY['public'], 0, NOW(), NOW())",
+    )
+    .bind(FILTER_ID)
+    .bind(ACCOUNT_ID)
+    .execute(&pool)
+    .await
+    .unwrap();
+    sqlx::query(
+        "INSERT INTO custom_filter_keywords
+            (custom_filter_id, keyword, whole_word, created_at, updated_at)
+         VALUES ($1, 'needle', FALSE, NOW(), NOW())",
+    )
+    .bind(FILTER_ID)
+    .execute(&pool)
+    .await
+    .unwrap();
 
     let _: i64 = redis
         .publish("timeline:public", status("cache-2"))
@@ -699,8 +687,9 @@ async fn custom_filter_cache_is_invalidated_by_the_system_channel() {
         "filters_changed did not refresh the cache: {third}"
     );
 
-    client
-        .execute("DELETE FROM custom_filters WHERE id = $1", &[&FILTER_ID])
+    sqlx::query("DELETE FROM custom_filters WHERE id = $1")
+        .bind(FILTER_ID)
+        .execute(&pool)
         .await
         .unwrap();
 }

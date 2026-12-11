@@ -1,19 +1,20 @@
 [Unit]
-Description=mastodon-worker
+Description=mastodon
 After=network.target
 
 [Service]
 Type=simple
 User=mastodon
 WorkingDirectory=/home/mastodon/live
-Environment=RAILS_ENV=production
 Environment=RAILS_ROOT=/home/mastodon/live
-Environment=DB_POOL=25
+Environment=BIND=127.0.0.1
+Environment=PORT=3000
 Environment=SIDEKIQ_CONCURRENCY=25
 Environment=MALLOC_ARENA_MAX=2
-ExecStart=/usr/local/bin/mastodon worker
+ExecStart=/usr/local/bin/mastodon server
 TimeoutSec=15
 Restart=always
+LimitNOFILE=65536
 ProcSubset=pid
 ProtectProc=invisible
 CapabilityBoundingSet=

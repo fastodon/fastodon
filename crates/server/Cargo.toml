@@ -12,7 +12,7 @@ description = "Fastodon: Mastodon, ported to Rust"
 doctest = false
 
 [features]
-vendored-openssl = ["openssl/vendored", "mastodon-streaming/vendored-openssl"]
+vendored-openssl = ["openssl/vendored"]
 
 [dependencies]
 mastodon-core.workspace = true
@@ -84,6 +84,7 @@ sqlx = { version = "0.9", default-features = false, features = [
   "chrono",
   "macros",
   "migrate",
+  "tls-native-tls",
 ] }
 chrono = { version = "0.4", default-features = false, features = [
   "clock",

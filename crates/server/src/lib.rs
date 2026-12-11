@@ -3,6 +3,7 @@
 pub mod app;
 pub mod config;
 pub mod db;
+pub mod server;
 #[path = "lib/mod.rs"]
 pub mod support;
 pub mod vendor;
@@ -50,6 +51,7 @@ struct ResponseLifetime {
     body: BodyDataStream,
     permit: Option<tokio::sync::OwnedSemaphorePermit>,
     request: Option<config::proxy_protocol::RequestActivity>,
+    stream: Option<Arc<config::proxy_protocol::RequestActivity>>,
 }
 
 #[cfg(unix)]
@@ -84,12 +86,14 @@ impl ResponseLifetime {
             body: body.into_data_stream(),
             permit: Some(permit),
             request,
+            stream: None,
         }
     }
 
     fn finish(&mut self) {
         self.request.take();
         self.permit.take();
+        self.stream.take();
     }
 }
 
@@ -198,23 +202,28 @@ impl std::ops::Deref for AppState {
     }
 }
 
-pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
-    let mut env = config::env::process().clone();
-    let rails_env = config::env::require_rails_env(&env)?;
-    let _telemetry = config::logging::init(&env, rails_env, "web")?;
+/// The web server, ready to listen.
+pub struct Web {
+    state: AppState,
+    bind: config::puma::Bind,
+    proxy_protocol_v1: bool,
+    persistent_timeout: std::time::Duration,
+    request_concurrency: usize,
+    web_request_runtime: WebRequestRuntime,
+}
 
-    if let Some(warning) = config::deprecations::validate(&env)? {
-        tracing::warn!("{warning}");
-    }
+/// Opens the web server's database pool, Redis and assets. `env` is already prepared (see
+/// `server::start`).
+pub async fn prepare_web(
+    env: config::Env,
+    rails_env: config::RailsEnv,
+) -> Result<Web, Box<dyn std::error::Error>> {
     // Deviation: PAM sign-in is not ported, so the setting does nothing.
     if config::env::is_true(&env, "PAM_ENABLED") {
         tracing::warn!(
             "PAM_ENABLED is set, but PAM sign-in is not supported: PAM users cannot sign in"
         );
     }
-    vendor::active_record_encryption::prepare_env(&mut env, rails_env)?;
-    config::vapid::prepare_env(&mut env, rails_env)?;
-    config::vips::configure()?;
     let bind = config::puma::bind(&env)?;
     let proxy_protocol_v1 = config::puma::proxy_protocol_v1(&env);
     let persistent_timeout = config::puma::persistent_timeout(&env);
@@ -258,6 +267,52 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
         web,
     });
 
+    Ok(Web {
+        state,
+        bind,
+        proxy_protocol_v1,
+        persistent_timeout,
+        request_concurrency,
+        web_request_runtime,
+    })
+}
+
+/// Serves the web server until `stop` resolves. `streaming`, when given, answers
+/// `/api/v1/streaming` on the same port, outside the web server's request limit: its connections
+/// stay open for as long as a client listens.
+pub async fn serve_web(
+    web: Web,
+    streaming: Option<Router>,
+    stop: impl std::future::Future<Output = ()> + Send + 'static,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let Web {
+        state,
+        bind,
+        proxy_protocol_v1,
+        persistent_timeout,
+        request_concurrency,
+        web_request_runtime,
+    } = web;
+    let app = router(state).layer(axum::middleware::from_fn_with_state(
+        web_request_runtime,
+        web_request,
+    ));
+    let app = match streaming {
+        Some(streaming) => {
+            // As a plain service: `route_service` refuses a `Router`, and `nest` would strip the
+            // path the streaming routes match on.
+            let streaming = streaming
+                .layer(axum::middleware::from_fn(streaming_request))
+                .into_service::<Body>();
+            Router::new()
+                .route_service("/api/v1/streaming", streaming.clone())
+                .route_service("/api/v1/streaming/{*path}", streaming)
+                .fallback_service(app)
+        }
+        None => app,
+    };
+    let app = app.into_make_service_with_connect_info::<config::proxy_protocol::ConnectionInfo>();
+
     match bind {
         #[cfg(not(unix))]
         config::puma::Bind::Unix(_) => Err(std::io::Error::new(
@@ -275,18 +330,9 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
                 request_concurrency,
             );
             tracing::info!(socket = %options.path, "mastodon listening");
-            axum::serve(
-                listener,
-                router(state)
-                    .layer(axum::middleware::from_fn_with_state(
-                        web_request_runtime,
-                        web_request,
-                    ))
-                    .into_make_service_with_connect_info::<config::proxy_protocol::ConnectionInfo>(
-                    ),
-            )
-            .with_graceful_shutdown(web_shutdown_signal())
-            .await?;
+            axum::serve(listener, app)
+                .with_graceful_shutdown(stop)
+                .await?;
             Ok(())
         }
         config::puma::Bind::Tcp(addr) => {
@@ -298,21 +344,46 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
                 request_concurrency,
             );
             tracing::info!(%addr, "mastodon listening");
-            axum::serve(
-                listener,
-                router(state)
-                    .layer(axum::middleware::from_fn_with_state(
-                        web_request_runtime,
-                        web_request,
-                    ))
-                    .into_make_service_with_connect_info::<config::proxy_protocol::ConnectionInfo>(
-                    ),
-            )
-            .with_graceful_shutdown(web_shutdown_signal())
-            .await?;
+            axum::serve(listener, app)
+                .with_graceful_shutdown(stop)
+                .await?;
             Ok(())
         }
     }
+}
+
+/// Streaming on the web port: the address it logs, and the connection kept open while a stream
+/// lasts, which the web listener would otherwise close as idle.
+async fn streaming_request(
+    mut request: axum::extract::Request,
+    next: axum::middleware::Next,
+) -> axum::response::Response {
+    let connection = request
+        .extensions()
+        .get::<axum::extract::ConnectInfo<config::proxy_protocol::ConnectionInfo>>()
+        .map(|info| info.0.clone());
+    let Some(connection) = connection else {
+        return next.run(request).await;
+    };
+    request
+        .extensions_mut()
+        .insert(axum::extract::ConnectInfo(connection.address()));
+    // A WebSocket keeps its clone until it closes; an event stream, until its body ends.
+    let activity = Arc::new(connection.begin_request());
+    request
+        .extensions_mut()
+        .insert(mastodon_streaming::app::StreamGuard(activity.clone()));
+    let response = next.run(request).await;
+    let (parts, body) = response.into_parts();
+    axum::response::Response::from_parts(
+        parts,
+        Body::from_stream(ResponseLifetime {
+            body: body.into_data_stream(),
+            permit: None,
+            request: None,
+            stream: Some(activity),
+        }),
+    )
 }
 
 async fn web_request(
@@ -476,7 +547,7 @@ async fn prepare_unix_socket(path: &str) -> std::io::Result<()> {
     }
 }
 
-async fn shutdown_signal() {
+pub async fn shutdown_signal() {
     let interrupt = async {
         tokio::signal::ctrl_c().await.ok();
     };
@@ -502,7 +573,8 @@ async fn shutdown_signal() {
     tracing::info!("mastodon shutting down");
 }
 
-async fn web_shutdown_signal() {
+/// Stop, or the web server's reload signal (SIGUSR1), after which a supervisor restarts it.
+pub async fn web_shutdown_signal() {
     let stop = shutdown_signal();
     #[cfg(unix)]
     let reload = async {

@@ -1874,9 +1874,7 @@ async fn run(command: Command) -> Result<(), Box<dyn std::error::Error>> {
             CacheCommand::Clear => cache_clear().await,
             CacheCommand::Recount(arguments) => cache_recount(arguments).await,
         },
-        Command::CanonicalEmailBlocks(arguments) => {
-            canonical_email_blocks(arguments.command).await
-        }
+        Command::CanonicalEmailBlocks(arguments) => canonical_email_blocks(arguments.command).await,
         Command::Domains(arguments) => domains(arguments.command).await,
         Command::EmailDomainBlocks(arguments) => email_domain_blocks(arguments.command).await,
         Command::Emoji(arguments) => emoji(arguments.command).await,

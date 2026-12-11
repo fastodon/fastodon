@@ -1,7 +1,8 @@
 use chrono::NaiveDateTime;
-use deadpool_postgres::GenericClient;
+use sqlx::{PgExecutor, Row};
 
 use crate::channels::{placeholders, FeedAccess, FeedKind};
+use crate::database::database_error;
 use crate::errors::StreamingError;
 use crate::filters::CustomFilterRow;
 
@@ -33,16 +34,6 @@ pub fn blocks_and_mutes_sql(target_account_count: usize) -> String {
     )
 }
 
-async fn prepare<C: GenericClient>(
-    client: &C,
-    sql: &str,
-) -> Result<tokio_postgres::Statement, StreamingError> {
-    client
-        .prepare_cached(sql)
-        .await
-        .map_err(|err| StreamingError::Internal(format!("Database error: {err}")))
-}
-
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ResolvedAccount {
     pub access_token_id: String,
@@ -52,27 +43,29 @@ pub struct ResolvedAccount {
     pub permissions: u64,
 }
 
-pub async fn account_from_token<C: GenericClient>(
-    client: &C,
+pub async fn account_from_token<'c>(
+    db: impl PgExecutor<'c>,
     token: &str,
 ) -> Result<ResolvedAccount, StreamingError> {
     tracing::debug!(text = ACCOUNT_FROM_TOKEN_SQL, values = ?["[Redacted]"], "PostgreSQL query");
-    let rows = client
-        .query(&prepare(client, ACCOUNT_FROM_TOKEN_SQL).await?, &[&token])
+    let row = sqlx::query(ACCOUNT_FROM_TOKEN_SQL)
+        .bind(token)
+        .fetch_optional(db)
         .await
-        .map_err(|err| StreamingError::Internal(format!("Database error: {err}")))?;
+        .map_err(database_error)?;
 
-    let Some(row) = rows.first() else {
+    let Some(row) = row else {
         return Err(StreamingError::Authentication(
             "Invalid access token".to_string(),
         ));
     };
 
-    let access_token_id: i64 = row.get("id");
-    let account_id: i64 = row.get("account_id");
-    let scopes: String = row.get("scopes");
-    let chosen_languages: Option<Vec<String>> = row.get("chosen_languages");
-    let permissions: i64 = row.get("permissions");
+    let access_token_id: i64 = row.try_get("id").map_err(database_error)?;
+    let account_id: i64 = row.try_get("account_id").map_err(database_error)?;
+    let scopes: String = row.try_get("scopes").map_err(database_error)?;
+    let chosen_languages: Option<Vec<String>> =
+        row.try_get("chosen_languages").map_err(database_error)?;
+    let permissions: i64 = row.try_get("permissions").map_err(database_error)?;
 
     Ok(ResolvedAccount {
         access_token_id: access_token_id.to_string(),
@@ -83,8 +76,8 @@ pub async fn account_from_token<C: GenericClient>(
     })
 }
 
-pub async fn authorize_list_access<C: GenericClient>(
-    client: &C,
+pub async fn authorize_list_access<'c>(
+    db: impl PgExecutor<'c>,
     list_id: i64,
     account_id: i64,
 ) -> Result<(), StreamingError> {
@@ -94,23 +87,22 @@ pub async fn authorize_list_access<C: GenericClient>(
         ?account_id,
         "PostgreSQL query"
     );
-    let rows = client
-        .query(
-            &prepare(client, AUTHORIZE_LIST_ACCESS_SQL).await?,
-            &[&list_id, &account_id],
-        )
+    let row = sqlx::query(AUTHORIZE_LIST_ACCESS_SQL)
+        .bind(list_id)
+        .bind(account_id)
+        .fetch_optional(db)
         .await
-        .map_err(|err| StreamingError::Internal(format!("Database error: {err}")))?;
+        .map_err(database_error)?;
 
-    if rows.is_empty() {
+    if row.is_none() {
         return Err(StreamingError::Authentication("List not found".to_string()));
     }
 
     Ok(())
 }
 
-pub async fn feed_access_settings<C: GenericClient>(
-    client: &C,
+pub async fn feed_access_settings<'c>(
+    db: impl PgExecutor<'c>,
     kind: FeedKind,
 ) -> Result<FeedAccess, StreamingError> {
     let (local_var, remote_var) = kind.setting_vars();
@@ -121,54 +113,50 @@ pub async fn feed_access_settings<C: GenericClient>(
         "PostgreSQL query"
     );
 
-    let rows = client
-        .query(
-            &prepare(client, FEED_ACCESS_SETTINGS_SQL).await?,
-            &[&local_var, &remote_var],
-        )
+    let rows = sqlx::query(FEED_ACCESS_SETTINGS_SQL)
+        .bind(local_var)
+        .bind(remote_var)
+        .fetch_all(db)
         .await
-        .map_err(|err| StreamingError::Internal(format!("Database error: {err}")))?;
+        .map_err(database_error)?;
 
-    let rows: Vec<(String, String)> = rows
+    let rows = rows
         .iter()
         .map(|row| {
-            let var: String = row.get("var");
-            let value: Option<String> = row.get("value");
-            (var, value.unwrap_or_default())
+            let var: String = row.try_get("var")?;
+            let value: Option<String> = row.try_get("value")?;
+            Ok((var, value.unwrap_or_default()))
         })
-        .collect();
+        .collect::<Result<Vec<(String, String)>, sqlx::Error>>()
+        .map_err(database_error)?;
 
     Ok(crate::channels::feed_access_from_rows(kind, &rows))
 }
 
-pub async fn is_blocked_or_muted<C: GenericClient>(
-    client: &C,
+pub async fn is_blocked_or_muted<'c>(
+    db: impl PgExecutor<'c>,
     account_id: i64,
     status_account_id: i64,
     target_account_ids: &[i64],
 ) -> Result<bool, StreamingError> {
     let sql = blocks_and_mutes_sql(target_account_ids.len());
 
-    let mut params: Vec<&(dyn tokio_postgres::types::ToSql + Sync)> =
-        vec![&account_id, &status_account_id];
-    params.extend(
-        target_account_ids
-            .iter()
-            .map(|id| id as &(dyn tokio_postgres::types::ToSql + Sync)),
-    );
-
     tracing::debug!(text = %sql, ?account_id, ?status_account_id, ?target_account_ids, "PostgreSQL query");
 
-    let rows = client
-        .query(&prepare(client, &sql).await?, &params)
-        .await
-        .map_err(|err| StreamingError::Internal(format!("Database error: {err}")))?;
+    // The SQL holds only numbered placeholders: the ids are bound, never interpolated.
+    let mut query = sqlx::query(sqlx::AssertSqlSafe(sql))
+        .bind(account_id)
+        .bind(status_account_id);
+    for id in target_account_ids {
+        query = query.bind(*id);
+    }
+    let row = query.fetch_optional(db).await.map_err(database_error)?;
 
-    Ok(!rows.is_empty())
+    Ok(row.is_some())
 }
 
-pub async fn is_domain_blocked<C: GenericClient>(
-    client: &C,
+pub async fn is_domain_blocked<'c>(
+    db: impl PgExecutor<'c>,
     account_id: i64,
     domain: &str,
 ) -> Result<bool, StreamingError> {
@@ -178,45 +166,45 @@ pub async fn is_domain_blocked<C: GenericClient>(
         domain,
         "PostgreSQL query"
     );
-    let rows = client
-        .query(
-            &prepare(client, DOMAIN_BLOCK_SQL).await?,
-            &[&account_id, &domain],
-        )
+    let row = sqlx::query(DOMAIN_BLOCK_SQL)
+        .bind(account_id)
+        .bind(domain)
+        .fetch_optional(db)
         .await
-        .map_err(|err| StreamingError::Internal(format!("Database error: {err}")))?;
+        .map_err(database_error)?;
 
-    Ok(!rows.is_empty())
+    Ok(row.is_some())
 }
 
-pub async fn custom_filters<C: GenericClient>(
-    client: &C,
+pub async fn custom_filters<'c>(
+    db: impl PgExecutor<'c>,
     account_id: i64,
 ) -> Result<Vec<CustomFilterRow>, StreamingError> {
     tracing::debug!(text = CUSTOM_FILTERS_SQL, ?account_id, "PostgreSQL query");
-    let rows = client
-        .query(&prepare(client, CUSTOM_FILTERS_SQL).await?, &[&account_id])
+    let rows = sqlx::query(CUSTOM_FILTERS_SQL)
+        .bind(account_id)
+        .fetch_all(db)
         .await
-        .map_err(|err| StreamingError::Internal(format!("Database error: {err}")))?;
+        .map_err(database_error)?;
 
-    Ok(rows
-        .iter()
+    rows.iter()
         .map(|row| {
-            let id: i64 = row.get("id");
-            let expires_at: Option<NaiveDateTime> = row.get("expires_at");
-            let filter_action: i32 = row.get("filter_action");
+            let id: i64 = row.try_get("id")?;
+            let expires_at: Option<NaiveDateTime> = row.try_get("expires_at")?;
+            let filter_action: i32 = row.try_get("filter_action")?;
 
-            CustomFilterRow {
+            Ok(CustomFilterRow {
                 id: id.to_string(),
-                title: row.get("title"),
-                context: row.get("context"),
+                title: row.try_get("title")?,
+                context: row.try_get("context")?,
                 expires_at,
-                filter_action: filter_action as i64,
-                keyword: row.get("keyword"),
-                whole_word: row.get("whole_word"),
-            }
+                filter_action: i64::from(filter_action),
+                keyword: row.try_get("keyword")?,
+                whole_word: row.try_get("whole_word")?,
+            })
         })
-        .collect())
+        .collect::<Result<_, sqlx::Error>>()
+        .map_err(database_error)
 }
 
 #[cfg(test)]

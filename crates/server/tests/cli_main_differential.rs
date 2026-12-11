@@ -41,7 +41,17 @@ fn bare_mastodon_lists_every_command() {
     let output = mastodon().output().unwrap();
     assert_eq!(output.status.code(), Some(2));
     let help = String::from_utf8(output.stderr).unwrap();
-    for command in ["web", "streaming", "worker", "setup", "db-setup", "migrate", "accounts"] {
-        assert!(help.lines().any(|line| line.trim_start().starts_with(&format!("{command} "))));
+    for command in [
+        "web",
+        "streaming",
+        "worker",
+        "setup",
+        "db-setup",
+        "migrate",
+        "accounts",
+    ] {
+        assert!(help
+            .lines()
+            .any(|line| line.trim_start().starts_with(&format!("{command} "))));
     }
 }

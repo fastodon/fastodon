@@ -815,12 +815,7 @@ mod tests {
             "styles/entrypoints/base.scss"
         );
         assert_eq!(
-            resolve_entry_name(
-                &config,
-                "/app/styles/entrypoints/base.scss",
-                None
-            )
-            .unwrap(),
+            resolve_entry_name(&config, "/app/styles/entrypoints/base.scss", None).unwrap(),
             "styles/entrypoints/base.scss"
         );
     }

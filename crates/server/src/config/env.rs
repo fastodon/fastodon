@@ -17,7 +17,17 @@ pub fn try_from_process() -> Result<Env, DotenvError> {
     let environment = std::env::vars().collect::<Env>();
     let root = super::paths::rails_root(&environment);
     let rails_env = RailsEnv::from_env(&environment);
-    load_dotenv(environment, &root, rails_env)
+    let mut environment = load_dotenv(environment, &root, rails_env)?;
+    with_default_rails_env(&mut environment);
+    Ok(environment)
+}
+
+/// Deviation: upstream refuses to start without RAILS_ENV. Fastodon runs as production unless it
+/// says otherwise, so everything that reads RAILS_ENV sees `production` when it is not set.
+pub fn with_default_rails_env(environment: &mut Env) {
+    environment
+        .entry("RAILS_ENV".to_owned())
+        .or_insert_with(|| RailsEnv::Production.name().to_owned());
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -320,19 +330,16 @@ pub fn from_pairs(pairs: &[(&str, &str)]) -> Env {
 }
 
 /// Deviation: Fastodon has no development environment. Upstream also accepts `development`
-/// (and treats an unknown name as its own environment); the port runs only as production or test.
+/// (and treats an unknown name as its own environment); the port runs only as production or test,
+/// and as production when RAILS_ENV is not set.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum InvalidRailsEnv {
-    Missing,
     Unsupported(String),
 }
 
 impl std::fmt::Display for InvalidRailsEnv {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            Self::Missing => formatter.write_str(
-                "The RAILS_ENV environment variable is not set.\n\nPlease set it correctly depending on context:\n\n  - Use \"production\" for a live deployment of the application\n  - Use \"test\" when running the automated spec suite",
-            ),
             Self::Unsupported(name) => write!(
                 formatter,
                 "RAILS_ENV is {name:?}, but Fastodon runs only as \"production\" or \"test\".",
@@ -345,8 +352,7 @@ impl std::error::Error for InvalidRailsEnv {}
 
 pub fn require_rails_env(env: &Env) -> Result<RailsEnv, InvalidRailsEnv> {
     match env.get("RAILS_ENV").map(String::as_str) {
-        None => Err(InvalidRailsEnv::Missing),
-        Some("production") => Ok(RailsEnv::Production),
+        None | Some("production") => Ok(RailsEnv::Production),
         Some("test") => Ok(RailsEnv::Test),
         Some(other) => Err(InvalidRailsEnv::Unsupported(other.to_owned())),
     }
@@ -436,7 +442,13 @@ mod tests {
                 "{unsupported:?}"
             );
         }
-        assert_eq!(require_rails_env(&env(&[])), Err(InvalidRailsEnv::Missing));
+        assert_eq!(require_rails_env(&env(&[])), Ok(RailsEnv::Production));
+        let mut unset = env(&[]);
+        with_default_rails_env(&mut unset);
+        assert_eq!(get(&unset, "RAILS_ENV"), Some("production"));
+        let mut set = env(&[("RAILS_ENV", "test")]);
+        with_default_rails_env(&mut set);
+        assert_eq!(get(&set, "RAILS_ENV"), Some("test"));
         assert_eq!(
             InvalidRailsEnv::Unsupported("development".to_owned()).to_string(),
             "RAILS_ENV is \"development\", but Fastodon runs only as \"production\" or \"test\"."
