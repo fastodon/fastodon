@@ -265,7 +265,9 @@ impl Emitter {
                 let problem = if problem.is_null() {
                     "emitter error".to_owned()
                 } else {
-                    CStr::from_ptr(problem).to_string_lossy().into_owned()
+                    CStr::from_ptr(problem.cast())
+                        .to_string_lossy()
+                        .into_owned()
                 };
                 return Err(Error::Emit(problem));
             }
@@ -946,7 +948,7 @@ impl Parser {
             let problem = if parser.problem.is_null() {
                 "unknown problem".to_owned()
             } else {
-                CStr::from_ptr(parser.problem)
+                CStr::from_ptr(parser.problem.cast())
                     .to_string_lossy()
                     .into_owned()
             };
@@ -954,7 +956,7 @@ impl Parser {
                 None
             } else {
                 Some(
-                    CStr::from_ptr(parser.context)
+                    CStr::from_ptr(parser.context.cast())
                         .to_string_lossy()
                         .into_owned(),
                 )

@@ -195,13 +195,14 @@ jobs:
       CC_armv7_unknown_linux_gnueabihf: arm-linux-gnueabihf-gcc
       AR_armv7_unknown_linux_gnueabihf: arm-linux-gnueabihf-ar
     steps:
-      # clang and lld link the build scripts (.cargo/config.toml); gcc cross-compiles OpenSSL. sqlx's
-      # macros run here with the system OpenSSL, not the vendored one: libssl-dev and pkg-config.
+      # clang and lld link the build scripts (.cargo/config.toml); gcc cross-compiles OpenSSL, with
+      # the armhf C library it only recommends. sqlx's macros run here with the system OpenSSL, not
+      # the vendored one: libssl-dev and pkg-config.
       - run: |
           apt-get update
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-            build-essential ca-certificates clang curl gcc-arm-linux-gnueabihf git libssl-dev lld make \
-            perl pkg-config qemu-user
+            build-essential ca-certificates clang curl gcc-arm-linux-gnueabihf git libc6-dev-armhf-cross \
+            libssl-dev lld make perl pkg-config qemu-user
       - uses: actions/checkout@v7
       - run: |
           curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain "${RUST_TOOLCHAIN}" --target "${TARGET}"
@@ -301,6 +302,9 @@ jobs:
     runs-on: ${{ matrix.architecture == 'x86_64' && 'macos-26-intel' || 'macos-26' }}
     env:
       MACOSX_DEPLOYMENT_TARGET: '11.0'
+      # Cargo uses the system curl here, whose shared HTTP/2 connection to crates.io broke with
+      # every index request on it ("Failed sending data to the peer"): one request at a time.
+      CARGO_HTTP_MULTIPLEXING: 'false'
     steps:
       - uses: actions/checkout@v7
       - run: rustup toolchain install "${RUST_TOOLCHAIN}" --profile minimal && rustup default "${RUST_TOOLCHAIN}"
@@ -339,7 +343,10 @@ jobs:
       - uses: ilammy/msvc-dev-cmd@v1
         with:
           arch: ${{ matrix.architecture == 'aarch64' && 'arm64' || 'x64' }}
-      - run: cargo build --locked --profile "${BUILD_PROFILE}" -p mastodon --bins --features vendored-openssl
+      # Not bash: it puts Git's link and perl first in PATH, which Rust and OpenSSL's Configure
+      # can't use.
+      - shell: pwsh
+        run: cargo build --locked --profile $env:BUILD_PROFILE -p mastodon --bins --features vendored-openssl
       - name: Verify the binary only needs Windows system DLLs
         shell: pwsh
         run: |
