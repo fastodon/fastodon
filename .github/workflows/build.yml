@@ -233,19 +233,22 @@ jobs:
         architecture: ${{ fromJSON(needs.plan.outputs.linux-musl) }}
     runs-on: ubuntu-26.04
     steps:
-      # The Rust target, its toolchain's checksum, and the emulator that runs its binary here.
+      # The Rust target, its toolchain's checksum, the emulator that runs its binary here, and its
+      # own flags: the x86_64 toolchain's libc.a is not position-independent, so that binary is
+      # static but not PIE.
       - env:
           ARCHITECTURE: ${{ matrix.architecture }}
         run: |
           case "${ARCHITECTURE}" in
-            x86_64) target=x86_64-unknown-linux-musl sha256=faeaf3c7c377cb4351490988d9a1c8fed7d403a5b8066e5103af5d4dd96450fe runner= ;;
-            aarch64) target=aarch64-unknown-linux-musl sha256=7bf54ef24ecbca3f418e6b74ddc055e3a23b2cbf31ffc0b9a25775189df344ad runner=qemu-aarch64 ;;
-            armv7) target=armv7-unknown-linux-musleabihf sha256=6148dad77a465411e422393d3f31424c2b65b9abe42c67e7a106d0a92ab86023 runner=qemu-arm ;;
+            x86_64) target=x86_64-unknown-linux-musl sha256=faeaf3c7c377cb4351490988d9a1c8fed7d403a5b8066e5103af5d4dd96450fe runner= flags='-C relocation-model=static' ;;
+            aarch64) target=aarch64-unknown-linux-musl sha256=7bf54ef24ecbca3f418e6b74ddc055e3a23b2cbf31ffc0b9a25775189df344ad runner=qemu-aarch64 flags= ;;
+            armv7) target=armv7-unknown-linux-musleabihf sha256=6148dad77a465411e422393d3f31424c2b65b9abe42c67e7a106d0a92ab86023 runner=qemu-arm flags= ;;
           esac
           {
             echo "TARGET=${target}"
             echo "TOOLCHAIN_SHA256=${sha256}"
             echo "RUNNER=${runner}"
+            echo "TARGET_FLAGS=${flags}"
           } >> "${GITHUB_ENV}"
       - uses: actions/checkout@v7
       # clang and lld link the build scripts (.cargo/config.toml). sqlx's macros run here with the
@@ -273,7 +276,7 @@ jobs:
             # Link with the toolchain's crt files and libc, which match the headers the C code (OpenSSL,
             # mimalloc) is compiled against, rather than the copies rustup ships. Of those copies only
             # libunwind, which std links and the toolchain lacks, goes on the search path (below).
-            echo "CARGO_TARGET_${target_upper}_RUSTFLAGS=-C link-self-contained=no -L native=${RUNNER_TEMP}/unwind"
+            echo "CARGO_TARGET_${target_upper}_RUSTFLAGS=-C link-self-contained=no -L native=${RUNNER_TEMP}/unwind ${TARGET_FLAGS}"
           } >> "${GITHUB_ENV}"
       - run: |
           rustup toolchain install "${RUST_TOOLCHAIN}" --profile minimal --target "${TARGET}" && rustup default "${RUST_TOOLCHAIN}"
