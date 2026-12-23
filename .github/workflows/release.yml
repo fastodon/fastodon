@@ -87,18 +87,20 @@ jobs:
       VERSION: ${{ needs.version.outputs.version }}
     steps:
       - uses: actions/checkout@v7
-      # run-id's binaries, then this run's.
-      - if: inputs.run-id
-        uses: actions/download-artifact@v8
-        with:
-          pattern: '{share,bin-*}'
-          path: artifacts
-          run-id: ${{ inputs.run-id }}
-          github-token: ${{ github.token }}
-      - uses: actions/download-artifact@v8
-        with:
-          pattern: '{share,bin-*}'
-          path: artifacts
+      # gh keeps each artifact in a directory of its name: download-artifact puts a lone match in the
+      # path itself. run-id's fill in what this run did not build.
+      - name: Download the binaries
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run-id }}
+        run: |
+          gh run download "${GITHUB_RUN_ID}" --repo "${GITHUB_REPOSITORY}" -p share -p 'bin-*' -D artifacts
+          if [ -n "${RUN_ID}" ]; then
+            gh run download "${RUN_ID}" --repo "${GITHUB_REPOSITORY}" -p share -p 'bin-*' -D earlier
+            for dir in earlier/*; do
+              [ -e "artifacts/${dir#earlier/}" ] || mv "${dir}" artifacts/
+            done
+          fi
       - name: Build release archives
         run: |
           tar -xzf artifacts/share/share.tar.gz
