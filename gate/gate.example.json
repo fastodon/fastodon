@@ -1,0 +1,14 @@
+{
+  "a": "https://a.example",
+  "b": "https://b.example",
+  "up": "https://up.example",
+  "hooks": "https://hooks.example",
+  "ssh": "root@server.example",
+  "mail": "delivered+{}@resend.dev",
+  "accounts": {
+    "admin": ["admin@a.example", "password"],
+    "fed1": ["fed1@a.example", "password"],
+    "fedlock": ["fedlock@a.example", "password"],
+    "alice": ["alice@b.example", "password"]
+  }
+}
