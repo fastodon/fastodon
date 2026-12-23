@@ -1,14 +1,16 @@
 name: Release
 
-# Run by hand or by pushing a version tag: builds every target but macOS (build.yml), packs the
-# archives and builds the images (docker.yml); on a version tag, it also pushes the images and
-# publishes the GitHub release. Every target must build, or nothing is released. The macOS
+# Run by hand: builds every target but macOS (build.yml), packs the archives and builds the images
+# (docker.yml); run on a version tag, it also pushes the images and publishes the GitHub release.
+# Every target must build, or nothing is released. Given run-id, an earlier run of the same ref, it
+# builds only the targets that run has no binary for and takes the others from it. The macOS
 # archives are built on a Mac and added to the release by hand.
 on:
-  push:
-    tags:
-      - 'v*'
   workflow_dispatch:
+    inputs:
+      run-id:
+        description: An earlier run of this ref, whose binaries to reuse.
+        type: string
 
 permissions:
   contents: read
@@ -16,8 +18,13 @@ permissions:
 jobs:
   version:
     runs-on: ubuntu-26.04
+    permissions:
+      actions: read
+      contents: read
     outputs:
       version: ${{ steps.version.outputs.version }}
+      platform: ${{ steps.platform.outputs.platform }}
+      image-run-id: ${{ steps.platform.outputs.image-run-id }}
     steps:
       - uses: actions/checkout@v7
       - id: version
@@ -27,12 +34,45 @@ jobs:
             test "${GITHUB_REF_NAME}" = "v${version}"
           fi
           echo "version=v${version}" >> "${GITHUB_OUTPUT}"
+      # The targets to build, and the run the images take the glibc binaries and the share tree from.
+      # Those three come from one run: the glibc pair is built again unless run-id has all three.
+      - id: platform
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run-id }}
+        run: |
+          all="linux-x86_64 linux-aarch64 linux-armv7 linux-musl-x86_64 linux-musl-aarch64 linux-musl-armv7 windows-x86_64 windows-aarch64"
+          platform="${all}"
+          image=""
+          if [ -n "${RUN_ID}" ]; then
+            test "$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${RUN_ID}" --jq .head_branch)" = "${GITHUB_REF_NAME}"
+            built=" $(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${RUN_ID}/artifacts?per_page=100" --jq '[.artifacts[] | select(.expired | not) | .name] | join(" ")') "
+            platform=""
+            image="${RUN_ID}"
+            for target in ${all}; do
+              case "${target}" in
+                linux-x86_64 | linux-aarch64) names="bin-linux-x86_64 bin-linux-aarch64 share" ;;
+                *) names="bin-${target}" ;;
+              esac
+              for name in ${names}; do
+                if [[ "${built}" != *" ${name} "* ]]; then
+                  platform="${platform:+${platform} }${target}"
+                  break
+                fi
+              done
+            done
+            if [[ " ${platform} " == *" linux-x86_64 "* ]]; then
+              image=""
+            fi
+          fi
+          echo "platform=${platform}" >> "${GITHUB_OUTPUT}"
+          echo "image-run-id=${image}" >> "${GITHUB_OUTPUT}"
 
   build:
     needs: version
     uses: ./.github/workflows/build.yml
     with:
-      platform: linux-x86_64 linux-aarch64 linux-armv7 linux-musl-x86_64 linux-musl-aarch64 linux-musl-armv7 windows-x86_64 windows-aarch64
+      platform: ${{ needs.version.outputs.platform }}
       profile: release
 
   package:
@@ -40,20 +80,28 @@ jobs:
       - version
       - build
     runs-on: ubuntu-26.04
+    permissions:
+      actions: read
+      contents: read
     env:
       VERSION: ${{ needs.version.outputs.version }}
     steps:
       - uses: actions/checkout@v7
+      # run-id's binaries, then this run's.
+      - if: inputs.run-id
+        uses: actions/download-artifact@v8
+        with:
+          pattern: '{share,bin-*}'
+          path: artifacts
+          run-id: ${{ inputs.run-id }}
+          github-token: ${{ github.token }}
       - uses: actions/download-artifact@v8
         with:
-          name: share
-      - uses: actions/download-artifact@v8
-        with:
-          pattern: bin-*
+          pattern: '{share,bin-*}'
           path: artifacts
       - name: Build release archives
         run: |
-          tar -xzf share.tar.gz
+          tar -xzf artifacts/share/share.tar.gz
           mkdir -p release
           count=0
           for artifact in artifacts/bin-*; do
@@ -106,6 +154,7 @@ jobs:
       packages: write
     with:
       version: ${{ needs.version.outputs.version }}
+      run-id: ${{ needs.version.outputs.image-run-id }}
       push: ${{ github.ref_type == 'tag' }}
     secrets: inherit
 
