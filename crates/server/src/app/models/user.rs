@@ -1329,6 +1329,7 @@ impl PersistedUser {
         crate::app::lib::access_token_extension::publish_kills(redis, &session_token_ids).await?;
         if let Some(digest) = digest {
             self.encrypted_password = digest;
+            send_password_change_notification(redis, self.id).await?;
         }
         self.revoke_access(pool, redis, now).await
     }
@@ -1785,6 +1786,23 @@ pub async fn pending_account_mail_recipients(
         }
     }
     Ok(recipients)
+}
+
+/// Devise's `after_update :send_password_change_notification`: every save of a new password
+/// tells the owner.
+pub async fn send_password_change_notification(
+    redis: &mut redis::aio::ConnectionManager,
+    user_id: i64,
+) -> crate::error::AppResult<()> {
+    crate::app::workers::user_mail_delivery::enqueue(
+        redis,
+        user_id,
+        crate::app::workers::user_mail_delivery::Action::PasswordChange,
+        &mailer_locale(),
+        None,
+    )
+    .await?;
+    Ok(())
 }
 
 pub fn mailer_locale() -> String {

@@ -131,6 +131,7 @@ pub const WITH_FLOATING_LABEL: Wrapper = Wrapper {
 pub const WITH_BLOCK_LABEL: Wrapper = Wrapper {
     class: &["input", "with_block_label"],
     nodes: &[
+        Node::Leaf(Part::Recommended),
         Node::Leaf(Part::Label),
         Node::Single {
             part: Part::WarningHint,

@@ -73,7 +73,7 @@ pub async fn check_account_suspension(
         crate::app::lib::inline_renderer::has_deletion_request(state.reading(), account.id).await?;
     let decision = account.decision(has_deletion_request);
 
-    if decision.is_suspended_permanently() {
+    if decision.is_permanently_unavailable() {
         return Ok(Some(unavailability_response(StatusCode::GONE)));
     }
     if (decision.is_suspended() && !skip_temporary_suspension_response)

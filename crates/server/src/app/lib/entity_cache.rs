@@ -58,6 +58,9 @@ pub fn status_id_from_outcome(outcome: Outcome) -> Option<i64> {
             | ItemOutcome::Announce(
                 crate::app::lib::activitypub_activity::announce::Outcome::Existing(id)
                 | crate::app::lib::activitypub_activity::announce::Outcome::Created(id),
+            )
+            | ItemOutcome::Update(
+                crate::app::lib::activitypub_activity::update::Outcome::StatusUpdated(id),
             ) => Some(id),
             _ => None,
         },
@@ -235,6 +238,14 @@ pub async fn emoji(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_status_fetched_again_is_cached_as_found() {
+        let updated = Outcome::Performed(Box::new(ItemOutcome::Update(
+            crate::app::lib::activitypub_activity::update::Outcome::StatusUpdated(7),
+        )));
+        assert_eq!(status_id_from_outcome(updated), Some(7));
+    }
 
     #[test]
     fn a_local_mention_key_has_no_empty_segment() {

@@ -4,7 +4,7 @@ use axum::{Json, Router};
 use serde_json::{json, Value};
 
 use crate::app::lib::validation_error_formatter::ToEntry;
-use crate::auth::AccessToken;
+use crate::auth::{AccessToken, OptionalCurrentUser};
 use crate::error::{AppError, AppResult};
 use crate::models::concerns::user::confirmation;
 use crate::vendor::action_controller::Parameters;
@@ -75,9 +75,18 @@ pub async fn create(
     Ok(Json(json!({})))
 }
 
-pub async fn check(State(state): State<AppState>, user: AccessToken) -> AppResult<Json<Value>> {
+/// `authorize_if_got_token!` then `require_authenticated_user!`: the page that waits for the
+/// confirmation asks with the session cookie, an app with its token.
+pub async fn check(
+    State(state): State<AppState>,
+    user: OptionalCurrentUser,
+) -> AppResult<Json<Value>> {
     user.require_scope(&["read", "read:accounts"])?;
-    user.require_authenticated_user()?;
+    let Some(user) = user.resource_owner() else {
+        return Err(AppError::Unauthorized(
+            crate::app::controllers::api::base_controller::UNAUTHENTICATED_MESSAGE.to_owned(),
+        ));
+    };
     let confirmed: bool =
         sqlx::query_scalar("SELECT confirmed_at IS NOT NULL FROM users WHERE id = $1")
             .bind(user.user_id)

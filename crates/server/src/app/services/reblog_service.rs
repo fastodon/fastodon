@@ -73,6 +73,7 @@ pub async fn call(
         },
     )
     .await?;
+    reblog.trigger_create_webhooks(redis).await?;
 
     crate::models::trends::register(pool, redis, &reblog, chrono::Utc::now()).await?;
 

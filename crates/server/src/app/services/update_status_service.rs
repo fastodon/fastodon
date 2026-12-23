@@ -21,11 +21,7 @@ use crate::models::status::{StatusRow, MEDIA_ATTACHMENTS_LIMIT};
 
 pub const POLL_NOTIFY_DELAY: i64 = 5 * 60;
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct UploadedFile {
-    pub original_filename: String,
-    pub bytes: Vec<u8>,
-}
+pub use crate::vendor::action_controller::UploadedFile;
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct MediaAttributes {
@@ -106,6 +102,7 @@ pub async fn call<V: ActorVerifier + Sync>(
             return Err(error);
         }
     };
+    working.trigger_update_webhooks(context.redis).await?;
 
     queue_poll_notifications(context, &working, previous_expires_at).await?;
 
@@ -198,7 +195,7 @@ async fn update_media_attachments(
                 .attach_thumbnail(
                     context.pool,
                     storage,
-                    &thumbnail.bytes,
+                    thumbnail.path(),
                     &thumbnail.original_filename,
                     context.binaries,
                 )

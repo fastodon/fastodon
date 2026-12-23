@@ -223,7 +223,8 @@ pub async fn challenge(
                 ),
                 None => return_path.to_owned(),
             };
-            let return_to = web.routes.web_url(return_path.trim_start_matches('/'));
+            // `request.url`: where the challenge returns once passed.
+            let return_to = format!("{}{return_path}", web.routes.base());
             let rendered = crate::app::controllers::auth::challenges_controller::render_challenge(
                 state,
                 web,

@@ -519,6 +519,253 @@ async fn a_like_delivery_creates_the_upstream_favourite() {
 }
 
 #[tokio::test]
+async fn a_remote_vote_is_counted_in_the_poll() {
+    let Some(pool) = crate::support::db::pg().await else {
+        return;
+    };
+    let Some(mut redis) = redis().await else {
+        return;
+    };
+    let fixture = fixture();
+    let seed = seed_of(&fixture);
+    seed_rows(&pool, &fixture).await;
+
+    let local_status_id = fixture["seed"]["foreign_quoted_id"].as_i64().unwrap();
+    let local_account_id = fixture["seed"]["follower_id"].as_i64().unwrap();
+    let local_username = fixture["seed"]["follower_username"].as_str().unwrap();
+    let web_domain = fixture["seed"]["web_domain"].as_str().unwrap();
+    let local_domain = fixture["seed"]["local_domain"].as_str().unwrap();
+    sqlx::query("DELETE FROM polls WHERE status_id=$1")
+        .bind(local_status_id)
+        .execute(&pool)
+        .await
+        .unwrap();
+    let poll_id: i64 = sqlx::query_scalar(
+        "INSERT INTO polls (account_id,status_id,options,cached_tallies,multiple,hide_totals,\
+         votes_count,voters_count,expires_at,created_at,updated_at) \
+         VALUES ($1,$2,'{red,blue}','{0,0}',FALSE,FALSE,0,0,now()+interval '1 day',now(),now()) \
+         RETURNING id",
+    )
+    .bind(local_account_id)
+    .bind(local_status_id)
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    sqlx::query("UPDATE statuses SET poll_id=$2 WHERE id=$1")
+        .bind(local_status_id)
+        .bind(poll_id)
+        .execute(&pool)
+        .await
+        .unwrap();
+    let status_uri =
+        format!("https://{web_domain}/users/{local_username}/statuses/{local_status_id}");
+    let follower_uri = format!("https://{web_domain}/users/{local_username}");
+    let body = serde_json::json!({
+        "@context": "https://www.w3.org/ns/activitystreams",
+        "id": format!("{}#votes/1/activity", seed.sender_uri),
+        "type": "Create",
+        "actor": seed.sender_uri,
+        "to": follower_uri,
+        "object": {
+            "id": format!("{}#votes/1", seed.sender_uri),
+            "type": "Note",
+            "name": "blue",
+            "attributedTo": seed.sender_uri,
+            "to": follower_uri,
+            "inReplyTo": status_uri,
+        },
+    })
+    .to_string();
+
+    let renderer = renderer(local_domain);
+    let config = MastodonConfig::default();
+    let loader = NoRemoteContexts;
+    let verifier = RefusingVerifier;
+    let paperclip_options: mastodon::support::paperclip::attachment::Options =
+        mastodon::config::paperclip::resolve(
+            mastodon::config::env::process(),
+            mastodon::config::env::RailsEnv::Test,
+            "/srv/mastodon",
+        );
+    let store = mastodon::support::paperclip::storage::Backend::Filesystem;
+    let storage = mastodon::models::concerns::attachmentable::Storage {
+        options: &paperclip_options,
+        store: &store,
+    };
+    let environment = mastodon::app::lib::request::Environment {
+        user_agent: "Mastodon/test".to_owned(),
+        transport: mastodon::app::lib::request::Transport::default(),
+        exceptions: Vec::new(),
+    };
+    let date = httpdate::fmt_http_date(std::time::SystemTime::now());
+    let mut context = Context {
+        pool: &pool,
+        redis: &mut redis,
+        tag_manager: &renderer.tag_manager,
+        ostatus: &renderer.ctx.ostatus,
+        routes: &renderer.ctx.routes,
+        uris: &renderer.ctx.uris,
+        ap_ctx: &renderer.ctx,
+        config: &config,
+        environment: &environment,
+        loader: &loader,
+        ffprobe_binary: std::path::Path::new("ffprobe"),
+        binaries: &BINARIES,
+        s3_permissions: "public-read",
+        cache_buster_enabled: false,
+        date: &date,
+        now: chrono::Utc::now(),
+    };
+
+    let outcome = processing_worker::perform(
+        &verifier,
+        &mut context,
+        &storage,
+        seed.sender_id,
+        &body,
+        Some(local_account_id),
+        "Account",
+    )
+    .await
+    .unwrap();
+    let counts: (Vec<i64>, i64, Option<i64>) =
+        sqlx::query_as("SELECT cached_tallies, votes_count, voters_count FROM polls WHERE id=$1")
+            .bind(poll_id)
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+
+    sqlx::query("UPDATE statuses SET poll_id=NULL WHERE id=$1")
+        .bind(local_status_id)
+        .execute(&pool)
+        .await
+        .unwrap();
+    sqlx::query("DELETE FROM polls WHERE id=$1")
+        .bind(poll_id)
+        .execute(&pool)
+        .await
+        .unwrap();
+    cleanup(&pool, &fixture).await;
+    assert_eq!(counts, (vec![0, 1], 1, Some(1)), "{outcome:?}");
+}
+
+/// `next if target_account.suspended? || target_account.permanently_deleted?`: a report about an
+/// account whose deletion is done is dropped, as one about a suspended account is.
+#[tokio::test]
+async fn a_flag_against_a_deleted_account_is_dropped() {
+    let Some(pool) = crate::support::db::pg().await else {
+        return;
+    };
+    let Some(mut redis) = redis().await else {
+        return;
+    };
+    let fixture = fixture();
+    let seed = seed_of(&fixture);
+    seed_rows(&pool, &fixture).await;
+
+    let local_account_id = fixture["seed"]["follower_id"].as_i64().unwrap();
+    let local_username = fixture["seed"]["follower_username"].as_str().unwrap();
+    let web_domain = fixture["seed"]["web_domain"].as_str().unwrap();
+    let local_domain = fixture["seed"]["local_domain"].as_str().unwrap();
+    let follower_uri = format!("https://{web_domain}/users/{local_username}");
+    let flag = |n: u32| {
+        serde_json::json!({
+            "@context": "https://www.w3.org/ns/activitystreams",
+            "id": format!("{}#flags/{n}", seed.sender_uri),
+            "type": "Flag",
+            "actor": seed.sender_uri,
+            "content": "flagged",
+            "object": [follower_uri],
+        })
+        .to_string()
+    };
+    let reports = |pool: sqlx::PgPool| async move {
+        sqlx::query_scalar::<_, i64>("SELECT count(*) FROM reports WHERE target_account_id=$1")
+            .bind(local_account_id)
+            .fetch_one(&pool)
+            .await
+            .unwrap()
+    };
+    sqlx::query("DELETE FROM reports WHERE target_account_id=$1")
+        .bind(local_account_id)
+        .execute(&pool)
+        .await
+        .unwrap();
+
+    let renderer = renderer(local_domain);
+    let config = MastodonConfig::default();
+    let loader = NoRemoteContexts;
+    let verifier = RefusingVerifier;
+    let paperclip_options: mastodon::support::paperclip::attachment::Options =
+        mastodon::config::paperclip::resolve(
+            mastodon::config::env::process(),
+            mastodon::config::env::RailsEnv::Test,
+            "/srv/mastodon",
+        );
+    let store = mastodon::support::paperclip::storage::Backend::Filesystem;
+    let storage = mastodon::models::concerns::attachmentable::Storage {
+        options: &paperclip_options,
+        store: &store,
+    };
+    let environment = mastodon::app::lib::request::Environment {
+        user_agent: "Mastodon/test".to_owned(),
+        transport: mastodon::app::lib::request::Transport::default(),
+        exceptions: Vec::new(),
+    };
+    let date = httpdate::fmt_http_date(std::time::SystemTime::now());
+    let mut context = Context {
+        pool: &pool,
+        redis: &mut redis,
+        tag_manager: &renderer.tag_manager,
+        ostatus: &renderer.ctx.ostatus,
+        routes: &renderer.ctx.routes,
+        uris: &renderer.ctx.uris,
+        ap_ctx: &renderer.ctx,
+        config: &config,
+        environment: &environment,
+        loader: &loader,
+        ffprobe_binary: std::path::Path::new("ffprobe"),
+        binaries: &BINARIES,
+        s3_permissions: "public-read",
+        cache_buster_enabled: false,
+        date: &date,
+        now: chrono::Utc::now(),
+    };
+
+    let mut counts = Vec::new();
+    for (n, deleted) in [(1, true), (2, false)] {
+        sqlx::query(
+            "UPDATE accounts SET requested_deletion_at = CASE WHEN $2 THEN now() END WHERE id=$1",
+        )
+        .bind(local_account_id)
+        .bind(deleted)
+        .execute(&pool)
+        .await
+        .unwrap();
+        processing_worker::perform(
+            &verifier,
+            &mut context,
+            &storage,
+            seed.sender_id,
+            &flag(n),
+            None,
+            "Account",
+        )
+        .await
+        .unwrap();
+        counts.push(reports(pool.clone()).await);
+    }
+
+    sqlx::query("DELETE FROM reports WHERE target_account_id=$1")
+        .bind(local_account_id)
+        .execute(&pool)
+        .await
+        .unwrap();
+    cleanup(&pool, &fixture).await;
+    assert_eq!(counts, [0, 1]);
+}
+
+#[tokio::test]
 async fn remove_deliveries_delete_each_upstream_target() {
     let Some(pool) = crate::support::db::pg().await else {
         return;

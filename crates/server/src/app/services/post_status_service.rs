@@ -527,6 +527,7 @@ async fn process_status<V: ActorVerifier + Sync>(
 
     let status = attach_poll(context, account, options, status).await?;
     attach_quote(context, account, options, &status).await?;
+    status.trigger_create_webhooks(context.redis).await?;
 
     Ok(Outcome::Status(Box::new(status)))
 }
@@ -581,17 +582,28 @@ async fn attach_quote(
     };
 
     let quoted = StatusRow::find(context.pool, quoted_status_id).await?;
+    // `Quote#set_activity_uri`: the id of the QuoteRequest the quoted account will answer.
+    let activity_uri = (!quoted.is_local()).then(|| {
+        let account_uri = context
+            .uris
+            .uri_for(&crate::app::lib::activitypub_tag_manager::Target::Account(
+                crate::app::lib::inline_renderer::account_ref(account),
+            ))
+            .unwrap_or_else(|| account.uri.clone());
+        crate::models::quote::activity_uri_for(&account_uri, &crate::vendor::secure_random::uuid())
+    });
 
     sqlx::query(
         "INSERT INTO quotes (account_id, status_id, quoted_status_id, quoted_account_id, \
-         legacy, state, created_at, updated_at) \
-         VALUES ($1, $2, $3, $4, FALSE, $5, (now() AT TIME ZONE 'UTC'), \
+         activity_uri, legacy, state, created_at, updated_at) \
+         VALUES ($1, $2, $3, $4, $5, FALSE, $6, (now() AT TIME ZONE 'UTC'), \
                  (now() AT TIME ZONE 'UTC'))",
     )
     .bind(account.id)
     .bind(status.id)
     .bind(quoted.id)
     .bind(quoted.account_id)
+    .bind(activity_uri)
     .bind(crate::models::quote::State::Pending.value())
     .execute(context.pool)
     .await?;

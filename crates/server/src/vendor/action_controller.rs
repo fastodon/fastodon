@@ -1,6 +1,6 @@
 use crate::vendor::ruby_string::is_blank;
 use axum::body::to_bytes;
-use axum::extract::{FromRequest, Multipart, Request};
+use axum::extract::Request;
 use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE};
 use axum::http::HeaderValue;
 use axum::response::Response;
@@ -29,12 +29,32 @@ pub fn expires_in(response: &mut Response, seconds: i64, public: bool) {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+/// `ActionDispatch::Http::UploadedFile`: a file part, in the temp file Rack wrote it to.
+#[derive(Debug, Clone)]
 pub struct UploadedFile {
     pub original_filename: String,
     pub content_type: String,
-    pub bytes: Vec<u8>,
+    pub tempfile: std::sync::Arc<tempfile::NamedTempFile>,
+    pub size: u64,
 }
+
+impl UploadedFile {
+    pub fn path(&self) -> &std::path::Path {
+        self.tempfile.path()
+    }
+
+    pub async fn read(&self) -> std::io::Result<Vec<u8>> {
+        tokio::fs::read(self.path()).await
+    }
+}
+
+impl PartialEq for UploadedFile {
+    fn eq(&self, other: &Self) -> bool {
+        self.path() == other.path()
+    }
+}
+
+impl Eq for UploadedFile {}
 
 #[derive(Debug, Clone, Default)]
 pub struct Parameters {
@@ -54,7 +74,7 @@ impl Parameters {
         Self::from_query(query).map(|params| params.strings())
     }
 
-    pub async fn from_request(request: Request) -> Result<Self, AppError> {
+    pub async fn from_request(mut request: Request) -> Result<Self, AppError> {
         let query = request.uri().query().unwrap_or_default().to_owned();
         let path = request.uri().path().to_owned();
         let method = request.method().as_str().to_owned();
@@ -65,59 +85,19 @@ impl Parameters {
             .unwrap_or_default()
             .to_owned();
 
-        let mut files = Vec::new();
-        let mut body = if content_type.starts_with("multipart/form-data") {
-            let mut multipart = Multipart::from_request(request, &())
-                .await
-                .map_err(|error| AppError::InvalidParameter(error.to_string()))?;
-            let mut pairs = String::new();
-            while let Some(field) = multipart
-                .next_field()
-                .await
-                .map_err(|error| AppError::InvalidParameter(error.to_string()))?
-            {
-                let name = field.name().unwrap_or_default().to_owned();
-                let filename = field.file_name().map(str::to_owned);
-                let field_content_type = field
-                    .content_type()
-                    .unwrap_or("application/octet-stream")
-                    .to_owned();
-                let bytes = field
-                    .bytes()
-                    .await
-                    .map_err(|error| AppError::InvalidParameter(error.to_string()))?
-                    .to_vec();
-                match filename {
-                    // Rack's multipart parser: "filename is blank which means no file has been
-                    // selected", so the part is left out of the params altogether.
-                    Some(original_filename) if original_filename.is_empty() => {}
-                    Some(original_filename) => {
-                        files.push((
-                            name.clone(),
-                            UploadedFile {
-                                original_filename,
-                                content_type: field_content_type,
-                                bytes,
-                            },
-                        ));
-                    }
-                    None => {
-                        if !pairs.is_empty() {
-                            pairs.push('&');
-                        }
-                        pairs.push_str(&escape(&name));
-                        pairs.push('=');
-                        pairs.push_str(&escape(&String::from_utf8_lossy(&bytes)));
-                    }
-                }
-            }
-            parse(&pairs)?
-        } else {
-            let bytes = to_bytes(request.into_body(), crate::vendor::rack::MAX_BUFFERED_BODY)
-                .await
-                .map_err(|error| AppError::InvalidParameter(error.to_string()))?;
-            body_parameters(&content_type, &bytes)?
-        };
+        if content_type.starts_with("multipart/form-data") {
+            let form = crate::vendor::rack::multipart_form(&mut request).await;
+            let form = form
+                .as_ref()
+                .as_ref()
+                .map_err(|error| AppError::InvalidParameter(error.clone()))?;
+            return Self::from_form(form, &query);
+        }
+
+        let bytes = to_bytes(request.into_body(), crate::vendor::rack::MAX_BUFFERED_BODY)
+            .await
+            .map_err(|error| AppError::InvalidParameter(error.to_string()))?;
+        let mut body = body_parameters(&content_type, &bytes)?;
 
         if crate::config::mime_types::symbol_for(&content_type) == Some("json") {
             wrap_json_parameters(&mut body, &path, &method);
@@ -130,7 +110,14 @@ impl Parameters {
 
         Ok(Self {
             value: merged,
-            files,
+            files: Vec::new(),
+        })
+    }
+
+    pub fn from_form(form: &crate::vendor::rack::Form, query: &str) -> Result<Self, AppError> {
+        Ok(Self {
+            files: form.files.clone(),
+            ..Self::from_body("", form.query().as_bytes(), query)?
         })
     }
 
@@ -306,18 +293,6 @@ fn munge(value: Value) -> Value {
         Value::Object(map) => Value::Object(deep_munge(map)),
         other => other,
     }
-}
-
-fn escape(value: &str) -> String {
-    let mut out = String::with_capacity(value.len());
-    for byte in value.bytes() {
-        if byte.is_ascii_alphanumeric() || b"-._~".contains(&byte) {
-            out.push(byte as char);
-        } else {
-            crate::vendor::hex::push_percent_upper(&mut out, byte);
-        }
-    }
-    out
 }
 
 #[cfg(test)]

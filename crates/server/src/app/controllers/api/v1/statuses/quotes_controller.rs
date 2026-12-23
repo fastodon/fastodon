@@ -147,6 +147,7 @@ pub async fn revoke(
     let status_id = crate::auth::parse_id(&status_id)?;
     let status = base_controller::set_status(&state, status_id, viewer_account_id).await?;
     user.require_scope(&["write", "write:statuses"])?;
+    user.require_user()?;
     let id = crate::auth::parse_id(&id)?;
 
     let mut quote = quote_for(&state, status.id, id).await?;

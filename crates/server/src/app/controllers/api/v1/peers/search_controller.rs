@@ -45,7 +45,8 @@ pub async fn index(State(state): State<AppState>, RawQuery(raw): RawQuery) -> Ap
         .read_bool(state.reading(), &mut redis, "peers_api_enabled")
         .await?;
     if state.runtime.config.limited_federation_mode || !enabled {
-        return Err(AppError::NotFound);
+        // `head 404`: no body.
+        return Ok(axum::http::StatusCode::NOT_FOUND.into_response());
     }
     let params = crate::vendor::action_controller::Parameters::from_query(raw.as_deref())?;
     let domains = match params.string("q").as_deref() {

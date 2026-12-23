@@ -112,17 +112,28 @@ pub fn is_json(upload: &Upload<'_>) -> bool {
 fn converter(header: Option<&str>, field: Option<&str>) -> Option<Value> {
     match header {
         Some("Show boosts") | Some("Notify on new posts") | Some("Hide notifications") => {
+            // `ActiveModel::Type::Boolean.new.cast`: a blank field is nil, which keeps the
+            // default (boosts shown, notifications hidden), not false.
             let lowered = field.map(str::to_lowercase);
-            Some(Value::Bool(crate::vendor::active_model::truthy(
-                lowered.as_deref(),
-            )))
+            Some(
+                crate::vendor::active_model::cast(lowered.as_deref())
+                    .map_or(Value::Null, Value::Bool),
+            )
         }
         Some("Languages") => {
+            // `field&.split(',')&.map(&:strip)&.presence`: Ruby's split drops the trailing empty
+            // fields, so an empty column is no languages, not one blank language.
             let values: Vec<Value> = field
                 .map(|value| {
-                    value
-                        .split(',')
-                        .map(|part| Value::String(part.trim().to_owned()))
+                    let mut parts: Vec<&str> = value.split(',').collect();
+                    while parts.last() == Some(&"") {
+                        parts.pop();
+                    }
+                    parts
+                        .into_iter()
+                        .map(|part| {
+                            Value::String(crate::vendor::ruby_string::strip(part).to_owned())
+                        })
                         .collect()
                 })
                 .unwrap_or_default();
@@ -301,4 +312,33 @@ pub fn validate_size(size: usize, messages: &Messages<'_>) -> Option<Error> {
 
 pub fn mode_is_overwrite(mode: Option<&str>) -> bool {
     mode == Some("overwrite")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// An empty Languages column is no language filter; Rust's split would make it one blank
+    /// language, which hides every post of the followed account. A blank or missing boolean is
+    /// nil, not false.
+    #[test]
+    fn blank_fields_are_converted_as_ruby_does() {
+        let csv = b"Account address,Show boosts,Notify on new posts,Languages\n\
+                    a@example.com,true,false,\n\
+                    b@example.com,true,false,\"en, fr,\"\n\
+                    c@example.com,,FALSE\n";
+        let parsed = parse_csv(
+            &Upload {
+                original_filename: "following.csv",
+                content_type: "text/csv",
+                bytes: csv,
+            },
+            ImportType::Following,
+        )
+        .unwrap();
+        assert_eq!(parsed.rows[0]["languages"], Value::Null);
+        assert_eq!(parsed.rows[1]["languages"], serde_json::json!(["en", "fr"]));
+        assert_eq!(parsed.rows[2]["show_reblogs"], Value::Null);
+        assert_eq!(parsed.rows[2]["notify"], Value::Bool(false));
+    }
 }

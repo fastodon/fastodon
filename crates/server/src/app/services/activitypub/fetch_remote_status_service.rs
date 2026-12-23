@@ -35,15 +35,19 @@ pub enum Outcome {
 }
 
 impl Outcome {
+    /// The status the fetch ends on. A status already known is fetched as an `Update`, whose
+    /// `update_status` returns it too, as when searching for its URL.
     pub fn status_id(self) -> Option<i64> {
+        use crate::app::lib::activitypub_activity::{create, update};
+        use crate::app::services::activitypub_process_activity_service::ItemOutcome;
         match self {
             Outcome::LocalStatus(id) => Some(id),
             Outcome::OrphanedStatus(id) => id,
             Outcome::Performed(item) => match *item {
-                crate::app::services::activitypub_process_activity_service::ItemOutcome::Create(
-                    crate::app::lib::activitypub_activity::create::Outcome::Existing(id)
-                    | crate::app::lib::activitypub_activity::create::Outcome::Created(id),
-                ) => Some(id),
+                ItemOutcome::Create(
+                    create::Outcome::Existing(id) | create::Outcome::Created(id),
+                )
+                | ItemOutcome::Update(update::Outcome::StatusUpdated(id)) => Some(id),
                 _ => None,
             },
             _ => None,
@@ -331,6 +335,9 @@ async fn remove_orphan(
     };
 
     let id = status.id;
+    let revocation =
+        crate::app::services::revoke_quote_service::Revocation::of_status_inbound(context, id)
+            .await?;
     let mut remove_context = crate::app::services::remove_status_service::Context {
         pool: context.pool,
         redis: context.redis,
@@ -344,8 +351,33 @@ async fn remove_orphan(
         &mut status,
         &crate::app::services::remove_status_service::Options::default(),
         |_| None,
+        revocation,
     )
     .await?;
 
     Ok(Some(id))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::app::lib::activitypub_activity::{create, update};
+    use crate::app::services::activitypub_process_activity_service::ItemOutcome;
+
+    #[test]
+    fn a_status_fetched_again_is_the_one_found() {
+        let performed = |item| Outcome::Performed(Box::new(item));
+        assert_eq!(
+            performed(ItemOutcome::Update(update::Outcome::StatusUpdated(7))).status_id(),
+            Some(7)
+        );
+        assert_eq!(
+            performed(ItemOutcome::Create(create::Outcome::Created(8))).status_id(),
+            Some(8)
+        );
+        assert_eq!(
+            performed(ItemOutcome::Update(update::Outcome::Noop)).status_id(),
+            None
+        );
+    }
 }

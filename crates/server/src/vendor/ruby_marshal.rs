@@ -35,6 +35,49 @@ pub fn load(bytes: &[u8]) -> Result<Node, Error> {
     reader.read()
 }
 
+/// `Marshal.dump` of an object of `class` whose `_dump` gave `data` (`TYPE_USERDEF`).
+pub fn dump_user_defined(class: &str, data: &[u8]) -> Vec<u8> {
+    let mut dumped = SIGNATURE.to_vec();
+    dumped.extend(b"u:");
+    write_length(&mut dumped, class.len());
+    dumped.extend(class.as_bytes());
+    write_length(&mut dumped, data.len());
+    dumped.extend(data);
+    dumped
+}
+
+/// The `data` of an object `dump_user_defined` dumped as `class`.
+pub fn load_user_defined<'a>(bytes: &'a [u8], class: &str) -> Option<&'a [u8]> {
+    if !is_dumped(bytes) {
+        return None;
+    }
+    let mut reader = Reader {
+        bytes,
+        position: 2,
+        symbols: Vec::new(),
+    };
+    if reader.byte().ok()? != b'u' || reader.symbol().ok()? != class {
+        return None;
+    }
+    let length = reader.length().ok()?;
+    let data = reader.slice(length).ok()?;
+    (reader.position == bytes.len()).then_some(data)
+}
+
+/// `w_long`, for a length.
+fn write_length(dumped: &mut Vec<u8>, length: usize) {
+    match length {
+        0 => dumped.push(0),
+        1..=122 => dumped.push(length as u8 + 5),
+        _ => {
+            let bytes = (length as u64).to_le_bytes();
+            let count = bytes.iter().rposition(|byte| *byte != 0).unwrap_or(0) + 1;
+            dumped.push(count as u8);
+            dumped.extend(&bytes[..count]);
+        }
+    }
+}
+
 struct Reader<'a> {
     bytes: &'a [u8],
     position: usize,
@@ -209,6 +252,21 @@ mod tests {
     fn an_object_type_outside_the_supported_subset_is_a_typed_error() {
         assert_eq!(load(b"\x04\x08c\x06A"), Err(Error::Unsupported('c')));
         assert_eq!(load(b"\x04\x08u\x06A"), Err(Error::Unsupported('u')));
+    }
+
+    #[test]
+    fn a_user_defined_object_is_dumped_as_ruby_does() {
+        // `Marshal.dump` of objects whose `_dump` returns a binary string: "{}", 300 bytes.
+        assert_eq!(
+            dump_user_defined("Fastodon::Cache::Entry", b"{}"),
+            b"\x04\x08u:\x1bFastodon::Cache::Entry\x07{}"
+        );
+        let long = vec![b'a'; 300];
+        let dumped = dump_user_defined("A", &long);
+        assert_eq!(&dumped[..9], b"\x04\x08u:\x06A\x02\x2c\x01");
+        assert_eq!(load_user_defined(&dumped, "A"), Some(long.as_slice()));
+        assert_eq!(load_user_defined(&dumped, "B"), None);
+        assert_eq!(load_user_defined(&dumped[..dumped.len() - 1], "A"), None);
     }
 
     #[test]

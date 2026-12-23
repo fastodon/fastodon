@@ -440,11 +440,21 @@ pub fn wrap(router: Router, state: AppState) -> Router {
     router.layer(axum::middleware::from_fn_with_state(state, apply))
 }
 
-async fn apply(State(state): State<AppState>, request: Request, next: Next) -> Response {
+async fn apply(State(state): State<AppState>, mut request: Request, next: Next) -> Response {
+    let form = if crate::vendor::rack::is_multipart(
+        crate::vendor::rack::media_type(request.headers()).as_deref(),
+    ) {
+        Some(crate::vendor::rack::multipart_form(&mut request).await)
+    } else {
+        None
+    };
     let (parts, body) = request.into_parts();
-    let bytes = match to_bytes(body, crate::vendor::rack::MAX_BUFFERED_BODY).await {
-        Ok(bytes) => bytes,
-        Err(error) => return AppError::InvalidParameter(error.to_string()).into_response(),
+    let bytes = match form {
+        Some(_) => axum::body::Bytes::new(),
+        None => match to_bytes(body, crate::vendor::rack::MAX_BUFFERED_BODY).await {
+            Ok(bytes) => bytes,
+            Err(error) => return AppError::InvalidParameter(error.to_string()).into_response(),
+        },
     };
     let peer = parts
         .extensions
@@ -470,15 +480,20 @@ async fn apply(State(state): State<AppState>, request: Request, next: Next) -> R
         Ok(false) => {}
         Err(error) => return error.into_response(),
     }
-    let params = Parameters::from_body(
-        parts
-            .headers
-            .get(CONTENT_TYPE)
-            .and_then(|value| value.to_str().ok())
-            .unwrap_or_default(),
-        &bytes,
-        parts.uri.query().unwrap_or_default(),
-    )
+    let query = parts.uri.query().unwrap_or_default();
+    let params = match form.as_deref() {
+        Some(Ok(form)) => Parameters::from_form(form, query),
+        Some(Err(_)) => Parameters::from_body("", b"", query),
+        None => Parameters::from_body(
+            parts
+                .headers
+                .get(CONTENT_TYPE)
+                .and_then(|value| value.to_str().ok())
+                .unwrap_or_default(),
+            &bytes,
+            query,
+        ),
+    }
     .unwrap_or_default();
     let now = Utc::now();
     let identity = match identity(&state, &parts, &params, now).await {

@@ -11,7 +11,9 @@ pub const DEFAULT_POOL: u32 = 5;
 pub const CHECKOUT_TIMEOUT_MS: u64 = 5_000;
 pub const CONNECT_TIMEOUT_SECONDS: u64 = 15;
 /// A pooled connection idle this long is pinged before reuse; a busier one is handed out as is.
-pub const IDLE_PING_AFTER: Duration = Duration::from_secs(30);
+/// Short, so that connections left over from a database restart, all idle through the outage, are
+/// replaced before a query fails on them.
+pub const IDLE_PING_AFTER: Duration = Duration::from_secs(1);
 pub const DEFAULT_SSLMODE: &str = "prefer";
 pub const DEFAULT_SIDEKIQ_CONCURRENCY: u32 = 5;
 

@@ -518,6 +518,24 @@ impl NotificationRow {
         .await?)
     }
 
+    /// The notifications of a status's mentions, favourites and poll, which upstream destroys
+    /// with them when the status goes.
+    pub async fn of_status_dependents(pool: &PgPool, status_id: i64) -> AppResult<Vec<Self>> {
+        Ok(sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
+            "SELECT {ROW_COLUMNS} FROM notifications \
+             WHERE (activity_type = 'Mention' \
+                    AND activity_id IN (SELECT id FROM mentions WHERE status_id = $1)) \
+                OR (activity_type = 'Favourite' \
+                    AND activity_id IN (SELECT id FROM favourites WHERE status_id = $1)) \
+                OR (activity_type = 'Poll' \
+                    AND activity_id IN (SELECT id FROM polls WHERE status_id = $1)) \
+             ORDER BY id"
+        )))
+        .bind(status_id)
+        .fetch_all(pool)
+        .await?)
+    }
+
     pub async fn find_by_activity(
         pool: &PgPool,
         activity_type: &str,

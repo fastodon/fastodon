@@ -185,6 +185,16 @@ impl FollowRequest {
     }
 
     pub async fn destroy(&self, pool: &PgPool, redis: &mut ConnectionManager) -> AppResult<()> {
+        if let Some(notification) = crate::models::notification::NotificationRow::find_by_activity(
+            pool,
+            "FollowRequest",
+            self.id,
+        )
+        .await?
+        {
+            notification.destroy(pool).await?;
+        }
+
         sqlx::query("DELETE FROM follow_requests WHERE id = $1")
             .bind(self.id)
             .execute(pool)

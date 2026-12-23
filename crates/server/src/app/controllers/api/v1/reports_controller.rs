@@ -39,7 +39,12 @@ pub async fn create(
         application_id: user.application_id,
         uri: None,
         forward: params.string("forward"),
-        forward_to_domains: Some(params.array("forward_to_domains")),
+        // Permitted as an array only; absent, the report goes to the account's own server.
+        forward_to_domains: matches!(
+            params.get("forward_to_domains"),
+            Some(serde_json::Value::Array(_))
+        )
+        .then(|| params.array("forward_to_domains")),
     };
 
     let mut redis = state.redis.clone();

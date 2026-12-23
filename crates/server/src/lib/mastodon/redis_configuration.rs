@@ -95,8 +95,7 @@ fn split_ruby(value: &str, separator: char) -> Vec<&str> {
 }
 
 /// `RedisConfiguration#construct_uri`. `Addressable::URI` raises `InvalidURIError` for a URI it
-/// cannot build, including (since Addressable 2.10) a user or password holding a character that
-/// would end the userinfo early: that error is the `Err`.
+/// cannot build: that error is the `Err`.
 pub fn construct_uri(
     host: &str,
     port: Option<u16>,
@@ -115,12 +114,22 @@ pub fn construct_uri(
 
     let mut uri = crate::vendor::addressable_uri::Uri::parse(raw.as_bytes())?;
 
+    // `Addressable::URI.encode_component(value, Addressable::URI::CharacterClasses::UNRESERVED)`
+    let encode = |value: &str| {
+        String::from_utf8(crate::vendor::addressable_uri::encode_component(
+            value.as_bytes(),
+            crate::vendor::addressable_uri::CharClass::Unreserved,
+            b"",
+        ))
+        .unwrap_or_default()
+    };
+
     if let Some(user) = user.filter(|u| !is_blank(u)) {
-        uri.set_user(user)?;
+        uri.set_user(&encode(user))?;
     }
 
     if let Some(password) = password.filter(|p| !is_blank(p)) {
-        uri.set_password(password)?;
+        uri.set_password(&encode(password))?;
     }
 
     Ok(Some(uri.normalize()?.to_s()))
@@ -473,10 +482,15 @@ mod tests {
     }
 
     #[test]
-    fn credentials_that_would_split_the_userinfo_are_refused() {
-        for (user, password) in [("user", "p@ss#word"), ("u/ser", "pass"), ("us:er", "pass")] {
-            assert!(
-                construct_uri("h", Some(6379), Some(0), Some(user), Some(password)).is_err(),
+    fn credentials_that_would_split_the_userinfo_are_encoded() {
+        for (user, password, url) in [
+            ("user", "p@ss#word", "redis://user:p%40ss%23word@h:6379/0"),
+            ("u/ser", "pa?ss", "redis://u%2Fser:pa%3Fss@h:6379/0"),
+            ("us:er", "pass", "redis://us%3Aer:pass@h:6379/0"),
+        ] {
+            assert_eq!(
+                construct_uri("h", Some(6379), Some(0), Some(user), Some(password)),
+                Ok(Some(url.to_owned())),
                 "{user:?} {password:?}"
             );
         }

@@ -55,7 +55,11 @@ async fn serialized_object(
             ))
         }
         "Status" => {
-            let Some(row) = StatusRow::find_by_id(pool, id).await? else {
+            // `default_scope { kept }`: a discarded status is not found.
+            let Some(row) = StatusRow::find_by_id(pool, id)
+                .await?
+                .filter(|row| row.deleted_at.is_none())
+            else {
                 return Ok(None);
             };
             Ok(Some(

@@ -109,7 +109,13 @@ pub async fn perform(
             .await?
         };
 
-        if target.decision(false).is_suspended() || (!target.is_local() && !replied_to_local) {
+        let decision = target.decision(false);
+        let permanently_deleted = decision.is_deleted()
+            && !crate::app::lib::inline_renderer::has_deletion_request(pool, target.id).await?;
+        if decision.is_suspended()
+            || permanently_deleted
+            || (!target.is_local() && !replied_to_local)
+        {
             continue;
         }
 

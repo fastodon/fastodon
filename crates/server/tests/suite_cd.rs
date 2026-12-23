@@ -36,6 +36,7 @@ mod custom_emoji_parser_differential;
 mod custom_emoji_persistence;
 mod custom_filter_differential;
 mod custom_filter_status_persistence;
+mod deleted_account_endpoint;
 mod delivery_failure_tracker_differential;
 mod delivery_failure_tracker_integration;
 mod dismiss_notification_request_service_persistence;

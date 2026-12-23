@@ -8,7 +8,10 @@ use sqlx::PgPool;
 use crate::error::{AppError, AppResult};
 
 pub const NATIVE_QUEUE: &str = "mailers";
+/// The jobs of earlier Fastodon builds, still run.
 pub const NATIVE_KIND: &str = "mail";
+pub const ACTIVE_JOB_KIND: &str = "Sidekiq::ActiveJob::Wrapper";
+const MAIL_DELIVERY_JOB: &str = "ActionMailer::MailDeliveryJob";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -104,26 +107,20 @@ enum ActiveJobMail {
         subscription_id: i64,
         status_ids: Vec<i64>,
     },
-    WebauthnCredential {
-        user_id: i64,
-        credential_id: i64,
-        added: bool,
-        locale: String,
-    },
 }
 
 pub(super) fn is_active_job_mail(kind: &str, payload: &Value) -> bool {
-    sidekiq_job_class(kind, payload) == "ActionMailer::MailDeliveryJob"
+    sidekiq_job_class(kind, payload) == MAIL_DELIVERY_JOB
 }
 
-pub(super) fn sidekiq_job_class<'a>(kind: &'a str, payload: &'a Value) -> &'a str {
+pub(crate) fn sidekiq_job_class<'a>(kind: &'a str, payload: &'a Value) -> &'a str {
     active_job_data(kind, payload)
         .and_then(|value| value.get("job_class"))
         .and_then(Value::as_str)
         .unwrap_or(kind)
 }
 
-pub(super) async fn decode_active_job_mail(
+pub async fn decode_active_job_mail(
     pool: &PgPool,
     kind: &str,
     payload: &Value,
@@ -148,30 +145,6 @@ pub(super) async fn decode_active_job_mail(
                 locale,
             })
         }
-        ActiveJobMail::WebauthnCredential {
-            user_id,
-            credential_id,
-            added,
-            locale,
-        } => {
-            let nickname = sqlx::query_scalar::<_, String>(
-                "SELECT nickname FROM webauthn_credentials WHERE id=$1",
-            )
-            .bind(credential_id)
-            .fetch_optional(pool)
-            .await?
-            .ok_or(AppError::NotFound)?;
-            let action = if added {
-                super::user_mail_delivery::Action::WebauthnCredentialAdded { nickname }
-            } else {
-                super::user_mail_delivery::Action::WebauthnCredentialDeleted { nickname }
-            };
-            Ok(Payload::User {
-                user_id,
-                action,
-                locale,
-            })
-        }
     }
 }
 
@@ -187,9 +160,7 @@ fn active_job_data<'a>(kind: &str, payload: &'a Value) -> Option<&'a Value> {
 
 fn parse_active_job_mail(kind: &str, payload: &Value) -> AppResult<ActiveJobMail> {
     let data = active_job_data(kind, payload)
-        .filter(|value| {
-            value.get("job_class").and_then(Value::as_str) == Some("ActionMailer::MailDeliveryJob")
-        })
+        .filter(|value| value.get("job_class").and_then(Value::as_str) == Some(MAIL_DELIVERY_JOB))
         .ok_or_else(|| invalid_active_job("unsupported wrapper"))?;
     let arguments = data
         .get("arguments")
@@ -264,6 +235,9 @@ fn parse_admin_mail(
             super::admin_mail_delivery::Action::EndOfSupportOutOfSupportWarning
         }
         "auto_close_registrations" => super::admin_mail_delivery::Action::AutoCloseRegistrations,
+        "new_moderation_suggestions" => {
+            super::admin_mail_delivery::Action::NewModerationSuggestions
+        }
         _ => return Err(invalid_active_job("unknown AdminMailer method")),
     };
     Ok(ActiveJobMail::Ready(Payload::Admin {
@@ -295,13 +269,13 @@ fn parse_user_mail(method: &str, args: &[Value], locale: String) -> AppResult<Ac
         }
         "webauthn_enabled" => super::user_mail_delivery::Action::WebauthnEnabled,
         "webauthn_disabled" => super::user_mail_delivery::Action::WebauthnDisabled,
-        "webauthn_credential_added" | "webauthn_credential_deleted" => {
-            return Ok(ActiveJobMail::WebauthnCredential {
-                user_id,
+        "webauthn_credential_added" => super::user_mail_delivery::Action::WebauthnCredentialAdded {
+            credential_id: global_id_argument(args, 1, "WebauthnCredential")?,
+        },
+        "webauthn_credential_deleted" => {
+            super::user_mail_delivery::Action::WebauthnCredentialDeleted {
                 credential_id: global_id_argument(args, 1, "WebauthnCredential")?,
-                added: method == "webauthn_credential_added",
-                locale,
-            });
+            }
         }
         "welcome" => super::user_mail_delivery::Action::Welcome,
         "backup_ready" => super::user_mail_delivery::Action::BackupReady {
@@ -325,6 +299,16 @@ fn parse_user_mail(method: &str, args: &[Value], locale: String) -> AppResult<Ac
             remote_ip: string_argument(args, 1, "remote IP")?.to_owned(),
             user_agent: optional_string_argument(args, 2, "user agent")?,
             timestamp: time_argument(args, 3)?,
+        },
+        "sign_in_token" => super::user_mail_delivery::Action::SignInToken {
+            remote_ip: string_argument(args, 1, "remote IP")?.to_owned(),
+            user_agent: optional_string_argument(args, 2, "user agent")?,
+            timestamp: chrono::NaiveDateTime::parse_from_str(
+                string_argument(args, 3, "timestamp")?,
+                SIGN_IN_TOKEN_TIME,
+            )
+            .map_err(|_| invalid_active_job("invalid timestamp"))?
+            .and_utc(),
         },
         "terms_of_service_changed" => super::user_mail_delivery::Action::TermsOfServiceChanged {
             terms_of_service_id: global_id_argument(args, 1, "TermsOfService")?,
@@ -370,6 +354,230 @@ fn parse_email_subscription_mail(
         }),
         _ => Err(invalid_active_job("unknown EmailSubscriptionMailer method")),
     }
+}
+
+/// `Time.now.utc.to_s`, which the sign-in token mail is given.
+const SIGN_IN_TOKEN_TIME: &str = "%Y-%m-%d %H:%M:%S UTC";
+
+fn global_id_value(model: &str, id: i64) -> Value {
+    serde_json::json!({ "_aj_globalid": format!("gid://mastodon/{model}/{id}") })
+}
+
+fn active_job_time(value: &DateTime<Utc>) -> String {
+    value.to_rfc3339_opts(chrono::SecondsFormat::Nanos, true)
+}
+
+/// The job `deliver_later` enqueues, which upstream's Sidekiq runs too.
+fn active_job(
+    payload: &Payload,
+    enqueued_at: DateTime<Utc>,
+    scheduled_at: Option<DateTime<Utc>>,
+) -> Value {
+    use super::admin_mail_delivery::Action as Admin;
+    use super::user_mail_delivery::Action as User;
+    let gid = global_id_value;
+    let gids =
+        |model: &str, ids: &[i64]| -> Value { ids.iter().map(|id| gid(model, *id)).collect() };
+    let mut params = Map::new();
+    // `bang`: upstream sends the mail with `deliver_later!`.
+    let (mailer, method, args, locale, bang) = match payload {
+        Payload::Admin {
+            recipient_account_id,
+            action,
+            locale,
+        } => {
+            params.insert(
+                "recipient".to_owned(),
+                gid("Account", *recipient_account_id),
+            );
+            let (method, args) = match action {
+                Admin::NewReport { report_id } => ("new_report", vec![gid("Report", *report_id)]),
+                Admin::NewAppeal { appeal_id } => ("new_appeal", vec![gid("Appeal", *appeal_id)]),
+                Admin::NewPendingAccount { user_id } => {
+                    ("new_pending_account", vec![gid("User", *user_id)])
+                }
+                Admin::NewPendingAccounts { account_ids } => {
+                    ("new_pending_accounts", vec![gids("Account", account_ids)])
+                }
+                Admin::NewTrends {
+                    link_ids,
+                    tag_ids,
+                    status_ids,
+                } => (
+                    "new_trends",
+                    vec![
+                        gids("PreviewCard", link_ids),
+                        gids("Tag", tag_ids),
+                        gids("Status", status_ids),
+                    ],
+                ),
+                Admin::NewSoftwareUpdates => ("new_software_updates", Vec::new()),
+                Admin::NewCriticalSoftwareUpdates => ("new_critical_software_updates", Vec::new()),
+                Admin::EndOfSupportThreeMonthsWarning => {
+                    ("end_of_support_three_months_warning", Vec::new())
+                }
+                Admin::EndOfSupportTwoWeeksWarning => {
+                    ("end_of_support_two_weeks_warning", Vec::new())
+                }
+                Admin::EndOfSupportOutOfSupportWarning => {
+                    ("end_of_support_out_of_support_warning", Vec::new())
+                }
+                Admin::AutoCloseRegistrations => ("auto_close_registrations", Vec::new()),
+                Admin::NewModerationSuggestions => ("new_moderation_suggestions", Vec::new()),
+            };
+            let bang = matches!(action, Admin::NewTrends { .. });
+            ("AdminMailer", method, args, locale, bang)
+        }
+        Payload::User {
+            user_id,
+            action,
+            locale,
+        } => {
+            let (args, bang) = match action {
+                User::ConfirmationInstructions { token }
+                | User::ResetPasswordInstructions { token } => (vec![token.as_str().into()], false),
+                User::PasswordChange | User::EmailChanged | User::Welcome => (Vec::new(), false),
+                User::TwoFactorEnabled
+                | User::TwoFactorDisabled
+                | User::TwoFactorRecoveryCodesChanged
+                | User::WebauthnEnabled
+                | User::WebauthnDisabled => (Vec::new(), true),
+                User::WebauthnCredentialAdded { credential_id }
+                | User::WebauthnCredentialDeleted { credential_id } => {
+                    (vec![gid("WebauthnCredential", *credential_id)], true)
+                }
+                User::BackupReady { backup_id } => (vec![gid("Backup", *backup_id)], false),
+                User::Warning { warning_id } => (vec![gid("AccountWarning", *warning_id)], true),
+                User::AppealApproved { appeal_id } | User::AppealRejected { appeal_id } => {
+                    (vec![gid("Appeal", *appeal_id)], false)
+                }
+                User::SuspiciousSignIn {
+                    remote_ip,
+                    user_agent,
+                    timestamp,
+                }
+                | User::Failed2fa {
+                    remote_ip,
+                    user_agent,
+                    timestamp,
+                } => {
+                    let timestamp = serde_json::json!({
+                        "_aj_serialized": "ActiveJob::Serializers::TimeSerializer",
+                        "value": active_job_time(timestamp),
+                    });
+                    let args = vec![
+                        remote_ip.as_str().into(),
+                        user_agent.as_deref().into(),
+                        timestamp,
+                    ];
+                    (args, true)
+                }
+                User::SignInToken {
+                    remote_ip,
+                    user_agent,
+                    timestamp,
+                } => {
+                    let timestamp = timestamp.format(SIGN_IN_TOKEN_TIME).to_string();
+                    let args = vec![
+                        remote_ip.as_str().into(),
+                        user_agent.as_deref().into(),
+                        timestamp.into(),
+                    ];
+                    (args, true)
+                }
+                User::TermsOfServiceChanged {
+                    terms_of_service_id,
+                } => (vec![gid("TermsOfService", *terms_of_service_id)], false),
+                User::AnnouncementPublished { announcement_id } => {
+                    (vec![gid("Announcement", *announcement_id)], false)
+                }
+            };
+            let args = std::iter::once(gid("User", *user_id)).chain(args).collect();
+            ("UserMailer", action.name(), args, locale, bang)
+        }
+        Payload::Notification {
+            recipient_account_id,
+            notification_id,
+            action,
+            locale,
+        } => {
+            params.insert(
+                "recipient".to_owned(),
+                gid("Account", *recipient_account_id),
+            );
+            params.insert(
+                "notification".to_owned(),
+                gid("Notification", *notification_id),
+            );
+            (
+                "NotificationMailer",
+                action.name(),
+                Vec::new(),
+                locale,
+                false,
+            )
+        }
+        Payload::EmailSubscriptionConfirmation {
+            subscription_id,
+            locale,
+        } => {
+            params.insert(
+                "subscription".to_owned(),
+                gid("EmailSubscription", *subscription_id),
+            );
+            (
+                "EmailSubscriptionMailer",
+                "confirmation",
+                Vec::new(),
+                locale,
+                false,
+            )
+        }
+        Payload::EmailSubscriptionNotification {
+            subscription_id,
+            status_ids,
+            locale,
+        } => {
+            params.insert(
+                "subscription".to_owned(),
+                gid("EmailSubscription", *subscription_id),
+            );
+            let args = vec![gids("Status", status_ids)];
+            (
+                "EmailSubscriptionMailer",
+                "notification",
+                args,
+                locale,
+                false,
+            )
+        }
+    };
+    let mut options = Map::new();
+    let keywords = if params.is_empty() {
+        serde_json::json!(["args"])
+    } else {
+        let keys: Vec<Value> = params.keys().cloned().map(Value::String).collect();
+        params.insert("_aj_symbol_keys".to_owned(), Value::Array(keys));
+        options.insert("params".to_owned(), Value::Object(params));
+        serde_json::json!(["params", "args"])
+    };
+    options.insert("args".to_owned(), Value::Array(args));
+    options.insert("_aj_ruby2_keywords".to_owned(), keywords);
+    let delivery = if bang { "deliver_now!" } else { "deliver_now" };
+    serde_json::json!([{
+        "job_class": MAIL_DELIVERY_JOB,
+        "job_id": crate::vendor::secure_random::uuid(),
+        "provider_job_id": null,
+        "queue_name": NATIVE_QUEUE,
+        "priority": null,
+        "arguments": [mailer, method, delivery, options],
+        "executions": 0,
+        "exception_executions": {},
+        "locale": locale,
+        "timezone": "UTC",
+        "enqueued_at": active_job_time(&enqueued_at),
+        "scheduled_at": scheduled_at.as_ref().map(active_job_time),
+    }])
 }
 
 fn string_argument<'a>(args: &'a [Value], index: usize, name: &str) -> AppResult<&'a str> {
@@ -1328,14 +1536,18 @@ async fn available_sign_up_url(context: &mut Context<'_>) -> crate::error::AppRe
         .unwrap_or_else(|| context.renderer.ctx.routes.new_user_registration_url()))
 }
 
-pub async fn enqueue_native(
+pub async fn enqueue(
     redis: &mut redis::aio::ConnectionManager,
     payload: &Payload,
     scheduled_at: Option<DateTime<Utc>>,
 ) -> crate::error::AppResult<String> {
     let now = Utc::now();
-    let run_at = scheduled_at.unwrap_or(now);
-    let job = crate::app::jobs::build(NATIVE_KIND, serde_json::to_value(payload)?, run_at, now);
+    let job = crate::app::jobs::build(
+        ACTIVE_JOB_KIND,
+        active_job(payload, now, scheduled_at),
+        scheduled_at.unwrap_or(now),
+        now,
+    );
     Ok(crate::app::jobs::enqueue(redis, NATIVE_QUEUE, &job, now).await?)
 }
 
@@ -1464,6 +1676,218 @@ mod sidekiq_compatibility_tests {
             "Sidekiq::ActiveJob::Wrapper",
             &subscription
         ));
+    }
+}
+
+#[cfg(test)]
+mod active_job_tests {
+    use super::super::{admin_mail_delivery::Action as Admin, user_mail_delivery::Action as User};
+    use super::*;
+
+    fn time(value: &str) -> DateTime<Utc> {
+        DateTime::parse_from_rfc3339(value)
+            .unwrap()
+            .with_timezone(&Utc)
+    }
+
+    /// Jobs Mastodon 5.0 enqueued, with the random `job_id` left out.
+    const UPSTREAM: &str = r#"
+{"job_class":"ActionMailer::MailDeliveryJob","provider_job_id":null,"queue_name":"mailers","priority":null,"arguments":["AdminMailer","new_software_updates","deliver_now",{"params":{"recipient":{"_aj_globalid":"gid://mastodon/Account/117771077929636339"},"_aj_symbol_keys":["recipient"]},"args":[],"_aj_ruby2_keywords":["params","args"]}],"executions":0,"exception_executions":{},"locale":"en","timezone":"UTC","enqueued_at":"2026-12-12T13:41:35.048202658Z","scheduled_at":null}
+{"job_class":"ActionMailer::MailDeliveryJob","provider_job_id":null,"queue_name":"mailers","priority":null,"arguments":["UserMailer","webauthn_credential_added","deliver_now!",{"args":[{"_aj_globalid":"gid://mastodon/User/2"},{"_aj_globalid":"gid://mastodon/WebauthnCredential/5"}],"_aj_ruby2_keywords":["args"]}],"executions":0,"exception_executions":{},"locale":"en","timezone":"UTC","enqueued_at":"2026-12-12T13:41:35.006367294Z","scheduled_at":null}
+{"job_class":"ActionMailer::MailDeliveryJob","provider_job_id":null,"queue_name":"mailers","priority":null,"arguments":["UserMailer","sign_in_token","deliver_now!",{"args":[{"_aj_globalid":"gid://mastodon/User/2"},"192.0.2.1","UA","2026-12-12 13:41:34 UTC"],"_aj_ruby2_keywords":["args"]}],"executions":0,"exception_executions":{},"locale":"en","timezone":"UTC","enqueued_at":"2026-12-12T13:41:34.970837613Z","scheduled_at":null}
+{"job_class":"ActionMailer::MailDeliveryJob","provider_job_id":null,"queue_name":"mailers","priority":null,"arguments":["UserMailer","suspicious_sign_in","deliver_now!",{"args":[{"_aj_globalid":"gid://mastodon/User/2"},"192.0.2.1","UA",{"_aj_serialized":"ActiveJob::Serializers::TimeSerializer","value":"2026-12-12T13:41:34.970110502Z"}],"_aj_ruby2_keywords":["args"]}],"executions":0,"exception_executions":{},"locale":"en","timezone":"UTC","enqueued_at":"2026-12-12T13:41:34.970313525Z","scheduled_at":null}
+{"job_class":"ActionMailer::MailDeliveryJob","provider_job_id":null,"queue_name":"mailers","priority":null,"arguments":["NotificationMailer","mention","deliver_now",{"params":{"recipient":{"_aj_globalid":"gid://mastodon/Account/117771077929636339"},"notification":{"_aj_globalid":"gid://mastodon/Notification/11"},"_aj_symbol_keys":["recipient","notification"]},"args":[],"_aj_ruby2_keywords":["params","args"]}],"executions":0,"exception_executions":{},"locale":"en","timezone":"UTC","enqueued_at":"2026-12-12T13:41:35.010555831Z","scheduled_at":"2026-12-12T13:43:35.010087646Z"}
+{"job_class":"ActionMailer::MailDeliveryJob","provider_job_id":null,"queue_name":"mailers","priority":null,"arguments":["UserMailer","welcome","deliver_now",{"args":[{"_aj_globalid":"gid://mastodon/User/2"}],"_aj_ruby2_keywords":["args"]}],"executions":0,"exception_executions":{},"locale":"en","timezone":"UTC","enqueued_at":"2026-12-12T13:41:34.961552074Z","scheduled_at":"2026-12-12T14:41:34.960171561Z"}
+"#;
+
+    #[test]
+    fn queued_mail_is_the_job_upstream_enqueues() {
+        let account = 117_771_077_929_636_339;
+        let user = |action| Payload::User {
+            user_id: 2,
+            action,
+            locale: "en".to_owned(),
+        };
+        let ours = [
+            (
+                Payload::Admin {
+                    recipient_account_id: account,
+                    action: Admin::NewSoftwareUpdates,
+                    locale: "en".to_owned(),
+                },
+                "2026-12-12T13:41:35.048202658Z",
+                None,
+            ),
+            (
+                user(User::WebauthnCredentialAdded { credential_id: 5 }),
+                "2026-12-12T13:41:35.006367294Z",
+                None,
+            ),
+            (
+                user(User::SignInToken {
+                    remote_ip: "192.0.2.1".to_owned(),
+                    user_agent: Some("UA".to_owned()),
+                    timestamp: time("2026-12-12T13:41:34Z"),
+                }),
+                "2026-12-12T13:41:34.970837613Z",
+                None,
+            ),
+            (
+                user(User::SuspiciousSignIn {
+                    remote_ip: "192.0.2.1".to_owned(),
+                    user_agent: Some("UA".to_owned()),
+                    timestamp: time("2026-12-12T13:41:34.970110502Z"),
+                }),
+                "2026-12-12T13:41:34.970313525Z",
+                None,
+            ),
+            (
+                Payload::Notification {
+                    recipient_account_id: account,
+                    notification_id: 11,
+                    action: NotificationAction::Mention,
+                    locale: "en".to_owned(),
+                },
+                "2026-12-12T13:41:35.010555831Z",
+                Some("2026-12-12T13:43:35.010087646Z"),
+            ),
+            (
+                user(User::Welcome),
+                "2026-12-12T13:41:34.961552074Z",
+                Some("2026-12-12T14:41:34.960171561Z"),
+            ),
+        ];
+        let upstream: Vec<Value> = UPSTREAM
+            .lines()
+            .filter(|line| !line.is_empty())
+            .map(|line| serde_json::from_str(line).unwrap())
+            .collect();
+        assert_eq!(upstream.len(), ours.len());
+        for ((payload, enqueued_at, scheduled_at), expected) in ours.iter().zip(upstream) {
+            let mut job = active_job(payload, time(enqueued_at), scheduled_at.map(time));
+            let data = job[0].as_object_mut().unwrap();
+            let job_id = data.remove("job_id").unwrap();
+            assert_eq!(job_id.as_str().unwrap().len(), 36);
+            assert_eq!(job[0], expected);
+        }
+    }
+
+    #[test]
+    fn every_queued_mail_reads_back() {
+        let now = time("2026-12-12T13:41:34.5Z");
+        let user = |action| Payload::User {
+            user_id: 2,
+            action,
+            locale: "de".to_owned(),
+        };
+        let admin = |action| Payload::Admin {
+            recipient_account_id: 3,
+            action,
+            locale: "de".to_owned(),
+        };
+        let token = "token".to_owned();
+        let mut payloads = vec![
+            user(User::ConfirmationInstructions {
+                token: token.clone(),
+            }),
+            user(User::ResetPasswordInstructions { token }),
+            user(User::PasswordChange),
+            user(User::EmailChanged),
+            user(User::TwoFactorEnabled),
+            user(User::TwoFactorDisabled),
+            user(User::TwoFactorRecoveryCodesChanged),
+            user(User::WebauthnEnabled),
+            user(User::WebauthnDisabled),
+            user(User::WebauthnCredentialAdded { credential_id: 4 }),
+            user(User::WebauthnCredentialDeleted { credential_id: 4 }),
+            user(User::Welcome),
+            user(User::BackupReady { backup_id: 5 }),
+            user(User::Warning { warning_id: 6 }),
+            user(User::AppealApproved { appeal_id: 7 }),
+            user(User::AppealRejected { appeal_id: 7 }),
+            user(User::TermsOfServiceChanged {
+                terms_of_service_id: 8,
+            }),
+            user(User::AnnouncementPublished { announcement_id: 9 }),
+            user(User::SuspiciousSignIn {
+                remote_ip: "192.0.2.1".to_owned(),
+                user_agent: None,
+                timestamp: now,
+            }),
+            user(User::Failed2fa {
+                remote_ip: "192.0.2.1".to_owned(),
+                user_agent: None,
+                timestamp: now,
+            }),
+            user(User::SignInToken {
+                remote_ip: "192.0.2.1".to_owned(),
+                user_agent: Some("UA".to_owned()),
+                timestamp: time("2026-12-12T13:41:34Z"),
+            }),
+            admin(Admin::NewReport { report_id: 10 }),
+            admin(Admin::NewAppeal { appeal_id: 7 }),
+            admin(Admin::NewPendingAccount { user_id: 2 }),
+            admin(Admin::NewPendingAccounts {
+                account_ids: vec![11, 12],
+            }),
+            admin(Admin::NewTrends {
+                link_ids: vec![13],
+                tag_ids: Vec::new(),
+                status_ids: vec![14, 15],
+            }),
+            admin(Admin::NewSoftwareUpdates),
+            admin(Admin::NewCriticalSoftwareUpdates),
+            admin(Admin::EndOfSupportThreeMonthsWarning),
+            admin(Admin::EndOfSupportTwoWeeksWarning),
+            admin(Admin::EndOfSupportOutOfSupportWarning),
+            admin(Admin::AutoCloseRegistrations),
+            admin(Admin::NewModerationSuggestions),
+        ];
+        for action in [
+            NotificationAction::Mention,
+            NotificationAction::Quote,
+            NotificationAction::Follow,
+            NotificationAction::Favourite,
+            NotificationAction::Reblog,
+            NotificationAction::FollowRequest,
+        ] {
+            payloads.push(Payload::Notification {
+                recipient_account_id: 3,
+                notification_id: 16,
+                action,
+                locale: "de".to_owned(),
+            });
+        }
+        for payload in payloads {
+            let job = active_job(&payload, now, None);
+            assert_eq!(
+                parse_active_job_mail(ACTIVE_JOB_KIND, &job).unwrap(),
+                ActiveJobMail::Ready(payload)
+            );
+        }
+
+        let confirmation = Payload::EmailSubscriptionConfirmation {
+            subscription_id: 17,
+            locale: "de".to_owned(),
+        };
+        assert_eq!(
+            parse_active_job_mail(ACTIVE_JOB_KIND, &active_job(&confirmation, now, None)).unwrap(),
+            ActiveJobMail::EmailSubscriptionConfirmation {
+                subscription_id: 17
+            }
+        );
+        let notification = Payload::EmailSubscriptionNotification {
+            subscription_id: 17,
+            status_ids: vec![14, 15],
+            locale: "de".to_owned(),
+        };
+        assert_eq!(
+            parse_active_job_mail(ACTIVE_JOB_KIND, &active_job(&notification, now, None)).unwrap(),
+            ActiveJobMail::EmailSubscriptionNotification {
+                subscription_id: 17,
+                status_ids: vec![14, 15],
+            }
+        );
     }
 }
 

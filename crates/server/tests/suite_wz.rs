@@ -9,5 +9,6 @@ mod webfinger_host_meta_differential;
 mod webfinger_resource_differential;
 mod webhook_differential;
 mod webhook_persistence;
+mod webhook_triggers_endpoint;
 mod worker_batch_persistence;
 mod wrapstodon_view_differential;

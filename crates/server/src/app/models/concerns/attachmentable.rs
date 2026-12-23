@@ -97,12 +97,10 @@ pub fn prepare_attachment(
         .flatten();
     exceeds_matrix_limit(claimed_content_type, dimensions)?;
 
-    let calculated =
-        crate::support::paperclip::media_type_spoof_detector::calculated_content_type(path);
     if crate::support::paperclip::media_type_spoof_detector::spoofed(
         original_file_name,
         claimed_content_type,
-        &calculated,
+        path,
     ) {
         return Err(Error::SpoofedMediaType);
     }

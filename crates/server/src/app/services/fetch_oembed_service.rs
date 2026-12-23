@@ -213,8 +213,6 @@ pub async fn cache_endpoint(
     endpoint: &str,
     format: Format,
 ) -> crate::error::AppResult<bool> {
-    use redis::AsyncCommands;
-
     let Some(template) = endpoint_template(endpoint) else {
         return Ok(false);
     };
@@ -224,11 +222,14 @@ pub async fn cache_endpoint(
     let payload = serde_json::json!({
         "endpoint": template,
         "format": format.as_str(),
-    })
-    .to_string();
-    let _: () = redis
-        .set_ex(key, payload, ENDPOINT_CACHE_EXPIRES_IN_SECONDS as u64)
-        .await?;
+    });
+    crate::config::cache::write_with_expiry(
+        redis,
+        &key,
+        &payload,
+        Some(ENDPOINT_CACHE_EXPIRES_IN_SECONDS),
+    )
+    .await?;
     Ok(true)
 }
 

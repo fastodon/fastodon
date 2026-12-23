@@ -212,7 +212,13 @@ fn options_blank() -> Entry {
     Entry::new(MODEL_NAME, OPTIONS_ATTRIBUTE, "blank")
 }
 
-fn validate_local(options: &[String], expires_at: Option<NaiveDateTime>) -> AppResult<()> {
+/// `validates_with PollExpirationValidator, if: -> { local? && expires_at_changed? }`: a vote
+/// updates the counts of a poll in its last five minutes without tripping the minimum duration.
+fn validate_local(
+    options: &[String],
+    expires_at: Option<NaiveDateTime>,
+    expires_at_changed: bool,
+) -> AppResult<()> {
     use crate::validators::{poll_expiration, poll_options};
     let mut errors: Vec<Entry> = Vec::new();
 
@@ -228,7 +234,7 @@ fn validate_local(options: &[String], expires_at: Option<NaiveDateTime>) -> AppR
         errors.push(option_entry(error));
     }
 
-    if let Some(expires_at) = expires_at {
+    if let Some(expires_at) = expires_at.filter(|_| expires_at_changed) {
         for error in poll_expiration::validate(
             Some(expires_at.and_utc().timestamp()),
             Utc::now().timestamp(),
@@ -292,7 +298,7 @@ impl PollRow {
             .await?;
         if domain.is_none() {
             new.options = normalize_options(new.options);
-            validate_local(&new.options, new.expires_at)?;
+            validate_local(&new.options, new.expires_at, true)?;
         } else if new.options.is_empty() {
             return Err(crate::app::lib::validation_error_formatter::validation(&[
                 options_blank(),
@@ -418,7 +424,7 @@ impl PollRow {
         let expires_at = changes.expires_at.unwrap_or(self.expires_at);
         if domain.is_none() {
             options = normalize_options(options);
-            validate_local(&options, expires_at)?;
+            validate_local(&options, expires_at, expires_at != self.expires_at)?;
         }
         let votes_count = if tallies.is_empty() {
             self.votes_count

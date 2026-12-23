@@ -10,6 +10,7 @@ use crate::app::lib::activitypub::activity::{
     accept, add, announce, block, create, delete, feature_request, flag, follow, like,
     quote_request, r#move, reject, remove, undo, update,
 };
+use crate::app::lib::activitypub::object_integrity_proof::VerificationResult;
 use crate::app::lib::activitypub_activity::{
     Activity, ActivityAccount, ActivityOptions, ActivityType,
 };
@@ -24,12 +25,12 @@ use crate::vendor::json_ld::context::DocumentLoader;
 pub trait ActorVerifier {
     fn verify_actor(&self, json: &Value) -> impl Future<Output = AppResult<Option<AccountRow>>>;
 
-    fn verify_object_integrity_actor(
+    fn verify_object_integrity_proof(
         &self,
         _json: &Value,
         _context: &mut Context<'_>,
         _storage: &crate::models::concerns::attachmentable::Storage<'_>,
-    ) -> impl Future<Output = AppResult<Option<AccountRow>>> {
+    ) -> impl Future<Output = AppResult<Option<VerificationResult>>> {
         async { Ok(None) }
     }
 }
@@ -120,12 +121,12 @@ impl ActorVerifier for DatabaseActorVerifier<'_> {
         crate::models::account::find_by_id(self.pool, account_id).await
     }
 
-    async fn verify_object_integrity_actor(
+    async fn verify_object_integrity_proof(
         &self,
         json: &Value,
         context: &mut Context<'_>,
         storage: &crate::models::concerns::attachmentable::Storage<'_>,
-    ) -> AppResult<Option<AccountRow>> {
+    ) -> AppResult<Option<VerificationResult>> {
         if let Some(key_uri) = json
             .get("proof")
             .and_then(Value::as_object)
@@ -149,7 +150,7 @@ impl ActorVerifier for DatabaseActorVerifier<'_> {
                 .await?;
             }
         }
-        crate::app::lib::activitypub::object_integrity_proof::verify_actor(
+        crate::app::lib::activitypub::object_integrity_proof::verify(
             self.pool,
             self.uris,
             self.tag_manager,
@@ -268,23 +269,27 @@ pub async fn call<V: ActorVerifier + Sync>(
             options.forwardable_json = Some(json.clone());
         }
 
-        // Regardless of JSON-LD verification, verify FEP-8b32 Object Integrity Proofs in
+        // Regardless of Linked-Data verification, verify FEP-8b32 Object Integrity Proofs in
         // order to forward them.
-        let proof_account = actor_from_verified_object_integrity_proof(
-            verifier,
-            context,
-            storage,
-            &json,
-            &original_json,
-        )
-        .await?;
-        if proof_account.is_some() {
-            // Keep the original JSON around to be forwarded without breaking FEP-8b32
-            // verification
+        let mut verified = ld_account;
+        if let Some(result) =
+            verify_object_integrity_proof(verifier, context, storage, &json, &original_json).await?
+        {
+            // Keep the original JSON around (potentially without `signature`) to be forwarded
+            // without breaking FEP-8b32 verification
             options.forwardable_json = Some(original_json.clone());
+
+            // If the activity was already verified using Linked-Data Signatures, prefer that.
+            if verified.is_none() {
+                verified = Some(result.actor);
+
+                // What was verified is not necessarily the compacted JSON-LD from earlier, if
+                // things were added on: use what the proof covers
+                json = result.verified_document;
+            }
         }
 
-        let Some(verified) = ld_account.or(proof_account) else {
+        let Some(verified) = verified else {
             return Ok(Outcome::UnverifiedActor);
         };
         options.relayed_through_actor = Some(relayed_through_actor);
@@ -363,13 +368,13 @@ async fn actor_from_verified_ld_signature<V: ActorVerifier + Sync>(
     verifier.verify_actor(json).await
 }
 
-async fn actor_from_verified_object_integrity_proof<V: ActorVerifier + Sync>(
+async fn verify_object_integrity_proof<V: ActorVerifier + Sync>(
     verifier: &V,
     context: &mut Context<'_>,
     storage: &crate::models::concerns::attachmentable::Storage<'_>,
     json: &Value,
     original_json: &Value,
-) -> AppResult<Option<AccountRow>> {
+) -> AppResult<Option<VerificationResult>> {
     if original_json.get("actor") != json.get("actor") {
         return Ok(None);
     }
@@ -391,7 +396,7 @@ async fn actor_from_verified_object_integrity_proof<V: ActorVerifier + Sync>(
 
     // Verification is done on the original JSON without a signature
     verifier
-        .verify_object_integrity_actor(&without_signature(original_json), context, storage)
+        .verify_object_integrity_proof(&without_signature(original_json), context, storage)
         .await
 }
 

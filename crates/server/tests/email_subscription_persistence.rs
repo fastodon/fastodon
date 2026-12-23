@@ -125,9 +125,11 @@ async fn email_subscription_validation_confirmation_association_and_mail_are_wir
         .unwrap();
     assert_eq!(pending.len(), 1);
     let queued = pending[0].1.clone();
-    assert_eq!(queued.kind, mail_delivery_job::NATIVE_KIND);
+    assert_eq!(queued.kind, mail_delivery_job::ACTIVE_JOB_KIND);
     assert_eq!(
-        serde_json::from_value::<mail_delivery_job::Payload>(queued.payload).unwrap(),
+        mail_delivery_job::decode_active_job_mail(&pool, &queued.kind, &queued.payload)
+            .await
+            .unwrap(),
         mail_delivery_job::Payload::EmailSubscriptionConfirmation {
             subscription_id: subscription.id,
             locale: "fr".to_owned(),
@@ -366,7 +368,9 @@ async fn email_subscription_validation_confirmation_association_and_mail_are_wir
     assert_eq!(pending.len(), 1);
     let queued = pending[0].1.clone();
     let notification_payload =
-        serde_json::from_value::<mail_delivery_job::Payload>(queued.payload).unwrap();
+        mail_delivery_job::decode_active_job_mail(&pool, &queued.kind, &queued.payload)
+            .await
+            .unwrap();
     assert_eq!(
         notification_payload,
         mail_delivery_job::Payload::EmailSubscriptionNotification {

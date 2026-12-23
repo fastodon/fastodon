@@ -54,6 +54,7 @@ pub fn casecmp_equal(left: &str, right: &str) -> bool {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Error {
+    NameTooLong,
     NameBlank,
     NameFormat,
     DisplayNameFormat,
@@ -63,9 +64,15 @@ pub enum Error {
 
 pub const MODEL_NAME: &str = "tag";
 
+pub const HASHTAG_LENGTH_LIMIT: usize = 512;
+
 impl crate::app::lib::validation_error_formatter::ToEntry for Error {
     fn entry(self) -> crate::app::lib::validation_error_formatter::Entry {
         match self {
+            Self::NameTooLong => crate::app::lib::validation_error_formatter::Entry::new(
+                MODEL_NAME, "name", "too_long",
+            )
+            .counting(HASHTAG_LENGTH_LIMIT as i64),
             Self::NameBlank => {
                 crate::app::lib::validation_error_formatter::Entry::new(MODEL_NAME, "name", "blank")
             }
@@ -585,6 +592,8 @@ impl TagRow {
                     Err(AppError::Db(error)) if crate::error::is_unique_violation(&error) => {
                         Self::find_normalized_or_not_found(pool, &name).await?
                     }
+                    // Simply skip invalid hashtags
+                    Err(AppError::Validation(_)) => continue,
                     Err(error) => return Err(error),
                 },
             };
@@ -685,6 +694,10 @@ fn validate_persisted(
         ..Tag::default()
     };
     let mut errors = Vec::new();
+    // `length: { maximum: HASHTAG_LENGTH_LIMIT }, on: :create`
+    if previous_name.is_none() && name.chars().count() > HASHTAG_LENGTH_LIMIT {
+        errors.push(Error::NameTooLong.entry());
+    }
     for error in candidate.validate() {
         errors.push(error.entry());
     }

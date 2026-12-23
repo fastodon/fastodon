@@ -168,3 +168,80 @@ async fn poll_persistence_votes_validation_order_and_cache_callback_are_wired() 
 
     cleanup(&pool).await;
 }
+
+/// `PollExpirationValidator` runs only when `expires_at` changes: a vote in a local poll's last
+/// five minutes is counted.
+#[tokio::test]
+async fn a_poll_closing_soon_still_takes_votes() {
+    const OWNER: i64 = 9_680_000_011;
+    const VOTER: i64 = 9_680_000_012;
+    const STATUS: i64 = 9_680_000_013;
+    let Some((pool, mut redis)) = connect().await else {
+        return;
+    };
+    let cleanup = |pool: PgPool| async move {
+        for sql in [
+            "DELETE FROM poll_votes WHERE poll_id IN (SELECT id FROM polls WHERE status_id=$1)",
+            "DELETE FROM polls WHERE status_id=$1",
+            "DELETE FROM statuses WHERE id=$1",
+        ] {
+            let _ = sqlx::query(sql).bind(STATUS).execute(&pool).await;
+        }
+        let _ = sqlx::query("DELETE FROM accounts WHERE id=ANY($1)")
+            .bind([OWNER, VOTER])
+            .execute(&pool)
+            .await;
+    };
+    cleanup(pool.clone()).await;
+    for (id, username) in [(OWNER, "closing-owner"), (VOTER, "closing-voter")] {
+        sqlx::query(
+            "INSERT INTO accounts (id,username,created_at,updated_at) VALUES ($1,$2,now(),now())",
+        )
+        .bind(id)
+        .bind(username)
+        .execute(&pool)
+        .await
+        .unwrap();
+    }
+    sqlx::query(
+        "INSERT INTO statuses (id,account_id,text,created_at,updated_at) \
+         VALUES ($1,$2,'',now(),now())",
+    )
+    .bind(STATUS)
+    .bind(OWNER)
+    .execute(&pool)
+    .await
+    .unwrap();
+    let poll_id: i64 = sqlx::query_scalar(
+        "INSERT INTO polls (account_id,status_id,options,cached_tallies,multiple,hide_totals,\
+         votes_count,voters_count,expires_at,created_at,updated_at) \
+         VALUES ($1,$2,'{yes,no}','{0,0}',FALSE,FALSE,0,0,\
+         (now() AT TIME ZONE 'utc') + interval '2 minutes',now(),now()) RETURNING id",
+    )
+    .bind(OWNER)
+    .bind(STATUS)
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+
+    // The vote service bumps `voters_count` with `@poll.save`, which ran the validator here.
+    let voter = mastodon::models::account::find(&pool, VOTER).await.unwrap();
+    let poll = PollRow::find(&pool, poll_id).await.unwrap();
+    let vote = mastodon::app::services::vote_service::call(
+        &pool,
+        &mut redis,
+        &voter,
+        &poll,
+        &["1".to_owned()],
+        &|_| String::new(),
+    )
+    .await;
+    let tallies: Vec<i64> = sqlx::query_scalar("SELECT cached_tallies FROM polls WHERE id=$1")
+        .bind(poll_id)
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    cleanup(pool.clone()).await;
+    assert!(vote.is_ok(), "{:?}", vote.err());
+    assert_eq!(tallies, [0, 1]);
+}

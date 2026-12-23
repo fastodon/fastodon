@@ -270,7 +270,7 @@ pub async fn import_all_concurrent(
         ],
         Index::Tags => &[
             "SELECT id,id FROM tags WHERE id>$1 AND (listable=TRUE OR listable IS NULL) \
-             ORDER BY id LIMIT $2",
+               AND LENGTH(name)<=512 ORDER BY id LIMIT $2",
         ],
         Index::PublicStatuses => &[
             "SELECT statuses.id,statuses.id FROM statuses \

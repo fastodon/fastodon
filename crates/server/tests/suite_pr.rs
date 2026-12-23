@@ -20,6 +20,7 @@ mod public_suffix_differential;
 mod publish_workers_persistence;
 mod quote_persistence;
 mod rack_attack_differential;
+mod rails_cache_persistence;
 mod rails_config_differential;
 mod ranked_trend_persistence;
 mod rate_limiter_differential;

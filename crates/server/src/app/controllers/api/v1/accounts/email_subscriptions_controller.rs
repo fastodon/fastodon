@@ -24,8 +24,10 @@ pub async fn create(
 ) -> AppResult<Response> {
     let account_id = crate::auth::parse_id(&account_id)?;
     let account = set_account(&state, account_id).await?;
-    require_feature_enabled(&state).await?;
-    require_account_permissions(&state, &account).await?;
+    if !feature_enabled(&state).await? || !account_permitted(&state, &account).await? {
+        // `head 404`: no body.
+        return Ok(axum::http::StatusCode::NOT_FOUND.into_response());
+    }
 
     let params = Parameters::from_request(request).await?;
     let email = params.string("email").unwrap_or_default();
@@ -60,7 +62,7 @@ async fn set_account(state: &AppState, account_id: i64) -> AppResult<AccountRow>
         .ok_or(AppError::NotFound)
 }
 
-async fn require_feature_enabled(state: &AppState) -> AppResult<()> {
+async fn feature_enabled(state: &AppState) -> AppResult<bool> {
     let mut redis = state.redis.clone();
     let configured = crate::config::email_subscriptions::enabled(&state.env);
     let setting = state
@@ -68,21 +70,17 @@ async fn require_feature_enabled(state: &AppState) -> AppResult<()> {
         .settings
         .read_bool(state.reading(), &mut redis, "email_subscriptions")
         .await?;
-    if configured && setting {
-        Ok(())
-    } else {
-        Err(AppError::Status(404))
-    }
+    Ok(configured && setting)
 }
 
-async fn require_account_permissions(state: &AppState, account: &AccountRow) -> AppResult<()> {
+async fn account_permitted(state: &AppState, account: &AccountRow) -> AppResult<bool> {
     if account.decision(false).is_unavailable() {
-        return Err(AppError::Status(404));
+        return Ok(false);
     }
 
     let Some(user_id) = crate::models::user::id_for_account(state.reading(), account.id).await?
     else {
-        return Err(AppError::Status(404));
+        return Ok(false);
     };
 
     let user = crate::models::user::PersistedUser::find(state.reading(), user_id).await?;
@@ -92,7 +90,7 @@ async fn require_account_permissions(state: &AppState, account: &AccountRow) -> 
         .as_role()
         .has(Privilege::ManageEmailSubscriptions, everyone.permissions)
     {
-        return Err(AppError::Status(404));
+        return Ok(false);
     }
 
     let locale = crate::app::controllers::concerns::localized::current_locale(&state.env);
@@ -101,9 +99,5 @@ async fn require_account_permissions(state: &AppState, account: &AccountRow) -> 
         .await
         .map_err(|error| AppError::Internal(error.to_string()))?
         .email_subscriptions_enabled();
-    if enabled {
-        Ok(())
-    } else {
-        Err(AppError::Status(404))
-    }
+    Ok(enabled)
 }

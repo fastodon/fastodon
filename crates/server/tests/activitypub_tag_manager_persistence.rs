@@ -42,11 +42,12 @@ async fn audience_loader_resolves_mentions_follows_and_requests() {
         .execute(&pool)
         .await;
 
+    // The requester has no actor type, as Mastodon leaves it on local accounts.
     sqlx::query(
         "INSERT INTO accounts (id,username,domain,actor_type,silenced_at,created_at,updated_at) VALUES \
          ($1,'audience-author',NULL,'Person',now(),now(),now()), \
          ($2,'audience-follower','follower.example','Group',NULL,now(),now()), \
-         ($3,'audience-requester','requester.example','Person',NULL,now(),now())",
+         ($3,'audience-requester','requester.example',NULL,NULL,now(),now())",
     )
     .bind(AUTHOR_ID)
     .bind(FOLLOWER_ID)

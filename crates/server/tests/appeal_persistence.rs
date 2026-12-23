@@ -223,8 +223,10 @@ async fn appeal_service_schedules_and_delivers_the_native_admin_mail() {
         .unwrap();
     assert_eq!(queued.len(), 1);
     let job = queued[0].1.clone();
-    assert_eq!(job.kind, mail_delivery_job::NATIVE_KIND);
-    let payload = serde_json::from_value::<mail_delivery_job::Payload>(job.payload).unwrap();
+    assert_eq!(job.kind, mail_delivery_job::ACTIVE_JOB_KIND);
+    let payload = mail_delivery_job::decode_active_job_mail(&pool, &job.kind, &job.payload)
+        .await
+        .unwrap();
     assert_eq!(
         payload,
         mail_delivery_job::Payload::Admin {
@@ -345,7 +347,9 @@ async fn appeal_service_schedules_and_delivers_the_native_admin_mail() {
         .unwrap();
     assert_eq!(queued.len(), 1);
     let job = queued[0].1.clone();
-    let payload = serde_json::from_value::<mail_delivery_job::Payload>(job.payload).unwrap();
+    let payload = mail_delivery_job::decode_active_job_mail(&pool, &job.kind, &job.payload)
+        .await
+        .unwrap();
     assert_eq!(
         payload,
         mail_delivery_job::Payload::Admin {

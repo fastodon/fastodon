@@ -81,7 +81,7 @@ impl LoadedStatusAudience {
             .ok_or_else(|| AppError::Validation("Visibility is invalid".to_owned()))?;
 
         let mentions = sqlx::query_as::<_, (i64, bool)>(
-            "SELECT accounts.id, accounts.actor_type = 'Group' \
+            "SELECT accounts.id, COALESCE(accounts.actor_type = 'Group', FALSE) \
              FROM mentions JOIN accounts ON accounts.id = mentions.account_id \
              WHERE mentions.status_id = $1 AND mentions.silent = false \
              ORDER BY mentions.id",
@@ -101,7 +101,7 @@ impl LoadedStatusAudience {
             Vec::new()
         } else {
             sqlx::query_as::<_, (i64, bool)>(
-                "SELECT accounts.id, accounts.actor_type = 'Group' \
+                "SELECT accounts.id, COALESCE(accounts.actor_type = 'Group', FALSE) \
                  FROM accounts JOIN follows ON follows.account_id = accounts.id \
                  WHERE follows.target_account_id = $1 AND accounts.id = ANY($2) \
                  ORDER BY accounts.id",
@@ -118,7 +118,7 @@ impl LoadedStatusAudience {
             Vec::new()
         } else {
             sqlx::query_as::<_, (i64, bool)>(
-                "SELECT accounts.id, accounts.actor_type = 'Group' \
+                "SELECT accounts.id, COALESCE(accounts.actor_type = 'Group', FALSE) \
                  FROM follow_requests \
                  JOIN accounts ON accounts.id = follow_requests.account_id \
                  WHERE follow_requests.target_account_id = $1 \

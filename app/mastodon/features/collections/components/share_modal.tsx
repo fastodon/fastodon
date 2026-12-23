@@ -15,6 +15,7 @@ import {
 } from '@/mastodon/components/modal_shell';
 import { NavigationFocusTarget } from '@/mastodon/components/navigation_focus_target';
 import { useAppLocation } from '@/mastodon/components/router';
+import { ShareButton } from '@/mastodon/components/share_button';
 import { me } from '@/mastodon/initial_state';
 import { useAppDispatch } from '@/mastodon/store';
 
@@ -45,12 +46,6 @@ export const CollectionShareModal: React.FC<{
   const isOwnCollection = collection.account_id === me;
 
   const collectionLink = collection.url;
-
-  const handleShareOnDevice = useCallback(() => {
-    void navigator.share({
-      url: collectionLink,
-    });
-  }, [collectionLink]);
 
   const handleShareViaPost = useCallback(() => {
     let shareMessage = isOwnCollection
@@ -86,10 +81,7 @@ export const CollectionShareModal: React.FC<{
           className={classes.closeButtonDesktop}
           onClick={onClose}
         >
-          {intl.formatMessage({
-            id: 'lightbox.close',
-            defaultMessage: 'Close',
-          })}
+          <FormattedMessage id='lightbox.close' defaultMessage='Close' />
         </IconButton>
 
         <div className={classes.preview}>
@@ -113,14 +105,7 @@ export const CollectionShareModal: React.FC<{
               defaultMessage='Post on Mastodon'
             />
           </Button>
-          {'share' in navigator && (
-            <Button onClick={handleShareOnDevice}>
-              <FormattedMessage
-                id='collection.share_modal.share_via_system'
-                defaultMessage='Share to…'
-              />
-            </Button>
-          )}
+          <ShareButton value={collectionLink} noCopy />
         </div>
 
         <Button

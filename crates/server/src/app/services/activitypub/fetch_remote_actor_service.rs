@@ -302,7 +302,7 @@ pub(crate) async fn check_webfinger(
     let confirmed_username = confirmed_username.unwrap_or_default();
     let confirmed_domain = confirmed_domain.unwrap_or_default();
 
-    if !crate::models::account::matches_strict_username(&confirmed_username) {
+    if !supported_username(&confirmed_username) {
         return Ok(Err(error(format!(
             "Unsupported username format in webfinger response for {username}@{domain}"
         ))));
@@ -358,7 +358,7 @@ pub(crate) async fn check_webfinger(
             "Webfinger response for {username}@{domain} does not loop back to {actor_uri}"
         ))));
     }
-    if !crate::models::account::matches_strict_username(username) {
+    if !supported_username(username) {
         return Ok(Err(error(format!(
             "Unsupported username format in webfinger response for {username}@{domain}"
         ))));
@@ -370,6 +370,12 @@ pub(crate) async fn check_webfinger(
     }
 
     Ok(Ok(()))
+}
+
+/// `Account::USERNAME_ONLY_RE`: a remote handle, which may have dots and dashes, as in the
+/// `mastodon.internal` every Mastodon server signs its fetches with.
+fn supported_username(username: &str) -> bool {
+    crate::models::account::matches_lenient_username(username)
 }
 
 pub fn split_acct(acct: &str) -> (Option<String>, Option<String>) {
@@ -400,6 +406,16 @@ mod tests {
         );
         assert_eq!(split_acct("alice"), (Some("alice".into()), None));
         assert_eq!(split_acct(""), (Some(String::new()), None));
+    }
+
+    #[test]
+    fn webfinger_accepts_the_remote_handles_upstream_does() {
+        for username in ["alice", "mastodon.internal", "first-last", "a_b.c-d"] {
+            assert!(supported_username(username), "{username}");
+        }
+        for username in ["", ".alice", "alice.", "a..", "a b", "a@b"] {
+            assert!(!supported_username(username), "{username}");
+        }
     }
 
     #[test]

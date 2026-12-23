@@ -823,7 +823,11 @@ pub async fn delete_quote_authorization(
     let Some(quoted_status_id) = record.quoted_status_id else {
         return Ok(None);
     };
-    let Some(quoted) = StatusRow::find_by_id(pool, quoted_status_id).await? else {
+    // A discarded quoted post has its deletion federated already: upstream skips the stamp.
+    let Some(quoted) = StatusRow::find_by_id(pool, quoted_status_id)
+        .await?
+        .filter(|quoted| quoted.deleted_at.is_none())
+    else {
         return Ok(None);
     };
     let Some(status) = StatusRow::find_by_id(pool, record.status_id).await? else {

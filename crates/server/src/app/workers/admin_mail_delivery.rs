@@ -45,7 +45,7 @@ pub async fn enqueue(
     action: Action,
     locale: &str,
 ) -> crate::error::AppResult<String> {
-    mail_delivery_job::enqueue_native(
+    mail_delivery_job::enqueue(
         redis,
         &mail_delivery_job::Payload::Admin {
             recipient_account_id,

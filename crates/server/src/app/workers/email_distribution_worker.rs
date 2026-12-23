@@ -76,7 +76,7 @@ pub async fn perform(context: &mut Context<'_>, account_id: i64) -> AppResult<()
     }
     let status_ids: Vec<i64> = statuses.into_iter().map(|status| status.id).collect();
     for subscription in subscriptions {
-        super::mail_delivery_job::enqueue_native(
+        super::mail_delivery_job::enqueue(
             context.redis,
             &super::mail_delivery_job::Payload::EmailSubscriptionNotification {
                 subscription_id: subscription.id,

@@ -439,7 +439,11 @@ pub async fn save_uploads(
     for (var, file) in &form.uploads {
         let staging = tempfile::tempdir().map_err(|error| AppError::Internal(error.to_string()))?;
         let path = staging.path().join(&file.original_filename);
-        tokio::fs::write(&path, &file.bytes)
+        let bytes = file
+            .read()
+            .await
+            .map_err(|error| AppError::Internal(error.to_string()))?;
+        tokio::fs::write(&path, &bytes)
             .await
             .map_err(|error| AppError::Internal(error.to_string()))?;
 
@@ -448,8 +452,8 @@ pub async fn save_uploads(
             var,
             &file.original_filename,
             &file.content_type,
-            file.bytes.len() as i32,
-            &meta_for(&file.bytes),
+            bytes.len() as i32,
+            &meta_for(&bytes),
             None,
         )
         .await?;

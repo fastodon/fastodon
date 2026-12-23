@@ -43,9 +43,22 @@ pub async fn perform(
     let remote_payload =
         ap_hydrate::sign(context.pool, renderer, payloads, &doc, &author, true, None).await?;
 
-    remove_status_service::call(context, storage, &mut status, options, |_| {
-        Some(remote_payload.clone())
-    })
+    let revocation = crate::app::services::revoke_quote_service::Revocation::of_status(
+        context.pool,
+        renderer,
+        payloads,
+        status.id,
+    )
+    .await?;
+
+    remove_status_service::call(
+        context,
+        storage,
+        &mut status,
+        options,
+        |_| Some(remote_payload.clone()),
+        revocation,
+    )
     .await
 }
 

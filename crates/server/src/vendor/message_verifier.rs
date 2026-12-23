@@ -291,7 +291,9 @@ fn extract_from_envelope(
         return Err(Content::Rejected);
     }
 
-    Ok(lookup("data").cloned())
+    // `hash.key?("data") ? hash["data"] : hash["message"]`: the dual-serialized envelope keeps
+    // its value under "message".
+    Ok(lookup("data").or_else(|| lookup("message")).cloned())
 }
 
 fn deserialize(payload: &[u8]) -> Result<Node, Content> {

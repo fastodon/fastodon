@@ -6,8 +6,8 @@ localhost	6379	<nil>	<nil>	<nil>	redis://localhost:6379/
 localhost	6379	0	user	<nil>	redis://user@localhost:6379/0
 localhost	6379	0	<nil>	password	redis://:password@localhost:6379/0
 localhost	6379	0	user	password	redis://user:password@localhost:6379/0
-localhost	6379	0	user	p@ss#word	<Addressable::URI::InvalidURIError>
-localhost	6379	0	u/ser	p ass	<Addressable::URI::InvalidURIError>
+localhost	6379	0	user	p@ss#word	redis://user:p%40ss%23word@localhost:6379/0
+localhost	6379	0	u/ser	p ass	redis://u%2Fser:p%20ass@localhost:6379/0
 localhost	6379	0			redis://localhost:6379/0
 redis.example.com	6379	0	<nil>	<nil>	redis://redis.example.com:6379/0
 127.0.0.1	6379	0	<nil>	<nil>	redis://127.0.0.1:6379/0

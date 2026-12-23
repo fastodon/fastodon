@@ -8,7 +8,7 @@ use serde_json::Value;
 use crate::app::controllers::api::v1::instances::base_controller;
 use crate::app::controllers::concerns::api::caching_concern;
 use crate::app::controllers::concerns::cache_concern;
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 use crate::AppState;
 
 pub const CACHE_KEY: &str = "api/v1/instances/peers/index";
@@ -26,7 +26,8 @@ pub async fn index(State(state): State<AppState>) -> AppResult<Response> {
         .read_bool(state.reading(), &mut redis, "peers_api_enabled")
         .await?;
     if !enabled || state.runtime.config.limited_federation_mode {
-        return Err(AppError::NotFound);
+        // `head 404`: no body.
+        return Ok(axum::http::StatusCode::NOT_FOUND.into_response());
     }
 
     let pool = state.reading().clone();

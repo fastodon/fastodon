@@ -50,7 +50,7 @@ pub fn content(modal: &Modal<'_>) -> String {
         .unwrap_or_default();
     format!(
         "{header}<div class=\"container-alt\">{}</div>\n\
-         <div class=\"modal-layout__mastodon\">\n<div>\n<img alt=\"\" draggable=\"false\" src=\"{}\">\n</div>\n</div>\n",
+         <div class=\"modal-layout__mastodon\">\n<img alt=\"\" draggable=\"false\" src=\"{}\">\n</div>\n",
         modal.body,
         escape_once_html(modal.mascot_url)
     )

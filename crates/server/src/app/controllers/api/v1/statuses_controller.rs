@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 
 use axum::body::to_bytes;
-use axum::extract::{FromRequest, Multipart, Path, RawQuery, Request, State};
+use axum::extract::{Path, RawQuery, Request, State};
 use axum::http::header::CONTENT_TYPE;
 use axum::http::HeaderValue;
 use axum::response::{IntoResponse, Response};
@@ -171,41 +171,13 @@ impl Params {
         }
     }
 
-    async fn from_multipart(mut multipart: Multipart) -> AppResult<Self> {
-        let mut pairs = Vec::new();
+    fn from_multipart(form: &crate::vendor::rack::Form) -> Self {
+        let mut pairs = form.fields.clone();
         let mut thumbnails = BTreeMap::new();
-        while let Some(field) = multipart
-            .next_field()
-            .await
-            .map_err(|error| AppError::InvalidParameter(error.to_string()))?
-        {
-            let name = field.name().unwrap_or_default().to_owned();
-            if nested_attribute(&name, "media_attributes")
-                .is_some_and(|(_, field)| field == "thumbnail")
-            {
-                let index = nested_attribute(&name, "media_attributes")
-                    .map(|(index, _)| index.to_owned())
-                    .unwrap_or_default();
-                let original_filename = field.file_name().unwrap_or_default().to_owned();
-                let bytes = field
-                    .bytes()
-                    .await
-                    .map_err(|error| AppError::InvalidParameter(error.to_string()))?
-                    .to_vec();
-                thumbnails.insert(
-                    index,
-                    update_status_service::UploadedFile {
-                        original_filename,
-                        bytes,
-                    },
-                );
-                pairs.push((name, String::new()));
-            } else {
-                let value = field
-                    .text()
-                    .await
-                    .map_err(|error| AppError::InvalidParameter(error.to_string()))?;
-                pairs.push((name, value));
+        for (name, file) in &form.files {
+            if let Some((index, "thumbnail")) = nested_attribute(name, "media_attributes") {
+                thumbnails.insert(index.to_owned(), file.clone());
+                pairs.push((name.clone(), String::new()));
             }
         }
 
@@ -226,7 +198,7 @@ impl Params {
                 attributes.thumbnail = Some(thumbnail);
             }
         }
-        Ok(params)
+        params
     }
 
     fn into_update_options(self) -> AppResult<Options> {
@@ -606,7 +578,7 @@ pub async fn destroy(
     Ok(Json(document))
 }
 
-async fn request_params(request: Request) -> AppResult<Params> {
+async fn request_params(mut request: Request) -> AppResult<Params> {
     let content_type = request
         .headers()
         .get(CONTENT_TYPE)
@@ -614,10 +586,12 @@ async fn request_params(request: Request) -> AppResult<Params> {
         .unwrap_or_default()
         .to_owned();
     if content_type.starts_with("multipart/form-data") {
-        let multipart = Multipart::from_request(request, &())
-            .await
-            .map_err(|error| AppError::InvalidParameter(error.to_string()))?;
-        return Params::from_multipart(multipart).await;
+        let form = crate::vendor::rack::multipart_form(&mut request).await;
+        let form = form
+            .as_ref()
+            .as_ref()
+            .map_err(|error| AppError::InvalidParameter(error.clone()))?;
+        return Ok(Params::from_multipart(form));
     }
     let bytes = to_bytes(
         request.into_body(),

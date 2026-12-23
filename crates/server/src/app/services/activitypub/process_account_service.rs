@@ -969,6 +969,17 @@ async fn image_url_and_description(
     ))
 }
 
+/// `value['expires'].presence` and `value['revoked'].present?`
+fn multikey_validity(value: &Value) -> (Option<chrono::NaiveDateTime>, bool) {
+    (
+        value
+            .get("expires")
+            .and_then(Value::as_str)
+            .and_then(crate::vendor::ruby_datetime::parse_activitypub_datetime),
+        value.get("revoked").is_some_and(|revoked| !blank(revoked)),
+    )
+}
+
 async fn public_keys(
     context: &Context<'_>,
     json: &Value,
@@ -1003,12 +1014,15 @@ async fn public_keys(
                 else {
                     continue;
                 };
+                let (expires_at, revoked) = multikey_validity(&value);
                 let id = map.get("id").and_then(Value::as_str).unwrap_or_default();
                 if id.split('#').next().unwrap_or_default() == account.uri {
                     records.push(PublicKeyRecord {
                         uri: id.to_owned(),
                         public_key,
                         key_type,
+                        expires_at,
+                        revoked,
                     });
                     continue;
                 }
@@ -1047,10 +1061,13 @@ async fn public_keys(
         else {
             continue;
         };
+        let (expires_at, revoked) = multikey_validity(&fetched);
         records.push(PublicKeyRecord {
             uri: key_id,
             public_key,
             key_type,
+            expires_at,
+            revoked,
         });
     }
 
@@ -1074,6 +1091,8 @@ async fn public_keys(
                         uri: id.to_owned(),
                         public_key: key.to_owned(),
                         key_type: keypair::TYPE_RSA,
+                        expires_at: None,
+                        revoked: false,
                     });
                 }
                 continue;
@@ -1122,6 +1141,8 @@ async fn public_keys(
             uri: key_id,
             public_key: key.to_owned(),
             key_type: keypair::TYPE_RSA,
+            expires_at: None,
+            revoked: false,
         });
     }
 

@@ -49,7 +49,11 @@ async fn show(State(state): State<AppState>, RawQuery(raw): RawQuery) -> AppResu
         Err(status) => return Ok(head_with_expiry(status)),
     };
 
-    if account.decision(false).is_suspended_permanently() {
+    // `permanently_unavailable?`: `unavailable? && deletion_request.nil?`.
+    if account.decision(false).is_unavailable()
+        && !crate::app::lib::inline_renderer::has_deletion_request(state.reading(), account.id)
+            .await?
+    {
         return Ok(head_with_expiry(StatusCode::GONE));
     }
 

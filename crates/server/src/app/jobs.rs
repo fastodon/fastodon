@@ -745,6 +745,13 @@ fn sidekiq_encode(queue: &str, job: &Job) -> Result<String, Error> {
         }
     }
     let object = item.as_object_mut().expect("Sidekiq job is an object");
+    let wrapped =
+        crate::app::workers::mail_delivery_job::sidekiq_job_class(&job.kind, &job.payload);
+    if wrapped != job.kind {
+        // What `Sidekiq::Client` gives an ActiveJob: the default retry, and the job's name.
+        object.insert("retry".to_owned(), Value::Bool(true));
+        object.insert("wrapped".to_owned(), Value::String(wrapped.to_owned()));
+    }
     if job.run_at <= job.enqueued_at {
         object.insert(
             "enqueued_at".to_owned(),

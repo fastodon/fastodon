@@ -320,6 +320,27 @@ async fn accounts_create_reattaches_then_rotate_modify_approve_backup_and_delete
             .unwrap()
     );
 
+    sqlx::query(
+        "INSERT INTO follows (account_id,target_account_id,created_at,updated_at) \
+         VALUES ($1,$2,now(),now())",
+    )
+    .bind(PENDING)
+    .bind(REATTACHED)
+    .execute(&pool)
+    .await
+    .unwrap();
+    let unfollowed = accounts::unfollow(&pool, &redis, &renderer, "cli-accounts-reattach", 1)
+        .await
+        .unwrap();
+    assert_eq!(unfollowed.visited, 1);
+    assert!(!sqlx::query_scalar::<_, bool>(
+        "SELECT EXISTS(SELECT 1 FROM follows WHERE target_account_id=$1)"
+    )
+    .bind(REATTACHED)
+    .fetch_one(&pool)
+    .await
+    .unwrap());
+
     {
         let mut context = mastodon::app::services::delete_account_service::Context {
             pool: &pool,
@@ -327,6 +348,16 @@ async fn accounts_create_reattaches_then_rotate_modify_approve_backup_and_delete
             ap_ctx: &renderer.ctx,
             now,
         };
+        let by_email = accounts::delete(
+            &mut context,
+            &storage,
+            None,
+            Some("reattached@cli-accounts.example"),
+            true,
+        )
+        .await
+        .unwrap();
+        assert!(by_email.dry_run);
         let dry = accounts::delete(
             &mut context,
             &storage,

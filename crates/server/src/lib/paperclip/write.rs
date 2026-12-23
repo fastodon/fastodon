@@ -409,7 +409,10 @@ fn process_style(
         }
         blocked_loader(input, name)?;
         let mut command = Command::new("vips");
-        command.arg("copy").arg(input).arg(output);
+        command
+            .arg("copy")
+            .arg(input)
+            .arg(save_target(output, style));
         return run(command, &format!("vips style {name}"));
     }
     let (width, height, crop) = geometry.expect("checked above");
@@ -428,7 +431,7 @@ fn process_style(
     command
         .arg("thumbnail")
         .arg(input)
-        .arg(output)
+        .arg(save_target(output, style))
         .arg(width.to_string())
         .arg("--height")
         .arg(height.to_string())
@@ -437,10 +440,41 @@ fn process_style(
     if crop {
         command.arg("--crop").arg("centre");
     }
-    if style.format.as_deref() == Some("jpg") {
-        command.arg("--Q").arg("90").arg("--interlace");
-    }
     run(command, &format!("vips style {name}"))
+}
+
+/// The output with upstream's save options: every field but `icc-profile-data` removed, which
+/// `vips` would otherwise carry over (GPS position, camera serial, XMP), and `Q: 90, interlace`
+/// for JPEG. The CLI takes them in the file name.
+fn save_target(output: &Path, style: &Style) -> std::ffi::OsString {
+    let mut options = vec![metadata_option()];
+    if style.format.as_deref() == Some("jpg") {
+        options.extend(["Q=90", "interlace"]);
+    }
+    let mut target = output.as_os_str().to_owned();
+    target.push(format!("[{}]", options.join(",")));
+    target
+}
+
+/// `keep=icc`; libvips before 8.15 has only `strip`, which drops the colour profile too.
+fn metadata_option() -> &'static str {
+    static OPTION: std::sync::OnceLock<&'static str> = std::sync::OnceLock::new();
+    OPTION.get_or_init(|| {
+        let version = Command::new("vips")
+            .arg("--version")
+            .output()
+            .map(|output| String::from_utf8_lossy(&output.stdout).into_owned())
+            .unwrap_or_default();
+        let mut numbers = version
+            .trim()
+            .trim_start_matches("vips-")
+            .split('.')
+            .map(|part| part.parse::<u32>().unwrap_or(0));
+        match (numbers.next(), numbers.next()) {
+            (Some(major), Some(minor)) if (major, minor) >= (8, 15) => "keep=icc",
+            _ => "strip",
+        }
+    })
 }
 
 fn target_geometry(input: &Path, style: &Style) -> Result<Option<(u64, u64, bool)>, Error> {
@@ -1097,6 +1131,91 @@ mod tests {
             ..square_style()
         };
         assert!(needs_convert(&path, &static_image, false));
+    }
+
+    /// A JPEG with a colour profile and an EXIF `Artist`, as a camera would write.
+    fn jpeg_with_exif(directory: &Path) -> PathBuf {
+        let plain = directory.join("plain.v");
+        let profiled = directory.join("profiled.jpg");
+        let made = Command::new("vips")
+            .args(["black", plain.to_str().unwrap(), "64", "48", "--bands", "3"])
+            .status()
+            .unwrap()
+            .success()
+            && Command::new("vips")
+                .args([
+                    "icc_transform",
+                    plain.to_str().unwrap(),
+                    profiled.to_str().unwrap(),
+                ])
+                .args(["srgb", "--input-profile", "srgb"])
+                .status()
+                .unwrap()
+                .success();
+        assert!(made);
+        let artist = b"SecretArtist\0";
+        let mut tiff = b"MM\0*\0\0\0\x08\0\x01\x01\x3b\0\x02".to_vec();
+        tiff.extend_from_slice(&(artist.len() as u32).to_be_bytes());
+        tiff.extend_from_slice(&26u32.to_be_bytes());
+        tiff.extend_from_slice(&[0; 4]);
+        tiff.extend_from_slice(artist);
+        let mut segment = b"Exif\0\0".to_vec();
+        segment.extend_from_slice(&tiff);
+        let jpeg = fs::read(&profiled).unwrap();
+        let mut out = jpeg[..2].to_vec();
+        out.extend_from_slice(&[0xff, 0xe1]);
+        out.extend_from_slice(&((segment.len() + 2) as u16).to_be_bytes());
+        out.extend_from_slice(&segment);
+        out.extend_from_slice(&jpeg[2..]);
+        let path = directory.join("camera.jpg");
+        fs::write(&path, out).unwrap();
+        path
+    }
+
+    fn header_field(path: &Path, field: &str) -> Option<String> {
+        let output = Command::new("vipsheader")
+            .args(["-f", field])
+            .arg(path)
+            .output()
+            .unwrap();
+        output
+            .status
+            .success()
+            .then(|| String::from_utf8_lossy(&output.stdout).trim().to_owned())
+    }
+
+    #[test]
+    fn processed_images_keep_only_the_colour_profile() {
+        let directory = tempfile::tempdir().unwrap();
+        let input = jpeg_with_exif(directory.path());
+        assert!(header_field(&input, "exif-ifd0-Artist").is_some());
+        let resized = Style {
+            pixels: Some(1_000),
+            format: Some("jpg".to_owned()),
+            ..Style::default()
+        };
+        let converted = Style {
+            format: Some("png".to_owned()),
+            static_image: true,
+            ..Style::default()
+        };
+        for (style, file) in [(resized, "resized.jpg"), (converted, "converted.png")] {
+            let output = directory.path().join(file);
+            process_style(&input, &output, "test", &style, true).unwrap();
+            assert_eq!(header_field(&output, "exif-data"), None, "{file}");
+            assert!(!fs::read(&output)
+                .unwrap()
+                .windows(12)
+                .any(|window| window == b"SecretArtist"));
+            if metadata_option() == "keep=icc" {
+                assert!(
+                    header_field(&output, "icc-profile-data").is_some(),
+                    "{file}"
+                );
+            }
+        }
+        let resized = directory.path().join("resized.jpg");
+        assert_eq!(header_field(&resized, "interlaced").as_deref(), Some("1"));
     }
 
     #[test]

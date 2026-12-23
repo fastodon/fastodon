@@ -257,7 +257,7 @@ pub async fn create(
             crate::app::workers::user_mail_delivery::Action::WebauthnEnabled
         } else {
             crate::app::workers::user_mail_delivery::Action::WebauthnCredentialAdded {
-                nickname: saved.nickname,
+                credential_id: saved.id,
             }
         };
         crate::app::workers::user_mail_delivery::enqueue(
@@ -352,7 +352,7 @@ pub async fn destroy(
             );
             return Ok(finish_redirect(&mut web, methods::METHODS_PATH));
         };
-        let nickname = credential.nickname.clone();
+        let credential_id = credential.id;
         credential.destroy(state.writing()).await?;
         web.flash.set(
             "success",
@@ -371,7 +371,9 @@ pub async fn destroy(
         } else if !factors.webauthn {
             crate::app::workers::user_mail_delivery::Action::WebauthnDisabled
         } else {
-            crate::app::workers::user_mail_delivery::Action::WebauthnCredentialDeleted { nickname }
+            crate::app::workers::user_mail_delivery::Action::WebauthnCredentialDeleted {
+                credential_id,
+            }
         };
         crate::app::workers::user_mail_delivery::enqueue(
             &mut state.redis.clone(),

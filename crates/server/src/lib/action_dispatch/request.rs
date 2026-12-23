@@ -8,7 +8,7 @@ use indexmap::IndexMap;
 use crate::error::AppError;
 use crate::vendor::linzer::{ParamValue, RackRequest};
 
-pub const MAX_BUFFERED_BODY: usize = 64 * 1024 * 1024;
+pub const MAX_BUFFERED_BODY: usize = crate::vendor::rack::MAX_BUFFERED_BODY;
 
 pub const DEFAULT_PORT_HTTP: &str = "80";
 pub const DEFAULT_PORT_HTTPS: &str = "443";

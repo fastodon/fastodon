@@ -33,7 +33,31 @@ pub fn http_status_message(code: u16) -> &'static str {
 pub const DEFAULT_CACHE_CONTROL: &str = "max-age=0, private, must-revalidate";
 pub const NO_CACHE_CONTROL: &str = "no-cache";
 
-pub const MAX_BUFFERED_BODY: usize = 64 * 1024 * 1024;
+/// The largest request read whole: a 99 MB video (`MediaAttachment::VIDEO_LIMIT`) with its form.
+/// Mastodon leaves the limit to nginx, whose `client_max_body_size` is 99m.
+pub const MAX_BUFFERED_BODY: usize = 100 * 1024 * 1024;
+
+/// `Multipart::from_request` up to `MAX_BUFFERED_BODY`: on its own it stops at axum's 2 MB.
+pub async fn multipart(
+    request: Request,
+) -> Result<axum::extract::Multipart, axum::extract::multipart::MultipartRejection> {
+    use axum::extract::FromRequest;
+    use tower::{Layer, ServiceExt};
+
+    let extract = tower::service_fn(|request: Request| async move {
+        Ok::<_, std::convert::Infallible>(
+            axum::extract::Multipart::from_request(request, &()).await,
+        )
+    });
+    match axum::extract::DefaultBodyLimit::max(MAX_BUFFERED_BODY)
+        .layer(extract)
+        .oneshot(request)
+        .await
+    {
+        Ok(multipart) => multipart,
+        Err(never) => match never {},
+    }
+}
 
 pub const METHOD_OVERRIDE_PARAM_KEY: &str = "_method";
 
@@ -83,13 +107,8 @@ fn declared_length(headers: &axum::http::HeaderMap) -> Option<usize> {
 }
 
 fn buffers_body(media_type: Option<&str>, headers: &axum::http::HeaderMap) -> bool {
-    if !parses_body(media_type) {
-        return false;
-    }
-    match declared_length(headers) {
-        Some(length) => length <= MAX_BUFFERED_BODY,
-        None => !is_multipart(media_type),
-    }
+    parses_body(media_type)
+        && declared_length(headers).is_none_or(|length| length <= MAX_BUFFERED_BODY)
 }
 
 fn overridden_method(value: &str) -> Option<Method> {
@@ -111,85 +130,165 @@ fn urlencoded_override(body: &[u8]) -> Option<String> {
     }
 }
 
-async fn multipart_override(
-    headers: &axum::http::HeaderMap,
-    body: axum::body::Bytes,
-) -> Option<String> {
-    multipart_text_field(headers, body, METHOD_OVERRIDE_PARAM_KEY).await
+/// `Rack::Multipart::Parser::BUFFERED_UPLOAD_BYTESIZE_LIMIT`, over the text parts' bodies.
+const BUFFERED_UPLOAD_BYTESIZE_LIMIT: usize = 16 * 1024 * 1024;
+
+/// A multipart body as Rack's parser leaves it: text parts in memory, file parts in temp files.
+#[derive(Debug, Default)]
+pub struct Form {
+    pub fields: Vec<(String, String)>,
+    pub files: Vec<(String, crate::vendor::action_controller::UploadedFile)>,
 }
 
-/// The last text (not file) field called `name` in a multipart body, as Rack's multipart parser
-/// would put it in the params.
-pub async fn multipart_text_field(
-    headers: &axum::http::HeaderMap,
-    body: axum::body::Bytes,
-    name: &str,
-) -> Option<String> {
-    use axum::extract::FromRequest;
-
-    let mut builder = Request::builder().method(Method::POST).uri("/");
-    if let Some(content_type) = headers.get(CONTENT_TYPE) {
-        builder = builder.header(CONTENT_TYPE, content_type);
+impl Form {
+    /// The last text part called `name`, as Rack puts it in the params.
+    pub fn field(&self, name: &str) -> Option<&str> {
+        self.fields
+            .iter()
+            .rev()
+            .find(|(key, _)| key == name)
+            .map(|(_, value)| value.as_str())
     }
-    let request = builder.body(Body::from(body)).ok()?;
-    let mut multipart = axum::extract::Multipart::from_request(request, &())
-        .await
-        .ok()?;
 
-    let mut found = None;
-    while let Ok(Some(field)) = multipart.next_field().await {
-        if field.name() != Some(name) || field.file_name().is_some() {
-            continue;
+    /// The text parts as a form-urlencoded body.
+    pub fn query(&self) -> String {
+        self.fields
+            .iter()
+            .map(|(name, value)| format!("{}={}", escape(name), escape(value)))
+            .collect::<Vec<_>>()
+            .join("&")
+    }
+}
+
+fn escape(value: &str) -> String {
+    let mut out = String::with_capacity(value.len());
+    for byte in value.bytes() {
+        if byte.is_ascii_alphanumeric() || b"-._~".contains(&byte) {
+            out.push(byte as char);
+        } else {
+            crate::vendor::hex::push_percent_upper(&mut out, byte);
         }
-        found = field.text().await.ok();
     }
-    found
+    out
 }
 
-pub async fn method_override(request: Request, next: Next) -> Response {
+/// `Rack::Request#POST` for a multipart body: parsed once, as it streams in, and kept in the
+/// request with its error, as Rack keeps `rack.request.form_hash` and `rack.request.form_error`.
+pub async fn multipart_form(request: &mut Request) -> std::sync::Arc<Result<Form, String>> {
+    if let Some(form) = request
+        .extensions()
+        .get::<std::sync::Arc<Result<Form, String>>>()
+    {
+        return form.clone();
+    }
+    let mut body = Request::new(std::mem::take(request.body_mut()));
+    *body.headers_mut() = request.headers().clone();
+    let form = std::sync::Arc::new(parse_multipart(body).await);
+    request.extensions_mut().insert(form.clone());
+    form
+}
+
+async fn parse_multipart(request: Request) -> Result<Form, String> {
+    use tokio::io::AsyncWriteExt as _;
+
+    let mut multipart = multipart(request)
+        .await
+        .map_err(|error| error.to_string())?;
+    let mut form = Form::default();
+    let mut retained = 0;
+    while let Some(mut field) = multipart
+        .next_field()
+        .await
+        .map_err(|error| error.to_string())?
+    {
+        let name = field.name().unwrap_or_default().to_owned();
+        match field.file_name().map(str::to_owned) {
+            // "filename is blank which means no file has been selected": the part is left out.
+            Some(original_filename) if original_filename.is_empty() => {}
+            Some(original_filename) => {
+                let content_type = field
+                    .content_type()
+                    .unwrap_or("application/octet-stream")
+                    .to_owned();
+                let tempfile = tempfile::NamedTempFile::new().map_err(|error| error.to_string())?;
+                let mut file = tokio::fs::File::from_std(
+                    tempfile
+                        .as_file()
+                        .try_clone()
+                        .map_err(|error| error.to_string())?,
+                );
+                let mut size = 0;
+                while let Some(chunk) = field.chunk().await.map_err(|error| error.to_string())? {
+                    size += chunk.len() as u64;
+                    file.write_all(&chunk)
+                        .await
+                        .map_err(|error| error.to_string())?;
+                }
+                file.flush().await.map_err(|error| error.to_string())?;
+                form.files.push((
+                    name,
+                    crate::vendor::action_controller::UploadedFile {
+                        original_filename,
+                        content_type,
+                        tempfile: std::sync::Arc::new(tempfile),
+                        size,
+                    },
+                ));
+            }
+            None => {
+                let mut value = Vec::new();
+                while let Some(chunk) = field.chunk().await.map_err(|error| error.to_string())? {
+                    retained += chunk.len();
+                    if retained > BUFFERED_UPLOAD_BYTESIZE_LIMIT {
+                        return Err("multipart data over retained size limit".to_owned());
+                    }
+                    value.extend_from_slice(&chunk);
+                }
+                form.fields
+                    .push((name, String::from_utf8_lossy(&value).into_owned()));
+            }
+        }
+    }
+    Ok(form)
+}
+
+pub async fn method_override(mut request: Request, next: Next) -> Response {
     if request.method() != Method::POST {
         return next.run(request).await;
     }
 
     let media_type = media_type(request.headers());
-    let buffers = buffers_body(media_type.as_deref(), request.headers());
-    let (mut parts, body) = request.into_parts();
-
-    if !buffers {
-        let candidate = parts
-            .headers
-            .get(HTTP_METHOD_OVERRIDE_HEADER)
-            .and_then(|value| value.to_str().ok())
-            .and_then(overridden_method);
-        if let Some(method) = candidate {
-            parts.method = method;
-        }
-        return next.run(Request::from_parts(parts, body)).await;
-    }
-
-    let Ok(bytes) = to_bytes(body, MAX_BUFFERED_BODY).await else {
-        return StatusCode::BAD_REQUEST.into_response();
-    };
-
     let from_body = if is_multipart(media_type.as_deref()) {
-        multipart_override(&parts.headers, bytes.clone()).await
-    } else {
+        multipart_form(&mut request)
+            .await
+            .as_ref()
+            .as_ref()
+            .ok()
+            .and_then(|form| form.field(METHOD_OVERRIDE_PARAM_KEY))
+            .map(str::to_owned)
+    } else if buffers_body(media_type.as_deref(), request.headers()) {
+        let (parts, body) = request.into_parts();
+        let Ok(bytes) = to_bytes(body, MAX_BUFFERED_BODY).await else {
+            return StatusCode::BAD_REQUEST.into_response();
+        };
+        request = Request::from_parts(parts, Body::from(bytes.clone()));
         urlencoded_override(&bytes)
+    } else {
+        None
     };
     let candidate = match from_body {
         Some(value) => Some(value),
-        None => parts
-            .headers
+        None => request
+            .headers()
             .get(HTTP_METHOD_OVERRIDE_HEADER)
             .and_then(|value| value.to_str().ok())
             .map(str::to_owned),
     };
     if let Some(method) = candidate.as_deref().and_then(overridden_method) {
-        parts.method = method;
+        *request.method_mut() = method;
     }
 
-    next.run(Request::from_parts(parts, Body::from(bytes)))
-        .await
+    next.run(request).await
 }
 
 pub const RUNTIME_HEADER_NAME: &str = "x-runtime";
@@ -557,6 +656,51 @@ fn fresh(if_none_match: Option<&str>, parts: &axum::http::response::Parts) -> bo
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn multipart_request(body: Vec<u8>) -> Request {
+        Request::builder()
+            .method(Method::POST)
+            .header(CONTENT_TYPE, "multipart/form-data; boundary=B")
+            .body(Body::from(body))
+            .unwrap()
+    }
+
+    /// A phone photo is larger than axum's 2 MB default.
+    #[tokio::test]
+    async fn a_multipart_form_puts_its_files_on_disk_and_is_parsed_once() {
+        let file = vec![b'x'; 3 * 1024 * 1024];
+        let mut body =
+            b"--B\r\nContent-Disposition: form-data; name=\"file\"; filename=\"a.jpg\"\r\n\
+Content-Type: image/jpeg\r\n\r\n"
+                .to_vec();
+        body.extend_from_slice(&file);
+        body.extend_from_slice(
+            b"\r\n--B\r\nContent-Disposition: form-data; name=\"_method\"\r\n\r\nput\r\n--B--\r\n",
+        );
+        let mut request = multipart_request(body);
+        let parsed = multipart_form(&mut request).await;
+        let form = parsed.as_ref().as_ref().unwrap();
+        let (name, upload) = &form.files[0];
+        assert_eq!((name.as_str(), upload.size), ("file", file.len() as u64));
+        assert_eq!(std::fs::read(upload.path()).unwrap(), file);
+        assert_eq!(form.field("_method"), Some("put"));
+        assert!(std::sync::Arc::ptr_eq(
+            &parsed,
+            &multipart_form(&mut request).await
+        ));
+    }
+
+    #[tokio::test]
+    async fn text_parts_over_racks_retained_size_limit_are_refused() {
+        let mut body = b"--B\r\nContent-Disposition: form-data; name=\"a\"\r\n\r\n".to_vec();
+        body.resize(body.len() + BUFFERED_UPLOAD_BYTESIZE_LIMIT + 1, b'x');
+        body.extend_from_slice(b"\r\n--B--\r\n");
+        let form = multipart_form(&mut multipart_request(body)).await;
+        assert_eq!(
+            form.as_ref().as_ref().unwrap_err(),
+            "multipart data over retained size limit"
+        );
+    }
 
     #[test]
     fn the_digest_is_the_first_thirty_two_hex_characters_of_sha256() {

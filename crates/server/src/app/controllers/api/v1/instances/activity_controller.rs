@@ -10,7 +10,7 @@ use crate::app::controllers::api::v1::instances::base_controller;
 use crate::app::controllers::concerns::api::caching_concern;
 use crate::app::controllers::concerns::cache_concern;
 use crate::app::lib::activity_tracker::{ActivityTracker, Kind};
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 use crate::AppState;
 
 pub const WEEKS_OF_ACTIVITY: i64 = 12;
@@ -55,7 +55,8 @@ pub async fn show(State(state): State<AppState>) -> AppResult<Response> {
         .read_bool(state.reading(), &mut redis, "activity_api_enabled")
         .await?;
     if !enabled || state.runtime.config.limited_federation_mode {
-        return Err(AppError::NotFound);
+        // `head 404`: no body.
+        return Ok(axum::http::StatusCode::NOT_FOUND.into_response());
     }
 
     let mut cache_redis = state.redis.clone();

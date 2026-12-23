@@ -141,14 +141,23 @@ async fn a_follow_notification_schedules_the_real_mail_delivery_job() {
     let (encoded, score) = scheduled
         .into_iter()
         .find(|(encoded, _)| {
-            serde_json::from_str::<serde_json::Value>(encoded)
-                .is_ok_and(|job| job["args"]["notification_id"].as_i64() == Some(notification_id))
+            serde_json::from_str::<serde_json::Value>(encoded).is_ok_and(|job| {
+                job["args"][0]["arguments"][3]["params"]["notification"]["_aj_globalid"]
+                    == format!("gid://mastodon/Notification/{notification_id}")
+            })
         })
         .expect("the notification's mail job is scheduled");
     let job: serde_json::Value = serde_json::from_str(&encoded).unwrap();
-    assert_eq!(job["class"], mail_delivery_job::NATIVE_KIND);
-    let payload =
-        serde_json::from_value::<mail_delivery_job::Payload>(job["args"].clone()).unwrap();
+    assert_eq!(job["class"], mail_delivery_job::ACTIVE_JOB_KIND);
+    assert_eq!(job["wrapped"], "ActionMailer::MailDeliveryJob");
+    assert_eq!(job["retry"], true);
+    let payload = mail_delivery_job::decode_active_job_mail(
+        &pool,
+        mail_delivery_job::ACTIVE_JOB_KIND,
+        &job["args"],
+    )
+    .await
+    .unwrap();
     assert_eq!(
         payload,
         mail_delivery_job::Payload::Notification {

@@ -405,6 +405,11 @@ async fn reset_password_by_token(
     .bind(&digest)
     .execute(state.writing())
     .await?;
+    crate::models::user::send_password_change_notification(
+        &mut state.redis.clone(),
+        recoverable.id,
+    )
+    .await?;
 
     Ok(Outcome::Reset(recoverable.id))
 }

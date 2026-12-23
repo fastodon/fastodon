@@ -4,6 +4,7 @@ import classNames from 'classnames';
 
 import { CheckIcon } from '@phosphor-icons/react';
 
+import { useBreakpoint } from '@/mastodon/features/ui/hooks/useBreakpoint';
 import { NavLink } from 'mastodon/components/nav_link';
 import type { NavLinkProps } from 'mastodon/components/nav_link';
 
@@ -79,12 +80,15 @@ const MenuItemBase = <As extends React.ElementType>({
 }: MenuItemProps<As>) => {
   const Component = AsComp ?? 'div';
   const { popover } = useMenuContext();
+  const isBottomSheet = useBreakpoint('openable');
 
   const handleItemClick = useCallback<React.MouseEventHandler>(
     (e) => {
       if (disabled) return;
 
-      if (!keepMenuOpenOnClick) {
+      if (!keepMenuOpenOnClick && isBottomSheet) {
+        popover.closeMenu();
+      } else if (!keepMenuOpenOnClick) {
         // Closing with a short delay feels nicer than an instant close
         setTimeout(() => {
           popover.closeMenu();
@@ -93,7 +97,7 @@ const MenuItemBase = <As extends React.ElementType>({
 
       onClick?.(e);
     },
-    [disabled, keepMenuOpenOnClick, onClick, popover],
+    [disabled, isBottomSheet, keepMenuOpenOnClick, onClick, popover],
   );
 
   const id = useId();

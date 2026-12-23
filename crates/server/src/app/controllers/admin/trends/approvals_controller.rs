@@ -65,7 +65,7 @@ async fn review(
         .execute(state.writing())
         .await?;
         let mut redis = state.redis.clone();
-        account.enqueue_accounts_index(&mut redis).await?;
+        account.updated(&mut redis).await?;
 
         Ok(finish_redirect(
             &mut web,

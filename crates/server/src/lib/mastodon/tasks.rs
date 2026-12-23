@@ -629,9 +629,6 @@ pub async fn populate_sample_data(
             let path = crate::config::paths::rails_root(env)
                 .join("crates/server/tests/fixtures/files")
                 .join(filename);
-            let bytes = tokio::fs::read(&path)
-                .await
-                .map_err(|error| crate::error::AppError::Internal(error.to_string()))?;
             crate::models::media_attachment::MediaAttachmentRow::create_local(
                 pool,
                 storage,
@@ -639,7 +636,7 @@ pub async fn populate_sample_data(
                 &crate::models::media_attachment::NewLocalMediaAttachment {
                     id: Some(id),
                     account_id: 10_000_000,
-                    file: Some((&bytes, filename)),
+                    file: Some((path.as_path(), filename)),
                     description: description.map(str::to_owned),
                     ..crate::models::media_attachment::NewLocalMediaAttachment::default()
                 },

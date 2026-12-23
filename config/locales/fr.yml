@@ -993,7 +993,6 @@ fr:
         account_action_preamble_html:
           one: À partir du signalement <a href="%{report_path}">n°%{report}</a> avec %{count} message sélectionné
           other: À partir du signalement <a href="%{report_path}">n°%{report}</a> avec %{count} messages sélectionnés
-          zero: À partir du signalement <a href="%{report_path}">n°%{report}</a> sans message sélectionné
         action_preambles:
           delete_html: 'Vous êtes sur le point de <strong>supprimer</strong> certains messages de <strong>@%{acct}</strong>. Cela va :'
           disable_html: 'Vous êtes sur le point de <strong>désactiver</strong> le compte de <strong>@%{acct}</strong>. Cela va :'
@@ -2457,7 +2456,7 @@ fr:
       quoted_user_not_mentioned: Impossible de citer un compte non mentionné dans une mention privée.
     over_character_limit: limite de %{max} caractères dépassée
     pin_errors:
-      direct: Les messages qui ne sont visibles que pour les utilisateur·rice·s mentionné·e·s ne peuvent pas être épinglés
+      direct: Les messages visibles que pour les comptes mentionnés ne peuvent pas être épinglés
       limit: Vous avez déjà épinglé le nombre maximum de messages
       ownership: Vous ne pouvez pas épingler un message ne vous appartenant pas
       reblog: Un partage ne peut pas être épinglé

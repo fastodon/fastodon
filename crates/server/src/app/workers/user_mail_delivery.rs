@@ -21,10 +21,10 @@ pub enum Action {
     WebauthnEnabled,
     WebauthnDisabled,
     WebauthnCredentialAdded {
-        nickname: String,
+        credential_id: i64,
     },
     WebauthnCredentialDeleted {
-        nickname: String,
+        credential_id: i64,
     },
     Welcome,
     BackupReady {
@@ -65,7 +65,7 @@ pub enum Action {
 }
 
 impl Action {
-    fn name(&self) -> &'static str {
+    pub(super) fn name(&self) -> &'static str {
         match self {
             Self::ConfirmationInstructions { .. } => "confirmation_instructions",
             Self::ResetPasswordInstructions { .. } => "reset_password_instructions",
@@ -175,7 +175,7 @@ pub async fn enqueue(
     locale: &str,
     scheduled_at: Option<DateTime<Utc>>,
 ) -> crate::error::AppResult<String> {
-    mail_delivery_job::enqueue_native(
+    mail_delivery_job::enqueue(
         redis,
         &mail_delivery_job::Payload::User {
             user_id,
@@ -404,8 +404,20 @@ async fn prepare_security(
         _ => None,
     };
     let nickname = match action {
-        Action::WebauthnCredentialAdded { nickname }
-        | Action::WebauthnCredentialDeleted { nickname } => Some(nickname.as_str()),
+        Action::WebauthnCredentialAdded { credential_id }
+        | Action::WebauthnCredentialDeleted { credential_id } => {
+            // A key that is gone fails to deserialize, and `discard_on` drops the job.
+            let nickname = sqlx::query_scalar::<_, String>(
+                "SELECT nickname FROM webauthn_credentials WHERE id=$1",
+            )
+            .bind(credential_id)
+            .fetch_optional(context.pool)
+            .await?;
+            let Some(nickname) = nickname else {
+                return Ok(None);
+            };
+            Some(nickname)
+        }
         _ => None,
     };
     let text = crate::app::mailers::user_mailer::text(
@@ -446,7 +458,7 @@ async fn prepare_security(
             timestamp: timestamp.as_deref(),
             sign_in_token,
             new_email: recipient.unconfirmed_email.as_deref(),
-            webauthn_credential_nickname: nickname,
+            webauthn_credential_nickname: nickname.as_deref(),
             links: &link_refs,
         },
         translations,

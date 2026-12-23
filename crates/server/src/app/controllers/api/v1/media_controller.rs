@@ -124,8 +124,8 @@ async fn upload(
     let new = NewLocalMediaAttachment {
         id: None,
         account_id: user.account_id,
-        file: file.map(|file| (file.bytes.as_slice(), file.original_filename.as_str())),
-        thumbnail: thumbnail.map(|file| (file.bytes.as_slice(), file.original_filename.as_str())),
+        file: file.map(|file| (file.path(), file.original_filename.as_str())),
+        thumbnail: thumbnail.map(|file| (file.path(), file.original_filename.as_str())),
         description: params.string("description"),
         focus: params.string("focus"),
         delay_processing,
@@ -187,7 +187,7 @@ pub async fn update(
     let changes = LocalMediaChanges {
         description: params.string("description"),
         focus: params.string("focus"),
-        thumbnail: thumbnail.map(|file| (file.bytes.as_slice(), file.original_filename.as_str())),
+        thumbnail: thumbnail.map(|file| (file.path(), file.original_filename.as_str())),
     };
     row.update_local(state.writing(), &storage, &binaries, &changes)
         .await?;

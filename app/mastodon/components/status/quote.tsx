@@ -120,7 +120,6 @@ export const QuotedStatus: React.FC<{
   }
 
   const statusTo = statusLink(status);
-  const statusState = { reference: 'status' };
 
   return (
     <Card
@@ -147,7 +146,7 @@ export const QuotedStatus: React.FC<{
         }
         afterContent={
           !disableOpen ? (
-            <Link to={statusTo} state={statusState}>
+            <Link to={statusTo}>
               <RelativeTimestamp timestamp={status.created_at} />
             </Link>
           ) : (
@@ -176,13 +175,7 @@ export const QuotedStatus: React.FC<{
       </CardBody>
 
       {!disableOpen && (
-        <PrimaryCardLink
-          as={Link}
-          to={statusTo}
-          state={statusState}
-          tabIndex={-1}
-          aria-hidden
-        />
+        <PrimaryCardLink as={Link} to={statusTo} tabIndex={-1} aria-hidden />
       )}
 
       {!status.spoilerHtml && <QuotedStatusLink status={status} />}

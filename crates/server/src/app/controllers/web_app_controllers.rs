@@ -28,6 +28,7 @@ pub fn routes() -> Router<AppState> {
         )
         .route("/about", get(about))
         .route("/about/more", get(redirect_about))
+        .route("/directory", get(directory))
         .route("/privacy-policy", get(privacy))
         .route("/terms-of-service", get(terms_of_service))
         .route("/terms-of-service/{date}", get(terms_of_service))
@@ -42,7 +43,6 @@ pub fn routes() -> Router<AppState> {
     for path in [
         "/bookmarks",
         "/conversations",
-        "/directory",
         "/domain_blocks",
         "/favourites",
         "/follow_requests",
@@ -593,6 +593,15 @@ pub async fn about(
     show(state, peer, headers, uri, Kind::About).await
 }
 
+pub async fn directory(
+    state: State<AppState>,
+    peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
+    headers: HeaderMap,
+    uri: OriginalUri,
+) -> Response {
+    show(state, peer, headers, uri, Kind::Directory).await
+}
+
 pub async fn privacy(
     state: State<AppState>,
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
@@ -614,6 +623,7 @@ pub async fn terms_of_service(
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Kind {
     Home,
+    Directory,
     About,
     Privacy,
     TermsOfService,
@@ -622,7 +632,7 @@ pub enum Kind {
 impl Kind {
     pub fn page_title_key(self) -> Option<&'static str> {
         match self {
-            Self::Home => None,
+            Self::Home | Self::Directory => None,
             Self::About => Some("about.title"),
             Self::Privacy => Some("privacy_policy.title"),
             Self::TermsOfService => Some("terms_of_service.title"),
@@ -647,7 +657,7 @@ async fn show(
         &headers,
         Guards {
             check_self_destruct: true,
-            require_functional: kind == Kind::Home,
+            require_functional: matches!(kind, Kind::Home | Kind::Directory),
             update_user_sign_in: true,
             store_referrer: false,
         },
@@ -674,6 +684,18 @@ async fn show(
         .await?
         {
             return Ok(response);
+        }
+        // `DirectoryController#require_enabled!`
+        if kind == Kind::Directory {
+            let mut redis = state.redis.clone();
+            if !state
+                .runtime
+                .settings
+                .read_bool(state.reading(), &mut redis, "profile_directory")
+                .await?
+            {
+                return Err(AppError::NotFound);
+            }
         }
         let rendered = render(&state, &mut web, kind, &path, &fullpath).await?;
         Ok(finish(&state, &mut web, rendered).await)
@@ -867,7 +889,7 @@ async fn render(
     let hosts = state.hosts();
     let routes = crate::config::Routes::from_hosts(&hosts);
 
-    let extra = if kind == Kind::Home && path != "/" {
+    let extra = if kind == Kind::Directory || (kind == Kind::Home && path != "/") {
         NOINDEX_META.to_owned()
     } else {
         String::new()

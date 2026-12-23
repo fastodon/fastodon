@@ -7,7 +7,7 @@ use serde_json::Value;
 
 use crate::app::controllers::api::v1::instances::base_controller;
 use crate::app::controllers::concerns::api::caching_concern;
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 use crate::{app::serializers::ap_serializer, app::serializers::rest_serializer, AppState};
 
 pub const SHOW_ALL: &str = "all";
@@ -34,7 +34,8 @@ pub async fn index(State(state): State<AppState>, headers: HeaderMap) -> AppResu
 
     let for_all = show_domain_blocks == SHOW_ALL;
     if !(for_all || (show_domain_blocks == SHOW_USERS && signed_in)) {
-        return Err(AppError::NotFound);
+        // `head 404`: no body.
+        return Ok(axum::http::StatusCode::NOT_FOUND.into_response());
     }
 
     let with_comment = show_rationale == SHOW_ALL || (show_rationale == SHOW_USERS && signed_in);

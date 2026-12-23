@@ -116,29 +116,36 @@ pub async fn verify(State(state): State<AppState>, request: Request, next: Next)
     let request = if verified {
         request
     } else {
-        let (parts, body) = request.into_parts();
-        let bytes = match axum::body::to_bytes(body, crate::vendor::rack::MAX_BUFFERED_BODY).await {
-            Ok(bytes) => bytes,
-            Err(_) => Bytes::new(),
-        };
         // A form with a file field posts multipart: its token is one of the parts.
-        let token = if crate::vendor::rack::is_multipart(
-            crate::vendor::rack::media_type(&parts.headers).as_deref(),
+        let (request, token) = if crate::vendor::rack::is_multipart(
+            crate::vendor::rack::media_type(request.headers()).as_deref(),
         ) {
-            crate::vendor::rack::multipart_text_field(
-                &parts.headers,
-                bytes.clone(),
-                csrf::PARAMETER_NAME,
+            let mut request = request;
+            let token = crate::vendor::rack::multipart_form(&mut request)
+                .await
+                .as_ref()
+                .as_ref()
+                .ok()
+                .and_then(|form| form.field(csrf::PARAMETER_NAME))
+                .map(str::to_owned);
+            (
+                request,
+                token.or_else(|| form_token("", &Bytes::new(), &query)),
             )
-            .await
-            .or_else(|| form_token("", &Bytes::new(), &query))
         } else {
-            form_token(&content_type, &bytes, &query)
+            let (parts, body) = request.into_parts();
+            let bytes =
+                match axum::body::to_bytes(body, crate::vendor::rack::MAX_BUFFERED_BODY).await {
+                    Ok(bytes) => bytes,
+                    Err(_) => Bytes::new(),
+                };
+            let token = form_token(&content_type, &bytes, &query);
+            (Request::from_parts(parts, Body::from(bytes)), token)
         };
         verified = origin_ok
             && token
                 .is_some_and(|token| csrf::valid_authenticity_token(&real, &token, &path, &method));
-        Request::from_parts(parts, Body::from(bytes))
+        request
     };
 
     if !verified {

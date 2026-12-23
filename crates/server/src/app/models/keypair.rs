@@ -304,6 +304,8 @@ pub struct PublicKeyRecord {
     pub uri: String,
     pub public_key: String,
     pub key_type: i32,
+    pub expires_at: Option<NaiveDateTime>,
+    pub revoked: bool,
 }
 
 pub fn decode_multikey(value: &str) -> Option<(i32, String)> {
@@ -387,24 +389,31 @@ pub async fn replace_for_account(
         .map(|record| record.public_key.clone())
         .collect();
     let key_types: Vec<i32> = records.iter().map(|record| record.key_type).collect();
+    let expires_at: Vec<Option<NaiveDateTime>> =
+        records.iter().map(|record| record.expires_at).collect();
+    let revoked: Vec<bool> = records.iter().map(|record| record.revoked).collect();
 
     let mut transaction = pool.begin().await?;
 
     if !records.is_empty() {
         sqlx::query(
-            "INSERT INTO keypairs (account_id, uri, public_key, type, created_at, updated_at) \
-             SELECT $1, uri, public_key, key_type, (now() AT TIME ZONE 'UTC'), \
-                    (now() AT TIME ZONE 'UTC') \
-             FROM UNNEST($2::text[], $3::text[], $4::integer[]) \
-                  AS input(uri, public_key, key_type) \
+            "INSERT INTO keypairs \
+             (account_id, uri, public_key, type, expires_at, revoked, created_at, updated_at) \
+             SELECT $1, uri, public_key, key_type, expires_at, revoked, \
+                    (now() AT TIME ZONE 'UTC'), (now() AT TIME ZONE 'UTC') \
+             FROM UNNEST($2::text[], $3::text[], $4::integer[], $5::timestamp[], $6::boolean[]) \
+                  AS input(uri, public_key, key_type, expires_at, revoked) \
              ON CONFLICT (uri) DO UPDATE SET account_id = EXCLUDED.account_id, \
                  public_key = EXCLUDED.public_key, type = EXCLUDED.type, \
+                 expires_at = EXCLUDED.expires_at, revoked = EXCLUDED.revoked, \
                  updated_at = EXCLUDED.updated_at",
         )
         .bind(account_id)
         .bind(&uris)
         .bind(&public_keys)
         .bind(&key_types)
+        .bind(&expires_at)
+        .bind(&revoked)
         .execute(&mut *transaction)
         .await?;
     }

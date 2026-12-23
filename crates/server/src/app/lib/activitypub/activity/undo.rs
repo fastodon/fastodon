@@ -296,6 +296,10 @@ async fn remove_status(
     status_id: i64,
 ) -> AppResult<()> {
     let mut status = StatusRow::find(context.pool, status_id).await?;
+    let revocation = crate::app::services::revoke_quote_service::Revocation::of_status_inbound(
+        context, status_id,
+    )
+    .await?;
     let mut remove_context = crate::app::services::remove_status_service::Context {
         pool: context.pool,
         redis: context.redis,
@@ -309,6 +313,7 @@ async fn remove_status(
         &mut status,
         &crate::app::services::remove_status_service::Options::default(),
         |_| None,
+        revocation,
     )
     .await
 }

@@ -207,8 +207,8 @@ pub fn file_processors(content_type: Option<&str>) -> Vec<Processor> {
 pub struct NewLocalMediaAttachment<'a> {
     pub id: Option<i64>,
     pub account_id: i64,
-    pub file: Option<(&'a [u8], &'a str)>,
-    pub thumbnail: Option<(&'a [u8], &'a str)>,
+    pub file: Option<(&'a std::path::Path, &'a str)>,
+    pub thumbnail: Option<(&'a std::path::Path, &'a str)>,
     pub description: Option<String>,
     pub focus: Option<String>,
     pub delay_processing: bool,
@@ -218,7 +218,7 @@ pub struct NewLocalMediaAttachment<'a> {
 pub struct LocalMediaChanges<'a> {
     pub description: Option<String>,
     pub focus: Option<String>,
-    pub thumbnail: Option<(&'a [u8], &'a str)>,
+    pub thumbnail: Option<(&'a std::path::Path, &'a str)>,
 }
 
 pub fn parse_focus(point: &str) -> Option<(f64, f64)> {
@@ -978,7 +978,7 @@ impl MediaAttachmentRow {
         let staging = tempfile::tempdir()
             .map_err(|error| AppError::Internal(format!("upload staging: {error}")))?;
 
-        let Some((bytes, original_filename)) = new.file else {
+        let Some((source, original_filename)) = new.file else {
             return Err(crate::app::lib::validation_error_formatter::validation(&[
                 crate::app::lib::validation_error_formatter::Entry::new(
                     MODEL_NAME, "file", "blank",
@@ -987,7 +987,7 @@ impl MediaAttachmentRow {
         };
 
         let path = staging.path().join(original_filename);
-        tokio::fs::write(&path, bytes)
+        tokio::fs::copy(source, &path)
             .await
             .map_err(|error| AppError::Internal(format!("upload staging: {error}")))?;
 
@@ -1135,15 +1135,15 @@ impl MediaAttachmentRow {
         .fetch_one(pool)
         .await?;
 
-        if let Some((thumbnail_bytes, thumbnail_name)) = new.thumbnail {
-            row.attach_thumbnail(pool, storage, thumbnail_bytes, thumbnail_name, binaries)
+        if let Some((thumbnail, thumbnail_name)) = new.thumbnail {
+            row.attach_thumbnail(pool, storage, thumbnail, thumbnail_name, binaries)
                 .await?;
         } else if let Some(extracted) = &processed.extracted_thumbnail {
-            if let Ok(bytes) = tokio::fs::read(extracted).await {
+            if tokio::fs::try_exists(extracted).await.unwrap_or(false) {
                 row.attach_thumbnail(
                     pool,
                     storage,
-                    &bytes,
+                    extracted,
                     extracted
                         .file_name()
                         .and_then(|name| name.to_str())
@@ -1214,8 +1214,8 @@ impl MediaAttachmentRow {
             *self = saved;
         }
 
-        if let Some((bytes, name)) = changes.thumbnail {
-            self.attach_thumbnail(pool, storage, bytes, name, binaries)
+        if let Some((thumbnail, name)) = changes.thumbnail {
+            self.attach_thumbnail(pool, storage, thumbnail, name, binaries)
                 .await?;
         }
 
@@ -1393,7 +1393,7 @@ impl MediaAttachmentRow {
                 .unwrap_or_else(|| "original".to_owned()),
         );
         let fetched = backend
-            .copy_to_local_file(key.trim_start_matches('/'), &source)
+            .copy_to_local_file(&key, &source)
             .await
             .map_err(|error| AppError::Internal(format!("{error:?}")))?;
         if !fetched {
@@ -1460,14 +1460,14 @@ impl MediaAttachmentRow {
         &mut self,
         pool: &PgPool,
         storage: &crate::models::concerns::attachmentable::Storage<'_>,
-        bytes: &[u8],
+        source: &std::path::Path,
         original_filename: &str,
         binaries: &Binaries,
     ) -> AppResult<()> {
         let staging = tempfile::tempdir()
             .map_err(|error| AppError::Internal(format!("thumbnail staging: {error}")))?;
         let path = staging.path().join(original_filename);
-        tokio::fs::write(&path, bytes)
+        let size = tokio::fs::copy(source, &path)
             .await
             .map_err(|error| AppError::Internal(format!("thumbnail staging: {error}")))?;
 
@@ -1477,7 +1477,7 @@ impl MediaAttachmentRow {
         if !IMAGE_MIME_TYPES.contains(&detected.as_str()) {
             errors.extend(content_type_entries(MODEL_NAME, "thumbnail"));
         }
-        if bytes.len() >= IMAGE_LIMIT {
+        if size >= IMAGE_LIMIT as u64 {
             errors.extend(file_size_entries(
                 MODEL_NAME,
                 "thumbnail",

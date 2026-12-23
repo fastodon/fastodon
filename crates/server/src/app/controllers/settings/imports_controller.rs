@@ -363,15 +363,18 @@ async fn save(
     let Some(file) = params.file("form_import[data]") else {
         return Ok(Err(vec![form_import::Error::DataBlank.message(blank)]));
     };
+    if let Some(error) = form_import::validate_size(file.size as usize, &messages) {
+        return Ok(Err(vec![error.message(blank)]));
+    }
+    let bytes = file
+        .read()
+        .await
+        .map_err(|error| AppError::Internal(error.to_string()))?;
     let upload = Upload {
         original_filename: &file.original_filename,
         content_type: &file.content_type,
-        bytes: &file.bytes,
+        bytes: &bytes,
     };
-
-    if let Some(error) = form_import::validate_size(upload.bytes.len(), &messages) {
-        return Ok(Err(vec![error.message(blank)]));
-    }
 
     let (rows, likely_mismatched, missing_status, errors) = if form_import::is_json(&upload) {
         if import_type != ImportType::CustomFilters {

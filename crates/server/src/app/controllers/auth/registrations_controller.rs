@@ -1247,9 +1247,23 @@ pub async fn update(
             }
             needs_confirmation =
                 update.postponed && previous_unconfirmed.as_deref() != Some(new_email.as_str());
+            // Devise's reconfirmable `send_email_changed_notification`: the address still in
+            // use hears of the change when it is asked for.
+            if update.postponed {
+                crate::app::workers::user_mail_delivery::enqueue(
+                    &mut redis,
+                    current.user.id,
+                    crate::app::workers::user_mail_delivery::Action::EmailChanged,
+                    &crate::models::user::mailer_locale(),
+                    None,
+                )
+                .await?;
+            }
         }
 
         if changed_password {
+            crate::models::user::send_password_change_notification(&mut redis, current.user.id)
+                .await?;
             crate::models::session_activation::exclusive(
                 state.writing(),
                 &mut redis,

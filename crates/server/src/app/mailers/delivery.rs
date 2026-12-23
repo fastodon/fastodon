@@ -192,11 +192,23 @@ pub async fn deliver(
             } else {
                 config.smtp.convert()
             };
-            smtp_transport(&settings)
-                .await?
-                .send_raw(message.envelope(), message.formatted())
-                .await
-                .map_err(|error| AppError::Internal(format!("SMTP delivery failed: {error}")))?;
+            let timeout = read_timeout(&settings)?;
+            let transport = smtp_transport(&settings, timeout).await?;
+            // lettre times out only the connection: a server that stops answering, such as one
+            // that expects TLS first, would hold the delivery and its worker forever. Mastodon's
+            // `read_timeout` bounds each answer; here it bounds the few answers of a delivery.
+            tokio::time::timeout(
+                timeout,
+                transport.send_raw(message.envelope(), message.formatted()),
+            )
+            .await
+            .map_err(|_| {
+                AppError::Internal(format!(
+                    "SMTP delivery failed: no answer within {} seconds",
+                    timeout.as_secs()
+                ))
+            })?
+            .map_err(|error| AppError::Internal(format!("SMTP delivery failed: {error}")))?;
             Ok(())
         }
         DeliveryMethod::Sendmail => {
@@ -240,8 +252,18 @@ pub fn clear_test_deliveries() {
     }
 }
 
+fn read_timeout(config: &ResolvedSmtpConfig) -> AppResult<Duration> {
+    Ok(Duration::from_secs(
+        config
+            .read_timeout
+            .try_into()
+            .map_err(|_| AppError::Internal("SMTP read timeout must not be negative".to_owned()))?,
+    ))
+}
+
 async fn smtp_transport(
     config: &ResolvedSmtpConfig,
+    timeout: Duration,
 ) -> AppResult<AsyncSmtpTransport<Tokio1Executor>> {
     let server = config
         .address
@@ -250,11 +272,7 @@ async fn smtp_transport(
         .unwrap_or("localhost");
     let mut builder = AsyncSmtpTransport::<Tokio1Executor>::builder_dangerous(server)
         .tls(tls(config, server).await?)
-        .timeout(Some(Duration::from_secs(
-            config.read_timeout.try_into().map_err(|_| {
-                AppError::Internal("SMTP read timeout must not be negative".to_owned())
-            })?,
-        )));
+        .timeout(Some(timeout));
     if let Some(port) = config.port {
         builder = builder.port(
             port.try_into()
@@ -398,6 +416,50 @@ mod tests {
         let directory = tempfile::tempdir().unwrap();
         let named = directory.path().join("missing.pem");
         assert!(root_certificates(named.to_str().unwrap()).await.is_err());
+    }
+
+    #[tokio::test]
+    async fn a_server_that_never_answers_fails_the_delivery_in_time() {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let port = listener.local_addr().unwrap().port();
+        // Accepts, then says nothing: as port 465 does to a client that waits for a greeting.
+        let silent = tokio::spawn(async move {
+            let (_socket, _) = listener.accept().await.unwrap();
+            std::future::pending::<()>().await;
+        });
+        let env = [
+            ("RAILS_ENV", "production"),
+            ("SMTP_SERVER", "127.0.0.1"),
+            ("SMTP_PORT", &port.to_string()),
+            ("SMTP_ENABLE_STARTTLS", "never"),
+        ]
+        .into_iter()
+        .map(|(key, value)| (key.to_owned(), value.to_owned()))
+        .collect();
+        let mut config = DeliveryConfig::from_env(&env, "example.test");
+        assert_eq!(config.method, DeliveryMethod::Smtp);
+        config.smtp.read_timeout = 1;
+        let message = build_message(
+            &config,
+            &Metadata {
+                to: "alice@example.test".to_owned(),
+                subject: "Test".to_owned(),
+                headers: Default::default(),
+            },
+            "body".to_owned(),
+            None,
+        )
+        .await
+        .unwrap();
+        let delivery =
+            tokio::time::timeout(Duration::from_secs(10), deliver(&config, message, false))
+                .await
+                .expect("the delivery hangs");
+        assert!(delivery
+            .unwrap_err()
+            .to_string()
+            .contains("no answer within 1 seconds"));
+        silent.abort();
     }
 
     #[tokio::test]

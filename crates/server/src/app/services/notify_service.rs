@@ -590,7 +590,7 @@ pub async fn call(
     if let Some(action) = mail_action.filter(|_| deliveries.send_email) {
         let locale = crate::models::user::normalize_locale(user_locale.as_deref())
             .unwrap_or_else(crate::models::user::mailer_locale);
-        crate::app::workers::mail_delivery_job::enqueue_native(
+        crate::app::workers::mail_delivery_job::enqueue(
             redis,
             &crate::app::workers::mail_delivery_job::Payload::Notification {
                 recipient_account_id: subject.recipient_id,

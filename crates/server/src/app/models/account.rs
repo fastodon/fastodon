@@ -1714,7 +1714,7 @@ impl AccountRow {
             .execute(pool)
             .await?;
         self.memorial = true;
-        self.enqueue_accounts_index(redis).await?;
+        self.updated(redis).await?;
         Ok(())
     }
 
@@ -3093,6 +3093,13 @@ impl AccountRow {
         Ok(())
     }
 
+    /// `after_update_commit`: `update_index('accounts', :self)` and `:trigger_update_webhooks`.
+    pub async fn updated(&self, redis: &mut ConnectionManager) -> AppResult<()> {
+        self.enqueue_accounts_index(redis).await?;
+        self.trigger_update_webhooks(redis).await?;
+        Ok(())
+    }
+
     pub async fn trigger_update_webhooks(
         &self,
         redis: &mut ConnectionManager,
@@ -3566,7 +3573,7 @@ impl AccountRow {
         result: AccountSaveResult,
     ) -> AppResult<AccountSaveResult> {
         if result.saved {
-            self.enqueue_accounts_index(redis).await?;
+            self.updated(redis).await?;
             if result.indexable_changed {
                 self.enqueue_update_public_statuses_index(redis).await?;
             }
@@ -3681,7 +3688,7 @@ impl AccountRow {
 
         self.suspended_at = Some(suspended_at);
         self.suspension_origin = Some(origin.as_i32());
-        self.enqueue_accounts_index(redis).await?;
+        self.updated(redis).await?;
 
         if self.is_local() {
             let payload = serde_json::json!({ "event": "kill" }).to_string();
@@ -3721,7 +3728,7 @@ impl AccountRow {
 
         transaction.commit().await?;
         self.requested_deletion_at = Some(requested_at);
-        self.enqueue_accounts_index(redis).await?;
+        self.updated(redis).await?;
 
         if self.is_local() {
             let payload = serde_json::json!({ "event": "kill" }).to_string();
@@ -3764,7 +3771,7 @@ impl AccountRow {
         transaction.commit().await?;
         self.suspended_at = None;
         self.suspension_origin = None;
-        self.enqueue_accounts_index(redis).await?;
+        self.updated(redis).await?;
         Ok(())
     }
 
@@ -3842,7 +3849,7 @@ impl AccountRow {
         .execute(pool)
         .await?;
         self.silenced_at = Some(date);
-        self.enqueue_accounts_index(redis).await?;
+        self.updated(redis).await?;
         Ok(())
     }
 
@@ -3859,7 +3866,7 @@ impl AccountRow {
         .execute(pool)
         .await?;
         self.silenced_at = None;
-        self.enqueue_accounts_index(redis).await?;
+        self.updated(redis).await?;
         Ok(())
     }
 
@@ -3878,7 +3885,7 @@ impl AccountRow {
         .execute(pool)
         .await?;
         self.sensitized_at = Some(date);
-        self.enqueue_accounts_index(redis).await?;
+        self.updated(redis).await?;
         Ok(())
     }
 
@@ -3895,7 +3902,7 @@ impl AccountRow {
         .execute(pool)
         .await?;
         self.sensitized_at = None;
-        self.enqueue_accounts_index(redis).await?;
+        self.updated(redis).await?;
         Ok(())
     }
 
@@ -4043,7 +4050,7 @@ pub async fn assign_remote_media(
 pub async fn assign_local_media(
     row: &mut AccountRow,
     kind: MediaKind,
-    bytes: &[u8],
+    source: &std::path::Path,
     original_filename: &str,
 ) -> Result<StagedMedia, AppError> {
     let (attribute, limit, allowed) = match kind {
@@ -4054,7 +4061,7 @@ pub async fn assign_local_media(
     let directory = tempfile::tempdir()
         .map_err(|error| AppError::Internal(format!("{attribute} staging: {error}")))?;
     let path = directory.path().join(original_filename);
-    tokio::fs::write(&path, bytes)
+    let size = tokio::fs::copy(source, &path)
         .await
         .map_err(|error| AppError::Internal(format!("{attribute} staging: {error}")))?;
 
@@ -4071,7 +4078,7 @@ pub async fn assign_local_media(
             kind: AccountErrorKind::Invalid,
         });
     }
-    if bytes.len() as i64 >= limit {
+    if size as i64 >= limit {
         errors.push(AccountError {
             attribute,
             kind: AccountErrorKind::TooLarge(limit),
@@ -4407,7 +4414,9 @@ pub async fn insert_full(pool: &PgPool, row: &mut AccountRow) -> AppResult<()> {
     }
 
     let sql = format!(
-        "INSERT INTO accounts (id, {}) VALUES ($1, {}) RETURNING {COLUMNS}",
+        "INSERT INTO accounts (id, {}, updated_at) \
+         VALUES (COALESCE($1, timestamp_id('accounts')), {}, (now() AT TIME ZONE 'UTC')) \
+         RETURNING {COLUMNS}",
         FULL_ASSIGNMENTS
             .split(", ")
             .map(|pair| pair.split_once(" = ").expect("assignment").0)
@@ -4424,8 +4433,7 @@ pub async fn insert_full(pool: &PgPool, row: &mut AccountRow) -> AppResult<()> {
         let sql = sql.clone();
         async move {
             bind_full(
-                sqlx::query_as::<_, AccountRow>(sqlx::AssertSqlSafe(&*sql))
-                    .bind(id.unwrap_or_default()),
+                sqlx::query_as::<_, AccountRow>(sqlx::AssertSqlSafe(&*sql)).bind(id),
                 &row,
             )
             .fetch_one(pool)

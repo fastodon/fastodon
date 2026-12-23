@@ -559,10 +559,7 @@ async fn clear_media(
         account.clear_header();
     }
     crate::models::account::update_full(state.writing(), account).await?;
-    account
-        .enqueue_accounts_index(&mut state.redis.clone())
-        .await
-        .map(|_| ())
+    account.updated(&mut state.redis.clone()).await
 }
 
 pub async fn apply_action(

@@ -315,8 +315,11 @@ async fn user_associations_tokens_two_factor_and_revocation_are_wired() {
         .map(|(_, job)| job)
         .find(|job| job.payload.to_string().contains(&raw_reset))
         .expect("reset-password mail job");
-    assert_eq!(reset_job.kind, mail_delivery_job::NATIVE_KIND);
-    let payload = serde_json::from_value::<mail_delivery_job::Payload>(reset_job.payload).unwrap();
+    assert_eq!(reset_job.kind, mail_delivery_job::ACTIVE_JOB_KIND);
+    let payload =
+        mail_delivery_job::decode_active_job_mail(&pool, &reset_job.kind, &reset_job.payload)
+            .await
+            .unwrap();
     assert_eq!(
         payload,
         mail_delivery_job::Payload::User {
@@ -858,6 +861,46 @@ async fn user_associations_tokens_two_factor_and_revocation_are_wired() {
             .await
             .unwrap(),
         "sessions are still destroyed when the password update is invalid"
+    );
+
+    async fn mail_jobs(redis: &mut redis::aio::ConnectionManager) -> Vec<String> {
+        let queued: Vec<String> = redis::cmd("LRANGE")
+            .arg("queue:mailers")
+            .arg(0)
+            .arg(-1)
+            .query_async(redis)
+            .await
+            .unwrap();
+        let mine: Vec<String> = queued
+            .into_iter()
+            .filter(|job| job.contains(&format!("gid://mastodon/User/{USER}\"")))
+            .collect();
+        for job in &mine {
+            let _: i64 = redis::cmd("LREM")
+                .arg("queue:mailers")
+                .arg(0)
+                .arg(job)
+                .query_async(redis)
+                .await
+                .unwrap();
+        }
+        mine
+    }
+    mail_jobs(&mut redis).await;
+    user.change_password(
+        &pool,
+        &mut redis,
+        "a-long-enough-password",
+        None,
+        4,
+        Utc::now().naive_utc(),
+    )
+    .await
+    .unwrap();
+    let queued = mail_jobs(&mut redis).await;
+    assert!(
+        queued.iter().any(|job| job.contains("\"password_change\"")),
+        "the owner is told of the new password: {queued:?}"
     );
 
     cleanup(&pool).await;

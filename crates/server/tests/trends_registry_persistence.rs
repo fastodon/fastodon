@@ -388,9 +388,11 @@ async fn a_review_batch_mails_every_taxonomy_reviewer_who_has_not_opted_out() {
         .await
         .unwrap();
     assert_eq!(queued.len(), 1);
-    assert_eq!(queued[0].1.kind, mail_delivery_job::NATIVE_KIND);
+    assert_eq!(queued[0].1.kind, mail_delivery_job::ACTIVE_JOB_KIND);
     assert_eq!(
-        serde_json::from_value::<mail_delivery_job::Payload>(queued[0].1.payload.clone()).unwrap(),
+        mail_delivery_job::decode_active_job_mail(&pool, &queued[0].1.kind, &queued[0].1.payload)
+            .await
+            .unwrap(),
         mail_delivery_job::Payload::Admin {
             recipient_account_id: REVIEWER_ACCOUNT,
             action: admin_mail_delivery::Action::NewTrends {

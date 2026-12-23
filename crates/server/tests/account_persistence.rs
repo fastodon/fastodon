@@ -88,6 +88,38 @@ async fn creating_a_remote_account_generates_no_keys() {
     cleanup(&pool, &["persist_remote"]).await;
 }
 
+/// ActivityPub's path for an account it hasn't seen before.
+#[tokio::test]
+async fn a_remote_account_is_inserted_whole() {
+    let Some(pool) = crate::support::db::pg().await else {
+        return;
+    };
+    cleanup(&pool, &["persist_full", "persist_full2"]).await;
+
+    let mut row = AccountRow::blank();
+    row.username = "persist_full".into();
+    row.domain = Some("full.example".into());
+    row.uri = "https://full.example/users/persist_full".into();
+    row.inbox_url = "https://full.example/users/persist_full/inbox".into();
+    account::insert_full(&pool, &mut row)
+        .await
+        .expect("a new remote account is inserted");
+    assert!(row.id > 0, "the id comes from timestamp_id: {}", row.id);
+    assert_eq!(row.domain.as_deref(), Some("full.example"));
+
+    let mut second = AccountRow::blank();
+    second.username = "persist_full2".into();
+    second.domain = Some("full.example".into());
+    second.uri = "https://full.example/users/persist_full2".into();
+    second.inbox_url = "https://full.example/users/persist_full2/inbox".into();
+    account::insert_full(&pool, &mut second)
+        .await
+        .expect("a second one gets its own id");
+    assert!(second.id > 0 && second.id != row.id);
+
+    cleanup(&pool, &["persist_full", "persist_full2"]).await;
+}
+
 #[tokio::test]
 async fn a_rejected_create_writes_nothing() {
     let Some(pool) = crate::support::db::pg().await else {

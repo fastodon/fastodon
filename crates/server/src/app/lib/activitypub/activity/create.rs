@@ -1125,15 +1125,18 @@ async fn poll_vote(
             .fetch_one(context.pool)
             .await?;
 
-            sqlx::query(
-                "INSERT INTO poll_votes (poll_id, account_id, choice, uri, created_at, updated_at) \
-                 VALUES ($1, $2, $3, $4, (now() AT TIME ZONE 'UTC'), (now() AT TIME ZONE 'UTC'))",
+            // `poll.votes.create!`: validated, and counted in the poll's tallies.
+            crate::models::poll_vote::NewPollVote {
+                account_id: account.id,
+                choice: choice as i32,
+                poll_id,
+                uri: activity.object_uri().to_owned(),
+            }
+            .create(
+                context.pool,
+                &mut context.redis.clone(),
+                context.now.naive_utc(),
             )
-            .bind(poll_id)
-            .bind(account.id)
-            .bind(choice as i32)
-            .bind(activity.object_uri())
-            .execute(context.pool)
             .await?;
 
             Ok::<bool, AppError>(already)

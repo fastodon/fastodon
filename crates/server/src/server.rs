@@ -47,6 +47,9 @@ async fn run(web: bool, worker: bool, streaming: bool) -> Result<(), Box<dyn Err
         crate::vendor::active_record_encryption::prepare_env(&mut env, rails_env)?;
         config::vapid::prepare_env(&mut env, rails_env)?;
         config::vips::configure()?;
+        if config::env::is_true(&env, "SAML_ENABLED") {
+            crate::vendor::omniauth::saml_target_params(&env)?;
+        }
     }
 
     // Everything that can fail at boot is opened before any part starts.

@@ -433,14 +433,9 @@ pub async fn delete(
             .await?
             .ok_or(Error::NoUser)?
     } else {
-        let columns = ACCOUNT_COLUMNS
-            .split(',')
-            .map(|column| format!("accounts.{}", column.trim()))
-            .collect::<Vec<_>>()
-            .join(",");
         sqlx::query_as::<_, AccountRow>(sqlx::AssertSqlSafe(format!(
-            "SELECT {columns} FROM accounts JOIN users ON users.account_id=accounts.id \
-             WHERE users.email=$1 ORDER BY accounts.id LIMIT 1"
+            "SELECT {ACCOUNT_COLUMNS} FROM accounts \
+             WHERE id IN (SELECT account_id FROM users WHERE email=$1) ORDER BY id LIMIT 1"
         )))
         .bind(email)
         .fetch_optional(context.pool)
@@ -1035,14 +1030,10 @@ pub async fn unfollow(
     let target = crate::models::account::find_remote(pool, username, domain)
         .await?
         .ok_or(Error::NoAccount)?;
-    let columns = ACCOUNT_COLUMNS
-        .split(',')
-        .map(|column| format!("accounts.{}", column.trim()))
-        .collect::<Vec<_>>()
-        .join(",");
     let sources = sqlx::query_as::<_, AccountRow>(sqlx::AssertSqlSafe(format!(
-        "SELECT {columns} FROM accounts JOIN follows ON follows.account_id=accounts.id \
-         WHERE follows.target_account_id=$1 AND accounts.domain IS NULL ORDER BY accounts.id"
+        "SELECT {ACCOUNT_COLUMNS} FROM accounts \
+         WHERE id IN (SELECT account_id FROM follows WHERE target_account_id=$1) \
+         AND domain IS NULL ORDER BY id"
     )))
     .bind(target.id)
     .fetch_all(pool)

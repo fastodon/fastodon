@@ -432,7 +432,7 @@ async fn purge_profile(
     .await?;
 
     crate::models::account::update_full(context.pool, account).await?;
-    account.enqueue_accounts_index(context.redis).await?;
+    account.updated(context.redis).await?;
     Ok(())
 }
 

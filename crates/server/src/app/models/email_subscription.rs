@@ -199,7 +199,7 @@ impl EmailSubscription {
     }
 
     async fn send_confirmation_email(&self, redis: &mut ConnectionManager) -> AppResult<()> {
-        crate::app::workers::mail_delivery_job::enqueue_native(
+        crate::app::workers::mail_delivery_job::enqueue(
             redis,
             &crate::app::workers::mail_delivery_job::Payload::EmailSubscriptionConfirmation {
                 subscription_id: self.id,

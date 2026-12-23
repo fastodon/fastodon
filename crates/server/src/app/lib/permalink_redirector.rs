@@ -242,6 +242,17 @@ impl<'a, R: Records> PermalinkRedirector<'a, R> {
         self.path.strip_prefix("/deck").map(str::to_owned)
     }
 
+    /// `@path.gsub(%r{\A/deck/+}, '/') if @path.start_with?('/deck')`
+    fn deck_path(&self) -> Option<String> {
+        let rest = self.path.strip_prefix("/deck")?;
+        let trimmed = rest.trim_start_matches('/');
+        Some(if trimmed.len() < rest.len() {
+            format!("/{trimmed}")
+        } else {
+            self.path.clone()
+        })
+    }
+
     pub async fn redirect_path(&self) -> AppResult<Option<String>> {
         Ok(match self.object().await? {
             Some(object) => object
@@ -249,14 +260,14 @@ impl<'a, R: Records> PermalinkRedirector<'a, R> {
                 .or_else(|| object.uri())
                 .map(str::to_owned)
                 .or(None),
-            None => self.deck_fallback(),
+            None => self.deck_path(),
         })
     }
 
     pub async fn redirect_uri(&self) -> AppResult<Option<String>> {
         Ok(match self.object().await? {
             Some(object) => object.uri().map(str::to_owned),
-            None => self.deck_fallback(),
+            None => self.deck_path(),
         })
     }
 
@@ -579,14 +590,31 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn deck_alone_yields_the_empty_string() {
+    async fn deck_alone_is_kept() {
         assert_eq!(
             redirector("/deck")
                 .redirect_path()
                 .await
                 .unwrap()
                 .as_deref(),
-            Some("")
+            Some("/deck")
+        );
+    }
+
+    #[tokio::test]
+    async fn the_deck_fallback_stays_on_this_host() {
+        let redirector = redirector("/deck//evil.example");
+        assert_eq!(
+            redirector.redirect_uri().await.unwrap().as_deref(),
+            Some("/evil.example")
+        );
+        assert_eq!(
+            redirector
+                .redirect_confirmation_path()
+                .await
+                .unwrap()
+                .as_deref(),
+            Some("//evil.example")
         );
     }
 

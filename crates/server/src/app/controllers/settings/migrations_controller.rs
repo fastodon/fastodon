@@ -65,6 +65,7 @@ pub async fn show(
             0,
             &[],
             &[],
+            &[],
             query.get("autoplay").map(String::as_str),
         )
         .await
@@ -121,13 +122,14 @@ pub async fn create(
                     );
                     finish_redirect(&mut web, MIGRATION_PATH)
                 }
-                Ok(Err((total, acct_errors, challenge_errors))) => {
+                Ok(Err((total, base_errors, acct_errors, challenge_errors))) => {
                     let autoplay = params.string("autoplay");
                     let rendered = render_show(
                         &state,
                         &mut web,
                         &acct,
                         total,
+                        &base_errors,
                         &acct_errors,
                         &challenge_errors,
                         autoplay.as_deref(),
@@ -217,7 +219,8 @@ pub async fn account_uri(state: &AppState, account: &crate::models::account::Acc
         .unwrap_or_default()
 }
 
-type SaveErrors = (usize, Vec<String>, Vec<String>);
+/// The error count, then the base, acct and challenge messages.
+type SaveErrors = (usize, Vec<String>, Vec<String>, Vec<String>);
 
 async fn save(
     state: &AppState,
@@ -245,6 +248,7 @@ async fn save(
         };
         return Ok(Err((
             1,
+            Vec::new(),
             Vec::new(),
             vec![error.message(&acct_message("blank"), &acct_message("invalid"))],
         )));
@@ -289,12 +293,19 @@ async fn save(
     );
 
     if !errors.is_empty() {
-        let acct_errors = errors
-            .iter()
-            .filter(|error| error.attribute() == "acct")
-            .map(|error| error.message(&acct_message("blank"), &acct_message("invalid")))
-            .collect();
-        return Ok(Err((errors.len(), acct_errors, Vec::new())));
+        let messages = |attribute| {
+            errors
+                .iter()
+                .filter(|error| error.attribute() == attribute)
+                .map(|error| error.message(&acct_message("blank"), &acct_message("invalid")))
+                .collect()
+        };
+        return Ok(Err((
+            errors.len(),
+            messages("base"),
+            messages("acct"),
+            Vec::new(),
+        )));
     }
 
     let (target_id, _) = target.expect("validated target");
@@ -349,6 +360,7 @@ async fn render_show(
     web: &mut Web,
     acct: &str,
     error_count: usize,
+    base_errors: &[String],
     acct_errors: &[String],
     challenge_errors: &[String],
     autoplay_param: Option<&str>,
@@ -422,7 +434,7 @@ async fn render_show(
             .await?;
 
     let token = web.csrf_token();
-    let messages = error_messages::render(&locale, error_count, &[]);
+    let messages = error_messages::render(&locale, error_count, base_errors);
     let body = show_view::render(&Show {
         locale: &locale,
         url: MIGRATION_PATH,

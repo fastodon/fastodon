@@ -48,7 +48,7 @@ async fn compose_loaded(
     let tags: Vec<String> = sqlx::query_scalar(
         "SELECT COALESCE(tags.display_name,tags.name) FROM tags \
          JOIN statuses_tags ON statuses_tags.tag_id=tags.id \
-         WHERE statuses_tags.status_id=$1 ORDER BY tags.id",
+         WHERE statuses_tags.status_id=$1 AND LENGTH(tags.name)<=512 ORDER BY tags.id",
     )
     .bind(status.id)
     .fetch_all(pool)

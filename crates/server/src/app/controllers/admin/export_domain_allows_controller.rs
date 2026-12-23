@@ -119,9 +119,13 @@ pub async fn import(
         }
     };
 
-    let source = file
-        .map(|file| String::from_utf8_lossy(&file.bytes).into_owned())
-        .unwrap_or_default();
+    let source = match file {
+        Some(file) => match file.read().await {
+            Ok(bytes) => String::from_utf8_lossy(&bytes).into_owned(),
+            Err(error) => return finish_error(&mut web, AppError::Internal(error.to_string())),
+        },
+        None => String::new(),
+    };
 
     if !import::validate(Some(&source)).is_empty() {
         let rendered = render_new(&state, &mut web).await;

@@ -2,6 +2,7 @@ use redis::aio::ConnectionManager;
 use redis::AsyncCommands;
 use sqlx::PgPool;
 
+use crate::app::services::revoke_quote_service::Revocation;
 use crate::app::workers;
 use crate::error::AppResult;
 use crate::models::concerns::attachmentable::Storage;
@@ -45,6 +46,7 @@ pub async fn call(
     status: &mut StatusRow,
     options: &Options,
     remote_payload: impl Fn(&StatusRow) -> Option<String>,
+    revocation: Option<Revocation>,
 ) -> AppResult<()> {
     let mut worker_redis = context.redis.clone();
     let mut worker = Context {
@@ -60,7 +62,16 @@ pub async fn call(
         crate::models::concerns::lockable::DEFAULT_AUTORELEASE,
         true,
         crate::vendor::secure_random::uuid(),
-        || remove(&mut worker, storage, status, options, remote_payload),
+        || {
+            remove(
+                &mut worker,
+                storage,
+                status,
+                options,
+                remote_payload,
+                revocation,
+            )
+        },
     )
     .await
     .map_err(|error| match error {
@@ -79,6 +90,7 @@ async fn remove(
     status: &mut StatusRow,
     options: &Options,
     remote_payload: impl Fn(&StatusRow) -> Option<String>,
+    revocation: Option<Revocation>,
 ) -> AppResult<()> {
     let pool = context.pool;
     let now = context.now;
@@ -207,6 +219,10 @@ async fn remove(
         }
     }
 
+    if let Some(revocation) = revocation {
+        revocation.apply(pool, context.redis).await?;
+    }
+
     if permanently(options, reported(pool, status.id).await?) {
         status.destroy(pool, context.redis).await?;
     }
@@ -292,6 +308,7 @@ async fn remove_reblogs(
                 ..Options::default()
             },
             |_| None,
+            None,
         ))
         .await?;
     }

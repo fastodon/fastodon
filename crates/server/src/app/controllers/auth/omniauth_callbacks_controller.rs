@@ -31,7 +31,14 @@ pub async fn saml_authorize(
     State(state): State<AppState>,
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
+    request: axum::extract::Request,
 ) -> Response {
+    let params = match crate::vendor::action_controller::Parameters::from_request(request).await {
+        Ok(params) => params,
+        Err(error) => {
+            return crate::app::controllers::application_controller::halt(&state, error, None);
+        }
+    };
     let mut web = match begin_web(
         &state,
         peer.map(|Extension(ConnectInfo(peer))| peer),
@@ -51,7 +58,8 @@ pub async fn saml_authorize(
         let path = web.routes.new_user_session_path();
         return web.redirect_to(&path);
     };
-    match crate::vendor::omniauth::saml_authorization_url(&config, &mut web.rails_session) {
+    match crate::vendor::omniauth::saml_authorization_url(&config, &mut web.rails_session, &params)
+    {
         Ok(url) => web.redirect_to(&url),
         Err(error) => web.halt(AppError::Internal(error)),
     }

@@ -167,6 +167,42 @@ pub struct SamlConfig {
     pub uid_attribute: Option<String>,
     pub allowed_clock_drift: i64,
     pub attributes: std::collections::HashMap<String, Vec<String>>,
+    /// `idp_sso_service_url_runtime_params`: request parameter, then the name it is sent under.
+    pub runtime_params: Vec<(String, String)>,
+}
+
+/// `saml_target_params` in `config/initializers/3_omniauth.rb`, which stops the boot on an error.
+pub fn saml_target_params(env: &Env) -> Result<Vec<(String, String)>, String> {
+    const MESSAGE: &str =
+        "SAML_IDP_SSO_TARGET_PARAMS must be a JSON object mapping parameter names to strings";
+    let Some(value) = env.get("SAML_IDP_SSO_TARGET_PARAMS") else {
+        return Ok(Vec::new());
+    };
+    match serde_json::from_str(value) {
+        Ok(serde_json::Value::Object(map)) => map
+            .into_iter()
+            .map(|(key, value)| match value {
+                serde_json::Value::String(value) => Ok((key, value)),
+                _ => Err(MESSAGE.to_owned()),
+            })
+            .collect(),
+        _ => Err(MESSAGE.to_owned()),
+    }
+}
+
+/// `CGI.escape`
+fn cgi_escape(value: &str) -> String {
+    let mut out = String::with_capacity(value.len());
+    for byte in value.bytes() {
+        match byte {
+            b' ' => out.push('+'),
+            b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' | b'_' | b'.' | b'-' | b'~' => {
+                out.push(char::from(byte))
+            }
+            _ => out.push_str(&format!("%{byte:02X}")),
+        }
+    }
+    out
 }
 
 impl SamlConfig {
@@ -246,6 +282,7 @@ impl SamlConfig {
                 .and_then(|value| value.parse().ok())
                 .unwrap_or(0),
             attributes,
+            runtime_params: saml_target_params(env).unwrap_or_default(),
         })
     }
 }
@@ -301,6 +338,7 @@ fn saml_entities(
 pub fn saml_authorization_url(
     config: &SamlConfig,
     session: &mut crate::support::action_dispatch::session::Session,
+    params: &crate::vendor::action_controller::Parameters,
 ) -> Result<String, String> {
     let certs = config.idp_cert.clone().into_iter().collect();
     let (sp, idp) = saml_entities(config, &config.idp_sso_url, certs)?;
@@ -308,7 +346,14 @@ pub fn saml_authorization_url(
         .create_login_request(&idp, samlet::raw::Binding::Redirect, None)
         .map_err(|error| error.to_string())?;
     session.set("saml.request_id", serde_json::Value::String(request.id));
-    Ok(request.context)
+    // `additional_params_for_authn_request`, appended by `Authrequest#create`.
+    let mut url = request.context;
+    for (request_key, mapped_key) in &config.runtime_params {
+        if let Some(value) = params.get(request_key).and_then(serde_json::Value::as_str) {
+            url.push_str(&format!("&{mapped_key}={}", cgi_escape(value)));
+        }
+    }
+    Ok(url)
 }
 
 pub fn saml_auth(
@@ -972,6 +1017,7 @@ mod tests {
             ("SAML_ISSUER", "https://social.example"),
             ("SAML_IDP_SSO_TARGET_URL", "https://idp.example/sso"),
             ("SAML_ATTRIBUTES_STATEMENTS_EMAIL", "emailAddress"),
+            ("SAML_IDP_SSO_TARGET_PARAMS", r#"{"hint":"login_hint"}"#),
         ]
         .into_iter()
         .map(|(key, value)| (key.to_owned(), value.to_owned()))
@@ -987,9 +1033,30 @@ mod tests {
             Some(&vec!["emailAddress".to_owned()])
         );
         let mut session = crate::support::action_dispatch::session::Session::default();
-        let url = saml_authorization_url(&config, &mut session).unwrap();
+        let params =
+            crate::vendor::action_controller::Parameters::from_body("", b"", "hint=a+b%26c")
+                .unwrap();
+        let url = saml_authorization_url(&config, &mut session, &params).unwrap();
         assert!(url.starts_with("https://idp.example/sso?SAMLRequest="));
+        assert!(url.ends_with("&login_hint=a+b%26c"));
         assert!(session.get_str("saml.request_id").is_some());
+    }
+
+    #[test]
+    fn saml_target_params_must_map_names_to_strings() {
+        let env = |value: &str| -> Env {
+            [("SAML_IDP_SSO_TARGET_PARAMS".to_owned(), value.to_owned())]
+                .into_iter()
+                .collect()
+        };
+        assert_eq!(
+            saml_target_params(&env(r#"{"a":"b"}"#)),
+            Ok(vec![("a".to_owned(), "b".to_owned())])
+        );
+        for invalid in ["", "null", "[]", r#"{"a":1}"#, "hint=login_hint"] {
+            assert!(saml_target_params(&env(invalid)).is_err(), "{invalid:?}");
+        }
+        assert_eq!(saml_target_params(&Env::new()), Ok(Vec::new()));
     }
 
     #[tokio::test]
@@ -1128,6 +1195,7 @@ mod tests {
             uid_attribute: None,
             allowed_clock_drift: 0,
             attributes: std::collections::HashMap::new(),
+            runtime_params: Vec::new(),
         };
         let sign_in = |response: &str| {
             let mut session = crate::support::action_dispatch::session::Session::default();

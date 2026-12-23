@@ -24,6 +24,7 @@ mod favourite_service_persistence;
 mod feature_differential;
 mod feature_policy_differential;
 mod featured_tags_endpoint;
+mod federated_requests_endpoint;
 mod feed_insert_worker_persistence;
 mod feed_manager_differential;
 mod feed_manager_persistence;

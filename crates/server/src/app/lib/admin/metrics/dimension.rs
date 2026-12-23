@@ -418,7 +418,12 @@ impl Dimension {
             rows.push(version_row("libvips", "libvips", &version, &version));
         }
         if let Some(version) = ffmpeg_version(&config.ffprobe_binary).await {
-            rows.push(version_row("ffmpeg", "FFmpeg", &version, &version));
+            rows.push(version_row(
+                "ffmpeg",
+                "FFmpeg",
+                &version,
+                ffmpeg_release(&version),
+            ));
         }
         Ok(Value::Array(rows))
     }
@@ -567,6 +572,22 @@ async fn ffmpeg_version(binary: &std::path::Path) -> Option<String> {
         .map(str::to_owned)
 }
 
+/// FFmpeg's own release, shown without a packager's suffix: `7.1.5` of Debian's
+/// `7.1.5-0+deb13u1`, which upstream shows whole and which is too wide for a phone. Any other
+/// version, such as a git build's, is shown whole.
+fn ffmpeg_release(version: &str) -> &str {
+    let end = version
+        .find(|c: char| !c.is_ascii_digit() && c != '.')
+        .unwrap_or(version.len());
+    let release = &version[..end];
+    let parts: Vec<&str> = release.split('.').collect();
+    if parts.len() >= 2 && parts.iter().all(|part| !part.is_empty()) {
+        release
+    } else {
+        version
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -713,6 +734,20 @@ mod tests {
             "17.10"
         );
         assert_eq!(postgresql_version("17.10 (Homebrew)"), "17.10");
+    }
+
+    #[test]
+    fn the_ffmpeg_row_shows_the_release_without_a_packagers_suffix() {
+        for (version, shown) in [
+            ("7.1.5-0+deb13u1", "7.1.5"),
+            ("6.1.1-3ubuntu5", "6.1.1"),
+            ("9.1", "9.1"),
+            ("n7.1.1", "n7.1.1"),
+            ("N-118448-g5f3a4f6b5a", "N-118448-g5f3a4f6b5a"),
+            ("2025-01-27-git-959b799c8d", "2025-01-27-git-959b799c8d"),
+        ] {
+            assert_eq!(ffmpeg_release(version), shown, "{version}");
+        }
     }
 
     #[test]

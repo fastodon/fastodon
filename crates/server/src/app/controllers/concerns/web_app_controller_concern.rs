@@ -85,17 +85,36 @@ where
         return Ok(None);
     }
     let wants_json = wants_json.ok_or(crate::error::AppError::NotAcceptable)?;
-    Ok(if wants_json {
-        redirector
-            .redirect_uri()
-            .await?
-            .map(PermalinkRedirect::Json)
+    let (redirect, allow_other_host) = if wants_json {
+        (
+            redirector
+                .redirect_uri()
+                .await?
+                .map(PermalinkRedirect::Json),
+            redirector.object().await?.is_some(),
+        )
     } else {
-        redirector
-            .redirect_confirmation_path()
-            .await?
-            .map(PermalinkRedirect::Html)
-    })
+        (
+            redirector
+                .redirect_confirmation_path()
+                .await?
+                .map(PermalinkRedirect::Html),
+            false,
+        )
+    };
+    // `allow_other_host: false`: Rails raises `OpenRedirectError` for a location that may leave
+    // this host.
+    if let Some(PermalinkRedirect::Html(path) | PermalinkRedirect::Json(path)) = &redirect {
+        if !allow_other_host
+            && !path.is_empty()
+            && !(path.starts_with('/') && !path.starts_with("//"))
+        {
+            return Err(crate::error::AppError::Internal(format!(
+                "Unsafe redirect to {path:?}"
+            )));
+        }
+    }
+    Ok(redirect)
 }
 
 pub fn permalink_cache_control(signed_in: bool, no_store: bool) -> Option<String> {

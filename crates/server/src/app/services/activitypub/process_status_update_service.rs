@@ -1061,10 +1061,20 @@ async fn update_quote(
                 };
 
                 if quoted_uri.is_some() && quoted_uri != quote_uri {
-                    sqlx::query("DELETE FROM quotes WHERE id = $1")
-                        .bind(quote.id)
-                        .execute(context.pool)
-                        .await?;
+                    // Revoked while it still can be, then destroyed.
+                    let quote =
+                        match crate::app::services::revoke_quote_service::Revocation::of_inbound(
+                            context,
+                            quote.clone(),
+                        )
+                        .await?
+                        {
+                            Some(revocation) => {
+                                revocation.apply(context.pool, context.redis).await?
+                            }
+                            None => quote,
+                        };
+                    quote.destroy(context.pool).await?;
                     insert_quote(context, status, account, parser).await?;
                     changes.quote = true;
                 } else if quote
@@ -1072,15 +1082,20 @@ async fn update_quote(
                     .as_deref()
                     .is_some_and(|uri| Some(uri) != approval_uri.as_deref())
                 {
-                    sqlx::query(
-                        "UPDATE quotes SET approval_uri = NULL, state = $2, legacy = $3, \
-                         updated_at = (now() AT TIME ZONE 'UTC') WHERE id = $1",
+                    let was = quote.state;
+                    let quote = sqlx::query_as::<_, crate::models::quote::Quote>(
+                        sqlx::AssertSqlSafe(format!(
+                            "UPDATE quotes SET approval_uri = NULL, state = $2, legacy = $3, \
+                             updated_at = (now() AT TIME ZONE 'UTC') WHERE id = $1 RETURNING {}",
+                            crate::models::quote::COLUMNS
+                        )),
                     )
                     .bind(quote.id)
                     .bind(crate::models::quote::State::Pending.value())
                     .bind(parser.legacy_quote())
-                    .execute(context.pool)
+                    .fetch_one(context.pool)
                     .await?;
+                    quote.apply_counter_change(context.pool, was).await?;
                 }
             }
             None => {
@@ -1089,10 +1104,7 @@ async fn update_quote(
             }
         }
     } else if let Some(quote) = existing {
-        sqlx::query("DELETE FROM quotes WHERE id = $1")
-            .bind(quote.id)
-            .execute(context.pool)
-            .await?;
+        quote.destroy(context.pool).await?;
         changes.quote = true;
     }
 

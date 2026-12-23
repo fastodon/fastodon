@@ -14,11 +14,6 @@ pub async fn perform(
     status_id: i64,
     options: &Options,
 ) -> AppResult<()> {
-    let status = match StatusRow::find(pool, status_id).await {
-        Ok(status) => status,
-        Err(AppError::NotFound) => return Ok(()),
-        Err(error) => return Err(error),
-    };
     let mut worker_redis = redis.clone();
     let result = lockable::with_redis_lock(
         redis,
@@ -27,6 +22,13 @@ pub async fn perform(
         true,
         crate::vendor::secure_random::uuid(),
         || async {
+            // `Status.find` under the lock: a status removed meanwhile is discarded, and not found.
+            let Some(status) = StatusRow::find_by_id(pool, status_id)
+                .await?
+                .filter(|status| status.deleted_at.is_none())
+            else {
+                return Ok(());
+            };
             fan_out_on_write_service::call(
                 pool,
                 &mut worker_redis,

@@ -196,7 +196,13 @@ async fn media_attachment(
         return Ok(attachment);
     }
 
-    let bytes = crate::vendor::base64::decode64(TEST_UPLOAD_JPEG);
+    let file = tempfile::NamedTempFile::new().map_err(|error| error.to_string())?;
+    tokio::fs::write(
+        file.path(),
+        crate::vendor::base64::decode64(TEST_UPLOAD_JPEG),
+    )
+    .await
+    .map_err(|error| error.to_string())?;
     MediaAttachmentRow::create_local(
         pool,
         storage,
@@ -204,7 +210,7 @@ async fn media_attachment(
         &crate::models::media_attachment::NewLocalMediaAttachment {
             id: None,
             account_id: representative.id,
-            file: Some((&bytes, "test-upload.jpg")),
+            file: Some((file.path(), "test-upload.jpg")),
             thumbnail: None,
             description: None,
             focus: None,

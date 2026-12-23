@@ -51,7 +51,7 @@ pub async fn call(
     target_language: &str,
     inputs: &Inputs<'_>,
 ) -> AppResult<Translation> {
-    let languages = languages(redis, service, environment).await?;
+    let languages = languages(redis, service, environment, AppError::from).await?;
     let available = languages.get(&status.language).cloned().unwrap_or_default();
 
     let target_language = if available.iter().any(|value| value == target_language) {
@@ -75,11 +75,8 @@ pub async fn call(
         content_hash(&source_texts)
     );
 
-    let cached: Option<String> = crate::config::cache::read_raw(redis, &cache_key).await?;
-    if let Some(cached) = cached
-        .as_deref()
-        .and_then(|body| decode_cached(body, status))
-    {
+    let cached = crate::config::cache::read(redis, &cache_key).await?;
+    if let Some(cached) = cached.and_then(|cached| decode_cached(&cached, status)) {
         return Ok(cached);
     }
 
@@ -102,25 +99,28 @@ pub async fn call(
     .map_err(AppError::from)?;
 
     let built = build_status_translation(&source_texts, &translations, &target_language, status);
-    crate::config::cache::write_raw_with_expiry(
+    crate::config::cache::write_with_expiry(
         redis,
         &cache_key,
         &encode_cached(&built),
-        CACHE_TTL,
+        Some(CACHE_TTL),
     )
     .await?;
 
     Ok(built)
 }
 
-async fn languages(
+/// `translation_service/languages`: the source languages, `nil` for any, and their targets.
+/// `service_error` answers the service's errors as the caller's controller does.
+pub async fn languages(
     redis: &mut ConnectionManager,
     service: &Service,
     environment: &Environment,
+    service_error: fn(crate::app::lib::translation_service::Error) -> AppError,
 ) -> AppResult<IndexMap<Option<String>, Vec<String>>> {
     let key = "translation_service/languages";
-    if let Some(cached) = crate::config::cache::read_raw(redis, key).await? {
-        if let Ok(parsed) = serde_json::from_str::<IndexMap<String, Vec<String>>>(&cached) {
+    if let Some(cached) = crate::config::cache::read(redis, key).await? {
+        if let Ok(parsed) = serde_json::from_value::<IndexMap<String, Vec<String>>>(cached) {
             return Ok(decode_languages(parsed));
         }
     }
@@ -130,7 +130,7 @@ async fn languages(
         let environment = environment.clone();
         crate::app::lib::request::detached(move || service.languages(&environment)).await
     }
-    .map_err(AppError::from)?;
+    .map_err(service_error)?;
 
     let encoded: IndexMap<String, Vec<String>> = fetched
         .iter()
@@ -141,11 +141,11 @@ async fn languages(
             )
         })
         .collect();
-    crate::config::cache::write_raw_with_expiry(
+    crate::config::cache::write_with_expiry(
         redis,
         key,
-        &serde_json::to_string(&encoded).unwrap_or_default(),
-        LANGUAGES_CACHE_TTL,
+        &serde_json::to_value(&encoded)?,
+        Some(LANGUAGES_CACHE_TTL),
     )
     .await?;
 
@@ -309,7 +309,7 @@ fn strip_tags(html: &str) -> String {
         .collect()
 }
 
-fn encode_cached(translation: &Translation) -> String {
+fn encode_cached(translation: &Translation) -> serde_json::Value {
     serde_json::json!({
         "detected_source_language": translation.detected_source_language,
         "language": translation.language,
@@ -330,12 +330,9 @@ fn encode_cached(translation: &Translation) -> String {
             }))
             .collect::<Vec<_>>(),
     })
-    .to_string()
 }
 
-fn decode_cached(cached: &str, status: &StatusRow) -> Option<Translation> {
-    let value: serde_json::Value = serde_json::from_str(cached).ok()?;
-
+fn decode_cached(value: &serde_json::Value, status: &StatusRow) -> Option<Translation> {
     Some(Translation {
         status: status.clone(),
         detected_source_language: value

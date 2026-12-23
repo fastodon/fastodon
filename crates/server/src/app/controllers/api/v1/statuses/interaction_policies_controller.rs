@@ -26,6 +26,7 @@ pub async fn update(
     let status_id = crate::auth::parse_id(&status_id)?;
     let status = base_controller::set_status(&state, status_id, Some(user.account_id)).await?;
     user.require_scope(&["write", "write:statuses"])?;
+    user.require_user()?;
 
     if status.account_id != user.account_id {
         return Err(AppError::NotPermitted);
@@ -58,6 +59,9 @@ pub async fn update(
         .bind(policy)
         .execute(state.writing())
         .await?;
+        status
+            .trigger_update_webhooks(&mut state.redis.clone())
+            .await?;
 
         broadcast_updates(&state, status.id).await?;
     }

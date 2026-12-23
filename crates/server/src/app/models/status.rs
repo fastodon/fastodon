@@ -567,6 +567,28 @@ impl StatusRow {
         Self::find_by_id(pool, id).await?.ok_or(AppError::NotFound)
     }
 
+    /// `after_create_commit :trigger_create_webhooks`.
+    pub async fn trigger_create_webhooks(&self, redis: &mut ConnectionManager) -> AppResult<()> {
+        self.trigger_webhook(redis, "status.created").await
+    }
+
+    /// `after_update_commit :trigger_update_webhooks`.
+    pub async fn trigger_update_webhooks(&self, redis: &mut ConnectionManager) -> AppResult<()> {
+        self.trigger_webhook(redis, "status.updated").await
+    }
+
+    async fn trigger_webhook(&self, redis: &mut ConnectionManager, event: &str) -> AppResult<()> {
+        if self.is_local() {
+            crate::app::workers::perform_async(
+                redis,
+                crate::app::workers::trigger_webhook(),
+                vec![event.into(), "Status".into(), self.id.into()],
+            )
+            .await?;
+        }
+        Ok(())
+    }
+
     pub async fn find_by_id(pool: &PgPool, id: i64) -> AppResult<Option<Self>> {
         Ok(sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
             "SELECT {COLUMNS} FROM statuses WHERE id = $1"
@@ -727,6 +749,14 @@ impl StatusRow {
         .bind(self.id)
         .execute(pool)
         .await?;
+        for notification in
+            super::notification::NotificationRow::of_status_dependents(pool, self.id).await?
+        {
+            notification.destroy(pool).await?;
+        }
+        if let Some(quote) = super::quote::Quote::find_by_status(pool, self.id).await? {
+            quote.destroy(pool).await?;
+        }
 
         let Some(deleted) = sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
             "DELETE FROM statuses WHERE id = $1 RETURNING {COLUMNS}"

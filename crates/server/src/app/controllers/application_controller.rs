@@ -267,6 +267,20 @@ fn percent_encode(value: &str) -> String {
 mod tests {
     use super::*;
 
+    /// A `_session_id` cookie as Mastodon 5.0 signs it: PBKDF2-SHA256 key, HMAC-SHA1 digest,
+    /// URL-escaped as its `Set-Cookie` sends it.
+    #[test]
+    fn mastodons_session_cookie_is_read() {
+        let cookie = "_session_id=eyJfcmFpbHMiOnsibWVzc2FnZSI6IkltWmpaV1pqTkdNMk56Wm1OalJqT1RVMU5XTmtabVEwTURrMFptSmhOMlZpSWc9PSIsImV4cCI6IjIwMjctMTItMTJUMDQ6MTc6MTQuMDM1WiIsInB1ciI6ImNvb2tpZS5fc2Vzc2lvbl9pZCJ9fQ%3D%3D--e49bd4e414be3428d69812e2d8341673649a4cf0";
+        let now = DateTime::parse_from_rfc3339("2026-12-12T08:00:00Z")
+            .unwrap()
+            .with_timezone(&Utc);
+        assert_eq!(
+            session_id(Some(cookie), "upstream-cookie-secret", now).as_deref(),
+            Some("fcefc4c676f64c9555cdfd4094fba7eb")
+        );
+    }
+
     #[test]
     fn functional_failures_redirect_and_explain_like_upstream() {
         use crate::models::user::{AccountState, User};

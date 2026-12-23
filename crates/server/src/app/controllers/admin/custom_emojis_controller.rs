@@ -214,7 +214,7 @@ pub async fn create(
         let mut upload = None;
         if let Some(file) = params.file("custom_emoji[image]") {
             let path = staging.path().join(&file.original_filename);
-            if let Err(error) = tokio::fs::write(&path, &file.bytes).await {
+            if let Err(error) = tokio::fs::copy(file.path(), &path).await {
                 return Err(AppError::Internal(error.to_string()));
             }
             match crate::models::concerns::attachmentable::prepare_attachment_detached(

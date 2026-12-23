@@ -126,7 +126,7 @@ pub async fn update(
             return Err(crate::error::AppError::NotFound);
         };
 
-        confirmation::update_email(
+        let update = confirmation::update_email(
             state.writing(),
             &confirmation_state,
             &current.user.email,
@@ -134,6 +134,29 @@ pub async fn update(
             now,
         )
         .await?;
+        // Devise's reconfirmable callbacks; an unconfirmed user gets the instructions below.
+        if update.postponed {
+            use crate::app::workers::user_mail_delivery::{enqueue, Action};
+            let mailer_locale = crate::models::user::mailer_locale();
+            enqueue(
+                &mut redis,
+                current.user.id,
+                Action::EmailChanged,
+                &mailer_locale,
+                None,
+            )
+            .await?;
+            if let (true, Some(token)) = (confirmed, update.token) {
+                enqueue(
+                    &mut redis,
+                    current.user.id,
+                    Action::ConfirmationInstructions { token },
+                    &mailer_locale,
+                    None,
+                )
+                .await?;
+            }
+        }
 
         if !confirmed {
             let _ = confirmation::resend_confirmation_instructions(

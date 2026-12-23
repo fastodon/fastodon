@@ -68,10 +68,8 @@ async fn status_fetches_once_and_caches_for_seven_days() {
         .connect_lazy("postgresql://localhost/mastodon_test")
         .unwrap();
     let (url, requests) = serve();
-    let key = mastodon::config::cache::normalize_key(&mastodon::app::lib::entity_cache::to_key(
-        "status",
-        &[Some(&url)],
-    ));
+    let name = mastodon::app::lib::entity_cache::to_key("status", &[Some(&url)]);
+    let key = mastodon::config::cache::normalize_key(&name);
     let _: usize = redis.del(&key).await.unwrap();
 
     let env: Env = [("LOCAL_DOMAIN".to_owned(), "local.test".to_owned())]
@@ -129,7 +127,12 @@ async fn status_fetches_once_and_caches_for_seven_days() {
     assert!((mastodon::app::lib::entity_cache::MAX_EXPIRATION - 2
         ..=mastodon::app::lib::entity_cache::MAX_EXPIRATION)
         .contains(&ttl));
-    let cached: String = context.redis.get(&key).await.unwrap();
-    assert_eq!(cached, "null");
+    // `nil`, cached.
+    assert_eq!(
+        mastodon::config::cache::read(&mut *context.redis, &name)
+            .await
+            .unwrap(),
+        Some(serde_json::Value::Null)
+    );
     let _: usize = context.redis.del(&key).await.unwrap();
 }

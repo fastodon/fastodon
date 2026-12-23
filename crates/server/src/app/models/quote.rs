@@ -252,7 +252,32 @@ impl Quote {
         self.apply_counter_change(pool, was).await
     }
 
-    async fn apply_counter_change(&self, pool: &PgPool, was: i32) -> AppResult<()> {
+    /// `destroy`: its notification goes along, and an accepted quote stops counting.
+    pub async fn destroy(&self, pool: &PgPool) -> AppResult<()> {
+        if let Some(notification) =
+            crate::models::notification::NotificationRow::find_by_activity(pool, "Quote", self.id)
+                .await?
+        {
+            notification.destroy(pool).await?;
+        }
+        sqlx::query("DELETE FROM quotes WHERE id = $1")
+            .bind(self.id)
+            .execute(pool)
+            .await?;
+        if let (true, Some(quoted_status_id)) = (self.is_accepted(), self.quoted_status_id) {
+            let local = quoted_status_local(pool, quoted_status_id).await?;
+            crate::models::status_stat::decrement_count(
+                pool,
+                quoted_status_id,
+                local,
+                crate::models::status::Counter::Quotes,
+            )
+            .await?;
+        }
+        Ok(())
+    }
+
+    pub async fn apply_counter_change(&self, pool: &PgPool, was: i32) -> AppResult<()> {
         if self.legacy || self.state == was {
             return Ok(());
         }

@@ -1178,6 +1178,7 @@ async fn process_claimed(
             false
         }
         Err(error) if claimed.job.attempts >= worker.map(retry_limit).unwrap_or(25) => {
+            job_raised(claimed, &error);
             if worker.and_then(super::Worker::lock) == Some("until_executed") {
                 jobs::release_claimed_unique(redis, queue, claimed).await?;
             }
@@ -1200,6 +1201,7 @@ async fn process_claimed(
             }
         }
         Err(error) => {
+            job_raised(claimed, &error);
             let now = Utc::now();
             jobs::retry(
                 redis,
@@ -1218,6 +1220,17 @@ async fn process_claimed(
         dead,
         duration,
     })
+}
+
+/// Sidekiq's error handler: a job that raised is logged before it is retried or killed.
+fn job_raised(claimed: &jobs::ClaimedJob, error: &AppError) {
+    tracing::warn!(
+        worker_job_class = claimed.job.kind,
+        job_id = claimed.job.id,
+        retry_count = claimed.job.attempts,
+        %error,
+        "Job raised exception"
+    );
 }
 
 async fn retries_exhausted(runtime: &WorkerRuntime, kind: &str, payload: &Value) -> AppResult<()> {

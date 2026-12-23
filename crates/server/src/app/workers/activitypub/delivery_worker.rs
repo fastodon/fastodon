@@ -218,7 +218,8 @@ pub async fn deliver(
             );
         }
     }
-    let permanently_unavailable = source.decision(false).is_permanently_unavailable();
+    let permanently_unavailable = source.decision(false).is_unavailable()
+        && !crate::app::lib::inline_renderer::has_deletion_request(pool, source.id).await?;
     let signer = draft.into_request_signer();
     let outcome = guarded(redis, inbox_url, now, || async move {
         let code = crate::app::lib::request::detached(move || {

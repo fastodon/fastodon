@@ -51,7 +51,8 @@ pub fn mappings() -> Value {
 pub async fn scope(pool: &PgPool, ids: Option<&[i64]>) -> AppResult<Vec<TagRow>> {
     Ok(sqlx::query_as::<_, TagRow>(sqlx::AssertSqlSafe(format!(
         "SELECT {} FROM tags \
-         WHERE (listable=TRUE OR listable IS NULL) AND ($1::bigint[] IS NULL OR id=ANY($1)) \
+         WHERE (listable=TRUE OR listable IS NULL) AND LENGTH(name)<=512 \
+           AND ($1::bigint[] IS NULL OR id=ANY($1)) \
          ORDER BY id",
         crate::models::tag::COLUMNS
     )))

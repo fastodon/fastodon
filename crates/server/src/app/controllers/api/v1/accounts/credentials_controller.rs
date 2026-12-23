@@ -170,7 +170,7 @@ pub async fn apply(
     for (key, kind) in [("avatar", MediaKind::Avatar), ("header", MediaKind::Header)] {
         if let Some(file) = params.file(key) {
             staged.push(
-                account::assign_local_media(account, kind, &file.bytes, &file.original_filename)
+                account::assign_local_media(account, kind, file.path(), &file.original_filename)
                     .await?,
             );
         }

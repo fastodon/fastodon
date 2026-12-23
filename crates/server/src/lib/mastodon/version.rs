@@ -1,6 +1,6 @@
 pub const MAJOR: u32 = 5;
 pub const MINOR: u32 = 0;
-pub const PATCH: u32 = 0;
+pub const PATCH: u32 = 4;
 
 pub const MASTODON_API_VERSION: u32 = 12;
 
@@ -243,14 +243,14 @@ mod tests {
 
     #[test]
     fn plain_version() {
-        assert_eq!(to_s("", ""), "5.0.0");
+        assert_eq!(to_s("", ""), "5.0.4");
     }
 
     #[test]
     fn prerelease_and_metadata() {
-        assert_eq!(to_s("beta1", ""), "5.0.0-beta1");
-        assert_eq!(to_s("", "nightly"), "5.0.0+nightly");
-        assert_eq!(to_s("rc2", "abc123"), "5.0.0-rc2+abc123");
+        assert_eq!(to_s("beta1", ""), "5.0.4-beta1");
+        assert_eq!(to_s("", "nightly"), "5.0.4+nightly");
+        assert_eq!(to_s("rc2", "abc123"), "5.0.4-rc2+abc123");
     }
 
     const GEM_CORPUS: [&str; 23] = [
@@ -342,9 +342,9 @@ mod tests {
         );
         assert_eq!(
             gem_version("beta1", "nightly"),
-            GemVersion::parse("5.0.0-beta1")
+            GemVersion::parse("5.0.4-beta1")
         );
-        assert_eq!(gem_version("", "meta"), GemVersion::parse("5.0.0"));
+        assert_eq!(gem_version("", "meta"), GemVersion::parse("5.0.4"));
     }
 
     #[test]
@@ -359,7 +359,7 @@ mod tests {
         );
         assert_eq!(source_tag(&e), None);
         assert_eq!(source_commit(&e), None);
-        assert_eq!(to_s_from_env(&e), "5.0.0");
+        assert_eq!(to_s_from_env(&e), "5.0.4");
         assert_eq!(
             source_url_from_env(&e),
             "https://github.com/mastodon/mastodon"
@@ -367,15 +367,15 @@ mod tests {
 
         assert_eq!(
             to_s_from_env(&env(&[("MASTODON_VERSION_PRERELEASE", "beta1")])),
-            "5.0.0-beta1"
+            "5.0.4-beta1"
         );
         assert_eq!(
             to_s_from_env(&env(&[("MASTODON_VERSION_PRERELEASE", "")])),
-            "5.0.0"
+            "5.0.4"
         );
         assert_eq!(
             to_s_from_env(&env(&[("MASTODON_VERSION_METADATA", "nightly")])),
-            "5.0.0+nightly"
+            "5.0.4+nightly"
         );
         assert_eq!(
             repository(&env(&[("GITHUB_REPOSITORY", "me/fork")])),
@@ -404,11 +404,11 @@ mod tests {
         let e = env(&[]);
         assert_eq!(
             user_agent(&e, "web.example.com", true),
-            "Mastodon/5.0.0 (http.rb/5.3.1; +https://web.example.com/)"
+            "Mastodon/5.0.4 (http.rb/5.3.1; +https://web.example.com/)"
         );
         assert_eq!(
             user_agent(&e, "example.com", false),
-            "Mastodon/5.0.0 (http.rb/5.3.1; +http://example.com/)"
+            "Mastodon/5.0.4 (http.rb/5.3.1; +http://example.com/)"
         );
     }
 

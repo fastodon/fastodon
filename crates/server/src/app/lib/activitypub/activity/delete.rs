@@ -205,6 +205,10 @@ async fn delete_status(
         .await?;
     }
 
+    let revocation = crate::app::services::revoke_quote_service::Revocation::of_status_inbound(
+        context, status.id,
+    )
+    .await?;
     let mut remove_context = crate::app::services::remove_status_service::Context {
         pool: context.pool,
         redis: context.redis,
@@ -218,6 +222,7 @@ async fn delete_status(
         &mut status,
         &crate::app::services::remove_status_service::Options::default(),
         |_| None,
+        revocation,
     )
     .await?;
 
