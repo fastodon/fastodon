@@ -1,9 +1,13 @@
 name: Release
 
-# Run by hand: builds every target (build.yml), packs the archives and builds the images
-# (docker.yml); run on a version tag, it also pushes the images and publishes the GitHub release.
-# Every target must build, or nothing is released.
+# Run by hand or by pushing a version tag: builds every target but macOS (build.yml), packs the
+# archives and builds the images (docker.yml); on a version tag, it also pushes the images and
+# publishes the GitHub release. Every target must build, or nothing is released. The macOS
+# archives are built on a Mac and added to the release by hand.
 on:
+  push:
+    tags:
+      - 'v*'
   workflow_dispatch:
 
 permissions:
@@ -28,7 +32,7 @@ jobs:
     needs: version
     uses: ./.github/workflows/build.yml
     with:
-      platform: all
+      platform: linux-x86_64 linux-aarch64 linux-armv7 linux-musl-x86_64 linux-musl-aarch64 linux-musl-armv7 windows-x86_64 windows-aarch64
       profile: release
 
   package:
@@ -79,8 +83,8 @@ jobs:
             esac
             count=$((count + 1))
           done
-          # 3 glibc Linux, 3 musl Linux, 2 macOS, 2 Windows.
-          test "${count}" = 10
+          # 3 glibc Linux, 3 musl Linux, 2 Windows.
+          test "${count}" = 8
           ls -la release/*.tar.gz release/*.zip
       - uses: actions/upload-artifact@v7
         with:
