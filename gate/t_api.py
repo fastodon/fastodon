@@ -251,6 +251,14 @@ def _():
                   and any(n["type"] == "poll" and (n["status"] or {}).get("id") == s["id"] for n in F1.get("/api/v1/notifications?types[]=poll").json)))
     LATER.append((time.time() + 60 * 12, "expired poll refuses votes",
                   lambda: ADM.get("/api/v1/polls/%s" % pid).json["expired"] and FL.post("/api/v1/polls/%s/votes" % pid, {"choices[]": ["0"]}).status == 422))
+    deleted = []
+
+    def poll_gone():
+        if not deleted:
+            deleted.append(F1.delete("/api/v1/statuses/%s" % s["id"]).status)
+        polled = lambda c: any((n["status"] or {}).get("id") == s["id"] for n in c.get("/api/v1/notifications?types[]=poll").json)
+        return not polled(ADM) and not polled(F1)
+    LATER.append((time.time() + 60 * 14, "deleted poll: its poll notifications gone", poll_gone))
 
 
 @section("custom emoji")
@@ -564,6 +572,40 @@ ws.onopen=()=>{console.log("open"); process.exit(0)}; ws.onerror=()=>{console.lo
     check("ws with bad protocol token refused", run("bad" + RUN, "proto") != "open")
     r = Client(BASE).get("/api/v1/streaming/public")
     check("public SSE needs no token? (upstream: 401 without token unless public)", r.status in (200, 401), r.status)
+
+
+@section("notifications go with what they are about")
+def _():
+    orig = post(F1, "quote me " + RUN)
+    q = post(ADM, "quoting " + RUN, quoted_status_id=orig["id"])
+    check("local quote accepted", wait_for(lambda: (ADM.get("/api/v1/statuses/" + q["id"]).json.get("quote") or {}).get("state") == "accepted", 30))
+    count = lambda: F1.get("/api/v1/statuses/" + orig["id"]).json["quotes_count"]
+    quoted = lambda: [n for n in F1.get("/api/v1/notifications?types[]=quote").json if (n["status"] or {}).get("id") == q["id"]]
+    check("quote counted and notified", wait_for(lambda: count() == 1 and quoted(), 30), count())
+    ADM.delete("/api/v1/statuses/" + q["id"])
+    check("deleted quote: count back to 0, notification gone", wait_for(lambda: count() == 0 and not quoted(), 30), count())
+    F1.delete("/api/v1/statuses/" + orig["id"])
+
+    s = post(F1, "@%s mention %s" % (me["acct"], RUN))
+    ADM.post("/api/v1/statuses/%s/favourite" % s["id"])
+    mentioned = lambda: [n for n in ADM.get("/api/v1/notifications?types[]=mention").json if (n["status"] or {}).get("id") == s["id"]]
+    faved = lambda: [n for n in F1.get("/api/v1/notifications?types[]=favourite").json if (n["status"] or {}).get("id") == s["id"]]
+    check("mention and favourite notified", wait_for(lambda: mentioned() and faved(), 30))
+    F1.delete("/api/v1/statuses/" + s["id"])
+    check("deleted post: mention and favourite notifications gone", wait_for(lambda: not mentioned() and not faved(), 30))
+
+    followed = lambda: [n for n in F1.get("/api/v1/notifications?types[]=follow").json if n["account"]["id"] == fl["id"]]
+    FL.post("/api/v1/accounts/%s/follow" % f1["id"])
+    check("follow notified", wait_for(followed, 30))
+    FL.post("/api/v1/accounts/%s/unfollow" % f1["id"])
+    check("unfollow: follow notification gone", wait_for(lambda: not followed(), 30))
+    requested = lambda: [n for n in FL.get("/api/v1/notifications?types[]=follow_request").json if n["account"]["id"] == me["id"]]
+    for end, how in [("withdrawn", lambda: ADM.post("/api/v1/accounts/%s/unfollow" % fl["id"])),
+                     ("rejected", lambda: FL.post("/api/v1/follow_requests/%s/reject" % me["id"]))]:
+        ADM.post("/api/v1/accounts/%s/follow" % fl["id"])
+        check("follow request notified", wait_for(requested, 30))
+        how()
+        check("request %s: notification gone" % end, wait_for(lambda: not requested(), 30))
 
 
 @section("cleanup objects")

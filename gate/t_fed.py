@@ -148,6 +148,11 @@ if qa.status == 200:
     q = qa.json
     check("quote is accepted (alice's default policy: public)", wait_for(lambda: (A1.get("/api/v1/statuses/" + q["id"]).json.get("quote") or {}).get("state") == "accepted", 60), A1.get("/api/v1/statuses/" + q["id"]).json.get("quote"))
     check("B sees quote notification", wait_for(lambda: any(n.get("type") == "quote" for n in B.get("/api/v1/notifications").json), 60), [n["type"] for n in B.get("/api/v1/notifications").json])
+    count = lambda: B.get("/api/v1/statuses/" + s1["id"]).json["quotes_count"]
+    quoted = lambda: [n for n in B.get("/api/v1/notifications?types[]=quote").json if (n["status"] or {}).get("uri") == q["uri"]]
+    check("B counts the quote", wait_for(lambda: count() == 1 and quoted(), 60), count())
+    check("A1 deletes the quote", A1.delete("/api/v1/statuses/" + q["id"]).status == 200)
+    check("B revokes it: count back to 0, notification gone", wait_for(lambda: count() == 0 and not quoted(), 60), count())
 
 print("— blocks")
 # Before the profile update: its pins sync, fetching as a blocked fed1, drops the pins, as upstream.

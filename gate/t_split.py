@@ -57,14 +57,23 @@ try:
     vias, notes = streamed(out, uri)
     check("streamed over websocket and SSE", vias == {"ws", "sse"}, (vias, notes))
 
-    # Jobs wait in Redis while the worker is down, and run when it is back.
+    # Jobs wait in Redis while the worker is down, and run when it is back. A post deleted
+    # while its jobs wait is never delivered or streamed.
+    proc, out = stream(120, "split5")
     check("worker stopped", systemctl("stop", "mastodon2-worker") == "inactive")
     uri = post("worker down")
+    gone = B.post("/api/v1/statuses", json_body={"status": "@fed1@%s deleted while queued #%s" % (A_HOST, TAG), "visibility": "public"}).json
+    check("B: delete a post before its jobs run", B.delete("/api/v1/statuses/%s" % gone["id"]).status == 200)
     check("not delivered while the worker is down", not on_a(uri, 15))
     queued = ssh("redis-cli -p 6380 llen queue:push; redis-cli -p 6380 llen queue:default").split()
     check("jobs queued in Redis", any(int(n) > 0 for n in queued), queued)
     check("worker started", systemctl("start", "mastodon2-worker") == "active")
     check("delivered once the worker is back", on_a(uri, 90))
+    check("the deleted post is not delivered", not on_a(gone["uri"], 15))
+    proc.wait()
+    vias, notes = streamed(out, uri)
+    check("streamed once the worker is back", vias == {"ws", "sse"}, (vias, notes))
+    check("the deleted post is not streamed", not streamed(out, gone["uri"])[0], notes)
 
     # A killed worker: its in-flight jobs come back, nothing is lost.
     ssh("systemctl kill -s KILL mastodon2-worker")
