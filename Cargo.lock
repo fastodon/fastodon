@@ -3001,7 +3001,7 @@ dependencies = [
 
 [[package]]
 name = "mastodon"
-version = "5.0.0"
+version = "5.0.4"
 dependencies = [
  "axum",
  "bcrypt",
@@ -3071,7 +3071,7 @@ dependencies = [
 
 [[package]]
 name = "mastodon-core"
-version = "5.0.0"
+version = "5.0.4"
 dependencies = [
  "regex",
  "unicode-normalization",
@@ -3079,14 +3079,14 @@ dependencies = [
 
 [[package]]
 name = "mastodon-data"
-version = "5.0.0"
+version = "5.0.4"
 dependencies = [
  "flate2",
 ]
 
 [[package]]
 name = "mastodon-streaming"
-version = "5.0.0"
+version = "5.0.4"
 dependencies = [
  "axum",
  "chrono",
