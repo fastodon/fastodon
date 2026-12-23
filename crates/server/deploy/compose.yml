@@ -29,7 +29,7 @@ services:
   mastodon:
     container_name: mastodon
     restart: always
-    image: ${MASTODON_IMAGE:-fastodon/fastodon:5.0.4}
+    image: ${MASTODON_IMAGE:-fastodon/fastodon:v5.0.4}
     user: '${MASTODON_CONTAINER_USER:-991:991}'
     env_file: ${MASTODON_DATA_ROOT:-.}/.env.production
     networks:

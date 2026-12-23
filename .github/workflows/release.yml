@@ -117,7 +117,7 @@ jobs:
             case "${platform}" in
               windows-*)
                 install -m 0755 "${artifact}/mastodon.exe" "${root}/bin/"
-                (cd release && zip -qr "${package}.zip" "${package}" && sha256sum "${package}.zip" > "${package}.zip.sha256")
+                (cd release && zip -qr "${package}.zip" "${package}")
                 ;;
               *)
                 install -m 0755 "${artifact}/mastodon" "${root}/bin/"
@@ -128,7 +128,6 @@ jobs:
                     ;;
                 esac
                 tar -C release -czf "release/${package}.tar.gz" "${package}"
-                (cd release && sha256sum "${package}.tar.gz" > "${package}.tar.gz.sha256")
                 ;;
             esac
             count=$((count + 1))
@@ -142,7 +141,6 @@ jobs:
           path: |
             release/*.tar.gz
             release/*.zip
-            release/*.sha256
           if-no-files-found: error
 
   docker:
