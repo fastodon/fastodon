@@ -13,7 +13,6 @@ use crate::vendor::starry::{self, Member, Value};
 use openssl::hash::MessageDigest;
 use openssl::pkey::PKey;
 use openssl::sign::Verifier;
-use sha2::{Digest, Sha256};
 
 pub const EXPIRATION_WINDOW_LIMIT: i64 = 12 * 60 * 60;
 pub const CLOCK_SKEW_MARGIN: i64 = 60 * 60;
@@ -129,11 +128,7 @@ pub fn signed_headers(params: &BTreeMap<String, String>) -> Vec<String> {
 }
 
 pub fn to_header_name(name: &str) -> String {
-    let mut parts: Vec<&str> = name.split('-').collect();
-    while parts.last() == Some(&"") {
-        parts.pop();
-    }
-    parts
+    crate::vendor::ruby_string::split(name, '-')
         .into_iter()
         .map(capitalize)
         .collect::<Vec<_>>()
@@ -227,10 +222,6 @@ pub fn verify_signature_strength(
     Ok(())
 }
 
-fn body_digest(body: &[u8]) -> String {
-    base64::strict_encode64(&Sha256::digest(body))
-}
-
 pub fn verify_body_digest(
     params: &BTreeMap<String, String>,
     request: &SignatureRequest<'_>,
@@ -267,7 +258,7 @@ pub fn verify_body_digest(
 
     let given = value.unwrap_or("");
 
-    let computed = body_digest(request.body);
+    let computed = crate::vendor::sha256_base64(request.body);
     if value.is_some() && computed == given {
         return Ok(());
     }
@@ -558,7 +549,7 @@ impl HttpMessageSignature {
             }
         };
 
-        let computed = body_digest(body);
+        let computed = crate::vendor::sha256_base64(body);
         if computed == received_digest {
             return Ok(());
         }
@@ -829,7 +820,7 @@ mod tests {
 
     #[test]
     fn body_digest_accepts_the_matching_digest() {
-        let computed = body_digest(b"hello");
+        let computed = crate::vendor::sha256_base64(b"hello");
         let p = params(&[("headers", "digest")]);
         let h = headers(&[("Digest", &format!("SHA-256={computed}"))]);
         let req = SignatureRequest {

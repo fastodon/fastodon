@@ -4,6 +4,17 @@ use sqlx::PgPool;
 
 use crate::error::AppResult;
 
+/// `ActiveRecord::StaleObjectError`: the row's `lock_version` moved on since it was read.
+#[derive(Debug)]
+pub struct StaleObjectError;
+
+/// Unrescued, as in `UpdateStatusService`, it is a 500.
+impl From<StaleObjectError> for crate::error::AppError {
+    fn from(_: StaleObjectError) -> Self {
+        Self::Internal("ActiveRecord::StaleObjectError".to_owned())
+    }
+}
+
 pub fn sanitize_sql_like(value: &str) -> String {
     let mut out = String::with_capacity(value.len());
     for character in value.chars() {
@@ -13,6 +24,38 @@ pub fn sanitize_sql_like(value: &str) -> String {
         out.push(character);
     }
     out
+}
+
+/// `Model.find(id)`: the row of `table` with `id`, or `NotFound`.
+pub async fn find<T>(pool: &PgPool, table: &str, columns: &str, id: i64) -> AppResult<T>
+where
+    T: for<'r> sqlx::FromRow<'r, sqlx::postgres::PgRow> + Send + Unpin,
+{
+    sqlx::query_as(sqlx::AssertSqlSafe(format!(
+        "SELECT {columns} FROM {table} WHERE id = $1"
+    )))
+    .bind(id)
+    .fetch_optional(pool)
+    .await?
+    .ok_or(crate::error::AppError::NotFound)
+}
+
+/// `Model.find_by(id:)`: the row of `table` with `id`, if there is one.
+pub async fn find_by_id<T>(
+    pool: &PgPool,
+    table: &str,
+    columns: &str,
+    id: i64,
+) -> AppResult<Option<T>>
+where
+    T: for<'r> sqlx::FromRow<'r, sqlx::postgres::PgRow> + Send + Unpin,
+{
+    Ok(sqlx::query_as(sqlx::AssertSqlSafe(format!(
+        "SELECT {columns} FROM {table} WHERE id = $1"
+    )))
+    .bind(id)
+    .fetch_optional(pool)
+    .await?)
 }
 
 pub async fn find_in_order<T>(

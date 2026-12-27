@@ -5,8 +5,6 @@ use axum::{Json, Router};
 use serde_json::Value;
 
 use crate::app::controllers::concerns::api::caching_concern;
-use crate::app::controllers::concerns::api::rate_limit_headers::override_rate_limit_headers;
-use crate::app::lib::rate_limiter::Family;
 use crate::app::services::activitypub_context;
 use crate::auth::{CurrentUser, OptionalCurrentUser};
 use crate::error::{AppError, AppResult};
@@ -79,40 +77,23 @@ pub async fn serialize(
         .as_json(&mut redis, chrono::Utc::now())
         .await?;
 
-    let viewer = match viewer_account_id {
-        None => None,
-        Some(account_id) => Some(rest_serializer::TagViewer {
-            following: sqlx::query_scalar::<_, bool>(
-                "SELECT EXISTS(SELECT 1 FROM tag_follows WHERE tag_id=$1 AND account_id=$2)",
-            )
-            .bind(resolved.id())
-            .bind(account_id)
-            .fetch_one(state.reading())
-            .await?,
-            featuring: sqlx::query_scalar::<_, bool>(
-                "SELECT EXISTS(SELECT 1 FROM featured_tags WHERE tag_id=$1 AND account_id=$2)",
-            )
-            .bind(resolved.id())
-            .bind(account_id)
-            .fetch_one(state.reading())
-            .await?,
-        }),
-    };
+    let viewer = crate::app::serializers::rest_serializer::TagViewer::load(
+        state.reading(),
+        resolved.id(),
+        viewer_account_id,
+    )
+    .await?;
 
-    let mut json = ap_serializer::render_rest(&rest_serializer::full_tag(
+    let json = ap_serializer::render_rest(&rest_serializer::full_tag(
         &renderer.ctx,
         &rest_serializer::FullTag {
-            id: resolved.id(),
+            id: matches!(resolved, Resolved::Persisted(_)).then(|| resolved.id()),
             display_name: Some(resolved.display_name().to_owned()),
             name: resolved.name().to_owned(),
             history,
             viewer,
         },
     ));
-    // `object.id.to_s` of a `Tag.new` that was never saved: nil, so an empty string.
-    if matches!(resolved, Resolved::Unsaved(_)) {
-        json["id"] = Value::String(String::new());
-    }
     Ok(json)
 }
 
@@ -125,13 +106,27 @@ pub async fn show(
     let resolved = set_or_create_tag(&state, &id).await?;
 
     let mut response = Json(serialize(&state, &resolved, viewer_account_id).await?).into_response();
-    if viewer_account_id.is_none() {
-        caching_concern::cache_if_unauthenticated(&mut response);
-    }
+    caching_concern::cache_if_unauthenticated(&mut response, viewer_account_id);
     Ok(response)
 }
 
 pub async fn follow(
+    State(state): State<AppState>,
+    user: CurrentUser,
+    Path(id): Path<String>,
+) -> Response {
+    let account_id = user.account_id;
+    let result = follow_inner(State(state.clone()), user, Path(id)).await;
+    crate::app::controllers::concerns::api::rate_limit_headers::with_rate_limit_headers(
+        &state,
+        account_id,
+        crate::app::lib::rate_limiter::Family::Follows,
+        result,
+    )
+    .await
+}
+
+async fn follow_inner(
     State(state): State<AppState>,
     user: CurrentUser,
     Path(id): Path<String>,
@@ -161,9 +156,7 @@ pub async fn follow(
 
     let resolved = Resolved::Persisted(row);
     let document = serialize(&state, &resolved, Some(user.account_id)).await?;
-    let mut response = Json(document).into_response();
-    override_rate_limit_headers(&mut response, &state, user.account_id, Family::Follows).await?;
-    Ok(response)
+    Ok(Json(document).into_response())
 }
 
 pub async fn unfollow(

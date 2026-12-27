@@ -277,8 +277,11 @@ fn the_moderation_subscription_pages_match_the_haml_oracle() {
             field(&cases, case, "page_title")
         );
         assert_eq!(
-            can.then(|| show::heading_actions("en", &routes, record.id))
-                .unwrap_or_default(),
+            if can {
+                show::heading_actions("en", &routes, record.id)
+            } else {
+                Default::default()
+            },
             field(&cases, case, "heading_actions"),
             "{case}"
         );

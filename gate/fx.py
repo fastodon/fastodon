@@ -1,7 +1,7 @@
 # Test helpers: the gate's settings, an HTTP client with cookies, Mastodon sign-in and OAuth, and a
 # pass/fail recorder. Settings come from tmp/gate.json (GATE_CONFIG names another file); tokens,
 # state and media go to tmp/gate/.
-import base64, hashlib, html, http.cookiejar, json, os, re, secrets, subprocess, sys, time, traceback, urllib.error, urllib.parse, urllib.request
+import base64, hashlib, html, http.cookiejar, json, os, re, secrets, select, subprocess, sys, time, traceback, urllib.error, urllib.parse, urllib.request
 
 GATE = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.dirname(GATE)
@@ -84,8 +84,12 @@ def register_app(base, scopes, name):
         if r.status != 200:
             raise RuntimeError("app: %s" % r)
         _APPS[key] = r.json
-        json.dump({"\x1f".join(k): v for k, v in _APPS.items()}, open(_APPS_FILE, "w"))
+        _save_apps()
     return _APPS[key]
+
+
+def _save_apps():
+    json.dump({"\x1f".join(k): v for k, v in _APPS.items()}, open(_APPS_FILE, "w"))
 
 
 class Client:
@@ -172,7 +176,41 @@ class Client:
     def sign_in(self, email, password, otp=None):
         r = self.submit("/auth/sign_in", "/auth/sign_in", {"user[email]": email, "user[password]": password}, follow=False)
         if otp is not None and r.status == 200 and "otp_attempt" in r.text:
-            r = self.request("POST", "/auth/sign_in", data={"authenticity_token": self.form_token(r.text), "user[otp_attempt]": otp() if callable(otp) else otp}, token=False, follow=False)
+            r = self.submit_otp(r, otp() if callable(otp) else otp)
+        return r
+
+    def submit_otp(self, page, code):
+        """Answers the sign-in code prompt on `page`."""
+        return self.request("POST", "/auth/sign_in", data={"authenticity_token": self.form_token(page.text), "user[otp_attempt]": code}, token=False, follow=False)
+
+    def relationship(self, account_id):
+        return (self.get("/api/v1/accounts/relationships?id[]=%s" % account_id).json or [{}])[0]
+
+    def media(self, media_id):
+        """The attachment once processed, else None."""
+        r = self.get("/api/v1/media/" + media_id)
+        return r.json if r.status == 200 and r.json.get("url") else None
+
+    def stream(self, seconds, out, channels, stderr=subprocess.DEVNULL):
+        """Collects `channels` into `out` for `seconds`, in the background, once connected."""
+        proc = subprocess.Popen(["bun", GATE + "/stream.ts", self.base, self.token, str(seconds), out] + channels, stdout=subprocess.PIPE, stderr=stderr, text=True)
+        if select.select([proc.stdout], [], [], 30)[0]:
+            proc.stdout.readline()
+        return proc
+
+    def submit_form(self, page, action, changes, files=None, index=0):
+        """Posts the form on `page` whose action is `action`, its fields kept but for `changes`."""
+        fields, form = form_fields(page.text, index, action)
+        fields.update(changes)
+        return self.request("POST", form["action"], data=fields, files=files, token=False)
+
+    def answer_challenge(self, r, password):
+        """Answers a password challenge if the page `r` asks for one."""
+        if r.status == 200 and "form_challenge[current_password]" in r.text:
+            fields, form = form_fields(r.text, 0)
+            fields["form_challenge[current_password]"] = password
+            # An empty action posts back to the challenged URL, as a browser does.
+            return self.request("POST", form["action"] or urllib.parse.urlsplit(r.url).path, data=fields, token=False)
         return r
 
     def oauth(self, scopes="read write follow push", pkce=False, name="fx tests"):
@@ -295,7 +333,7 @@ def up_fresh():
     # Apps registered on the old instance are gone with it.
     for key in [k for k in _APPS if k[0] == UP.rstrip("/")]:
         del _APPS[key]
-    json.dump({"\x1f".join(k): v for k, v in _APPS.items()}, open(_APPS_FILE, "w"))
+    _save_apps()
     return "fresh" in out
 
 
@@ -306,7 +344,26 @@ def up_switch(to):
     else:
         moves = "mv docker-compose.yml docker-compose.mastodon.yml && mv compose.fastodon.yml compose.yml && mv compose.override.yml.aside compose.override.yml"
     ssh("cd /root/up && docker compose down >/dev/null 2>&1 && %s && docker compose up -d >/dev/null 2>&1" % moves)
-    return wait_for(lambda: "OK" in ssh("curl -s 127.0.0.1:3100/health"), 900, 10)
+    return healthy(3100, 900, 10)
+
+
+def healthy(port, timeout=60, interval=2):
+    return wait_for(lambda: "OK" in ssh("curl -s 127.0.0.1:%d/health" % port), timeout, interval)
+
+
+def resolve_account(client, acct):
+    """The account `acct` as `client`'s server knows it, looked up remotely if need be."""
+    acct = acct.lstrip("@")
+    r = client.get("/api/v2/search?" + urllib.parse.urlencode({"q": acct, "resolve": "true", "type": "accounts"}))
+    found = [a for a in (r.json or {}).get("accounts", []) if a["acct"] in (acct, acct.split("@")[0])]
+    return found[0] if found else None
+
+
+def find_status(client, url):
+    """The post at `url` as `client`'s server knows it, looked up remotely if need be."""
+    r = client.get("/api/v2/search?" + urllib.parse.urlencode({"q": url, "resolve": "true", "type": "statuses"}))
+    hits = (r.json or {}).get("statuses", [])
+    return hits[0] if hits else None
 
 
 def wait_for(fn, timeout=60, interval=2):

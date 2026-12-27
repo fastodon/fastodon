@@ -3,7 +3,7 @@ pub mod posting_defaults_controller;
 
 use axum::extract::{ConnectInfo, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::get;
 use axum::{Extension, Router};
 
@@ -126,10 +126,7 @@ async fn show(
     headers: HeaderMap,
     kind: Kind,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers, Guards::default()).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers, Guards::default()).await);
     let rendered = render(&state, &mut web, kind, &[]).await;
     finish_page(&mut web, rendered)
 }
@@ -147,10 +144,7 @@ async fn update(
             return crate::app::controllers::application_controller::halt(&state, error, None);
         }
     };
-    let mut web = match begin_page(&state, peer, &headers, Guards::default()).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers, Guards::default()).await);
     let result = async {
         let settings = load_settings(&state, &web).await?;
         let fields = if kind == Kind::PostingDefaults {
@@ -189,10 +183,7 @@ fn moderation_subscriptions_enabled(state: &AppState) -> bool {
 }
 
 async fn load_settings(state: &AppState, web: &Web) -> AppResult<UserSettings> {
-    let current = web
-        .current
-        .as_ref()
-        .ok_or_else(|| AppError::Internal("missing user".to_owned()))?;
+    let current = web.current_user()?;
     UserSettings::load_for_user(state.reading(), current.user.id)
         .await
         .map_err(|error| AppError::Internal(error.to_string()))
@@ -217,10 +208,7 @@ async fn render(
     kind: Kind,
     errors: &[String],
 ) -> AppResult<page::Rendered> {
-    let current = web
-        .current
-        .clone()
-        .ok_or_else(|| AppError::Internal("missing user".to_owned()))?;
+    let current = web.current_user()?.clone();
     let locale = web.locale();
     let settings = load_settings(state, web).await?;
     let token = web.csrf_token();

@@ -2,7 +2,7 @@ use redis::aio::ConnectionManager;
 use redis::AsyncCommands;
 use sqlx::{FromRow, PgPool, Postgres, Transaction};
 
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 
 #[derive(Debug, Clone, PartialEq, Eq, FromRow)]
 pub struct AccountConversation {
@@ -28,13 +28,29 @@ const COLUMNS: &str = "id, account_id, conversation_id, last_status_id, lock_ver
 
 impl AccountConversation {
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM account_conversations WHERE id = $1"
+        crate::models::application_record::find(pool, "account_conversations", COLUMNS, id).await
+    }
+
+    /// `update!(unread:)`: a change bumps `lock_version` and runs `after_commit
+    /// :push_to_streaming_api`.
+    pub async fn set_unread(
+        &self,
+        pool: &PgPool,
+        redis: &mut ConnectionManager,
+        unread: bool,
+    ) -> AppResult<()> {
+        let changed: Option<Self> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
+            "UPDATE account_conversations SET unread=$2, lock_version=lock_version+1 \
+             WHERE id=$1 AND unread IS DISTINCT FROM $2 RETURNING {COLUMNS}"
         )))
-        .bind(id)
+        .bind(self.id)
+        .bind(unread)
         .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        .await?;
+        match changed {
+            Some(row) => push_after_commit(redis, &row).await,
+            None => Ok(()),
+        }
     }
 
     pub async fn participant_accounts(&self, pool: &PgPool) -> AppResult<Vec<i64>> {
@@ -51,66 +67,29 @@ impl AccountConversation {
         })
     }
 
-    pub async fn paginate_by_min_id(
-        pool: &PgPool,
-        account_id: i64,
-        limit: i64,
-        min_id: Option<i64>,
-        max_id: Option<i64>,
-    ) -> AppResult<Vec<Self>> {
-        Ok(sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM account_conversations \
-             WHERE account_id = $1 \
-               AND ($2::bigint IS NULL OR last_status_id > $2) \
-               AND ($3::bigint IS NULL OR last_status_id < $3) \
-             ORDER BY last_status_id ASC LIMIT $4"
-        )))
-        .bind(account_id)
-        .bind(min_id)
-        .bind(max_id)
-        .bind(limit)
-        .fetch_all(pool)
-        .await?)
-    }
-
-    pub async fn paginate_by_max_id(
-        pool: &PgPool,
-        account_id: i64,
-        limit: i64,
-        max_id: Option<i64>,
-        since_id: Option<i64>,
-    ) -> AppResult<Vec<Self>> {
-        Ok(sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM account_conversations \
-             WHERE account_id = $1 \
-               AND ($2::bigint IS NULL OR last_status_id < $2) \
-               AND ($3::bigint IS NULL OR last_status_id > $3) \
-             ORDER BY last_status_id DESC LIMIT $4"
-        )))
-        .bind(account_id)
-        .bind(max_id)
-        .bind(since_id)
-        .bind(limit)
-        .fetch_all(pool)
-        .await?)
-    }
-
     pub async fn to_a_paginated_by_id(
         pool: &PgPool,
         account_id: i64,
         limit: i64,
-        max_id: Option<i64>,
-        since_id: Option<i64>,
-        min_id: Option<i64>,
+        cursor: crate::models::concerns::paginable::Cursor,
     ) -> AppResult<Vec<Self>> {
-        if min_id.is_some() {
-            let mut rows =
-                Self::paginate_by_min_id(pool, account_id, limit, min_id, max_id).await?;
-            rows.reverse();
-            Ok(rows)
-        } else {
-            Self::paginate_by_max_id(pool, account_id, limit, max_id, since_id).await
-        }
+        let page = crate::models::concerns::paginable::to_a_paginated_by_id_on(
+            "last_status_id",
+            limit,
+            cursor,
+            2,
+        );
+        let sql = format!(
+            "SELECT {COLUMNS} FROM account_conversations WHERE account_id = $1{}",
+            page.sql
+        );
+        let rows = page
+            .fetch_all(
+                sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(sql)).bind(account_id),
+                pool,
+            )
+            .await?;
+        Ok(rows)
     }
 
     pub async fn add_status(
@@ -123,13 +102,11 @@ impl AccountConversation {
         let (status, participants) =
             status_and_participants(&mut transaction, recipient_id, status_id).await?;
         let conversation_id = status.conversation_id.ok_or_else(|| {
-            crate::app::lib::validation_error_formatter::validation(&[
-                crate::app::lib::validation_error_formatter::Entry::new(
-                    "account_conversation",
-                    "conversation",
-                    "required",
-                ),
-            ])
+            crate::app::lib::validation_error_formatter::error(
+                "account_conversation",
+                "conversation",
+                "required",
+            )
         })?;
 
         let existing = find_locked(

@@ -164,13 +164,7 @@ impl Rule {
     }
 
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM rules WHERE id = $1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "rules", COLUMNS, id).await
     }
 
     pub async fn ordered(pool: &PgPool) -> AppResult<Vec<Self>> {

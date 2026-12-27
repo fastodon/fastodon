@@ -27,57 +27,25 @@ pub async fn resolve_mx(domain: &str) -> Vec<String> {
             RData::MX(mx) => Some(mx.exchange.to_utf8().trim_end_matches('.').to_owned()),
             _ => None,
         })
-        .filter(|exchange| !is_blank(exchange))
+        .filter(|exchange| present(exchange))
         .collect()
 }
 
-pub trait Resolver {
-    fn mx_exchanges(&self, domain: &str, timeout_secs: u64) -> Vec<String>;
-}
-
-pub struct DomainResource<'a, R: Resolver> {
-    domain: String,
-    resolver: &'a R,
-}
-
-impl<'a, R: Resolver> DomainResource<'a, R> {
-    pub fn new(domain: impl Into<String>, resolver: &'a R) -> Self {
-        DomainResource {
-            domain: domain.into(),
-            resolver,
-        }
-    }
-
-    pub fn domain(&self) -> &str {
-        &self.domain
-    }
-
-    pub fn mx(&self) -> Vec<String> {
-        self.resolver
-            .mx_exchanges(&self.domain, RESOLVE_TIMEOUT_SECS)
-            .into_iter()
-            .filter(|exchange| !is_blank(exchange))
-            .collect()
-    }
+/// `compact_blank` of an exchange.
+fn present(exchange: &str) -> bool {
+    !is_blank(exchange)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    struct StubResolver(Vec<String>);
-
-    impl Resolver for StubResolver {
-        fn mx_exchanges(&self, _domain: &str, timeout: u64) -> Vec<String> {
-            assert_eq!(timeout, 5, "the resolver must be given RESOLVE_TIMEOUT");
-            self.0.clone()
-        }
-    }
-
     fn mx(records: &[&str]) -> Vec<String> {
-        let resolver = StubResolver(records.iter().map(|r| r.to_string()).collect());
-
-        DomainResource::new("example.host", &resolver).mx()
+        records
+            .iter()
+            .filter(|exchange| present(exchange))
+            .map(|exchange| (*exchange).to_owned())
+            .collect()
     }
 
     #[test]

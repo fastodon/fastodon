@@ -44,15 +44,12 @@ pub enum DotenvError {
     Command(#[source] std::io::Error),
 }
 
-fn line_regex() -> &'static Regex {
-    static REGEX: OnceLock<Regex> = OnceLock::new();
-    REGEX.get_or_init(|| {
-        Regex::new(
+static LINE_REGEX: std::sync::LazyLock<Regex> = std::sync::LazyLock::new(|| {
+    Regex::new(
             r#"(?m)^[ \t\n\x0b\x0c]*(?P<export>export[ \t\n\x0b\x0c]+)?(?P<key>[A-Za-z0-9_.]+)(?:(?:[ \t\n\x0b\x0c]*=[ \t\n\x0b\x0c]*?|:[ \t\n\x0b\x0c]+?)(?P<value>[ \t\n\x0b\x0c]*'(?:\\'|[^'])*'|[ \t\n\x0b\x0c]*"(?:\\"|[^"])*"|[^#\n]+)?)?[ \t\n\x0b\x0c]*(?:#.*)?$"#,
         )
         .expect("dotenv line regex")
-    })
-}
+});
 
 fn unescape_characters(value: &str) -> String {
     let bytes = value.as_bytes();
@@ -239,7 +236,7 @@ pub fn parse_dotenv(source: &str, environment: &Env) -> Result<Env, DotenvError>
         .replace("\r\n", "\n")
         .replace('\r', "\n");
     let mut parsed = Env::new();
-    for captures in line_regex().captures_iter(&source) {
+    for captures in LINE_REGEX.captures_iter(&source) {
         let whole = captures.get(0).map_or("", |value| value.as_str());
         let key = captures.name("key").map_or("", |value| value.as_str());
         if key != "DOTENV_LINEBREAK_MODE" {

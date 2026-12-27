@@ -31,7 +31,7 @@ pub async fn perform(
     now: DateTime<Utc>,
 ) -> AppResult<()> {
     clean_ip_columns(pool, redis, env, now).await?;
-    clean_expired_ip_blocks(pool, now).await
+    clean_expired_ip_blocks(pool, redis, now).await
 }
 
 async fn clean_ip_columns(
@@ -75,11 +75,21 @@ async fn clean_ip_columns(
     Ok(())
 }
 
-async fn clean_expired_ip_blocks(pool: &PgPool, now: DateTime<Utc>) -> AppResult<()> {
-    sqlx::query("DELETE FROM ip_blocks WHERE expires_at IS NOT NULL AND expires_at < $1")
-        .bind(now.naive_utc())
-        .execute(pool)
-        .await?;
+/// `IpBlock.expired.in_batches.destroy_all`: each destroy resets the cache.
+async fn clean_expired_ip_blocks(
+    pool: &PgPool,
+    redis: &mut ConnectionManager,
+    now: DateTime<Utc>,
+) -> AppResult<()> {
+    let removed =
+        sqlx::query("DELETE FROM ip_blocks WHERE expires_at IS NOT NULL AND expires_at < $1")
+            .bind(now.naive_utc())
+            .execute(pool)
+            .await?
+            .rows_affected();
+    if removed > 0 {
+        crate::models::ip_block::reset_cache(redis).await?;
+    }
     Ok(())
 }
 

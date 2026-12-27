@@ -79,6 +79,15 @@ pub fn value_or_id(value: &Value) -> Option<Value> {
     }
 }
 
+/// `value_or_id(value)` when it is a string.
+pub fn value_or_id_string(value: Option<&Value>) -> Option<String> {
+    match value? {
+        Value::String(uri) => Some(uri.clone()),
+        Value::Object(map) => map.get("id").and_then(Value::as_str).map(str::to_owned),
+        _ => None,
+    }
+}
+
 pub fn unsupported_uri_scheme(uri: Option<&str>) -> bool {
     uri.is_none_or(|uri| !uri.starts_with("http://") && !uri.starts_with("https://"))
 }
@@ -279,10 +288,10 @@ pub fn safe_prefetched_embed(account_uri: &str, object: &Value, context: &Value)
     merged.insert("@context".to_owned(), context.clone());
     let merged = Value::Object(merged);
 
-    let attributed = value_or_id(&first_of_value(
+    let attributed = value_or_id_string(Some(&first_of_value(
         merged.get("attributedTo").unwrap_or(&Value::Null),
-    ));
-    if attributed.as_ref().and_then(Value::as_str) != Some(account_uri) {
+    )));
+    if attributed.as_deref() != Some(account_uri) {
         return None;
     }
     let id = merged.get("id").and_then(Value::as_str);
@@ -354,18 +363,9 @@ pub async fn fetch_resource_without_id_validation(
     date: &str,
     environment: &crate::app::lib::request::Environment,
     signer: Option<crate::app::lib::request::Signer<'_>>,
-    body_limit: usize,
 ) -> Result<Option<Value>, FetchError> {
-    fetch_resource_without_id_validation_with(
-        uri,
-        true,
-        raise_on_error,
-        date,
-        environment,
-        signer,
-        body_limit,
-    )
-    .await
+    fetch_resource_without_id_validation_with(uri, true, raise_on_error, date, environment, signer)
+        .await
 }
 
 /// `fetch_resource_without_id_validation(uri, allow_redirects:, ...)`. Without redirects, the
@@ -377,7 +377,6 @@ pub async fn fetch_resource_without_id_validation_with(
     date: &str,
     environment: &crate::app::lib::request::Environment,
     signer: Option<crate::app::lib::request::Signer<'_>>,
-    body_limit: usize,
 ) -> Result<Option<Value>, FetchError> {
     let mut request =
         crate::app::lib::request::PreparedRequest::new("get", uri, date, None, environment)
@@ -413,7 +412,7 @@ pub async fn fetch_resource_without_id_validation_with(
         }
 
         let body = response
-            .body_with_limit(body_limit)
+            .body_with_limit(crate::app::lib::request::DEFAULT_BODY_LIMIT)
             .map_err(FetchError::Request)?;
         Ok(body_to_json(&String::from_utf8_lossy(&body), None))
     })
@@ -427,19 +426,12 @@ pub async fn fetch_resource(
     date: &str,
     environment: &crate::app::lib::request::Environment,
     signer: Option<crate::app::lib::request::Signer<'_>>,
-    body_limit: usize,
 ) -> Result<Option<Value>, FetchError> {
     let mut uri = uri.to_owned();
     if allow_redirects {
-        let Some(json) = fetch_resource_without_id_validation(
-            &uri,
-            raise_on_error,
-            date,
-            environment,
-            signer,
-            body_limit,
-        )
-        .await?
+        let Some(json) =
+            fetch_resource_without_id_validation(&uri, raise_on_error, date, environment, signer)
+                .await?
         else {
             return Ok(None);
         };
@@ -457,7 +449,6 @@ pub async fn fetch_resource(
         date,
         environment,
         signer,
-        body_limit,
     )
     .await?;
 
@@ -480,7 +471,6 @@ pub async fn fetch_collection_page(
     date: &str,
     environment: &crate::app::lib::request::Environment,
     signer: Option<crate::app::lib::request::Signer<'_>>,
-    body_limit: usize,
 ) -> Result<Option<Value>, FetchError> {
     if collection_or_uri.is_object() {
         return Ok(Some(collection_or_uri.clone()));
@@ -492,15 +482,8 @@ pub async fn fetch_collection_page(
         }
     }
     let Some(uri) = uri else { return Ok(None) };
-    fetch_resource_without_id_validation(
-        uri,
-        RaiseOnError::Temporary,
-        date,
-        environment,
-        signer,
-        body_limit,
-    )
-    .await
+    fetch_resource_without_id_validation(uri, RaiseOnError::Temporary, date, environment, signer)
+        .await
 }
 
 pub async fn collection_items(
@@ -513,15 +496,7 @@ pub async fn collection_items(
     signer: Option<crate::app::lib::request::Signer<'_>>,
 ) -> Result<Option<(Vec<Value>, usize)>, FetchError> {
     let fetch = |target: Value| async move {
-        fetch_collection_page(
-            &target,
-            reference_uri,
-            date,
-            environment,
-            signer,
-            crate::app::lib::request::DEFAULT_BODY_LIMIT,
-        )
-        .await
+        fetch_collection_page(&target, reference_uri, date, environment, signer).await
     };
 
     let Some(mut collection) = fetch(collection_or_uri.clone()).await? else {

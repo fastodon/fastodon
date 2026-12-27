@@ -24,8 +24,7 @@ pub enum TimelineAction {
     Set(i64),
 }
 
-#[derive(Debug)]
-pub struct StaleError;
+pub use crate::models::application_record::StaleObjectError as StaleError;
 
 impl Marker {
     pub async fn for_user_and_timelines(

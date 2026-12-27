@@ -47,7 +47,7 @@ impl HasSettings {
         Ok(())
     }
 
-    fn b(&self, key: &str) -> bool {
+    pub fn b(&self, key: &str) -> bool {
         self.settings
             .get(key)
             .ok()

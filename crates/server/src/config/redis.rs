@@ -38,8 +38,14 @@ pub async fn sidekiq_connection(
         let sidekiq = Config::sidekiq_in(env, is_test);
         (Config::base_in(env, is_test) != sidekiq).then_some(sidekiq)
     });
+    // Its own Redis: connected once, then shared, as Sidekiq's pool is.
+    static CONNECTION: tokio::sync::OnceCell<ConnectionManager> =
+        tokio::sync::OnceCell::const_new();
     match &*SIDEKIQ {
-        Some(sidekiq) => connect_with(sidekiq).await,
+        Some(sidekiq) => CONNECTION
+            .get_or_try_init(|| connect_with(sidekiq))
+            .await
+            .cloned(),
         None => Ok(fallback.clone()),
     }
 }

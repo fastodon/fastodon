@@ -1,5 +1,5 @@
 use axum::extract::{ConnectInfo, State};
-use axum::http::header::{CONTENT_TYPE, LOCATION};
+use axum::http::header::CONTENT_TYPE;
 use axum::http::{HeaderMap, HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
@@ -7,7 +7,6 @@ use axum::{Extension, Router};
 use chrono::{DateTime, Days, NaiveDate, Utc};
 use sqlx::PgPool;
 
-use crate::app::controllers::admin::base_controller;
 use crate::app::controllers::admin::dashboard_view;
 use crate::app::controllers::admin::server_checks_controller::CheckEnvironment;
 use crate::app::controllers::application_controller;
@@ -44,8 +43,9 @@ pub fn routes() -> Router<AppState> {
         .route("/admin/dashboard", get(show))
 }
 
+/// `get '/admin', to: redirect('/admin/dashboard', status: 302)`.
 pub async fn admin_redirect() -> Response {
-    redirect("/admin/dashboard", None)
+    crate::app::controllers::application_controller::redirect_to("/admin/dashboard", None)
 }
 
 pub async fn show(
@@ -53,26 +53,18 @@ pub async fn show(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match application_controller::begin_web(
-        &state,
-        peer.as_ref().map(|Extension(ConnectInfo(peer))| *peer),
-        &headers,
-        application_controller::Guards::default(),
-    )
-    .await
-    {
-        Ok(web) => web,
-        Err(halted) => {
-            let mut response = halted.into_response();
-            base_controller::apply_response_headers(response.headers_mut());
-            return response;
-        }
-    };
+    let mut web = crate::or_respond!(
+        application_controller::begin_web(
+            &state,
+            peer.as_ref().map(|Extension(ConnectInfo(peer))| *peer),
+            &headers,
+            application_controller::Guards::default(),
+        )
+        .await
+    );
     let Some(current) = web.current.as_ref() else {
         let path = web.routes.new_user_session_path();
-        let mut response = web.redirect_to(&path);
-        base_controller::apply_response_headers(response.headers_mut());
-        return response;
+        return web.redirect_to(&path);
     };
     let checks = CheckEnvironment::resolve(&state);
     let dashboard = match index(&checks.context(&state), &current.actor(), Utc::now()).await {
@@ -96,24 +88,7 @@ pub async fn show(
             .headers_mut()
             .insert("content-security-policy", value);
     }
-    base_controller::apply_response_headers(response.headers_mut());
     web.finish(response)
-}
-
-fn redirect(path: &str, cookie: Option<&str>) -> Response {
-    let mut response = StatusCode::FOUND.into_response();
-    if let Ok(location) = HeaderValue::from_str(path) {
-        response.headers_mut().insert(LOCATION, location);
-    }
-    set_admin_headers(response.headers_mut(), cookie);
-    response
-}
-
-fn set_admin_headers(headers: &mut HeaderMap, cookie: Option<&str>) {
-    base_controller::apply_response_headers(headers);
-    if let Some(cookie) = cookie.and_then(|value| HeaderValue::from_str(value).ok()) {
-        headers.insert(axum::http::header::SET_COOKIE, cookie);
-    }
 }
 
 impl PendingCounts {

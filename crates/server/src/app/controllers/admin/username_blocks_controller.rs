@@ -2,15 +2,13 @@ use std::collections::HashMap;
 
 use axum::extract::{ConnectInfo, Path, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::{get, post};
 use axum::{Extension, Router};
 use serde_json::Value;
 
 use crate::app::controllers::admin::base_controller::authorize;
-use crate::app::controllers::admin::base_controller::{
-    begin_page, finish_error, finish_page, finish_redirect, finish_response,
-};
+use crate::app::controllers::admin::base_controller::{begin_page, finish_page, finish_response};
 use crate::app::controllers::application_controller::Web;
 use crate::app::controllers::concerns::accountable_concern::log_action;
 use crate::app::views::admin::username_blocks::edit::{self as edit_view, Edit};
@@ -84,11 +82,7 @@ impl Fields {
 
     fn from_params(params: &Parameters) -> Result<Self, AppError> {
         params.require("username_block")?;
-        let field = |name: &str| {
-            params
-                .dig(&["username_block", name])
-                .and_then(crate::vendor::action_controller::to_param_string)
-        };
+        let field = |name: &str| params.dig_string(&["username_block", name]);
         Ok(Self {
             username: field("username"),
             comparison: field("comparison").unwrap_or_else(|| "equals".to_owned()),
@@ -114,10 +108,7 @@ pub async fn index(
     headers: HeaderMap,
     axum::extract::RawQuery(raw): axum::extract::RawQuery,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::username_block::index)?;
         let query = crate::vendor::action_controller::Parameters::query_strings(raw.as_deref())?;
@@ -132,10 +123,7 @@ pub async fn new(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::username_block::create)?;
         render_new(&state, &mut web, &Fields::blank(), &[]).await
@@ -150,12 +138,9 @@ pub async fn edit(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let record = UsernameBlock::find(state.reading(), id).await?;
         authorize(&web, crate::policies::username_block::update)?;
         render_edit(&state, &mut web, id, &Fields::from_record(&record), &[]).await
@@ -170,10 +155,7 @@ pub async fn create(
     headers: HeaderMap,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         let account_id = authorize(&web, crate::policies::username_block::create)?;
         let params = Parameters::from_request(request).await?;
@@ -188,26 +170,21 @@ pub async fn create(
         .await;
         Ok(match saved {
             Ok(Ok(record)) => {
-                let target = LogTarget {
-                    target_type: Some("UsernameBlock".to_owned()),
-                    target_id: Some(record.id),
-                    human_identifier: Some(record.username.clone()),
-                    ..LogTarget::default()
-                };
+                let target = LogTarget::new("UsernameBlock", record.id, record.username.clone());
                 log_action(state.writing(), account_id, "create", target).await?;
                 let locale = web.locale();
                 web.flash.set(
                     "notice",
                     Value::String(t(&locale, "admin.username_blocks.created_msg").to_owned()),
                 );
-                finish_redirect(&mut web, USERNAME_BLOCKS_PATH)
+                web.redirect_to(USERNAME_BLOCKS_PATH)
             }
             Ok(Err(error)) => {
                 let errors = vec![error_message(error)];
                 let rendered = render_new(&state, &mut web, &fields, &errors).await;
                 finish_page(&mut web, rendered)
             }
-            Err(error) => finish_error(&mut web, error),
+            Err(error) => web.halt(error),
         })
     }
     .await;
@@ -221,12 +198,9 @@ pub async fn update(
     Path(id): Path<String>,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let params = Parameters::from_request(request).await?;
         UsernameBlock::find(state.writing(), id).await?;
         let account_id = authorize(&web, crate::policies::username_block::update)?;
@@ -242,26 +216,21 @@ pub async fn update(
         .await;
         Ok(match saved {
             Ok(Ok(record)) => {
-                let target = LogTarget {
-                    target_type: Some("UsernameBlock".to_owned()),
-                    target_id: Some(record.id),
-                    human_identifier: Some(record.username.clone()),
-                    ..LogTarget::default()
-                };
+                let target = LogTarget::new("UsernameBlock", record.id, record.username.clone());
                 log_action(state.writing(), account_id, "update", target).await?;
                 let locale = web.locale();
                 web.flash.set(
                     "notice",
                     Value::String(t(&locale, "admin.username_blocks.updated_msg").to_owned()),
                 );
-                finish_redirect(&mut web, USERNAME_BLOCKS_PATH)
+                web.redirect_to(USERNAME_BLOCKS_PATH)
             }
             Ok(Err(error)) => {
                 let errors = vec![error_message(error)];
                 let rendered = render_new(&state, &mut web, &fields, &errors).await;
                 finish_page(&mut web, rendered)
             }
-            Err(error) => finish_error(&mut web, error),
+            Err(error) => web.halt(error),
         })
     }
     .await;
@@ -274,30 +243,22 @@ pub async fn batch(
     headers: HeaderMap,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         let account_id = authorize(&web, crate::policies::username_block::index)?;
         let params = Parameters::from_request(request).await?;
         let locale = web.locale();
 
-        let ids = match params.dig(&["form_username_block_batch", "username_block_ids"]) {
-            Some(Value::Array(items)) => items
-                .iter()
-                .filter_map(crate::vendor::action_controller::to_param_string)
-                .filter(|value| !value.is_empty())
-                .map(|value| crate::vendor::ruby_coerce::to_i(&value))
-                .collect::<Vec<i64>>(),
-            _ => {
+        let ids = match params.dig_ids(&["form_username_block_batch", "username_block_ids"]) {
+            Some(ids) => ids,
+            None => {
                 web.flash.set(
                     "alert",
                     Value::String(
                         t(&locale, "admin.username_blocks.no_username_block_selected").to_owned(),
                     ),
                 );
-                return Ok(finish_redirect(&mut web, USERNAME_BLOCKS_PATH));
+                return Ok(web.redirect_to(USERNAME_BLOCKS_PATH));
             }
         };
 
@@ -331,7 +292,7 @@ pub async fn batch(
             }
             Err(error) => return Err(error),
         }
-        Ok(finish_redirect(&mut web, USERNAME_BLOCKS_PATH))
+        Ok(web.redirect_to(USERNAME_BLOCKS_PATH))
     }
     .await;
     finish_response(&mut web, result)
@@ -380,12 +341,7 @@ async fn render_index(
         t(&locale, "accounts.nothing_here"),
     );
     let pagination = page::paginate(state, &locale, page_number, total_pages, &|page| {
-        let pairs: Vec<(&str, Option<String>)> = if page > 1 {
-            vec![("page", Some(page.to_string()))]
-        } else {
-            Vec::new()
-        };
-        crate::config::routes::with_query(USERNAME_BLOCKS_PATH, &pairs)
+        crate::app::views::page::page_url(USERNAME_BLOCKS_PATH, Vec::new(), page)
     });
 
     let token = web.csrf_token();
@@ -435,19 +391,7 @@ async fn render_new(
     });
     let title = new_view::page_title(&locale);
 
-    admin_page::render(
-        state,
-        web,
-        &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: USERNAME_BLOCKS_PATH.to_owned(),
-        },
-    )
-    .await
+    admin_page::render_plain(state, web, &locale, &title, &body, USERNAME_BLOCKS_PATH).await
 }
 
 async fn render_edit(
@@ -470,17 +414,5 @@ async fn render_edit(
     });
     let title = edit_view::page_title(&locale);
 
-    admin_page::render(
-        state,
-        web,
-        &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: USERNAME_BLOCKS_PATH.to_owned(),
-        },
-    )
-    .await
+    admin_page::render_plain(state, web, &locale, &title, &body, USERNAME_BLOCKS_PATH).await
 }

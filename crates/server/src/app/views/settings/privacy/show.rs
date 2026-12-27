@@ -175,7 +175,7 @@ pub fn render(view: &Show<'_>) -> String {
 
     let body = format!(
         "{}\n<p class=\"lead\">{}</p>\n{}{}{}{relays}{}{}{}{}{callout}{subscriptions}\
-         <div class=\"actions\">\n{}\n</div>\n",
+         {}",
         view.error_messages,
         t(view.locale, "privacy.hint_html"),
         section(view.locale, "privacy.reach", "privacy.reach_hint_html"),
@@ -189,7 +189,7 @@ pub fn render(view: &Show<'_>) -> String {
             section(view.locale, "privacy.privacy", "privacy.privacy_hint_html"),
             group(&simple_form::render(&show_application))
         ),
-        simple_form::button("button", t(view.locale, "generic.save_changes"), "submit"),
+        simple_form::actions(view.locale, "generic.save_changes")
     );
 
     simple_form::form_for(

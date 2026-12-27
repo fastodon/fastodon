@@ -9,7 +9,7 @@ use crate::auth::OptionalCurrentUser;
 use crate::error::AppResult;
 use crate::models::tag::TagRow;
 use crate::policies;
-use crate::{app::serializers::ap_serializer, app::serializers::rest_serializer, AppState};
+use crate::AppState;
 
 pub fn routes() -> Router<AppState> {
     Router::new()
@@ -51,15 +51,14 @@ async fn review(
     trendable: bool,
 ) -> AppResult<Response> {
     admin_base::authorize_write(&user)?;
-    admin_base::pundit(&state, &user)
-        .await?
-        .authorize(policies::tag::review)?;
+    user.admin()?.authorize(policies::tag::review)?;
     let id = crate::auth::parse_id(&id)?;
 
     let record = TagRow::find(state.reading(), id).await?;
     let record = record
         .update_review(
             state.writing(),
+            &mut state.redis.clone(),
             None,
             None,
             Some(Some(trendable)),
@@ -68,52 +67,13 @@ async fn review(
         )
         .await?;
 
-    let mut redis = state.redis.clone();
-    let history = record
-        .history()
-        .as_json(&mut redis, chrono::Utc::now())
-        .await?;
-    let trendable_by_default = state
-        .runtime
-        .settings
-        .read_bool(state.reading(), &mut redis, "trendable_by_default")
-        .await?;
-
-    let viewer = match user.resource_owner().map(|user| user.account_id) {
-        None => None,
-        Some(account_id) => Some(rest_serializer::TagViewer {
-            following: sqlx::query_scalar::<_, bool>(
-                "SELECT EXISTS(SELECT 1 FROM tag_follows WHERE tag_id=$1 AND account_id=$2)",
-            )
-            .bind(record.id)
-            .bind(account_id)
-            .fetch_one(state.reading())
-            .await?,
-            featuring: sqlx::query_scalar::<_, bool>(
-                "SELECT EXISTS(SELECT 1 FROM featured_tags WHERE tag_id=$1 AND account_id=$2)",
-            )
-            .bind(record.id)
-            .bind(account_id)
-            .fetch_one(state.reading())
-            .await?,
-        }),
-    };
-
-    Ok(Json(ap_serializer::render_rest(&rest_serializer::admin_tag(
-        &state.runtime.renderer.ctx,
-        &rest_serializer::AdminTag {
-            tag: rest_serializer::FullTag {
-                id: record.id,
-                display_name: Some(record.display_name().to_owned()),
-                name: record.name.clone(),
-                history,
-                viewer,
-            },
-            trendable: record.is_trendable(trendable_by_default),
-            usable: record.is_usable(),
-            requires_review: record.decision_requires_review(),
-            listable: record.is_listable(),
-        },
-    )))
+    Ok(Json(
+        crate::app::controllers::api::v1::admin::tags_controller::serialize(
+            &state,
+            &record,
+            user.resource_owner().map(|user| user.account_id),
+        )
+        .await?,
+    )
     .into_response())
 }

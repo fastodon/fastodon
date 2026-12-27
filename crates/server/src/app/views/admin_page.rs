@@ -15,6 +15,30 @@ pub struct AdminPage<'a> {
     pub current_path: String,
 }
 
+/// `render` for a page without a heading or heading actions.
+pub async fn render_plain(
+    state: &AppState,
+    web: &mut Web,
+    locale: &str,
+    page_title: &str,
+    body: &str,
+    current_path: impl Into<String>,
+) -> AppResult<page::Rendered> {
+    render(
+        state,
+        web,
+        locale,
+        &AdminPage {
+            page_title,
+            heading: None,
+            heading_actions: None,
+            body,
+            current_path: current_path.into(),
+        },
+    )
+    .await
+}
+
 pub async fn render(
     state: &AppState,
     web: &mut Web,
@@ -79,12 +103,7 @@ pub async fn render(
         &simple_navigation::Request::new(page_data.current_path.clone()),
     );
 
-    let flash_map = web
-        .flash
-        .iter()
-        .map(|(key, value)| (key.to_owned(), value.clone()))
-        .collect();
-    let flash_html = flashes::render(&flash_map);
+    let flash_html = flashes::render(&web.flash.to_map());
 
     let hosts = state.hosts();
     let assets = &state.runtime.renderer.ctx.assets;

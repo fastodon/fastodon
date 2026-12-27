@@ -11,9 +11,7 @@ pub struct EmailDomainBlock {
 pub const MODEL_NAME: &str = "email_domain_block";
 
 fn domain_error(kind: &str) -> AppError {
-    crate::app::lib::validation_error_formatter::validation(&[
-        crate::app::lib::validation_error_formatter::Entry::new(MODEL_NAME, "domain", kind),
-    ])
+    crate::app::lib::validation_error_formatter::record_invalid_error(MODEL_NAME, "domain", kind)
 }
 
 impl EmailDomainBlock {
@@ -62,7 +60,7 @@ impl Matcher {
                     return None;
                 }
 
-                let stripped = domain.trim_matches(|c: char| c.is_ascii_whitespace() || c == '\0');
+                let stripped = crate::vendor::ruby_string::strip(domain);
 
                 addressable_host::normalized_host(stripped).ok()
             })
@@ -149,13 +147,7 @@ impl EmailDomainBlockRow {
     }
 
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM email_domain_blocks WHERE id=$1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "email_domain_blocks", COLUMNS, id).await
     }
 
     pub async fn destroy(&self, pool: &PgPool) -> AppResult<()> {
@@ -351,7 +343,7 @@ impl EmailDomainBlockRow {
             if crate::error::is_unique_violation(&error) {
                 domain_error("taken")
             } else {
-                AppError::from(error)
+                AppError::Db(error)
             }
         })?;
         Ok(row)
@@ -371,15 +363,24 @@ impl EmailDomainBlockRow {
             "SELECT {COLUMNS} FROM email_domain_blocks WHERE TRUE{}",
             page.sql
         );
-        let mut query = sqlx::query_as::<_, EmailDomainBlockRow>(sqlx::AssertSqlSafe(&*sql));
-        for bind in &page.binds {
-            query = query.bind(bind);
-        }
-        let mut rows = query.fetch_all(pool).await?;
-        if page.reverse_after_fetch {
-            rows.reverse();
-        }
+        let rows = page
+            .fetch_all(
+                sqlx::query_as::<_, EmailDomainBlockRow>(sqlx::AssertSqlSafe(&*sql)),
+                pool,
+            )
+            .await?;
         Ok(rows)
+    }
+}
+
+/// `log_action(action, target)`: the target's class, id and `to_log_human_identifier`.
+impl From<&EmailDomainBlockRow> for crate::models::admin_action_log::LogTarget {
+    fn from(record: &EmailDomainBlockRow) -> Self {
+        Self::new(
+            "EmailDomainBlock",
+            record.id,
+            record.to_log_human_identifier(),
+        )
     }
 }
 

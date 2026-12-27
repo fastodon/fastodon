@@ -112,11 +112,7 @@ pub async fn update(
     let id = crate::app::controllers::api::base_controller::parse_id(&id)?;
     let keyword = FilterKeyword::find_for_account(state.writing(), user.account_id, id).await?;
 
-    let locale = crate::app::controllers::concerns::localized::LocaleRequest::from_uri_headers(
-        request.uri(),
-        request.headers(),
-    )
-    .resolve(&state.env, user.locale.as_deref());
+    let locale = crate::app::controllers::concerns::localized::current_locale(&state.env);
     let filter = CustomFilter::find(state.writing(), keyword.custom_filter_id).await?;
     let params = Parameters::from_request(request).await?;
 

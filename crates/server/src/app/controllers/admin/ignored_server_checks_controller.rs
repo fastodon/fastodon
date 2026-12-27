@@ -2,12 +2,12 @@
 
 use axum::extract::{ConnectInfo, Path, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::post;
 use axum::{Extension, Router};
 
 use crate::app::controllers::admin::base_controller::{
-    begin_page, current_user, finish_redirect, finish_response, FORBIDDEN,
+    begin_page, current_user, finish_response, FORBIDDEN,
 };
 use crate::error::AppError;
 use crate::models::admin_server_check::ServerCheck;
@@ -56,10 +56,7 @@ async fn update(
     key: String,
     ignored: bool,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         let key = route_key(&key).ok_or(AppError::NotFound)?;
         let mut check = ServerCheck::find_or_initialize_by_key(state.writing(), key).await?;
@@ -69,7 +66,7 @@ async fn update(
         }
         check.update_ignored(state.writing(), ignored).await?;
         let path = web.routes.admin_server_checks_path();
-        Ok(finish_redirect(&mut web, &path))
+        Ok(web.redirect_to(&path))
     }
     .await;
     finish_response(&mut web, result)

@@ -12,6 +12,9 @@ async fn database_backed_registration_decisions_are_wired() {
     let Some(pool) = crate::support::db::pg().await else {
         return;
     };
+    let Some(mut redis) = crate::support::db::redis("redis://127.0.0.1:6379").await else {
+        return;
+    };
     let marker = "registration-helper-persistence";
     sqlx::query("DELETE FROM ip_blocks WHERE comment = $1")
         .bind(marker)
@@ -26,6 +29,7 @@ async fn database_backed_registration_decisions_are_wired() {
 
     let block = IpBlock::create(
         &pool,
+        &mut redis,
         Some(Cidr::parse("198.51.100.0/24").unwrap()),
         Some(Severity::SignUpBlock.value()),
         marker,
@@ -87,7 +91,7 @@ async fn database_backed_registration_decisions_are_wired() {
         TermsAgreementKind::TermsAndPrivacy
     );
 
-    block.destroy(&pool).await.unwrap();
+    block.destroy(&pool, &mut redis).await.unwrap();
     sqlx::query("DELETE FROM terms_of_services WHERE text = $1")
         .bind(marker)
         .execute(&pool)

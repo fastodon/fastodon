@@ -1,7 +1,6 @@
 //! `Addressable::URI` (addressable 2.10, with the native IDNA backend of idn-ruby).
 
 use crate::vendor::ruby_string::{downcase as ruby_downcase, strip as ruby_strip};
-use std::sync::OnceLock;
 
 use regex::Regex;
 use unicode_normalization::UnicodeNormalization;
@@ -171,7 +170,7 @@ pub fn encode_component(component: &[u8], class: CharClass, upcase_encoded: &[u8
 }
 
 /// Whether `bytes[index]` begins a `%[0-9A-Fa-f]{2}` triplet.
-fn is_triplet(bytes: &[u8], index: usize) -> bool {
+pub(crate) fn is_triplet(bytes: &[u8], index: usize) -> bool {
     bytes[index] == b'%'
         && bytes
             .get(index + 1..index + 3)
@@ -241,18 +240,15 @@ fn upcase_triplets(mut encoded: Vec<u8>) -> Vec<u8> {
     encoded
 }
 
-fn long_combining_run() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| {
-        Regex::new(r"[\p{M}\x{FF9E}\x{FF9F}]{31,}").expect("LONG_COMBINING_RUN is valid")
-    })
-}
+static LONG_COMBINING_RUN_REGEX: std::sync::LazyLock<Regex> = std::sync::LazyLock::new(|| {
+    Regex::new(r"[\p{M}\x{FF9E}\x{FF9F}]{31,}").expect("LONG_COMBINING_RUN is valid")
+});
 
 /// `Addressable::UnicodeNormalization.normalize(string, :nfc)`: a run of more than 30
 /// combining marks is kept as written.
-fn unicode_nfc(text: &str, out: &mut String) {
+pub(crate) fn unicode_nfc(text: &str, out: &mut String) {
     let mut last = 0;
-    for run in long_combining_run().find_iter(text) {
+    for run in LONG_COMBINING_RUN_REGEX.find_iter(text) {
         out.extend(text[last..run.start()].nfc());
         out.push_str(run.as_str());
         last = run.end();
@@ -469,34 +465,24 @@ pub struct Components {
     pub fragment: Option<String>,
 }
 
-fn uri_regex() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
+static URI_REGEX: std::sync::LazyLock<Regex> = std::sync::LazyLock::new(|| {
+    Regex::new(r"(?m)^(([^:/?#]+):)?(//([^/?#]*))?([^?#]*)(\?([^#]*))?(#(.*))?$")
+        .expect("URIREGEX is valid")
+});
 
-    RE.get_or_init(|| {
-        Regex::new(r"(?m)^(([^:/?#]+):)?(//([^/?#]*))?([^?#]*)(\?([^#]*))?(#(.*))?$")
-            .expect("URIREGEX is valid")
-    })
-}
+static SCHEME_FORMAT: std::sync::LazyLock<Regex> = std::sync::LazyLock::new(|| {
+    Regex::new(r"(?i)\A[a-z][a-z0-9.+\-]*\z").expect("scheme format is valid")
+});
 
-fn scheme_format() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| Regex::new(r"(?i)\A[a-z][a-z0-9.+\-]*\z").expect("scheme format is valid"))
-}
+static SSH_SVN: std::sync::LazyLock<Regex> =
+    std::sync::LazyLock::new(|| Regex::new(r"(?i)^\s*ssh\+svn\s*$").expect("ssh+svn is valid"));
 
-fn ssh_svn() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| Regex::new(r"(?i)^\s*ssh\+svn\s*$").expect("ssh+svn is valid"))
-}
+static USERINFO_PREFIX: std::sync::LazyLock<Regex> =
+    std::sync::LazyLock::new(|| Regex::new(r"(?m)^([^\[\]]*)@").expect("userinfo prefix is valid"));
 
-fn userinfo_prefix() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| Regex::new(r"(?m)^([^\[\]]*)@").expect("userinfo prefix is valid"))
-}
-
-fn trailing_port() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| Regex::new(r"(?ms):([^:@\[\]]*?)$").expect("trailing port is valid"))
-}
+static TRAILING_PORT: std::sync::LazyLock<Regex> = std::sync::LazyLock::new(|| {
+    Regex::new(r"(?ms):([^:@\[\]]*?)$").expect("trailing port is valid")
+});
 
 /// `NORMPATH` (`/^(?!\/)[^\/:]*:.*$/`): from the start of some line, a colon comes before any
 /// slash.
@@ -514,13 +500,9 @@ fn normpath(path: &str) -> bool {
 }
 
 /// `IPV_FUTURE`
-fn ipv_future() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| {
-        Regex::new(r"\A[vV][0-9A-Fa-f]+\.[A-Za-z0-9\-._~!$&'()*+,;=:]+\z")
-            .expect("IPV_FUTURE is valid")
-    })
-}
+static IPV_FUTURE_REGEX: std::sync::LazyLock<Regex> = std::sync::LazyLock::new(|| {
+    Regex::new(r"\A[vV][0-9A-Fa-f]+\.[A-Za-z0-9\-._~!$&'()*+,;=:]+\z").expect("IPV_FUTURE is valid")
+});
 
 /// `IPV4_ADDRESS`: four `DEC_OCTET`s.
 fn ipv4_address(address: &str) -> bool {
@@ -590,7 +572,7 @@ fn ip_literal(host: &str) -> bool {
         return false;
     };
 
-    ipv_future().is_match(inner) || ipv6_address(inner)
+    IPV_FUTURE_REGEX.is_match(inner) || ipv6_address(inner)
 }
 
 impl Uri {
@@ -778,7 +760,7 @@ impl Uri {
     pub fn parse(uri: &[u8]) -> Result<Self> {
         let text = std::str::from_utf8(uri).map_err(|_| Error::InvalidEncoding)?;
 
-        let captures = uri_regex()
+        let captures = URI_REGEX
             .captures(text)
             .expect("URIREGEX matches every string");
 
@@ -843,7 +825,7 @@ impl Uri {
     }
 
     pub fn set_scheme(&mut self, scheme: &str) -> Result<()> {
-        if !scheme_format().is_match(scheme) {
+        if !SCHEME_FORMAT.is_match(scheme) {
             return Err(Error::InvalidUri);
         }
 
@@ -1039,7 +1021,7 @@ impl Uri {
     pub fn normalized_scheme(&self) -> Option<String> {
         let scheme = self.scheme.as_ref()?;
 
-        if ssh_svn().is_match(scheme) {
+        if SSH_SVN.is_match(scheme) {
             return Some("svn+ssh".to_owned());
         }
 
@@ -1255,7 +1237,7 @@ impl Uri {
     pub fn normalize(&self) -> Result<Uri> {
         if self.normalized_scheme().as_deref() == Some("feed") {
             let serialized = self.to_s();
-            if let Some(inner) = feed_http().captures(&serialized).and_then(|c| c.get(1)) {
+            if let Some(inner) = FEED_HTTP.captures(&serialized).and_then(|c| c.get(1)) {
                 return Uri::parse_str(inner.as_str())?.normalize();
             }
         }
@@ -1328,7 +1310,7 @@ impl Uri {
                 let mut base_path = normalize_path(&self.path);
 
                 base_path = if base_path.contains('/') {
-                    last_segment().replace_all(&base_path, "/").into_owned()
+                    LAST_SEGMENT.replace_all(&base_path, "/").into_owned()
                 } else {
                     String::new()
                 };
@@ -1407,21 +1389,18 @@ impl std::fmt::Display for Uri {
     }
 }
 
-fn feed_http() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| Regex::new(r"(?m)^feed:/*(http:/*.*)").expect("feed regex is valid"))
-}
+static FEED_HTTP: std::sync::LazyLock<Regex> = std::sync::LazyLock::new(|| {
+    Regex::new(r"(?m)^feed:/*(http:/*.*)").expect("feed regex is valid")
+});
 
-fn last_segment() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| Regex::new(r"/[^/]+$").expect("last segment is valid"))
-}
+static LAST_SEGMENT: std::sync::LazyLock<Regex> =
+    std::sync::LazyLock::new(|| Regex::new(r"/[^/]+$").expect("last segment is valid"));
 
 fn split_authority(authority: &str) -> (Option<String>, Option<String>, String, Option<String>) {
     let mut user = None;
     let mut password = None;
 
-    if let Some(captures) = userinfo_prefix().captures(authority) {
+    if let Some(captures) = USERINFO_PREFIX.captures(authority) {
         let userinfo = ruby_strip(
             captures
                 .get(1)
@@ -1442,10 +1421,10 @@ fn split_authority(authority: &str) -> (Option<String>, Option<String>, String, 
         });
     }
 
-    let without_userinfo = userinfo_prefix().replace(authority, "");
-    let host = trailing_port().replace(&without_userinfo, "").into_owned();
+    let without_userinfo = USERINFO_PREFIX.replace(authority, "");
+    let host = TRAILING_PORT.replace(&without_userinfo, "").into_owned();
 
-    let port = trailing_port()
+    let port = TRAILING_PORT
         .captures(authority)
         .and_then(|c| c.get(1))
         .map(|m| m.as_str().to_owned())

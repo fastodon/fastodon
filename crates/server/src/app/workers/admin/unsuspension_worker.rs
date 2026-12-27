@@ -20,29 +20,10 @@ pub async fn perform(
         Err(error) => return Err(error),
     };
 
-    let update = crate::app::serializers::ap_hydrate::update_actor(
-        context.pool,
-        context.redis,
-        renderer,
-        &account,
-        local_domain,
-    )
-    .await?;
-    let signed_update = crate::app::serializers::ap_hydrate::sign(
-        context.pool,
-        renderer,
-        payload_context,
-        &update,
-        &account,
-        true,
-        None,
-    )
-    .await?;
-    let reject_follow = |_: &crate::models::follow::Follow| String::new();
-    let signed_update_actor = || signed_update.clone();
     let payloads = Payloads {
-        reject_follow: &reject_follow,
-        signed_update_actor: &signed_update_actor,
+        renderer,
+        context: payload_context,
+        local_domain,
     };
 
     unsuspend_account_service::call(context, storage, &account, &payloads, signed_in_since).await

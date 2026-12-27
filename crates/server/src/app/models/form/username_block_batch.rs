@@ -36,12 +36,7 @@ impl UsernameBlockBatch {
                 NewActionLog {
                     account_id,
                     action: "destroy".to_owned(),
-                    target: LogTarget {
-                        target_type: Some("UsernameBlock".to_owned()),
-                        target_id: Some(record.id),
-                        human_identifier: Some(record.username),
-                        ..LogTarget::default()
-                    },
+                    target: LogTarget::new("UsernameBlock", record.id, record.username),
                 },
             )
             .await?;

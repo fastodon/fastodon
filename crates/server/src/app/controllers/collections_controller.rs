@@ -85,12 +85,7 @@ async fn show(
 ) -> Response {
     let ap_path = expected_account_id.is_some();
     let wants_json = wants_json(env, false);
-    let guards = Guards {
-        check_self_destruct: true,
-        require_functional: state.runtime.config.limited_federation_mode,
-        update_user_sign_in: true,
-        store_referrer: false,
-    };
+    let guards = Guards::skip_functional_unless(state.runtime.config.limited_federation_mode);
     let peer = peer.map(|Extension(ConnectInfo(peer))| peer);
     let negotiated_json = wants_json.as_ref().is_ok_and(|value| *value);
     let begun = if negotiated_json {
@@ -101,10 +96,7 @@ async fn show(
     } else {
         begin_web(state, peer, headers, guards).await
     };
-    let mut web = match begun {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begun);
     let result = async {
         if state.runtime.config.limited_federation_mode && !negotiated_json && web.current.is_none()
         {
@@ -327,16 +319,24 @@ mod tests {
         env.rack_env
             .insert("HTTP_ACCEPT".to_owned(), "application/xml".to_owned());
         assert!(wants_json(&env, false).is_err());
+        // `strip_optional_format` takes `.json` off before the handler sees the id.
+        assert_eq!(
+            crate::config::route_recognition::recognize_path(
+                "/users/alice/collections/featured.json",
+                "GET"
+            )
+            .and_then(|params| params.get("format").cloned())
+            .as_deref(),
+            Some("json")
+        );
         assert_eq!(
             crate::app::controllers::activitypub::collections_controller::actor_collection_id(
-                "featured.json"
+                "featured"
             ),
             Some("featured")
         );
         assert_eq!(
-            crate::app::controllers::activitypub::collections_controller::actor_collection_id(
-                "41.json"
-            ),
+            crate::app::controllers::activitypub::collections_controller::actor_collection_id("41"),
             None
         );
         let mut response = ().into_response();

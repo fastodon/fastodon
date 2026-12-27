@@ -1,11 +1,9 @@
 use serde_json::Value;
 
-use crate::app::presenters::annual_reports_presenter::AnnualReportsPresenter;
-use crate::app::serializers::ap_serializer;
 use crate::error::AppResult;
 use crate::models::generated_annual_report::GeneratedAnnualReport;
 use crate::vendor::action_view::{self, AttrValue, Content};
-use crate::{app::serializers::rest_serializer, AppState};
+use crate::AppState;
 
 pub async fn render_wrapstodon_share_data(
     state: &AppState,
@@ -13,50 +11,8 @@ pub async fn render_wrapstodon_share_data(
     current_account_id: Option<i64>,
     local_domain: &str,
 ) -> AppResult<String> {
-    let presenter = AnnualReportsPresenter::load(state.reading(), vec![report]).await?;
-    let renderer = crate::app::lib::inline_renderer::Renderer::shared();
-    let annual_reports = presenter
-        .annual_reports
-        .iter()
-        .map(|report| presenter.report_doc(&renderer.ctx.routes, report))
-        .collect();
-    let mut redis = state.redis.clone();
-    let mut accounts = Vec::with_capacity(presenter.accounts.len());
-    for account in &presenter.accounts {
-        accounts.push(
-            crate::app::lib::inline_renderer::account_doc(
-                state.reading(),
-                &mut redis,
-                renderer,
-                account,
-                None,
-            )
-            .await?,
-        );
-    }
-    let now = chrono::Utc::now();
-    let mut statuses = Vec::with_capacity(presenter.statuses.len());
-    for status in &presenter.statuses {
-        statuses.push(
-            crate::app::lib::inline_renderer::status_doc_for(
-                state.reading(),
-                &mut redis,
-                renderer,
-                status,
-                false,
-                None,
-                now,
-            )
-            .await?,
-        );
-    }
-    let mut payload = ap_serializer::render_rest(&rest_serializer::annual_reports(
-        &rest_serializer::AnnualReports {
-            annual_reports,
-            accounts,
-            statuses,
-        },
-    ));
+    let mut payload =
+        crate::app::presenters::annual_reports_presenter::render(state, vec![report], None).await?;
     let object = payload
         .as_object_mut()
         .expect("annual reports serializer returns an object");

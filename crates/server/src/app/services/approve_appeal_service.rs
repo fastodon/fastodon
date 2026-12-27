@@ -20,13 +20,11 @@ pub async fn call<V: ActorVerifier + Sync>(
     signer: Option<Signer<'_>>,
 ) -> AppResult<()> {
     let target_account_id = strike.target_account_id.ok_or_else(|| {
-        crate::app::lib::validation_error_formatter::validation(&[
-            crate::app::lib::validation_error_formatter::Entry::new(
-                crate::models::account_warning::MODEL_NAME,
-                "target_account",
-                "required",
-            ),
-        ])
+        crate::app::lib::validation_error_formatter::error(
+            crate::models::account_warning::MODEL_NAME,
+            "target_account",
+            "required",
+        )
     })?;
 
     undo_strike_action(

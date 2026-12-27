@@ -2,7 +2,7 @@ use chrono::NaiveDateTime;
 use sqlx::PgPool;
 
 use crate::app::lib::validation_error_formatter::ToEntry;
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 use crate::models::relationship_severance_event::{EventType, RelationshipSeveranceEvent};
 use crate::models::severed_relationship::{Direction, SeveredRelationship};
 
@@ -95,13 +95,13 @@ async fn relationship_counts(
 
 impl AccountRelationshipSeveranceEvent {
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM account_relationship_severance_events WHERE id=$1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(
+            pool,
+            "account_relationship_severance_events",
+            COLUMNS,
+            id,
+        )
+        .await
     }
 
     pub async fn for_account(pool: &PgPool, account_id: i64) -> AppResult<Vec<Self>> {

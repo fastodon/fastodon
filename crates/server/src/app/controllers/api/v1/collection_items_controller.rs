@@ -7,7 +7,7 @@ use serde_json::json;
 
 use crate::app::controllers::api::v1::collections_controller::require_owner;
 use crate::app::services::{
-    add_account_to_collection_service, collection_payload, delete_collection_item_service,
+    add_account_to_collection_service, delete_collection_item_service,
     revoke_collection_item_service,
 };
 use crate::auth::CurrentUser;
@@ -57,11 +57,12 @@ pub async fn create(
 
     let params = Parameters::from_request(request).await?;
     let Some(raw_account_id) = params.present_string("account_id") else {
-        return Ok((
-            StatusCode::UNPROCESSABLE_ENTITY,
-            Json(json!({ "error": "`account_id` parameter is missing" })),
-        )
-            .into_response());
+        return Ok(
+            crate::app::controllers::concerns::api::error_handling::json_error(
+                StatusCode::UNPROCESSABLE_ENTITY,
+                "`account_id` parameter is missing",
+            ),
+        );
     };
     let account = crate::models::account::find_available(
         state.writing(),
@@ -107,18 +108,14 @@ pub async fn destroy(
     let mut item = find_item(&state, &collection, id).await?;
     require_owner(&state, &collection, user.account_id).await?;
 
-    let payload = collection_payload::remove_item_json(
-        state.writing(),
-        &state.runtime.renderer.ctx,
-        &collection,
-        &item,
-    )
-    .await?;
-
     let mut redis = state.redis.clone();
-    delete_collection_item_service::call(state.writing(), &mut redis, &mut item, false, |_| {
-        payload
-    })
+    delete_collection_item_service::call(
+        state.writing(),
+        &mut redis,
+        &mut item,
+        false,
+        &state.runtime.renderer.ctx,
+    )
     .await?;
 
     Ok(StatusCode::OK.into_response())
@@ -139,32 +136,21 @@ pub async fn revoke(
         return Err(AppError::NotPermitted);
     }
 
-    let (doc, signer) = collection_payload::delete_feature_authorization(
-        state.writing(),
-        &state.runtime.renderer.ctx,
-        &collection,
-        &item,
-    )
-    .await?;
     let payload_context = crate::app::serializers::ap_hydrate::PayloadContext {
         loader: &crate::vendor::json_ld::context::NoRemoteContexts,
         authorized_fetch_mode: state.authorized_fetch_mode().await?,
         created: &crate::app::services::activitypub_context::signature_created(chrono::Utc::now()),
     };
-    let payload = crate::app::serializers::ap_hydrate::sign(
-        state.writing(),
-        &state.runtime.renderer,
-        &payload_context,
-        &doc,
-        &signer,
-        true,
-        None,
-    )
-    .await?;
 
     let mut redis = state.redis.clone();
-    revoke_collection_item_service::call(state.writing(), &mut redis, &mut item, |_| payload)
-        .await?;
+    revoke_collection_item_service::call(
+        state.writing(),
+        &mut redis,
+        &mut item,
+        &state.runtime.renderer,
+        &payload_context,
+    )
+    .await?;
 
     Ok(StatusCode::OK.into_response())
 }

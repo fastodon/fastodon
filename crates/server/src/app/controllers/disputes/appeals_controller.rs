@@ -1,6 +1,6 @@
 use axum::extract::{ConnectInfo, Path, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::post;
 use axum::{Extension, Router};
 
@@ -22,16 +22,13 @@ pub async fn create(
     Path(strike_id): Path<String>,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin(&state, peer, &headers).await);
     let result = async {
         let Some(current) = web.current.clone() else {
             let path = web.routes.new_user_session_path();
             return Ok(web.redirect_to(&path));
         };
-        let strike_id = strike_id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let strike_id = crate::auth::parse_id(&strike_id)?;
         let params = Parameters::from_request(request).await?;
 
         let strike =
@@ -52,10 +49,7 @@ pub async fn create(
             return Err(AppError::NotPermitted);
         }
 
-        let text = params
-            .dig(&["appeal", "text"])
-            .and_then(crate::vendor::action_controller::to_param_string)
-            .unwrap_or_default();
+        let text = params.dig_string(&["appeal", "text"]).unwrap_or_default();
 
         let mut redis = state.redis.clone();
         Ok(

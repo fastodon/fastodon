@@ -1,14 +1,10 @@
 use crate::app::services::activitypub_context::Context;
 use crate::app::services::activitypub_fetch_remote_featured_collection_service as fetch_remote_featured_collection_service;
-use crate::app::services::activitypub_process_activity_service::ActorVerifier;
 use crate::error::AppResult;
-use crate::models::concerns::attachmentable::Storage;
 use crate::models::status::StatusRow;
 
-pub async fn perform<V: ActorVerifier + Sync>(
-    verifier: &V,
+pub async fn perform(
     context: &mut Context<'_>,
-    storage: &Storage<'_>,
     status_id: i64,
     uri: &str,
     request_id: Option<&str>,
@@ -31,7 +27,6 @@ pub async fn perform<V: ActorVerifier + Sync>(
     .map(|resolved| resolved.id);
 
     if collection_id.is_none() {
-        let _ = (verifier, storage);
         collection_id =
             fetch_remote_featured_collection_service::call(context, uri, None, None, request_id)
                 .await?

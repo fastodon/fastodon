@@ -1,10 +1,10 @@
-use axum::extract::{Path, State};
+use axum::extract::State;
 use axum::response::Response;
 use axum::routing::get;
 use axum::Router;
 
 use crate::app::controllers::activitypub::base_controller::{self, Options};
-use crate::app::controllers::concerns::account_owned_concern::Param;
+use crate::app::controllers::concerns::account_owned_concern::{AccountPath, Param};
 use crate::app::presenters::activitypub_presenter::collection_presenter::Collection;
 use crate::app::serializers::ap_serializer::{self as ap, Node};
 use crate::error::AppResult;
@@ -16,28 +16,20 @@ pub fn routes() -> Router<AppState> {
     Router::new()
         .route(
             "/users/{account_username}/followers_synchronization",
-            get(show_by_username),
+            get(show_account),
         )
         .route(
             "/ap/users/{account_id}/followers_synchronization",
-            get(show_by_account_id),
+            get(show_account),
         )
 }
 
-async fn show_by_username(
+async fn show_account(
     State(state): State<AppState>,
-    Path(username): Path<String>,
+    path: AccountPath,
     env: RequestEnv,
 ) -> AppResult<Response> {
-    show(&state, Param::Username(&username), &env).await
-}
-
-async fn show_by_account_id(
-    State(state): State<AppState>,
-    Path(account_id): Path<String>,
-    env: RequestEnv,
-) -> AppResult<Response> {
-    show(&state, Param::IdString(&account_id), &env).await
+    show(&state, path.account(), &env).await
 }
 
 async fn show(state: &AppState, param: Param<'_>, env: &RequestEnv) -> AppResult<Response> {
@@ -45,10 +37,7 @@ async fn show(state: &AppState, param: Param<'_>, env: &RequestEnv) -> AppResult
         always_require_signature: true,
         ..Options::default()
     };
-    let resolved = match base_controller::resolve(state, env, Some(param), &options).await? {
-        Ok(resolved) => resolved,
-        Err(response) => return Ok(response),
-    };
+    let resolved = crate::or_respond!(base_controller::resolve(state, env, Some(param), &options).await? => Ok);
 
     let signed = resolved
         .signed_request_account()

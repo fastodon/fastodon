@@ -543,7 +543,7 @@ impl<'a> Transformer<'a> {
             return self.context.current_account_id().unwrap_or(-1);
         }
         let stripped = term.strip_prefix('@').unwrap_or(term);
-        let parts: Vec<&str> = split_ruby(stripped, '@');
+        let parts: Vec<&str> = crate::vendor::ruby_string::split(stripped, '@');
         let username = parts.first().copied();
         let mut domain = parts.get(1).copied();
         if self.context.is_local_domain(domain) {
@@ -553,17 +553,6 @@ impl<'a> Transformer<'a> {
             .find_remote_account(username, domain)
             .unwrap_or(-1)
     }
-}
-
-fn split_ruby(s: &str, sep: char) -> Vec<&str> {
-    if s.is_empty() {
-        return Vec::new();
-    }
-    let mut parts: Vec<&str> = s.split(sep).collect();
-    while parts.last() == Some(&"") {
-        parts.pop();
-    }
-    parts
 }
 
 pub fn date_from_term(term: &str) -> Result<String, InvalidDate> {
@@ -991,10 +980,13 @@ mod tests {
 
     #[test]
     fn ruby_split_drops_only_trailing_empty_fields() {
-        assert_eq!(split_ruby("a@b", '@'), ["a", "b"]);
-        assert_eq!(split_ruby("a@", '@'), ["a"]);
-        assert_eq!(split_ruby("@a", '@'), ["", "a"]);
-        assert!(split_ruby("", '@').is_empty());
-        assert_eq!(split_ruby("a@b@c", '@'), ["a", "b", "c"]);
+        assert_eq!(crate::vendor::ruby_string::split("a@b", '@'), ["a", "b"]);
+        assert_eq!(crate::vendor::ruby_string::split("a@", '@'), ["a"]);
+        assert_eq!(crate::vendor::ruby_string::split("@a", '@'), ["", "a"]);
+        assert!(crate::vendor::ruby_string::split("", '@').is_empty());
+        assert_eq!(
+            crate::vendor::ruby_string::split("a@b@c", '@'),
+            ["a", "b", "c"]
+        );
     }
 }

@@ -431,16 +431,14 @@ impl UserRoleRow {
     }
 
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM user_roles WHERE id = $1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "user_roles", COLUMNS, id).await
     }
 
     pub async fn everyone(pool: &PgPool) -> AppResult<Self> {
+        match Self::find(pool, EVERYONE_ROLE_ID).await {
+            Err(AppError::NotFound) => {}
+            found => return found,
+        }
         sqlx::query(
             "INSERT INTO user_roles \
                 (id, name, permissions, position, collection_limit, color, \

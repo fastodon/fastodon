@@ -15,7 +15,7 @@ pub async fn call(
     redis: &mut ConnectionManager,
     account: &AccountRow,
     target: &AccountRow,
-    payload: impl FnOnce(&Block) -> String,
+    ctx: &crate::app::serializers::ap_serializer::Ctx,
 ) -> AppResult<bool> {
     // `account.unblock!` returns the destroyed block, which `UndoBlockSerializer` then serializes
     // with its own id and uri.
@@ -30,7 +30,14 @@ pub async fn call(
             redis,
             workers::activitypub_delivery(),
             vec![
-                serde_json::json!(payload(&block)),
+                serde_json::json!(crate::app::serializers::ap_hydrate::relation_payload(
+                    ctx,
+                    account,
+                    target,
+                    block.id,
+                    block.uri.clone(),
+                    crate::app::serializers::ap_serializer::undo_block,
+                )),
                 serde_json::json!(account.id),
                 serde_json::json!(target.inbox_url),
             ],

@@ -5,7 +5,7 @@ use crate::vendor::simple_form::{self, Input, Kind};
 
 pub const TITLE_KEY: &str = "admin.settings.about.title";
 
-pub const DOMAIN_BLOCK_AUDIENCES: [&str; 3] = ["disabled", "users", "all"];
+pub use crate::models::form::admin_settings::DOMAIN_BLOCK_AUDIENCES;
 
 pub struct Show<'a> {
     pub locale: &'a str,

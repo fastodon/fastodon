@@ -203,13 +203,15 @@ async fn handle_delete(context: &mut Context<'_>, moderation: &Moderation<'_>) -
     let records = collections(context.pool, report.id).await?;
 
     for mut status in rows.iter().cloned() {
-        status.discard_with_reblogs(context.pool).await?;
-        log_status(context.pool, current_account_id, "destroy", &status).await?;
+        status
+            .discard_with_reblogs(context.pool, context.redis)
+            .await?;
+        log_status(context, current_account_id, "destroy", &status).await?;
     }
 
     for collection in &records {
         collection.destroy(context.pool).await?;
-        log_collection(context.pool, current_account_id, "destroy", collection).await?;
+        log_collection(context, current_account_id, "destroy", collection).await?;
     }
 
     let warning = resolve_and_strike(
@@ -332,9 +334,15 @@ async fn handle_mark_as_sensitive<V: ActorVerifier + Sync>(
                 .bind(status.id)
                 .execute(context.pool)
                 .await?;
+            // `update_index('statuses', :proper)`: `sensitive` is searchable.
+            crate::models::concerns::status::search_concern::queue_indexes(
+                context.redis,
+                status.proper_id(),
+            )
+            .await?;
         }
 
-        log_status(context.pool, current_account_id, "update", status).await?;
+        log_status(context, current_account_id, "update", status).await?;
     }
 
     let records = collections(context.pool, report.id).await?;
@@ -352,7 +360,7 @@ async fn handle_mark_as_sensitive<V: ActorVerifier + Sync>(
             context.ap_ctx,
         )
         .await?;
-        log_collection(context.pool, current_account_id, "update", collection).await?;
+        log_collection(context, current_account_id, "update", collection).await?;
     }
 
     let warning = resolve_and_strike(
@@ -376,17 +384,14 @@ async fn resolve_and_strike(
     warning_text: &str,
     action: Action,
 ) -> AppResult<crate::models::account_warning::AccountWarning> {
-    report.resolve(context.pool, current_account_id).await?;
+    report
+        .resolve(context.pool, context.redis, current_account_id)
+        .await?;
     crate::app::controllers::concerns::accountable_concern::log_action(
         context.pool,
         current_account_id,
         "resolve",
-        crate::models::admin_action_log::LogTarget {
-            target_type: Some("Report".to_owned()),
-            target_id: Some(report.id),
-            human_identifier: Some(report.to_log_human_identifier().to_string()),
-            ..Default::default()
-        },
+        crate::models::admin_action_log::LogTarget::from(report),
     )
     .await?;
 
@@ -431,44 +436,68 @@ async fn notify(
     .await
 }
 
-async fn log_status(
-    pool: &PgPool,
+/// `log_action` on a status or collection: `ActionLog#set_human_identifier` and
+/// `#set_permalink` record its author's `acct` and its ActivityPub URI.
+async fn log_authored(
+    context: &Context<'_>,
     current_account_id: i64,
     action: &str,
-    status: &StatusRow,
+    (target_type, target_id, account_id): (&str, i64, i64),
+    target: impl FnOnce(&account::AccountRow) -> crate::app::lib::activitypub_tag_manager::Target,
 ) -> AppResult<()> {
+    let author = account::find(context.pool, account_id).await?;
+    let permalink = context.uris.uri_for(&target(&author));
     crate::app::controllers::concerns::accountable_concern::log_action(
-        pool,
+        context.pool,
         current_account_id,
         action,
         crate::models::admin_action_log::LogTarget {
-            target_type: Some("Status".to_owned()),
-            target_id: Some(status.id),
-            human_identifier: Some(status.id.to_string()),
-            ..Default::default()
+            permalink,
+            ..crate::models::admin_action_log::LogTarget::new(target_type, target_id, author.acct())
         },
     )
     .await
     .map(|_| ())
 }
 
+async fn log_status(
+    context: &Context<'_>,
+    current_account_id: i64,
+    action: &str,
+    status: &StatusRow,
+) -> AppResult<()> {
+    log_authored(
+        context,
+        current_account_id,
+        action,
+        ("Status", status.id, status.account_id),
+        |author| {
+            crate::app::lib::activitypub_tag_manager::Target::Status(
+                crate::app::lib::inline_renderer::status_ref(status, author, None),
+            )
+        },
+    )
+    .await
+}
+
 async fn log_collection(
-    pool: &PgPool,
+    context: &Context<'_>,
     current_account_id: i64,
     action: &str,
     collection: &Collection,
 ) -> AppResult<()> {
-    crate::app::controllers::concerns::accountable_concern::log_action(
-        pool,
+    log_authored(
+        context,
         current_account_id,
         action,
-        crate::models::admin_action_log::LogTarget {
-            target_type: Some("Collection".to_owned()),
-            target_id: Some(collection.id),
-            human_identifier: Some(collection.name.clone()),
-            ..Default::default()
+        ("Collection", collection.id, collection.account_id),
+        |_| crate::app::lib::activitypub_tag_manager::Target::FeaturedCollection {
+            id: collection.id,
+            account_id: collection.account_id,
+            local: collection.local,
+            uri: collection.uri.clone(),
+            url: collection.url.clone(),
         },
     )
     .await
-    .map(|_| ())
 }

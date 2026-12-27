@@ -1,12 +1,10 @@
 use axum::extract::{ConnectInfo, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::get;
 use axum::{Extension, Router};
 
-use crate::app::controllers::admin::base_controller::{
-    begin_page, finish_page, finish_redirect, finish_response,
-};
+use crate::app::controllers::admin::base_controller::{begin_page, finish_page, finish_response};
 use crate::app::controllers::admin::email_subscriptions_controller::{
     authorize, set_feature, EMAIL_SUBSCRIPTIONS_PATH, SETUP_PATH,
 };
@@ -16,21 +14,13 @@ use crate::app::views::admin::email_subscriptions::setups::show::{self as show_v
 use crate::app::views::admin_page::{self, AdminPage};
 use crate::app::views::page;
 use crate::app::views::shared::error_messages;
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 use crate::models::form::email_subscriptions_confirmation::EmailSubscriptionsConfirmation;
-use crate::vendor::action_controller::{self, Parameters};
+use crate::vendor::action_controller::Parameters;
 use crate::AppState;
 
 pub fn routes() -> Router<AppState> {
     Router::new().route(SETUP_PATH, get(show).post(create))
-}
-
-async fn require_enabled(state: &AppState) -> AppResult<()> {
-    if crate::config::email_subscriptions::enabled(&state.env) {
-        Ok(())
-    } else {
-        Err(AppError::NotFound)
-    }
 }
 
 pub async fn show(
@@ -38,12 +28,9 @@ pub async fn show(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
-        require_enabled(&state).await?;
+        super::accounts_controller::require_enabled(&state)?;
         authorize(&web, crate::policies::email_subscription::enable)?;
         render_show(
             &state,
@@ -63,20 +50,16 @@ pub async fn create(
     headers: HeaderMap,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
-        require_enabled(&state).await?;
+        super::accounts_controller::require_enabled(&state)?;
         authorize(&web, crate::policies::email_subscription::enable)?;
         let params = Parameters::from_request(request).await?;
         params.require("form_email_subscriptions_confirmation")?;
 
         let field = |name: &str| {
             params
-                .dig(&["form_email_subscriptions_confirmation", name])
-                .and_then(action_controller::to_param_string)
+                .dig_string(&["form_email_subscriptions_confirmation", name])
                 .map(|value| crate::vendor::active_model::truthy(Some(value.as_str())))
         };
         let form = EmailSubscriptionsConfirmation {
@@ -87,7 +70,7 @@ pub async fn create(
         let errors = form.validate();
         if errors.is_empty() {
             set_feature(&state, true).await?;
-            return Ok(finish_redirect(&mut web, EMAIL_SUBSCRIPTIONS_PATH));
+            return Ok(web.redirect_to(EMAIL_SUBSCRIPTIONS_PATH));
         }
         let messages: Vec<String> = errors
             .iter()

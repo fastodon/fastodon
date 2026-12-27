@@ -71,13 +71,9 @@ pub fn render(view: &Show<'_>) -> String {
         .collect();
 
     let body = format!(
-        "{}\n{groups}<div class=\"actions\">\n{}\n</div>\n",
+        "{}\n{groups}{}",
         view.error_messages,
-        simple_form::button(
-            "button",
-            t(view.locale, "admin.terms_of_service.generates.action"),
-            "submit"
-        ),
+        simple_form::actions(view.locale, "admin.terms_of_service.generates.action")
     );
 
     let form = simple_form::form_for(

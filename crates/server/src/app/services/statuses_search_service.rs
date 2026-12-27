@@ -21,10 +21,7 @@ pub async fn expanded_query(
     query: Option<&str>,
     options: &Options,
 ) -> AppResult<String> {
-    let base = query
-        .unwrap_or_default()
-        .trim_matches(|c: char| c.is_ascii_whitespace() || c == '\0')
-        .to_owned();
+    let base = crate::vendor::ruby_string::strip(query.unwrap_or_default()).to_owned();
 
     let mut syntax_options: Vec<String> = Vec::new();
 
@@ -45,9 +42,10 @@ pub async fn expanded_query(
         return Ok(base);
     }
 
-    Ok(format!("{base} {}", syntax_options.join(" "))
-        .trim_matches(|c: char| c.is_ascii_whitespace() || c == '\0')
-        .to_owned())
+    Ok(
+        crate::vendor::ruby_string::strip(&format!("{base} {}", syntax_options.join(" ")))
+            .to_owned(),
+    )
 }
 
 fn iso8601(id: i64) -> String {

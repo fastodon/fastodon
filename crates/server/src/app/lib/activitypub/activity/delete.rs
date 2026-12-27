@@ -6,7 +6,7 @@ use serde_json::Value;
 use super::Activity;
 use crate::app::services::activitypub_context::Context;
 use crate::app::workers;
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 use crate::models::collection_item::CollectionItem;
 use crate::models::concerns::attachmentable::Storage;
 use crate::models::quote::Quote;
@@ -30,7 +30,7 @@ pub async fn perform(
     activity: &Activity,
 ) -> AppResult<Outcome> {
     let object_uri = activity.object_uri();
-    let mut account = crate::models::account::find(context.pool, activity.account().id).await?;
+    let mut account = activity.account().clone();
 
     if Some(account.uri.as_str()) == object_uri.as_deref() {
         return delete_person(context, storage, &mut account).await;
@@ -42,7 +42,7 @@ pub async fn perform(
             context.redis,
             &mut item,
             true,
-            |_| String::new(),
+            context.ap_ctx,
         )
         .await?;
         return Ok(Outcome::FeatureAuthorizationRevoked(item.id));
@@ -87,11 +87,7 @@ async fn delete_person(
             }
         },
     )
-    .await
-    .map_err(|error| match error {
-        crate::models::concerns::lockable::Error::Redis(error) => AppError::Redis(error),
-        other => AppError::Internal(other.to_string()),
-    })?;
+    .await?;
 
     outcome.transpose()?;
     Ok(Outcome::PersonDeleted)
@@ -117,11 +113,7 @@ async fn delete_object(
         crate::vendor::secure_random::uuid(),
         || locked(context, storage, activity, account, &object_uri),
     )
-    .await
-    .map_err(|error| match error {
-        crate::models::concerns::lockable::Error::Redis(error) => AppError::Redis(error),
-        other => AppError::Internal(other.to_string()),
-    })?;
+    .await?;
 
     Ok(outcome.transpose()?.unwrap_or(Outcome::Noop))
 }
@@ -146,11 +138,7 @@ async fn locked(
             crate::vendor::secure_random::uuid(),
             || async { activity.delete_later(&mut delete_redis, object_uri).await },
         )
-        .await
-        .map_err(|error| match error {
-            crate::models::concerns::lockable::Error::Redis(error) => AppError::Redis(error),
-            other => AppError::Internal(other.to_string()),
-        })?
+        .await?
         .transpose()?;
 
         Tombstone::find_or_create(context.pool, account.id, object_uri, None).await?;
@@ -175,11 +163,11 @@ async fn delete_status(
     account: &crate::models::account::AccountRow,
     object_uri: &str,
 ) -> AppResult<Outcome> {
-    let mut status = find_status(context, account.id, object_uri).await?;
+    let mut status = StatusRow::find_kept_by_uri(context.pool, object_uri, account.id).await?;
     if status.is_none() {
         if let Some(atom_uri) = activity.object().get("atomUri").and_then(Value::as_str) {
             if !is_blank(atom_uri) {
-                status = find_status(context, account.id, atom_uri).await?;
+                status = StatusRow::find_kept_by_uri(context.pool, atom_uri, account.id).await?;
             }
         }
     }
@@ -205,26 +193,8 @@ async fn delete_status(
         .await?;
     }
 
-    let revocation = crate::app::services::revoke_quote_service::Revocation::of_status_inbound(
-        context, status.id,
-    )
-    .await?;
-    let mut remove_context = crate::app::services::remove_status_service::Context {
-        pool: context.pool,
-        redis: context.redis,
-        s3_permissions: context.s3_permissions,
-        cache_buster_enabled: context.cache_buster_enabled,
-        now: context.now,
-    };
-    crate::app::services::remove_status_service::call(
-        &mut remove_context,
-        storage,
-        &mut status,
-        &crate::app::services::remove_status_service::Options::default(),
-        |_| None,
-        revocation,
-    )
-    .await?;
+    crate::app::services::remove_status_service::call_inbound(context, storage, &mut status)
+        .await?;
 
     Ok(Outcome::StatusDeleted(status.id))
 }
@@ -297,31 +267,16 @@ async fn forward(
     Ok(())
 }
 
-async fn find_status(
-    context: &Context<'_>,
-    account_id: i64,
-    uri: &str,
-) -> AppResult<Option<StatusRow>> {
-    Ok(sqlx::query_as::<_, StatusRow>(sqlx::AssertSqlSafe(format!(
-        "SELECT {} FROM statuses WHERE deleted_at IS NULL AND uri = $1 AND account_id = $2 \
-         ORDER BY id DESC LIMIT 1",
-        crate::models::status::COLUMNS
-    )))
-    .bind(uri)
-    .bind(account_id)
-    .fetch_optional(context.pool)
-    .await?)
-}
-
 async fn feature_authorization_from_object(
     context: &Context<'_>,
     activity: &Activity,
     account: &crate::models::account::AccountRow,
 ) -> AppResult<Option<CollectionItem>> {
-    let approval_uri = match crate::app::helpers::json_ld_helper::value_or_id(activity.object()) {
-        Some(Value::String(uri)) => uri,
-        _ => return Ok(None),
-    };
+    let approval_uri =
+        match crate::app::helpers::json_ld_helper::value_or_id_string(Some(activity.object())) {
+            Some(uri) => uri,
+            _ => return Ok(None),
+        };
 
     Ok(
         sqlx::query_as::<_, CollectionItem>(sqlx::AssertSqlSafe(format!(

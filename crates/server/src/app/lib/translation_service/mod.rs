@@ -147,19 +147,7 @@ fn response_body(mut response: Response) -> Result<Vec<u8>, Error> {
     Ok(response.body_with_limit(crate::app::lib::request::DEFAULT_BODY_LIMIT)?)
 }
 
-pub fn form_component(value: &str) -> String {
-    let mut encoded = String::with_capacity(value.len());
-    for byte in value.as_bytes() {
-        match byte {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'*' | b'-' | b'.' | b'_' => {
-                encoded.push(*byte as char);
-            }
-            b' ' => encoded.push('+'),
-            byte => crate::vendor::hex::push_percent_upper(&mut encoded, *byte),
-        }
-    }
-    encoded
-}
+use crate::vendor::hex::www_form_component as form_component;
 
 fn push_form_pair(output: &mut Vec<String>, key: &str, value: Option<&str>) {
     let key = form_component(key);

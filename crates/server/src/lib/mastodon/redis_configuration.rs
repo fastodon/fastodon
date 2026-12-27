@@ -45,7 +45,7 @@ pub struct SentinelConfig {
 pub fn parse_sentinels(list: Option<&str>, default_port: u16) -> Option<Vec<Sentinel>> {
     let list = list.unwrap_or("");
 
-    let sentinels: Vec<Sentinel> = split_ruby(list, ',')
+    let sentinels: Vec<Sentinel> = crate::vendor::ruby_string::split(list, ',')
         .into_iter()
         .map(|entry| {
             let (host, port) = split_host_port(entry);
@@ -82,16 +82,6 @@ fn parse_port(value: &str) -> u16 {
         .collect();
 
     digits.parse().unwrap_or(0)
-}
-
-fn split_ruby(value: &str, separator: char) -> Vec<&str> {
-    let mut parts: Vec<&str> = value.split(separator).collect();
-
-    while parts.last().is_some_and(|part| part.is_empty()) {
-        parts.pop();
-    }
-
-    parts
 }
 
 /// `RedisConfiguration#construct_uri`. `Addressable::URI` raises `InvalidURIError` for a URI it

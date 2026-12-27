@@ -3,13 +3,11 @@
 
 use axum::extract::{ConnectInfo, Path, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::post;
 use axum::{Extension, Router};
 
-use crate::app::controllers::admin::base_controller::{
-    authorize, begin_page, finish_redirect, finish_response,
-};
+use crate::app::controllers::admin::base_controller::{authorize, begin_page, finish_response};
 use crate::error::AppError;
 use crate::AppState;
 
@@ -45,10 +43,7 @@ async fn review(
     Path(account_id): Path<String>,
     trendable: bool,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         let account_id =
             crate::vendor::active_model::id_lookup_value(&account_id).ok_or(AppError::NotFound)?;
@@ -67,10 +62,7 @@ async fn review(
         let mut redis = state.redis.clone();
         account.updated(&mut redis).await?;
 
-        Ok(finish_redirect(
-            &mut web,
-            &crate::config::Routes::admin_account_path(account.id),
-        ))
+        Ok(web.redirect_to(&crate::config::Routes::admin_account_path(account.id)))
     }
     .await;
     finish_response(&mut web, result)

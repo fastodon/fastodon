@@ -45,23 +45,19 @@ impl DomainBlockBatch {
             let domain =
                 crate::vendor::addressable_host::normalize_domain(Some(&attributes.domain))
                     .map_err(|_| {
-                        crate::app::lib::validation_error_formatter::validation(&[
-                            crate::app::lib::validation_error_formatter::Entry::new(
-                                crate::models::domain_block::MODEL_NAME,
-                                "domain",
-                                "invalid",
-                            ),
-                        ])
+                        crate::app::lib::validation_error_formatter::error(
+                            crate::models::domain_block::MODEL_NAME,
+                            "domain",
+                            "invalid",
+                        )
                     })?
                     .filter(|domain| !domain.is_empty())
                     .ok_or_else(|| {
-                        crate::app::lib::validation_error_formatter::validation(&[
-                            crate::app::lib::validation_error_formatter::Entry::new(
-                                crate::models::domain_block::MODEL_NAME,
-                                "domain",
-                                "blank",
-                            ),
-                        ])
+                        crate::app::lib::validation_error_formatter::error(
+                            crate::models::domain_block::MODEL_NAME,
+                            "domain",
+                            "blank",
+                        )
                     })?;
             if domain_block::rule_for_db(pool, Some(&domain))
                 .await?
@@ -81,6 +77,12 @@ impl DomainBlockBatch {
             .bind(attributes.public_comment.as_deref())
             .fetch_one(pool)
             .await?;
+            crate::models::concerns::domain_materializable::after_create_commit(
+                pool,
+                redis,
+                Some(&domain),
+            )
+            .await?;
             crate::app::workers::perform_async(
                 redis,
                 crate::app::workers::domain_block(),
@@ -92,12 +94,7 @@ impl DomainBlockBatch {
                 NewActionLog {
                     account_id,
                     action: "create".to_owned(),
-                    target: LogTarget {
-                        target_type: Some("DomainBlock".to_owned()),
-                        target_id: Some(id),
-                        human_identifier: Some(domain),
-                        ..LogTarget::default()
-                    },
+                    target: LogTarget::new("DomainBlock", id, domain),
                 },
             )
             .await?;

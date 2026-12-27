@@ -1,7 +1,5 @@
 use std::collections::{BTreeMap, HashMap};
 
-use sha2::{Digest, Sha256};
-
 use super::term::{Statement, Term};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -51,11 +49,6 @@ impl IdentifierIssuer {
     fn issued_nodes(&self) -> Vec<String> {
         self.issued.iter().map(|(node, _)| node.clone()).collect()
     }
-}
-
-fn hexdigest(value: &str) -> String {
-    let digest = Sha256::digest(value.as_bytes());
-    crate::vendor::hex::lower(&digest)
 }
 
 struct NormalizationState {
@@ -131,7 +124,7 @@ impl NormalizationState {
             })
             .collect();
         nquads.sort();
-        hexdigest(&nquads.concat())
+        crate::vendor::sha256_hex(nquads.concat())
     }
 
     fn hash_related_node(
@@ -153,7 +146,7 @@ impl NormalizationState {
             Some(identifier) => input.push_str(&format!("_:{identifier}")),
             None => input.push_str(&self.hash_first_degree_quads(related)),
         }
-        hexdigest(&input)
+        crate::vendor::sha256_hex(&input)
     }
 
     fn hash_n_degree_quads(
@@ -244,7 +237,7 @@ impl NormalizationState {
             }
         }
 
-        Ok((hexdigest(&data_to_hash), issuer))
+        Ok((crate::vendor::sha256_hex(&data_to_hash), issuer))
     }
 }
 

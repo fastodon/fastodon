@@ -306,20 +306,12 @@ impl Status {
             return Ok(self.quote_policy_for_account(Some(other_id), false, false));
         };
 
-        let other_follows_author: bool = sqlx::query_scalar(
-            "SELECT EXISTS(SELECT 1 FROM follows WHERE account_id = $1 AND target_account_id = $2)",
-        )
-        .bind(other_id)
-        .bind(author_id)
-        .fetch_one(pool)
-        .await?;
-        let author_follows_other: bool = sqlx::query_scalar(
-            "SELECT EXISTS(SELECT 1 FROM follows WHERE account_id = $1 AND target_account_id = $2)",
-        )
-        .bind(author_id)
-        .bind(other_id)
-        .fetch_one(pool)
-        .await?;
+        let other_follows_author =
+            crate::models::account::relationship_exists(pool, "follows", other_id, author_id)
+                .await?;
+        let author_follows_other =
+            crate::models::account::relationship_exists(pool, "follows", author_id, other_id)
+                .await?;
 
         Ok(self.quote_policy_for_account(
             Some(other_id),
@@ -590,10 +582,28 @@ impl StatusRow {
     }
 
     pub async fn find_by_id(pool: &PgPool, id: i64) -> AppResult<Option<Self>> {
+        crate::models::application_record::find_by_id(pool, "statuses", COLUMNS, id).await
+    }
+
+    /// `Status.find_by(id:)` under `default_scope { kept }`: a discarded status is not found.
+    pub async fn find_kept(pool: &PgPool, id: i64) -> AppResult<Option<Self>> {
+        Ok(Self::find_by_id(pool, id)
+            .await?
+            .filter(|status| status.deleted_at.is_none()))
+    }
+
+    /// `Status.find_by(uri:, account_id:)` under `default_scope { recent.kept }`.
+    pub async fn find_kept_by_uri(
+        pool: &PgPool,
+        uri: &str,
+        account_id: i64,
+    ) -> AppResult<Option<Self>> {
         Ok(sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM statuses WHERE id = $1"
+            "SELECT {COLUMNS} FROM statuses WHERE deleted_at IS NULL AND uri = $1 AND account_id = $2 \
+             ORDER BY id DESC LIMIT 1"
         )))
-        .bind(id)
+        .bind(uri)
+        .bind(account_id)
         .fetch_optional(pool)
         .await?)
     }
@@ -625,15 +635,22 @@ impl StatusRow {
         .await
     }
 
-    pub async fn set_trendable(&self, pool: &PgPool, trendable: bool) -> AppResult<Self> {
-        Ok(sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
+    pub async fn set_trendable(
+        &self,
+        pool: &PgPool,
+        redis: &mut ConnectionManager,
+        trendable: bool,
+    ) -> AppResult<Self> {
+        let status = sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
             "UPDATE statuses SET trendable = $2, updated_at = (now() AT TIME ZONE 'UTC') \
              WHERE id = $1 RETURNING {COLUMNS}"
         )))
         .bind(self.id)
         .bind(trendable)
         .fetch_one(pool)
-        .await?)
+        .await?;
+        status.trigger_update_webhooks(redis).await?;
+        Ok(status)
     }
 
     pub async fn should_fetch_replies(
@@ -696,7 +713,13 @@ impl StatusRow {
         self.decision().is_local()
     }
 
-    pub async fn discard_with_reblogs(&mut self, pool: &PgPool) -> AppResult<()> {
+    /// `discard_with_reblogs`, with the `update_attribute` callbacks: `update_index` and
+    /// `after_update_commit :trigger_update_webhooks`.
+    pub async fn discard_with_reblogs(
+        &mut self,
+        pool: &PgPool,
+        redis: &mut ConnectionManager,
+    ) -> AppResult<()> {
         let discard_time = chrono::Utc::now().naive_utc();
         if self.reblog_of_id.is_none() {
             sqlx::query(
@@ -715,7 +738,10 @@ impl StatusRow {
             .execute(pool)
             .await?;
         self.deleted_at = Some(discard_time);
-        Ok(())
+        self.updated_at = discard_time;
+        crate::models::concerns::status::search_concern::queue_indexes(redis, self.proper_id())
+            .await?;
+        self.trigger_update_webhooks(redis).await
     }
 
     pub async fn destroy(
@@ -772,7 +798,6 @@ impl StatusRow {
         if caches.account_statuses {
             super::account::decrement_count(
                 pool,
-                redis,
                 deleted.account_id,
                 super::account::CounterKey::StatusesCount,
             )
@@ -1026,7 +1051,6 @@ pub struct NewStatus {
     pub uri: Option<String>,
     pub url: Option<String>,
     pub application_id: Option<i64>,
-    pub poll_id: Option<i64>,
     pub ordered_media_attachment_ids: Option<Vec<i64>>,
     pub with_quote: bool,
     pub quote_approval_policy: i32,
@@ -1122,16 +1146,26 @@ async fn validate(pool: &PgPool, new_status: &NewStatus, local: bool) -> AppResu
     .await
 }
 
-pub fn prepare_contents(new_status: &mut NewStatus, local: bool) {
-    if !local {
-        return;
-    }
-    new_status.text = crate::vendor::ruby_string::strip(&new_status.text).to_owned();
-    new_status.spoiler_text =
-        crate::vendor::ruby_string::strip(&new_status.spoiler_text).to_owned();
+/// `before_validation :prepare_contents, if: :local?`, on every save.
+pub fn prepare_contents(text: &mut String, spoiler_text: &mut String) {
+    *text = crate::vendor::ruby_string::strip(text).to_owned();
+    *spoiler_text = crate::vendor::ruby_string::strip(spoiler_text).to_owned();
 }
 
-fn carried_over_reply_to_account_id_from_row(thread: &StatusRow, account_id: i64) -> Option<i64> {
+/// `before_validation :downgrade_quote_policy, if: -> { local? && !distributable? }`, on every
+/// save: the quote policy a status is stored with.
+pub fn saved_quote_policy(local: bool, visibility: i32, policy: i32) -> i32 {
+    if local && !Visibility::from_i32(visibility).is_some_and(Visibility::is_distributable) {
+        0
+    } else {
+        policy
+    }
+}
+
+pub fn carried_over_reply_to_account_id_from_row(
+    thread: &StatusRow,
+    account_id: i64,
+) -> Option<i64> {
     if thread.account_id == account_id && thread.reply {
         thread.in_reply_to_account_id
     } else {
@@ -1147,14 +1181,14 @@ impl StatusRow {
     ) -> AppResult<Self> {
         let account = crate::models::account::find(pool, new_status.account_id).await?;
         let local = account.is_local();
-        prepare_contents(&mut new_status, local);
-
-        if local
-            && !Visibility::from_i32(new_status.visibility)
-                .is_some_and(Visibility::is_distributable)
-        {
-            new_status.quote_approval_policy = 0;
+        if local {
+            prepare_contents(&mut new_status.text, &mut new_status.spoiler_text);
         }
+        new_status.quote_approval_policy = saved_quote_policy(
+            local,
+            new_status.visibility,
+            new_status.quote_approval_policy,
+        );
 
         if let Some(reblog_of_id) = new_status.reblog_of_id {
             let reblogged = Self::find(pool, reblog_of_id).await?;
@@ -1211,7 +1245,7 @@ impl StatusRow {
         let sql = format!(
             "INSERT INTO statuses (account_id, text, spoiler_text, visibility, sensitive, \
              language, in_reply_to_id, in_reply_to_account_id, reblog_of_id, uri, url, \
-             application_id, poll_id, ordered_media_attachment_ids, quote_approval_policy, \
+             application_id, ordered_media_attachment_ids, quote_approval_policy, \
              conversation_id, reply, local, created_at, updated_at{id_column}) \
              {insert_source} \
              RETURNING {COLUMNS}"
@@ -1234,7 +1268,6 @@ impl StatusRow {
                     .bind(&new_status.uri)
                     .bind(&new_status.url)
                     .bind(new_status.application_id)
-                    .bind(new_status.poll_id)
                     .bind(&new_status.ordered_media_attachment_ids)
                     .bind(new_status.quote_approval_policy)
                     .bind(conversation_id)
@@ -1282,23 +1315,17 @@ impl StatusRow {
             }
         }
 
-        row.increment_counter_caches(pool, redis).await?;
+        row.increment_counter_caches(pool).await?;
 
-        if new_status.rate_limit && local {
-            crate::app::lib::rate_limiter::RateLimiter::new(
-                row.account_id,
-                crate::app::lib::rate_limiter::Family::Statuses,
-                chrono::Utc::now().timestamp(),
-            )
-            .record(redis, chrono::Utc::now().timestamp())
-            .await
-            .map_err(|error| match error {
-                crate::app::lib::rate_limiter::Error::RateLimitExceeded => {
-                    AppError::RateLimitExceeded
-                }
-                crate::app::lib::rate_limiter::Error::Redis(error) => AppError::Redis(error),
-            })?;
-        }
+        crate::app::lib::rate_limiter::record_rate_limit(
+            redis,
+            crate::app::lib::rate_limiter::Family::Statuses,
+            row.account_id,
+            local,
+            new_status.rate_limit,
+            chrono::Utc::now().timestamp(),
+        )
+        .await?;
 
         if local {
             if row.uri.is_none() {
@@ -1328,18 +1355,13 @@ impl StatusRow {
         Ok(row)
     }
 
-    async fn increment_counter_caches(
-        &self,
-        pool: &PgPool,
-        redis: &mut ConnectionManager,
-    ) -> AppResult<()> {
+    async fn increment_counter_caches(&self, pool: &PgPool) -> AppResult<()> {
         if Visibility::from_i32(self.visibility) == Some(Visibility::Direct) {
             return Ok(());
         }
 
         crate::models::account::increment_count(
             pool,
-            redis,
             self.account_id,
             crate::models::account::CounterKey::StatusesCount,
             Some(self.created_at.and_utc()),

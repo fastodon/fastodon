@@ -1,7 +1,4 @@
-use std::time::Duration;
-
 use mastodon::models::account::{advanced_search_for, generate_query_for_search, search_for};
-use sqlx::postgres::PgPoolOptions;
 
 const SEARCHER: i64 = 9_682_000_001;
 const LOCAL: i64 = 9_682_000_002;
@@ -12,13 +9,7 @@ const USER_LOCAL: i64 = 9_682_000_102;
 #[tokio::test]
 async fn account_search_sql_is_wired() {
     assert_eq!(generate_query_for_search("a:b?c"), "' a b c ':*");
-    let url = std::env::var("TEST_DATABASE_URL")
-        .unwrap_or_else(|_| "postgresql://localhost/mastodon_test".to_owned());
-    let Ok(pool) = PgPoolOptions::new()
-        .acquire_timeout(Duration::from_secs(2))
-        .connect(&url)
-        .await
-    else {
+    let Some(pool) = crate::support::db::pg().await else {
         return;
     };
     let ids = [SEARCHER, LOCAL, REMOTE];

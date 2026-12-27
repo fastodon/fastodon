@@ -2,6 +2,8 @@
 // A suite uses only some of them.
 #![allow(dead_code)]
 
+pub mod admin;
+pub mod app;
 pub mod corpus;
 pub mod db;
 pub mod elasticsearch;

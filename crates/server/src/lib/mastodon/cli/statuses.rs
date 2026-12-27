@@ -1,6 +1,6 @@
 use std::time::Instant;
 
-use chrono::{DateTime, TimeDelta, Utc};
+use chrono::{DateTime, Utc};
 use redis::aio::ConnectionManager;
 use sqlx::PgPool;
 
@@ -73,13 +73,7 @@ pub fn validate(options: &Options) -> Result<(), Error> {
 }
 
 fn cutoff(days: f64, now: DateTime<Utc>) -> Result<DateTime<Utc>, Error> {
-    let milliseconds = days * 86_400_000.0;
-    if !milliseconds.is_finite() || milliseconds < i64::MIN as f64 || milliseconds > i64::MAX as f64
-    {
-        return Err(Error::InvalidDays);
-    }
-    now.checked_sub_signed(TimeDelta::milliseconds(milliseconds as i64))
-        .ok_or(Error::InvalidDays)
+    super::days_before(days, now).ok_or(Error::InvalidDays)
 }
 
 async fn table_exists(pool: &PgPool, table: &str) -> Result<bool, sqlx::Error> {
@@ -233,7 +227,6 @@ async fn remove_media(
     pool: &PgPool,
     redis: &mut ConnectionManager,
     storage: &Storage<'_>,
-    cache_buster_enabled: bool,
     scope: &Scope<'_>,
     summary: &mut Summary,
 ) -> Result<(), Error> {
@@ -268,10 +261,7 @@ async fn remove_media(
         after_id = rows[rows.len() - 1].id;
         for row in rows {
             summary.media_processed += 1;
-            match row
-                .destroy(pool, redis, storage, cache_buster_enabled)
-                .await
-            {
+            match row.destroy(pool, redis, storage).await {
                 Ok(()) => summary.media_removed += 1,
                 Err(error) => summary
                     .messages
@@ -382,27 +372,16 @@ pub async fn remove(
     pool: &PgPool,
     redis: &mut ConnectionManager,
     storage: &Storage<'_>,
-    cache_buster_enabled: bool,
     options: &Options,
     now: DateTime<Utc>,
 ) -> Result<Summary, Error> {
-    remove_after(
-        pool,
-        redis,
-        storage,
-        cache_buster_enabled,
-        options,
-        now,
-        i64::MIN,
-    )
-    .await
+    remove_after(pool, redis, storage, options, now, i64::MIN).await
 }
 
 pub async fn remove_after(
     pool: &PgPool,
     redis: &mut ConnectionManager,
     storage: &Storage<'_>,
-    cache_buster_enabled: bool,
     options: &Options,
     now: DateTime<Utc>,
     minimum_id: i64,
@@ -421,15 +400,7 @@ pub async fn remove_after(
     let result = async {
         remove_statuses(pool, &scope, &mut summary).await?;
         analyze(pool, "statuses", options.compress_database, &mut summary).await?;
-        remove_media(
-            pool,
-            redis,
-            storage,
-            cache_buster_enabled,
-            &scope,
-            &mut summary,
-        )
-        .await?;
+        remove_media(pool, redis, storage, &scope, &mut summary).await?;
         remove_conversations(pool, &scope, &mut summary).await?;
         analyze(
             pool,

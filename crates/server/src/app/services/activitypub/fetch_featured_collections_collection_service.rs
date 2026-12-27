@@ -28,12 +28,10 @@ pub async fn call(
         return Ok(());
     }
 
-    let draft = match signer {
+    let signing = match signer {
         None => context.signer_for(None).await?,
         Some(_) => None,
     };
-    let signing =
-        draft.map(crate::app::lib::http_signature_draft::HttpSignatureDraft::into_request_signer);
     let signer = signer.or(signing.as_ref());
 
     let fetched = crate::app::helpers::json_ld_helper::collection_items(

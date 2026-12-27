@@ -1,5 +1,5 @@
 use crate::app::views::admin::relays::{DOM_CLASS, OBJECT_NAME};
-use crate::app::views::views_i18n::{t, title};
+use crate::app::views::views_i18n::title;
 use crate::vendor::action_view::escape_once_html;
 use crate::vendor::simple_form::{self, Form, Input, Kind, Record};
 
@@ -68,16 +68,12 @@ pub fn render(view: &New<'_>) -> String {
 
     let body = format!(
         "{}\n<div class=\"fields-group\">\n{}\n</div>\n<div class=\"fields-group\">\n{}\n</div>\n\
-         <div class=\"fields-group\">\n{}\n</div>\n<div class=\"actions\">\n{}\n</div>\n",
+         <div class=\"fields-group\">\n{}\n</div>\n{}",
         view.error_messages,
         simple_form::render(&acct),
         simple_form::render(&direction),
         simple_form::render(&requires_opt_in),
-        simple_form::button(
-            "button",
-            t(view.locale, "admin.relays.save_and_enable"),
-            "submit"
-        ),
+        simple_form::actions(view.locale, "admin.relays.save_and_enable")
     );
 
     simple_form::form_for(

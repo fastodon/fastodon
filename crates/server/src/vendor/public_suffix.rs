@@ -35,19 +35,8 @@ fn lookup(query: &str, ignore_private: bool) -> Option<Rule> {
     })
 }
 
-fn split_dot(value: &str) -> Vec<&str> {
-    if value.is_empty() {
-        return Vec::new();
-    }
-    let mut parts: Vec<&str> = value.split('.').collect();
-    while parts.last().is_some_and(|part| part.is_empty()) {
-        parts.pop();
-    }
-    parts
-}
-
 fn select(name: &str, ignore_private: bool) -> Vec<Rule> {
-    let parts = split_dot(name);
+    let parts = crate::vendor::ruby_string::split(name, '.');
     let Some(first) = parts.last() else {
         return Vec::new();
     };
@@ -91,7 +80,7 @@ fn find_listed(name: &str, ignore_private: bool) -> Option<Rule> {
 
 impl Rule {
     fn parts(&self) -> Vec<&str> {
-        let all = split_dot(self.value);
+        let all = crate::vendor::ruby_string::split(self.value, '.');
         match self.kind {
             Kind::Exception => all.into_iter().skip(1).collect(),
             _ => all,
@@ -143,7 +132,7 @@ struct Domain {
 
 fn decompose(name: &str, rule: &Rule) -> Option<Domain> {
     let (left, right) = rule.decompose(name)?;
-    let mut parts = split_dot(&left);
+    let mut parts = crate::vendor::ruby_string::split(&left, '.');
     let sld = parts.pop().map(str::to_owned);
     Some(Domain { tld: right, sld })
 }

@@ -53,10 +53,7 @@ pub fn form(url: &str, authenticity_token: Option<&str>, multipart: bool, body: 
 }
 
 pub fn actions(locale: &str) -> String {
-    format!(
-        "<div class=\"actions\">\n{}\n</div>\n",
-        simple_form::button("button", t(locale, "generic.save_changes"), "submit")
-    )
+    simple_form::actions(locale, "generic.save_changes")
 }
 
 /// `f.input attribute, as: :boolean, wrapper: :with_label`.

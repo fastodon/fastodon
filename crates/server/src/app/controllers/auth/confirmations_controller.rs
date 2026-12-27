@@ -9,7 +9,7 @@ use crate::app::controllers::application_controller::{begin_web, halt, Guards, W
 use crate::app::controllers::auth::shared::{self, Footer};
 use crate::app::controllers::concerns::auth::captcha_concern as captcha;
 use crate::app::lib::validation_error_formatter::ToEntry;
-use crate::app::views::page::{self, AuthPage, Request as PageRequest, UserChrome};
+use crate::app::views::page::{self, AuthPage, Request as PageRequest};
 use crate::app::views::shared::error_messages;
 use crate::app::views::views_i18n::t;
 use crate::error::AppResult;
@@ -36,12 +36,7 @@ async fn begin(
         state,
         peer.map(|Extension(ConnectInfo(peer))| peer),
         headers,
-        Guards {
-            check_self_destruct: false,
-            require_functional: false,
-            update_user_sign_in: true,
-            store_referrer: true,
-        },
+        Guards::DEVISE_SKIP_SELF_DESTRUCT_AND_FUNCTIONAL,
     )
     .await
 }
@@ -82,10 +77,7 @@ pub async fn new(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin(&state, peer, &headers).await);
     let result = async {
         if let Some(response) = redirect_confirmed_user(&state, &mut web).await? {
             return Ok(response);
@@ -121,18 +113,14 @@ pub async fn create(
         Err(error) => return halt(&state, error, None),
     };
 
-    let mut web = match begin(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin(&state, peer, &headers).await);
     let result = async {
         if let Some(response) = redirect_confirmed_user(&state, &mut web).await? {
             return Ok(response);
         }
 
         let email = params
-            .dig(&["user", "email"])
-            .and_then(crate::vendor::action_controller::to_param_string)
+            .dig_string(&["user", "email"])
             .filter(|value| !is_blank(value));
 
         if let Some(email) = email {
@@ -206,10 +194,7 @@ pub async fn show(
     headers: HeaderMap,
     RawQuery(raw): RawQuery,
 ) -> Response {
-    let mut web = match begin(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin(&state, peer, &headers).await);
     let result = async {
         let query = Parameters::query_strings(raw.as_deref())?;
 
@@ -256,10 +241,7 @@ pub async fn confirm_captcha(
         Err(error) => return halt(&state, error, None),
     };
 
-    let mut web = match begin(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin(&state, peer, &headers).await);
     let result = async {
         let token = params.string("confirmation_token");
         let redirect_to_app = params.string("redirect_to_app");
@@ -352,7 +334,6 @@ async fn perform_show(
         secret,
         token.unwrap_or_default(),
         &registrations_mode,
-        crate::models::user::skip_mx_check(state.rails_env()),
         chrono::Utc::now(),
     )
     .await;
@@ -508,15 +489,6 @@ fn finish_html(web: &mut Web, rendered: page::Rendered, unprocessable: bool) -> 
     web.finish(response)
 }
 
-async fn chrome(state: &AppState, web: &Web) -> AppResult<Option<UserChrome>> {
-    match web.current.as_ref() {
-        Some(current) => Ok(Some(
-            UserChrome::load(state.reading(), current.user.id).await?,
-        )),
-        None => Ok(None),
-    }
-}
-
 async fn approved_registrations(state: &AppState) -> AppResult<bool> {
     Ok(shared::registrations_mode(state).await? == "approved")
 }
@@ -533,7 +505,7 @@ async fn render_new(
     let locale = web.locale();
     let token = web.csrf_token();
     let hosts = state.hosts();
-    let user = chrome(state, web).await?;
+    let user = crate::app::views::page::UserChrome::for_web(state, web).await?;
     let footer = shared::footer(
         state,
         web,
@@ -589,27 +561,12 @@ async fn render_new(
         links: &footer,
     });
 
-    let flashes = crate::app::views::application::flashes::render(
-        &web.flash
-            .iter()
-            .map(|(key, value)| (key.to_owned(), value.clone()))
-            .collect(),
-    );
+    let flashes = crate::app::views::application::flashes::render(&web.flash.to_map());
     let page_title = view::page_title(&locale);
 
     page::render_auth(
         state,
-        &PageRequest {
-            locale: &locale,
-            user: user.as_ref(),
-            csrf_token: Some(&token),
-            skip_csrf_meta_tags: false,
-            force_color_scheme: None,
-            html_classes: None,
-            host: &hosts.web_domain,
-            web_app: false,
-            admin: false,
-        },
+        &PageRequest::new(&locale, user.as_ref(), &token, &hosts.web_domain),
         &AuthPage {
             page_title: Some(&page_title),
             body: &body,
@@ -632,7 +589,7 @@ async fn render_captcha(
     let locale = web.locale();
     let token = web.csrf_token();
     let hosts = state.hosts();
-    let user = chrome(state, web).await?;
+    let user = crate::app::views::page::UserChrome::for_web(state, web).await?;
 
     let contact_email = super::shared::contact_email(state).await?;
 
@@ -652,27 +609,12 @@ async fn render_captcha(
         assets: &state.web.assets,
     });
 
-    let flashes = crate::app::views::application::flashes::render(
-        &web.flash
-            .iter()
-            .map(|(key, value)| (key.to_owned(), value.clone()))
-            .collect(),
-    );
+    let flashes = crate::app::views::application::flashes::render(&web.flash.to_map());
     let page_title = view::page_title(&locale);
 
     let rendered = page::render_auth(
         state,
-        &PageRequest {
-            locale: &locale,
-            user: user.as_ref(),
-            csrf_token: Some(&token),
-            skip_csrf_meta_tags: false,
-            force_color_scheme: None,
-            html_classes: None,
-            host: &hosts.web_domain,
-            web_app: false,
-            admin: false,
-        },
+        &PageRequest::new(&locale, user.as_ref(), &token, &hosts.web_domain),
         &AuthPage {
             page_title: Some(&page_title),
             body: &body,

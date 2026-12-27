@@ -1,4 +1,3 @@
-import urllib.parse
 # Account lifecycle on A, signed in through the web pages as a person would.
 import io, sys, zipfile
 from fx import *
@@ -19,30 +18,12 @@ def link(html_text, pattern):
     return html.unescape(m.group(1)) if m else None
 
 
-def challenge(client, r, password):
-    """Answers a password challenge if the page asks for one."""
-    if r.status == 200 and "form_challenge[current_password]" in r.text:
-        fields, form = form_fields(r.text, 0)
-        fields["form_challenge[current_password]"] = password
-        # An empty action posts back to the challenged URL, as a browser does.
-        return client.request("POST", form["action"] or urllib.parse.urlsplit(r.url).path, data=fields, token=False)
-    return r
-
-
-def submit_form(client, page, action, changes, files=None, index=0):
-    fields, form = form_fields(page.text, index, action)
-    fields.update(changes)
-    if files:
-        return client.request("POST", form["action"], data=fields, files=files, token=False)
-    return client.request("POST", form["action"], data=fields, token=False)
-
-
 print("— registrations")
 inst = Client(BASE).get("/api/v2/instance").json
 print("   registrations:", inst["registrations"])
 ADMIN.sign_in(*LOGINS["admin"])
 page = ADMIN.get("/admin/settings/registrations", token=False)
-r = submit_form(ADMIN, page, "/admin/settings/registrations", {"form_admin_settings[registrations_mode]": "approved", "form_admin_settings[require_invite_text]": "0"})
+r = ADMIN.submit_form(page, "/admin/settings/registrations", {"form_admin_settings[registrations_mode]": "approved", "form_admin_settings[require_invite_text]": "0"})
 check("admin sets registrations to approval", 'selected="selected" value="approved"' in ADMIN.get("/admin/settings/registrations", token=False).text, r.status)
 
 print("— web sign-up")
@@ -55,7 +36,7 @@ if "accept" in page.text and "user[email]" not in page.text:
 check("sign-up form shown", "user[email]" in page.text, page.status)
 time.sleep(4)
 since = now_ms()
-r = submit_form(U, page, "/auth", {"user[account_attributes][username]": RUN, "user[email]": addr, "user[password]": PASSWORD, "user[password_confirmation]": PASSWORD, "user[agreement]": "1", "user[invite_request_attributes][text]": "testing sign-up"})
+r = U.submit_form(page, "/auth", {"user[account_attributes][username]": RUN, "user[email]": addr, "user[password]": PASSWORD, "user[password_confirmation]": PASSWORD, "user[agreement]": "1", "user[invite_request_attributes][text]": "testing sign-up"})
 check("sign-up accepted", r.status == 200 and ("/auth/setup" in r.url or "confirm" in r.text.lower()), (r.status, r.url, r.text[-600:]))
 chk = U.get("/api/v1/emails/check_confirmation", token=False)
 check("check_confirmation with session says false", chk.status == 200 and chk.text.strip() == "false", chk)
@@ -65,8 +46,6 @@ if m:
     url = link(m["html"], "confirmation_token")
     check("confirmation link absolute", url and url.startswith(BASE), url)
     r = U.get(url, token=False)
-    if r.status == 200 and "confirmation_token" in r.text and "<form" in r.text:
-        r = submit_form(U, r, None, {}) if False else r
     check("confirmation accepted", r.status == 200, (r.status, r.url))
 chk = U.get("/api/v1/emails/check_confirmation", token=False)
 check("check_confirmation now true", chk.text.strip() == "true", chk)
@@ -111,7 +90,7 @@ U2.sign_in(addr, PASSWORD)
 page = U2.get("/settings/otp_authentication", token=False)
 # The set-up button is a data-method=post link (rails-ujs).
 check("2FA set-up link shown", re.search(r'<a data-method="post"[^>]*href="/settings/otp_authentication"', page.text), page.text[-400:])
-r = challenge(U2, U2.request("POST", "/settings/otp_authentication", data={"authenticity_token": U2.form_token(page.text)}, token=False), PASSWORD)
+r = U2.answer_challenge(U2.request("POST", "/settings/otp_authentication", data={"authenticity_token": U2.form_token(page.text)}, token=False), PASSWORD)
 conf = r if "otp_attempt" in r.text else U2.get("/settings/two_factor_authentication/confirmation/new", token=False)
 # Shown in groups of four, as upstream's view does.
 secret = re.search(r'<samp class="qr-alternative__code">([A-Z2-7 ]{16,})</samp>', conf.text)
@@ -119,23 +98,23 @@ secret = secret and re.match(r"(.*)", secret.group(1).replace(" ", ""))
 check("TOTP secret shown", secret, conf.text[:300])
 if secret:
     since3 = now_ms()
-    r = submit_form(U2, conf, "/settings/two_factor_authentication/confirmation", {"form_two_factor_confirmation[otp_attempt]": totp(secret.group(1))})
+    r = U2.submit_form(conf, "/settings/two_factor_authentication/confirmation", {"form_two_factor_confirmation[otp_attempt]": totp(secret.group(1))})
     codes = re.findall(r'<li[^>]*>\s*(?:<samp>)?([0-9a-f]{10,})(?:</samp>)?\s*</li>', r.text)
     check("2FA enabled, recovery codes shown", r.status == 200 and len(codes) >= 5, (r.status, r.url, r.text[:300]))
     check("2FA enabled email", wait_mail(addr, "two-factor|2fa|authentication", since3, 30))
     V = Client(BASE)
     r = V.sign_in(addr, PASSWORD)
     check("sign-in asks for the code", r.status == 200 and "otp_attempt" in r.text, r.status)
-    r = V.request("POST", "/auth/sign_in", data={"authenticity_token": V.form_token(r.text), "user[otp_attempt]": "000000"}, token=False, follow=False)
+    r = V.submit_otp(r, "000000")
     check("wrong code refused", r.status == 200 and "otp_attempt" in r.text, r.status)
     # A code is good once: wait for the time step after the one that confirmed 2FA.
     time.sleep(31 - time.time() % 30)
-    r = V.request("POST", "/auth/sign_in", data={"authenticity_token": V.form_token(r.text), "user[otp_attempt]": totp(secret.group(1))}, token=False, follow=False)
+    r = V.submit_otp(r, totp(secret.group(1)))
     check("right code signs in", r.status == 302, (r.status, r.text[:200]))
     if codes:
         W = Client(BASE)
         r = W.sign_in(addr, PASSWORD)
-        r = W.request("POST", "/auth/sign_in", data={"authenticity_token": W.form_token(r.text), "user[otp_attempt]": codes[0]}, token=False, follow=False)
+        r = W.submit_otp(r, codes[0])
         check("recovery code signs in", r.status == 302, r.status)
     page = V.get("/settings/two_factor_authentication_methods", token=False)
     # The disable button is a data-method=post link (rails-ujs).
@@ -143,7 +122,7 @@ if secret:
     check("2FA disable control found", dis, page.text[-600:])
     if dis:
         since_dis = now_ms()
-        r = challenge(V, V.request("POST", dis.group(1), data={"authenticity_token": V.form_token(page.text)}, token=False), PASSWORD)
+        r = V.answer_challenge(V.request("POST", dis.group(1), data={"authenticity_token": V.form_token(page.text)}, token=False), PASSWORD)
         check("2FA disabled", "otp_attempt" not in Client(BASE).sign_in(addr, PASSWORD).text, (r.status, r.url))
         check("2FA disabled email", wait_mail(addr, "two-factor|2fa|authentication", since_dis, 30))
 
@@ -152,9 +131,7 @@ page = U2.get("/auth/edit", token=False)
 since4 = now_ms()
 NEWPW = PASSWORD + "x"
 idx = [i for i, f in enumerate(Forms(page.text).forms) if any(k == "user[password]" for k, _ in f["fields"]) or 'user[password]' in page.text][0]
-fields, form = form_fields(page.text, idx, "/auth")
-fields.update({"user[current_password]": PASSWORD, "user[password]": NEWPW, "user[password_confirmation]": NEWPW})
-r = U2.request("POST", "/auth", data=fields, token=False)
+r = U2.submit_form(page, "/auth", {"user[current_password]": PASSWORD, "user[password]": NEWPW, "user[password_confirmation]": NEWPW}, index=idx)
 check("password changed", r.status == 200 and Client(BASE).sign_in(addr, NEWPW).status == 302, (r.status, r.url))
 check("password-changed email", wait_mail(addr, "password", since4, 30))
 newaddr = address(RUN + "new")
@@ -173,19 +150,13 @@ check("old address notified of change", wait_mail(address(RUN), "e-mail|email", 
 
 since5 = now_ms()
 R = Client(BASE)
-page = R.get("/auth/password/new", token=False)
-fields, form = form_fields(page.text, 0, "/auth/password")
-fields["user[email]"] = addr
-r = R.request("POST", "/auth/password", data=fields, token=False)
+r = R.submit_form(R.get("/auth/password/new", token=False), "/auth/password", {"user[email]": addr})
 m = wait_mail(addr, "reset|password", since5, 30)
 reset = m and link(m["html"], "reset_password_token")
 check("password reset email with link", reset, (r.status, m and m["subject"]))
 if reset:
-    page = R.get(reset, token=False)
-    fields, form = form_fields(page.text, 0, "/auth/password")
     RESETPW = NEWPW + "r"
-    fields.update({"user[password]": RESETPW, "user[password_confirmation]": RESETPW})
-    r = R.request("POST", "/auth/password", data=fields, token=False)
+    r = R.submit_form(R.get(reset, token=False), "/auth/password", {"user[password]": RESETPW, "user[password_confirmation]": RESETPW})
     check("password reset by link", Client(BASE).sign_in(addr, RESETPW).status == 302, (r.status, r.url))
     check("reset password-changed email", wait_mail(addr, "password.*chang|chang.*password", since5, 30))
     NEWPW = RESETPW
@@ -205,9 +176,7 @@ for name in ["follows", "lists", "blocks", "mutes", "domain_blocks", "bookmarks"
         check("follows.csv lists fed1", "fed1@" + A_HOST in r.text, r.text[:200])
 csv = ("Account address,Show boosts,Notify on new posts,Languages\nfedlock@%s,true,false,\n" % A_HOST).encode()
 page = U2.get("/settings/imports", token=False)
-fields, form = form_fields(page.text, 0, "/settings/imports")
-fields.update({"form_import[type]": "following", "form_import[mode]": "merge"})
-r = U2.request("POST", "/settings/imports", data=fields, files={"form_import[data]": ("following.csv", csv, "text/csv")}, token=False)
+r = U2.submit_form(page, "/settings/imports", {"form_import[type]": "following", "form_import[mode]": "merge"}, files={"form_import[data]": ("following.csv", csv, "text/csv")})
 check("import uploaded", r.status == 200, (r.status, r.url, r.text[:300]))
 # Confirm is a data-method=post link (rails-ujs).
 confirm = re.search(r'href="(/settings/imports/\d+/confirm)"', r.text)
@@ -215,8 +184,8 @@ check("import confirm link shown", confirm and 'data-method="post"' in r.text, r
 if confirm:
     r = U2.request("POST", confirm.group(1), data={"authenticity_token": U2.form_token(r.text)}, token=False)
 fedlock = U2.get("/api/v1/accounts/lookup?acct=fedlock").json
-check("import followed fedlock (requested, locked)", wait_for(lambda: (lambda rel: rel["following"] or rel["requested"])(U2.get("/api/v1/accounts/relationships?id[]=" + fedlock["id"]).json[0]), 60))
-rel = U2.get("/api/v1/accounts/relationships?id[]=" + fedlock["id"]).json[0]
+check("import followed fedlock (requested, locked)", wait_for(lambda: (lambda rel: rel.get("following") or rel.get("requested"))(U2.relationship(fedlock["id"])), 60))
+rel = U2.relationship(fedlock["id"])
 check("imported follow has no language filter", rel.get("languages") is None, rel)
 
 print("— archive")
@@ -263,7 +232,7 @@ print("— delete account")
 U3 = Client(BASE)
 U3.sign_in(addr, NEWPW)
 page = U3.get("/settings/delete", token=False)
-r = submit_form(U3, page, "/settings/delete", {"form_delete_confirmation[username]": RUN, "form_delete_confirmation[password]": NEWPW})
+r = U3.submit_form(page, "/settings/delete", {"form_delete_confirmation[username]": RUN, "form_delete_confirmation[password]": NEWPW})
 check("account deletion accepted", r.status == 200 and "/auth/sign_in" in r.url, (r.status, r.url))
 # One attempt: polling would run into the sign-in throttle (25 per 5 minutes per IP).
 time.sleep(5)

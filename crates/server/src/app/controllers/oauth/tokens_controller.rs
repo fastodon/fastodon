@@ -5,7 +5,6 @@ use axum::routing::{get, post};
 use axum::Router;
 use chrono::{NaiveDateTime, Utc};
 use serde_json::json;
-use sha2::{Digest, Sha256};
 use std::collections::HashMap;
 
 use crate::app::lib::access_token_extension;
@@ -97,7 +96,7 @@ fn json_response(
     let mut map = HeaderMap::new();
     map.insert(
         header::CONTENT_TYPE,
-        HeaderValue::from_static("application/json; charset=utf-8"),
+        HeaderValue::from_static(crate::support::action_dispatch::mime::JSON_UTF8),
     );
     for (name, value) in headers {
         map.insert(
@@ -106,6 +105,24 @@ fn json_response(
         );
     }
     (status, map, body.to_string()).into_response()
+}
+
+/// An error whose description is Doorkeeper's fixed message for it.
+fn oauth_error(status: StatusCode, error: &str) -> Response {
+    error_response(
+        status,
+        error,
+        crate::vendor::doorkeeper::error_description(error),
+    )
+}
+
+/// Doorkeeper's `invalid_request` with reason `missing_param`.
+fn missing_param(name: &str) -> Response {
+    error_response(
+        StatusCode::BAD_REQUEST,
+        "invalid_request",
+        &format!("Missing required parameter: {name}."),
+    )
 }
 
 fn error_response(status: StatusCode, error: &str, description: &str) -> Response {
@@ -158,11 +175,7 @@ async fn application(
     crate::app::controllers::application_controller::Halted,
 > {
     let Some((uid, secret)) = credentials(params, headers) else {
-        return Err(error_response(
-            StatusCode::UNAUTHORIZED,
-            "invalid_client",
-            "Client authentication failed due to unknown client, no client authentication included, or unsupported authentication method.",
-        ).into());
+        return Err(oauth_error(StatusCode::UNAUTHORIZED, "invalid_client").into());
     };
     let result = sqlx::query_as::<_, crate::vendor::doorkeeper::application::Application>(
         sqlx::AssertSqlSafe(format!(
@@ -177,21 +190,12 @@ async fn application(
             if (!app.confidential && secret.is_empty())
                 || (app.confidential
                     && !secret.is_empty()
-                    && app.secret.len() == secret.len()
-                    && openssl::memcmp::eq(app.secret.as_bytes(), secret.as_bytes())) =>
+                    && crate::vendor::secure_compare(&app.secret, secret)) =>
         {
             Ok(app)
         }
-        Ok(_) => Err(error_response(
-            StatusCode::UNAUTHORIZED,
-            "invalid_client",
-            "Client authentication failed due to unknown client, no client authentication included, or unsupported authentication method.",
-        ).into()),
-        Err(_) => Err(error_response(
-            StatusCode::INTERNAL_SERVER_ERROR,
-            "server_error",
-            "The request could not be completed due to an internal server error.",
-        ).into()),
+        Ok(_) => Err(oauth_error(StatusCode::UNAUTHORIZED, "invalid_client").into()),
+        Err(_) => Err(oauth_error(StatusCode::INTERNAL_SERVER_ERROR, "server_error").into()),
     }
 }
 
@@ -214,8 +218,10 @@ async fn issue(
     owner_id: Option<i64>,
     scope: &str,
 ) -> AppResult<(String, NaiveDateTime)> {
-    if let Some(token) = sqlx::query_as::<_, (String, NaiveDateTime)>("SELECT token, created_at FROM oauth_access_tokens WHERE application_id=$1 AND resource_owner_id IS NOT DISTINCT FROM $2 AND scopes=$3 AND revoked_at IS NULL AND (expires_in IS NULL OR created_at + MAKE_INTERVAL(secs => expires_in) > NOW()) ORDER BY id DESC LIMIT 1")
-        .bind(application_id).bind(owner_id).bind(scope).fetch_optional(state.reading()).await? {
+    if let Some(token) =
+        access_token_extension::matching_token(state.reading(), application_id, owner_id, scope)
+            .await?
+    {
         return Ok(token);
     }
     let created = Utc::now().naive_utc();
@@ -296,18 +302,17 @@ async fn exchange_authorization_code(
         (None, _, None) => {}
         (None, _, Some(_)) => {}
         (Some(challenge), Some("S256"), Some(verifier)) => {
-            let computed =
-                crate::vendor::base64::strict_encode64(&Sha256::digest(verifier.as_bytes()))
-                    .replace('+', "-")
-                    .replace('/', "_")
-                    .trim_end_matches('=')
-                    .to_owned();
-            if !openssl::memcmp::eq(computed.as_bytes(), challenge.as_bytes()) {
+            let computed = crate::vendor::sha256_base64(verifier)
+                .replace('+', "-")
+                .replace('/', "_")
+                .trim_end_matches('=')
+                .to_owned();
+            if !crate::vendor::secure_compare(&computed, challenge) {
                 return Err(ExchangeError::Invalid);
             }
         }
         (Some(challenge), Some("plain"), Some(verifier)) => {
-            if !openssl::memcmp::eq(verifier.as_bytes(), challenge.as_bytes()) {
+            if !crate::vendor::secure_compare(verifier, challenge) {
                 return Err(ExchangeError::Invalid);
             }
         }
@@ -319,13 +324,12 @@ async fn exchange_authorization_code(
         .execute(&mut *transaction)
         .await
         .map_err(|_| ExchangeError::Internal)?;
-    let existing = sqlx::query_as::<_, (String, NaiveDateTime)>(
-        "SELECT token,created_at FROM oauth_access_tokens WHERE application_id=$1 AND resource_owner_id=$2 AND scopes=$3 AND revoked_at IS NULL AND (expires_in IS NULL OR created_at + MAKE_INTERVAL(secs => expires_in) > NOW()) ORDER BY id DESC LIMIT 1",
+    let existing = access_token_extension::matching_token(
+        &mut *transaction,
+        application_id,
+        Some(owner_id),
+        &scope,
     )
-    .bind(application_id)
-    .bind(owner_id)
-    .bind(&scope)
-    .fetch_optional(&mut *transaction)
     .await
     .map_err(|_| ExchangeError::Internal)?;
     let (token, token_created_at) = match existing {
@@ -390,33 +394,18 @@ async fn create(State(state): State<AppState>, headers: HeaderMap, request: Requ
     let params = match crate::vendor::action_controller::Parameters::from_request(request).await {
         Ok(params) => params.strings(),
         Err(_) => {
-            return error_response(
-                StatusCode::BAD_REQUEST,
-                "invalid_request",
-                "The request is missing a required parameter, includes an invalid parameter value, or is otherwise malformed.",
-            );
+            return oauth_error(StatusCode::BAD_REQUEST, "invalid_request");
         }
     };
     let Some(grant_type) = params.get("grant_type") else {
-        return error_response(
-            StatusCode::BAD_REQUEST,
-            "invalid_request",
-            "Missing required parameter: grant_type.",
-        );
+        return missing_param("grant_type");
     };
-    let app = match application(&state, &params, &headers).await {
-        Ok(app) => app,
-        Err(response) => return response.into_response(),
-    };
+    let app = crate::or_respond!(application(&state, &params, &headers).await);
     let issued = if grant_type == "client_credentials" {
         let scope = match scopes(params.get("scope"), &app.scopes) {
             Some(scope) => scope,
             None => {
-                return error_response(
-                    StatusCode::BAD_REQUEST,
-                    "invalid_scope",
-                    "The requested scope is invalid, unknown, or malformed.",
-                );
+                return oauth_error(StatusCode::BAD_REQUEST, "invalid_scope");
             }
         };
         match issue(&state, app.id, None, &scope).await {
@@ -425,18 +414,10 @@ async fn create(State(state): State<AppState>, headers: HeaderMap, request: Requ
         }
     } else if grant_type == "authorization_code" {
         let Some(code) = params.get("code") else {
-            return error_response(
-                StatusCode::BAD_REQUEST,
-                "invalid_request",
-                "Missing required parameter: code.",
-            );
+            return missing_param("code");
         };
         let Some(redirect_uri) = params.get("redirect_uri") else {
-            return error_response(
-                StatusCode::BAD_REQUEST,
-                "invalid_request",
-                "Missing required parameter: redirect_uri.",
-            );
+            return missing_param("redirect_uri");
         };
         exchange_authorization_code(
             &state,
@@ -447,27 +428,15 @@ async fn create(State(state): State<AppState>, headers: HeaderMap, request: Requ
         )
         .await
     } else {
-        return error_response(
-            StatusCode::BAD_REQUEST,
-            "unsupported_grant_type",
-            "The authorization grant type is not supported by the authorization server.",
-        );
+        return oauth_error(StatusCode::BAD_REQUEST, "unsupported_grant_type");
     };
     let (token, created, scope, owner_id) = match issued {
         Ok(value) => value,
         Err(ExchangeError::Invalid) => {
-            return error_response(
-                StatusCode::BAD_REQUEST,
-                "invalid_grant",
-                "The provided authorization grant is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client.",
-            );
+            return oauth_error(StatusCode::BAD_REQUEST, "invalid_grant");
         }
         Err(ExchangeError::Internal) => {
-            return error_response(
-                StatusCode::INTERNAL_SERVER_ERROR,
-                "server_error",
-                "The request could not be completed due to an internal server error.",
-            );
+            return oauth_error(StatusCode::INTERNAL_SERVER_ERROR, "server_error");
         }
     };
     // `after_successful_authorization`.
@@ -476,11 +445,7 @@ async fn create(State(state): State<AppState>, headers: HeaderMap, request: Requ
             .await
             .is_err()
         {
-            return error_response(
-                StatusCode::INTERNAL_SERVER_ERROR,
-                "server_error",
-                "The request could not be completed due to an internal server error.",
-            );
+            return oauth_error(StatusCode::INTERNAL_SERVER_ERROR, "server_error");
         }
     }
     json_response(
@@ -494,11 +459,7 @@ async fn revoke(State(state): State<AppState>, headers: HeaderMap, request: Requ
     let params = match crate::vendor::action_controller::Parameters::from_request(request).await {
         Ok(params) => params.strings(),
         Err(_) => {
-            return error_response(
-                StatusCode::BAD_REQUEST,
-                "invalid_request",
-                "The request is missing a required parameter, includes an invalid parameter value, or is otherwise malformed.",
-            );
+            return oauth_error(StatusCode::BAD_REQUEST, "invalid_request");
         }
     };
     let Some(token) = params.get("token") else {
@@ -540,11 +501,7 @@ async fn revoke(State(state): State<AppState>, headers: HeaderMap, request: Requ
     {
         Ok(row) => row,
         Err(_) => {
-            return error_response(
-                StatusCode::INTERNAL_SERVER_ERROR,
-                "server_error",
-                "The request could not be completed due to an internal server error.",
-            );
+            return oauth_error(StatusCode::INTERNAL_SERVER_ERROR, "server_error");
         }
     };
     let Some((id, application_id, expires_in, created_at, revoked_at)) = row else {
@@ -583,11 +540,7 @@ async fn revoke(State(state): State<AppState>, headers: HeaderMap, request: Requ
             .await
             .is_err()
         {
-            return error_response(
-                StatusCode::INTERNAL_SERVER_ERROR,
-                "server_error",
-                "The request could not be completed due to an internal server error.",
-            );
+            return oauth_error(StatusCode::INTERNAL_SERVER_ERROR, "server_error");
         }
     }
     json_response(
@@ -605,17 +558,10 @@ async fn introspect(
     let params = match crate::vendor::action_controller::Parameters::from_request(request).await {
         Ok(params) => params.strings(),
         Err(_) => {
-            return error_response(
-                StatusCode::BAD_REQUEST,
-                "invalid_request",
-                "The request is missing a required parameter, includes an invalid parameter value, or is otherwise malformed.",
-            );
+            return oauth_error(StatusCode::BAD_REQUEST, "invalid_request");
         }
     };
-    let app = match application(&state, &params, &headers).await {
-        Ok(app) => app,
-        Err(response) => return response.into_response(),
-    };
+    let app = crate::or_respond!(application(&state, &params, &headers).await);
     let Some(token) = params.get("token") else {
         return json_response(
             StatusCode::OK,
@@ -626,11 +572,7 @@ async fn introspect(
     let row = match sqlx::query_as::<_, (Option<i64>, Option<i32>, NaiveDateTime, Option<String>, Option<NaiveDateTime>)>("SELECT application_id, expires_in, created_at, scopes, revoked_at FROM oauth_access_tokens WHERE token=$1").bind(token).fetch_optional(state.reading()).await {
         Ok(row) => row,
         Err(_) => {
-            return error_response(
-                StatusCode::INTERNAL_SERVER_ERROR,
-                "server_error",
-                "The request could not be completed due to an internal server error.",
-            );
+            return oauth_error(StatusCode::INTERNAL_SERVER_ERROR, "server_error");
         }
     };
     let Some((application_id, expires, created, scopes, revoked)) = row else {

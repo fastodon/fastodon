@@ -554,18 +554,13 @@ fn newline_before_end(text: &str) -> bool {
     })
 }
 
-fn non_word_start_regex() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| {
-        Regex::new(&format!("(?m)^[^{}][^\"]*$", posix::word_class()))
-            .expect("the non-word-start pattern is valid")
-    })
-}
+static NON_WORD_START_REGEX: std::sync::LazyLock<Regex> = std::sync::LazyLock::new(|| {
+    Regex::new(&format!("(?m)^[^{}][^\"]*$", posix::word_class()))
+        .expect("the non-word-start pattern is valid")
+});
 
-fn octal_with_invalid_digit_regex() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| Regex::new(r"^0[0-7]*[89]").expect("the octal pattern is valid"))
-}
+static OCTAL_WITH_INVALID_DIGIT_REGEX: std::sync::LazyLock<Regex> =
+    std::sync::LazyLock::new(|| Regex::new(r"^0[0-7]*[89]").expect("the octal pattern is valid"));
 
 fn string_node(text: &str) -> StringNode {
     let plain_node = |style| StringNode {
@@ -588,12 +583,12 @@ fn string_node(text: &str) -> StringNode {
     if matches!(text, "y" | "Y" | "n" | "N") {
         return plain_node(unsafe_sys::YAML_DOUBLE_QUOTED_SCALAR_STYLE);
     }
-    if non_word_start_regex().is_match(text) {
+    if NON_WORD_START_REGEX.is_match(text) {
         return plain_node(unsafe_sys::YAML_DOUBLE_QUOTED_SCALAR_STYLE);
     }
     let tokenized = scalar_scanner::tokenize(text);
     let is_string = matches!(tokenized, scalar_scanner::Token::Value(Value::Str(_)));
-    if !is_string || octal_with_invalid_digit_regex().is_match(text) {
+    if !is_string || OCTAL_WITH_INVALID_DIGIT_REGEX.is_match(text) {
         return plain_node(unsafe_sys::YAML_SINGLE_QUOTED_SCALAR_STYLE);
     }
     plain_node(unsafe_sys::YAML_PLAIN_SCALAR_STYLE)
@@ -700,23 +695,20 @@ pub mod scalar_scanner {
     pattern!(nan_regex, r"(?mi)^\.nan$");
     pattern!(lone_point_regex, r"(?m)\A[-+]?\.\z");
 
-    fn alpha_ish_regex() -> &'static Regex {
-        static RE: OnceLock<Regex> = OnceLock::new();
-        RE.get_or_init(|| {
-            Regex::new(&format!(
-                r"(?m)^[^0-9.:\-]?[{}_ \t\r\n\x0b\x0c!@#$%\^&*(){{}}<>|/\\~;=]+",
-                posix::alpha_class()
-            ))
-            .expect("the alpha pattern is valid")
-        })
-    }
+    static ALPHA_ISH_REGEX: std::sync::LazyLock<Regex> = std::sync::LazyLock::new(|| {
+        Regex::new(&format!(
+            r"(?m)^[^0-9.:\-]?[{}_ \t\r\n\x0b\x0c!@#$%\^&*(){{}}<>|/\\~;=]+",
+            posix::alpha_class()
+        ))
+        .expect("the alpha pattern is valid")
+    });
 
     pub fn tokenize(text: &str) -> Token {
         if text.is_empty() {
             return Token::Value(Value::Null);
         }
 
-        if alpha_ish_regex().is_match(text) || text.contains('\n') {
+        if ALPHA_ISH_REGEX.is_match(text) || text.contains('\n') {
             if text.chars().count() > 5 {
                 return Token::Value(Value::Str(text.to_owned()));
             }

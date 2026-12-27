@@ -27,7 +27,7 @@ pub struct HeaderDetails<'a> {
     pub assignment: Assignment<'a>,
 }
 
-fn detail(label: &str, content: &str) -> String {
+pub(super) fn detail(label: &str, content: &str) -> String {
     format!(
         "<div class=\"report-header__details__item\">\n\
          <div class=\"report-header__details__item__header\">\n<strong>{}</strong>\n</div>\n\

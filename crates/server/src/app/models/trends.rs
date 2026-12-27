@@ -75,11 +75,13 @@ pub async fn refresh(
 
 pub async fn request_review(
     pool: &PgPool,
+    redis: &mut ConnectionManager,
     at_time: DateTime<Utc>,
     enabled: bool,
     skip_review: bool,
-    trendable_by_default: bool,
 ) -> AppResult<ReviewBatch> {
+    // `skip_review?` is `Setting.trendable_by_default`, so past here nothing is trendable by
+    // default.
     if !enabled || skip_review {
         return Ok(ReviewBatch {
             links: Vec::new(),
@@ -89,15 +91,8 @@ pub async fn request_review(
     }
     Ok(ReviewBatch {
         links: links::request_review(pool, at_time, links::DEFAULT_OPTIONS).await?,
-        tags: tags::request_review(pool, at_time, trendable_by_default, tags::DEFAULT_OPTIONS)
-            .await?,
-        statuses: statuses::request_review(
-            pool,
-            at_time,
-            trendable_by_default,
-            statuses::DEFAULT_OPTIONS,
-        )
-        .await?,
+        tags: tags::request_review(pool, at_time, tags::DEFAULT_OPTIONS).await?,
+        statuses: statuses::request_review(pool, redis, at_time, statuses::DEFAULT_OPTIONS).await?,
     })
 }
 
@@ -109,18 +104,13 @@ pub async fn notify_reviewers(
     if batch.is_empty() {
         return Ok(0);
     }
-    let user_ids = crate::models::user::PersistedUser::those_who_can(
+    let staff = crate::models::user::PersistedUser::those_who_can_with_accounts(
         pool,
         &[crate::models::user_role::Privilege::ManageTaxonomies],
     )
     .await?;
     let mut delivered = 0;
-    for user_id in user_ids {
-        let account_id: i64 = sqlx::query_scalar("SELECT account_id FROM users WHERE id = $1")
-            .bind(user_id)
-            .fetch_one(pool)
-            .await?;
-
+    for (user_id, account_id) in staff {
         let settings = crate::models::concerns::user::has_settings::HasSettings::load(
             pool,
             user_id,

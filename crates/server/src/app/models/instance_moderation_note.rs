@@ -3,7 +3,7 @@ use chrono::NaiveDateTime;
 use sqlx::PgPool;
 
 use crate::app::lib::validation_error_formatter::ToEntry;
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 
 pub const CONTENT_SIZE_LIMIT: usize = 2_000;
 
@@ -74,13 +74,8 @@ pub fn normalize_domain(domain: &str) -> Option<String> {
 
 impl InstanceModerationNote {
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM instance_moderation_notes WHERE id = $1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "instance_moderation_notes", COLUMNS, id)
+            .await
     }
 
     pub async fn chronological(pool: &PgPool, domain: &str) -> AppResult<Vec<Self>> {

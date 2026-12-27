@@ -20,7 +20,7 @@ pub fn render(view: &Edit<'_>) -> String {
     let body = format!(
         "{}\n{}",
         form::render(view.fields),
-        form::actions(view.fields.locale, "generic.save_changes")
+        crate::vendor::simple_form::actions(view.fields.locale, "generic.save_changes")
     );
 
     simple_form::form_for(

@@ -3,7 +3,7 @@ use std::collections::HashMap;
 
 use axum::extract::{ConnectInfo, OriginalUri, RawQuery, Request, State};
 use axum::http::{HeaderMap, StatusCode};
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::get;
 use axum::{Extension, Router};
 
@@ -58,10 +58,7 @@ async fn begin(
         state,
         peer.map(|Extension(ConnectInfo(peer))| peer),
         headers,
-        Guards {
-            require_functional: false,
-            ..Guards::default()
-        },
+        Guards::SKIP_FUNCTIONAL,
     )
     .await?;
     store_location_for(&mut web.rails_session, Some(location));
@@ -194,7 +191,7 @@ async fn authorize_client(
     let state_param = presence(params.get("state")).map(str::to_owned);
     let client_id = presence(params.get("client_id")).ok_or_else(|| OAuthError {
         name: "invalid_request",
-        description: "The request is missing a required parameter, includes an invalid parameter value, or is otherwise malformed.".to_owned(),
+        description: crate::vendor::doorkeeper::error_description("invalid_request").to_owned(),
         status: StatusCode::BAD_REQUEST,
         redirect_uri: None,
         state: state_param.clone(),
@@ -208,7 +205,7 @@ async fn authorize_client(
     .map_err(|error| internal_error(error.to_string()))?
     .ok_or_else(|| OAuthError {
         name: "invalid_client",
-        description: "Client authentication failed due to unknown client, no client authentication included, or unsupported authentication method.".to_owned(),
+        description: crate::vendor::doorkeeper::error_description("invalid_client").to_owned(),
         status: StatusCode::UNAUTHORIZED,
         redirect_uri: None,
         state: state_param.clone(),
@@ -234,7 +231,7 @@ pub(crate) async fn pre_authorize(
     if response_type != "code" {
         return Err(redirectable_error(
             "unsupported_response_type",
-            "The authorization server does not support this response type.",
+            crate::vendor::doorkeeper::error_description("unsupported_response_type"),
             &redirect_uri,
             state_param,
         ));
@@ -245,7 +242,7 @@ pub(crate) async fn pre_authorize(
     if !matches!(response_mode.as_str(), "query" | "form_post") {
         return Err(redirectable_error(
             "unsupported_response_mode",
-            "The authorization server does not support this response mode.",
+            crate::vendor::doorkeeper::error_description("unsupported_response_mode"),
             &redirect_uri,
             state_param,
         ));
@@ -281,7 +278,7 @@ pub(crate) async fn pre_authorize(
     {
         return Err(redirectable_error(
             "invalid_scope",
-            "The requested scope is invalid, unknown, or malformed.",
+            crate::vendor::doorkeeper::error_description("invalid_scope"),
             &redirect_uri,
             state_param,
         ));
@@ -319,10 +316,7 @@ async fn new(
         .path_and_query()
         .map(|value| value.as_str())
         .unwrap_or(PATH);
-    let mut web = match begin(&state, peer, &headers, location).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin(&state, peer, &headers, location).await);
     let result = async {
         let params = crate::vendor::action_controller::Parameters::query_strings(raw.as_deref())?;
         if let Some(response) = before_action(&state, &mut web, &params, true).await? {
@@ -372,10 +366,7 @@ async fn create(
         .path_and_query()
         .map(|value| value.as_str())
         .unwrap_or(PATH);
-    let mut web = match begin(&state, peer, &headers, location).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin(&state, peer, &headers, location).await);
     let result = async {
         let params = crate::vendor::action_controller::Parameters::from_request(request)
             .await?
@@ -409,10 +400,7 @@ async fn destroy(
         .path_and_query()
         .map(|value| value.as_str())
         .unwrap_or(PATH);
-    let mut web = match begin(&state, peer, &headers, location).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin(&state, peer, &headers, location).await);
     let result = async {
         let params = crate::vendor::action_controller::Parameters::from_request(request)
             .await?
@@ -427,9 +415,8 @@ async fn destroy(
         if presence(params.get("response_type")) != Some("code") {
             let error = OAuthError {
                 name: "unsupported_grant_type",
-                description:
-                    "The authorization grant type is not supported by the authorization server."
-                        .to_owned(),
+                description: crate::vendor::doorkeeper::error_description("unsupported_grant_type")
+                    .to_owned(),
                 status: StatusCode::OK,
                 redirect_uri: None,
                 state: None,
@@ -460,10 +447,7 @@ async fn show(
         .path_and_query()
         .map(|value| value.as_str())
         .unwrap_or(NATIVE_PATH);
-    let mut web = match begin(&state, peer, &headers, location).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin(&state, peer, &headers, location).await);
     let params = match crate::vendor::action_controller::Parameters::query_strings(raw.as_deref()) {
         Ok(params) => params,
         Err(error) => return web.halt(error),
@@ -482,14 +466,14 @@ async fn show(
 }
 
 async fn matching_token(state: &AppState, pre: &PreAuthorization, user_id: i64) -> AppResult<bool> {
-    Ok(sqlx::query_scalar(
-        "SELECT EXISTS(SELECT 1 FROM oauth_access_tokens WHERE application_id=$1 AND resource_owner_id=$2 AND scopes=$3 AND revoked_at IS NULL AND (expires_in IS NULL OR created_at + MAKE_INTERVAL(secs => expires_in) > NOW()))",
+    Ok(crate::app::lib::access_token_extension::matching_token(
+        state.reading(),
+        pre.application.id,
+        Some(user_id),
+        &pre.scope,
     )
-    .bind(pre.application.id)
-    .bind(user_id)
-    .bind(&pre.scope)
-    .fetch_one(state.reading())
-    .await?)
+    .await?
+    .is_some())
 }
 
 async fn authorize(
@@ -665,11 +649,7 @@ async fn render_modal(
 ) -> AppResult<page::Rendered> {
     let locale = web.locale();
     let hosts = state.hosts();
-    let user = web.current.as_ref().map(|current| current.user.id);
-    let chrome = match user {
-        Some(id) => Some(crate::app::views::page::UserChrome::load(state.reading(), id).await?),
-        None => None,
-    };
+    let chrome = crate::app::views::page::UserChrome::for_web(state, web).await?;
     let owned = match web.current.as_ref() {
         Some(current) => Some(
             crate::app::controllers::auth::challenges_controller::account_header(
@@ -761,9 +741,8 @@ fn redirect_with_params(uri: &str, values: &[(&str, Option<String>)]) -> String 
 fn invalid_redirect(state: Option<String>) -> OAuthError {
     OAuthError {
         name: "invalid_redirect_uri",
-        description:
-            "The requested redirect URI is malformed or doesn't match client redirect URI."
-                .to_owned(),
+        description: crate::vendor::doorkeeper::error_description("invalid_redirect_uri")
+            .to_owned(),
         status: StatusCode::BAD_REQUEST,
         redirect_uri: None,
         state,

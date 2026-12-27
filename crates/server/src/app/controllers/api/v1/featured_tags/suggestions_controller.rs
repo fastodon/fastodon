@@ -40,7 +40,7 @@ pub async fn index(State(state): State<AppState>, user: CurrentUser) -> AppResul
         let display_name = tag.display_name().to_owned();
         let name = tag.name;
         let record = rest_serializer::FullTag {
-            id: tag_id,
+            id: Some(tag_id),
             display_name: Some(display_name),
             name,
             history,

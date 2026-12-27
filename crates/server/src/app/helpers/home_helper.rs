@@ -15,6 +15,49 @@ pub struct MinimalAccount<'a> {
     pub web_url: &'a str,
 }
 
+/// `account_link_to(account, '', path:)` for a loaded account, as the admin and relationship
+/// pages render it.
+pub async fn minimal_account_link(
+    state: &crate::AppState,
+    account: &crate::models::account::AccountRow,
+    autoplay: crate::app::helpers::statuses_helper::Autoplay,
+    path: Option<&str>,
+) -> crate::error::AppResult<String> {
+    let emojis =
+        crate::app::helpers::accounts_helper::account_custom_emojis(state, account).await?;
+    let display_name = crate::app::helpers::accounts_helper::custom_emojified_display_name(
+        account,
+        &emojis,
+        autoplay.preferred,
+    );
+    let ctx = &state.runtime.renderer.ctx;
+    let activitypub_url = ctx
+        .uris
+        .url_for(&crate::app::lib::activitypub_tag_manager::Target::Account(
+            crate::app::lib::inline_renderer::account_ref(account),
+        ))
+        .unwrap_or_default();
+    let web_url = ctx.routes.web_url(&format!("@{}", account.pretty_acct()));
+    let paperclip = &state.runtime.renderer.paperclip;
+    Ok(account_link_to(
+        Some(&MinimalAccount {
+            acct: &account.acct(),
+            display_name_html: &display_name,
+            avatar_original_url: &account.avatar_original_url(paperclip),
+            avatar_static_url: &account.avatar_static_url(paperclip),
+            suspended: account.suspended_at.is_some() && !account.is_instance_actor(),
+            activitypub_url: &activitypub_url,
+            web_url: &web_url,
+        }),
+        "",
+        path,
+        autoplay.setting,
+        "",
+        "",
+        "",
+    ))
+}
+
 pub fn account_link_to(
     account: Option<&MinimalAccount<'_>>,
     button_html: &str,

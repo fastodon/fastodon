@@ -1,7 +1,7 @@
 use chrono::NaiveDateTime;
 use sqlx::PgPool;
 
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 
 pub const COLUMNS: &str = "id, created_at, fasp_provider_id, ip, request_body, updated_at";
 
@@ -17,13 +17,7 @@ pub struct DebugCallback {
 
 impl DebugCallback {
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM fasp_debug_callbacks WHERE id = $1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "fasp_debug_callbacks", COLUMNS, id).await
     }
 
     pub async fn ordered(pool: &PgPool) -> AppResult<Vec<Self>> {

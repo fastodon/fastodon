@@ -39,3 +39,27 @@ pub mod username_blocks;
 pub mod users;
 pub mod warning_presets;
 pub mod webhooks;
+
+use crate::vendor::action_view::{self, AttrValue, Content};
+
+/// `options_for_select`'s `<option>`; the label is text unless given as [`Content::Safe`].
+pub fn option(label: impl Into<Content>, value: &str, selected: bool) -> String {
+    let mut attributes = Vec::new();
+    if selected {
+        attributes.push(("selected".to_owned(), AttrValue::str("selected")));
+    }
+    attributes.push(("value".to_owned(), AttrValue::str(value)));
+    action_view::tag("option", Some(&label.into()), &attributes)
+}
+
+/// `select_tag(name, options)`.
+pub fn select(name: &str, options: &[String]) -> String {
+    action_view::tag(
+        "select",
+        Some(&Content::safe(options.join("\n"))),
+        &[
+            ("name".to_owned(), AttrValue::str(name)),
+            ("id".to_owned(), AttrValue::str(name)),
+        ],
+    )
+}

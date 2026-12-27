@@ -2,7 +2,7 @@ use chrono::NaiveDateTime;
 use redis::aio::ConnectionManager;
 use sqlx::PgPool;
 
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 use crate::models::custom_emoji::CustomEmojiRow;
 use crate::models::status::MEDIA_ATTACHMENTS_LIMIT;
 
@@ -124,13 +124,7 @@ impl StatusEdit {
     }
 
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM status_edits WHERE id = $1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "status_edits", COLUMNS, id).await
     }
 
     pub async fn ordered(pool: &PgPool, status_id: i64) -> AppResult<Vec<Self>> {
@@ -171,20 +165,15 @@ impl StatusEdit {
         .await?;
 
         if let Some(account_id) = new.account_id {
-            record_rate_limit(
+            crate::app::lib::rate_limiter::record_rate_limit(
                 redis,
+                crate::app::lib::rate_limiter::Family::Statuses,
                 account_id,
                 account_is_local,
                 new.rate_limit,
                 now_epoch,
             )
-            .await
-            .map_err(|error| match error {
-                crate::app::lib::rate_limiter::Error::RateLimitExceeded => {
-                    AppError::RateLimitExceeded
-                }
-                crate::app::lib::rate_limiter::Error::Redis(error) => AppError::Redis(error),
-            })?;
+            .await?;
         }
 
         Ok(row)
@@ -202,6 +191,55 @@ pub struct Snapshot<'a> {
     pub rate_limit: bool,
 }
 
+/// `Status#snapshot!(account_id:, at_time:, rate_limit:)`: the status's current media
+/// descriptions, poll options and quote, saved as an edit.
+#[allow(clippy::too_many_arguments)]
+pub async fn snapshot_status(
+    pool: &PgPool,
+    redis: &mut ConnectionManager,
+    status: &crate::models::status::StatusRow,
+    at_time: Option<NaiveDateTime>,
+    account_id: Option<i64>,
+    rate_limit: bool,
+    account_is_local: bool,
+    now_epoch: i64,
+) -> AppResult<()> {
+    let attachments =
+        crate::models::media_attachment::MediaAttachmentRow::for_status(pool, status.id).await?;
+    let all_ids: Vec<i64> = attachments.iter().map(|row| row.id).collect();
+    let descriptions: std::collections::HashMap<i64, Option<String>> = attachments
+        .iter()
+        .map(|row| (row.id, row.description.clone()))
+        .collect();
+    let poll_options = match status.poll_id {
+        Some(poll_id) => crate::models::poll::PollRow::find_optional(pool, poll_id)
+            .await?
+            .map(|poll| poll.options),
+        None => None,
+    };
+    let quote_id = crate::models::quote::Quote::find_by_status(pool, status.id)
+        .await?
+        .map(|quote| quote.id);
+    snapshot(
+        pool,
+        redis,
+        status,
+        &Snapshot {
+            all_media_attachment_ids: &all_ids,
+            descriptions: &descriptions,
+            poll_options: poll_options.as_deref(),
+            account_id,
+            at_time,
+            quote_id,
+            rate_limit,
+        },
+        account_is_local,
+        now_epoch,
+    )
+    .await?;
+    Ok(())
+}
+
 pub async fn snapshot(
     pool: &PgPool,
     redis: &mut ConnectionManager,
@@ -212,24 +250,4 @@ pub async fn snapshot(
 ) -> AppResult<StatusEdit> {
     let new = crate::models::status::build_snapshot(status, snapshot);
     StatusEdit::create(pool, redis, new, account_is_local, now_epoch).await
-}
-
-pub async fn record_rate_limit(
-    redis: &mut ConnectionManager,
-    account_id: i64,
-    account_is_local: bool,
-    rate_limit: bool,
-    now_epoch: i64,
-) -> Result<bool, crate::app::lib::rate_limiter::Error> {
-    if !(rate_limit && account_is_local) {
-        return Ok(false);
-    }
-    crate::app::lib::rate_limiter::RateLimiter::new(
-        account_id,
-        crate::app::lib::rate_limiter::Family::Statuses,
-        now_epoch,
-    )
-    .record(redis, now_epoch)
-    .await?;
-    Ok(true)
 }

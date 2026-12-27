@@ -62,7 +62,7 @@ pub async fn perform(
     }
 }
 
-async fn relay_follow(activity: &Activity, pool: &PgPool) -> AppResult<Option<Relay>> {
+pub(super) async fn relay_follow(activity: &Activity, pool: &PgPool) -> AppResult<Option<Relay>> {
     let Some(uri) = activity.object_uri() else {
         return Ok(None);
     };
@@ -73,10 +73,7 @@ fn result_uri(activity: &Activity) -> Option<String> {
     let result = crate::app::helpers::json_ld_helper::first_of_value(
         activity.json().get("result").unwrap_or(&Value::Null),
     );
-    match crate::app::helpers::json_ld_helper::value_or_id(&result) {
-        Some(Value::String(uri)) => Some(uri),
-        _ => None,
-    }
+    crate::app::helpers::json_ld_helper::value_or_id_string(Some(&result))
 }
 
 async fn accept_embedded_follow(
@@ -87,12 +84,8 @@ async fn accept_embedded_follow(
     ostatus: &OStatusTagManager,
     ap_ctx: &crate::app::serializers::ap_serializer::Ctx,
 ) -> AppResult<Outcome> {
-    let target_uri = match crate::app::helpers::json_ld_helper::value_or_id(
-        activity.object().get("actor").unwrap_or(&Value::Null),
-    ) {
-        Some(Value::String(uri)) => Some(uri),
-        _ => None,
-    };
+    let target_uri =
+        crate::app::helpers::json_ld_helper::value_or_id_string(activity.object().get("actor"));
 
     let Some(target_id) = activity
         .account_from_uri(pool, target_uri.as_deref(), tag_manager, ostatus)
@@ -185,7 +178,7 @@ async fn accept_quote(
         return Ok(Outcome::QuoteNotAcceptable);
     };
     let approval_uri = result_uri(activity);
-    let account = account::find(pool, activity.account().id).await?;
+    let account = activity.account();
 
     if crate::app::helpers::json_ld_helper::unsupported_uri_scheme(approval_uri.as_deref())
         || crate::app::helpers::json_ld_helper::non_matching_uri_hosts(
@@ -239,7 +232,7 @@ async fn accept_feature_request(
     let Some(approval_uri) = result_uri(activity) else {
         return Ok(Outcome::FeatureRequestNotAcceptable);
     };
-    let account = account::find(pool, activity.account().id).await?;
+    let account = activity.account();
     if crate::app::helpers::json_ld_helper::unsupported_uri_scheme(Some(&approval_uri))
         || crate::app::helpers::json_ld_helper::non_matching_uri_hosts(
             &approval_uri,

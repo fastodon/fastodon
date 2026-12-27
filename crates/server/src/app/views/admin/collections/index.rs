@@ -23,10 +23,7 @@ pub struct Index<'a> {
 }
 
 pub fn page_title(locale: &str, name: &str) -> String {
-    format!(
-        "{}\n",
-        escape_once_html(&t_with(locale, TITLE_KEY, &[("name", name)]))
-    )
+    crate::app::views::views_i18n::name_title(locale, TITLE_KEY, name)
 }
 
 fn back_link(locale: &str, assets: &Assets, path: &str, report_id: Option<&str>) -> String {

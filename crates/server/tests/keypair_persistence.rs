@@ -298,7 +298,7 @@ async fn the_model_matches_rails_over_the_real_table() {
                         "{uri} public_key"
                     );
                 }
-                FromKeyid::Legacy(row) => {
+                FromKeyid::Legacy(row, _) => {
                     assert_eq!(value["persisted"], false, "{uri} is persisted upstream");
                     assert_eq!(row.uri, value["uri"].as_str().expect("uri"), "{uri} uri");
                     assert_eq!(

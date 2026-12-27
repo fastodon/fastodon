@@ -55,7 +55,7 @@ pub fn metadata(
             };
             let template =
                 translations.text(&["email_subscription_mailer", "notification", "subject", kind]);
-            let excerpt = truncate(first_status_text, 17);
+            let excerpt = crate::vendor::action_view::truncate_text(first_status_text, 17, "...");
             crate::vendor::i18n::interpolate(
                 &template,
                 &[("name", account_display_name), ("excerpt", &excerpt)],
@@ -85,17 +85,6 @@ pub fn metadata(
         use_bulk_delivery,
         skip_preferences_link: true,
     }
-}
-
-pub fn truncate(value: &str, length: usize) -> String {
-    let count = value.chars().count();
-    if count <= length {
-        return value.to_owned();
-    }
-    if length < 3 {
-        return ".".repeat(length);
-    }
-    value.chars().take(length - 3).collect::<String>() + "..."
 }
 
 pub fn confirmation_text(
@@ -151,7 +140,11 @@ pub fn notification_text(
     } else {
         "plural"
     };
-    let excerpt = truncate(statuses.first().map_or("", |status| status.text), 17);
+    let excerpt = crate::vendor::action_view::truncate_text(
+        statuses.first().map_or("", |status| status.text),
+        17,
+        "...",
+    );
     let title = crate::vendor::i18n::interpolate(
         &translations.text(&["email_subscription_mailer", "notification", "title", kind]),
         &[("name", name), ("excerpt", &excerpt)],

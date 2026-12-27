@@ -50,13 +50,7 @@ fn user_email_entry(kind: &str) -> crate::app::lib::validation_error_formatter::
 
 impl EmailSubscription {
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM email_subscriptions WHERE id=$1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "email_subscriptions", COLUMNS, id).await
     }
 
     pub async fn find_by_confirmation_token(pool: &PgPool, token: &str) -> AppResult<Self> {
@@ -104,18 +98,10 @@ impl EmailSubscription {
         account_id: i64,
         email: &str,
         locale: &str,
-        skip_mx_check: bool,
         email_domain_allowlist: &str,
     ) -> AppResult<Self> {
         let email = normalize_email(email);
-        Self::validate(
-            pool,
-            account_id,
-            &email,
-            skip_mx_check,
-            email_domain_allowlist,
-        )
-        .await?;
+        Self::validate(pool, account_id, &email, email_domain_allowlist).await?;
         let confirmation_token = crate::vendor::devise::friendly_token(20);
         let row = sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
             "INSERT INTO email_subscriptions (account_id,confirmation_token,email,locale,created_at,updated_at) VALUES ($1,$2,$3,$4,(now() AT TIME ZONE 'UTC'),(now() AT TIME ZONE 'UTC')) RETURNING {COLUMNS}"
@@ -134,7 +120,6 @@ impl EmailSubscription {
         pool: &PgPool,
         account_id: i64,
         email: &str,
-        skip_mx_check: bool,
         email_domain_allowlist: &str,
     ) -> AppResult<()> {
         if email.is_empty() {
@@ -158,7 +143,7 @@ impl EmailSubscription {
         if taken {
             return Err(email_error(email_entry("taken")));
         }
-        if skip_mx_check {
+        if crate::models::user::skip_mx_check() {
             return Ok(());
         }
         let domain = crate::validators::email_mx::domain_of(email)

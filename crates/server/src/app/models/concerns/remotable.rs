@@ -1,4 +1,4 @@
-use crate::app::lib::request::{self, Environment, PreparedRequest, Signer};
+use crate::app::lib::request::{self, Environment, PreparedRequest};
 use crate::support::paperclip::io_adapters::{self, ResponseWithLimit, Staged};
 use crate::vendor::addressable_uri::Uri;
 use crate::vendor::ruby_string::is_blank;
@@ -58,7 +58,6 @@ impl Outcome {
 pub struct Fetch<'a> {
     pub date: &'a str,
     pub environment: &'a Environment,
-    pub signer: Option<Signer<'a>>,
 }
 
 pub async fn download(
@@ -83,11 +82,8 @@ pub async fn download(
     let url = url.to_owned();
     let date = fetch.date.to_owned();
     let environment = fetch.environment.clone();
-    let signer = fetch.signer.cloned();
-    let performed = crate::app::lib::request::detached(move || {
-        perform(&url, limit, &date, &environment, signer.as_ref())
-    })
-    .await;
+    let performed =
+        crate::app::lib::request::detached(move || perform(&url, limit, &date, &environment)).await;
     match performed {
         Ok(staged) => Outcome::Downloaded(Box::new(staged)),
         Err(error) if error.re_raisable() && !suppress_errors => Outcome::Raised(error),
@@ -122,10 +118,9 @@ fn perform(
     limit: usize,
     date: &str,
     environment: &Environment,
-    signer: Option<Signer<'_>>,
 ) -> Result<Staged, Error> {
     let request = PreparedRequest::new("get", url, date, None, environment).map_err(classify)?;
-    let mut response = request.perform(signer).map_err(classify)?;
+    let mut response = request.perform(None).map_err(classify)?;
 
     if !(200..300).contains(&response.code) {
         return Err(Error::UnexpectedStatus(response.code));
@@ -186,7 +181,6 @@ mod tests {
             Fetch {
                 date: "Wed, 21 Oct 2015 07:28:00 GMT",
                 environment: &environment(),
-                signer: None,
             },
         )
         .await

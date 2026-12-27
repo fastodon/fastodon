@@ -1,6 +1,8 @@
 use redis::aio::ConnectionManager;
 use sqlx::PgPool;
 
+use crate::app::serializers::ap_hydrate::relation_payload;
+use crate::app::serializers::ap_serializer::{self as ap, Ctx};
 use crate::app::services::unblock_service::delivers_to;
 use crate::app::services::unmute_service::lists_with_list_account;
 use crate::app::workers;
@@ -45,9 +47,13 @@ pub async fn call(
     follower: &AccountRow,
     followee: &AccountRow,
     skip_unmerge: bool,
-    undo_payload: impl FnOnce(i64) -> String,
-    reject_payload: impl FnOnce(i64) -> String,
+    ctx: &Ctx,
 ) -> AppResult<Undone> {
+    // `serialize_payload(follow, ...)`: the follow (or request) is the relation, the follower
+    // its account.
+    let payload = |id, uri: &Option<String>, serializer: fn(&Ctx, &ap::Relation) -> ap::Doc| {
+        relation_payload(ctx, follower, followee, id, uri.clone(), serializer)
+    };
     if let Some(follow) = Follow::find_by_pair(pool, follower.id, followee.id).await? {
         let list_ids = if skip_unmerge {
             Vec::new()
@@ -63,7 +69,7 @@ pub async fn call(
                     redis,
                     workers::activitypub_delivery(),
                     vec![
-                        serde_json::json!(reject_payload(follow.id)),
+                        serde_json::json!(payload(follow.id, &follow.uri, ap::reject_follow)),
                         serde_json::json!(follow.target_account_id),
                         serde_json::json!(follower.inbox_url),
                     ],
@@ -75,7 +81,7 @@ pub async fn call(
                     redis,
                     workers::activitypub_delivery(),
                     vec![
-                        serde_json::json!(undo_payload(follow.id)),
+                        serde_json::json!(payload(follow.id, &follow.uri, ap::undo_follow)),
                         serde_json::json!(follow.account_id),
                         serde_json::json!(followee.inbox_url),
                     ],
@@ -125,7 +131,11 @@ pub async fn call(
             redis,
             workers::activitypub_delivery(),
             vec![
-                serde_json::json!(undo_payload(follow_request.id)),
+                serde_json::json!(payload(
+                    follow_request.id,
+                    &follow_request.uri,
+                    ap::undo_follow
+                )),
                 serde_json::json!(follow_request.account_id),
                 serde_json::json!(followee.inbox_url),
             ],

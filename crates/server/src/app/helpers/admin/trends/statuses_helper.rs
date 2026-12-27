@@ -19,10 +19,7 @@ pub async fn one_line_preview(
     if is_blank(&text) {
         return Ok(String::new());
     }
-    let domain: Option<String> = sqlx::query_scalar("SELECT domain FROM accounts WHERE id = $1")
-        .bind(status.account_id)
-        .fetch_one(pool)
-        .await?;
+    let domain = crate::models::account::domain_of(pool, status.account_id).await?;
     let mut emojifiable = vec![status.spoiler_text.clone(), status.text.clone()];
     if let Some(poll_id) = status.poll_id {
         let options: Vec<String> = sqlx::query_scalar("SELECT options FROM polls WHERE id = $1")
@@ -66,7 +63,6 @@ fn render_preview(
     crate::app::helpers::application_helper::prerender_custom_emojis(
         &escaped,
         emojis,
-        crate::app::lib::emoji_formatter::Options::default(),
         prefers_autoplay,
     )
     .into_string()

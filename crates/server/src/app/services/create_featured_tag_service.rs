@@ -2,7 +2,7 @@ use redis::aio::ConnectionManager;
 use sqlx::PgPool;
 
 use crate::app::lib::activitypub::linked_data_signature::SigningCreator;
-use crate::app::lib::activitypub::tag_manager::{AccountRef, Target};
+use crate::app::lib::activitypub::tag_manager::Target;
 use crate::app::serializers::ap_serializer::{self, Ctx, FeaturedHashtag, Hashtag};
 use crate::app::services::payloadable::{self, SignOptions};
 use crate::app::workers;
@@ -119,7 +119,7 @@ pub async fn build_payload(
     context: &PayloadContext<'_>,
     add: bool,
 ) -> AppResult<String> {
-    let account_ref = account_ref(account);
+    let account_ref = crate::app::lib::inline_renderer::account_ref(account);
     let record = FeaturedHashtag {
         tag: Hashtag {
             display_name: featured_tag.display_name(tag),
@@ -174,18 +174,5 @@ pub async fn build_payload(
     )
     .await
     .map_err(|error| AppError::Internal(format!("{error:?}")))?;
-    Ok(serde_json::to_string(&value)?)
-}
-
-pub fn account_ref(account: &AccountRow) -> AccountRef {
-    AccountRef {
-        id: account.id,
-        username: account.username.clone(),
-        local: account.is_local(),
-        instance_actor: account.is_instance_actor(),
-        numeric_ap_id: account.is_numeric_ap_id(),
-        uri: (!account.uri.is_empty()).then(|| account.uri.clone()),
-        url: account.url.clone(),
-        followers_url: (!account.followers_url.is_empty()).then(|| account.followers_url.clone()),
-    }
+    Ok(crate::vendor::active_support_json::encode(&value))
 }

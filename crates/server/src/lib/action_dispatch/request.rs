@@ -70,8 +70,10 @@ pub fn parse_query(query: &str) -> IndexMap<String, ParamValue> {
             Some((key, value)) => (key, Some(value)),
             None => (pair, None),
         };
-        let key = decode_www_form(raw_key);
-        let value = raw_value.map(decode_www_form).unwrap_or_default();
+        let key = crate::vendor::rack::unescape(raw_key);
+        let value = raw_value
+            .map(crate::vendor::rack::unescape)
+            .unwrap_or_default();
         match key.split_once('[') {
             Some((prefix, _)) => {
                 params.insert(prefix.to_owned(), ParamValue::Nested);
@@ -82,38 +84,6 @@ pub fn parse_query(query: &str) -> IndexMap<String, ParamValue> {
         }
     }
     params
-}
-
-fn decode_www_form(value: &str) -> String {
-    let bytes = value.as_bytes();
-    let mut out: Vec<u8> = Vec::with_capacity(bytes.len());
-    let mut index = 0;
-    while index < bytes.len() {
-        match bytes[index] {
-            b'+' => {
-                out.push(b' ');
-                index += 1;
-            }
-            b'%' if index + 2 < bytes.len() => {
-                let hex = std::str::from_utf8(&bytes[index + 1..index + 3]).unwrap_or("");
-                match u8::from_str_radix(hex, 16) {
-                    Ok(byte) => {
-                        out.push(byte);
-                        index += 3;
-                    }
-                    Err(_) => {
-                        out.push(bytes[index]);
-                        index += 1;
-                    }
-                }
-            }
-            byte => {
-                out.push(byte);
-                index += 1;
-            }
-        }
-    }
-    String::from_utf8_lossy(&out).into_owned()
 }
 
 impl RequestEnv {

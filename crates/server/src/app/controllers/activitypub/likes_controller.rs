@@ -1,10 +1,10 @@
-use axum::extract::{Path, State};
+use axum::extract::State;
 use axum::response::Response;
 use axum::routing::get;
 use axum::Router;
 
 use crate::app::controllers::activitypub::base_controller::{self, Options, Resolved};
-use crate::app::controllers::concerns::account_owned_concern::Param;
+use crate::app::controllers::concerns::account_owned_concern::{AccountPath, Param};
 use crate::app::presenters::activitypub_presenter::collection_presenter::Collection;
 use crate::app::serializers::ap_serializer as ap;
 use crate::error::{AppError, AppResult};
@@ -23,76 +23,46 @@ pub fn routes() -> Router<AppState> {
     Router::new()
         .route(
             "/users/{account_username}/statuses/{status_id}/likes",
-            get(likes_by_username),
+            get(likes),
         )
         .route(
             "/users/{account_username}/statuses/{status_id}/shares",
-            get(shares_by_username),
+            get(shares),
         )
         .route(
             "/ap/users/{account_id}/statuses/{status_id}/likes",
-            get(likes_by_account_id),
+            get(likes),
         )
         .route(
             "/ap/users/{account_id}/statuses/{status_id}/shares",
-            get(shares_by_account_id),
+            get(shares),
         )
 }
 
-async fn likes_by_username(
+async fn likes(
     State(state): State<AppState>,
-    Path((username, status_id)): Path<(String, String)>,
+    path: AccountPath,
     env: RequestEnv,
 ) -> AppResult<Response> {
     index(
         &state,
-        Param::Username(&username),
-        &status_id,
+        path.account(),
+        path.get("status_id"),
         &env,
         Kind::Likes,
     )
     .await
 }
 
-async fn shares_by_username(
+async fn shares(
     State(state): State<AppState>,
-    Path((username, status_id)): Path<(String, String)>,
+    path: AccountPath,
     env: RequestEnv,
 ) -> AppResult<Response> {
     index(
         &state,
-        Param::Username(&username),
-        &status_id,
-        &env,
-        Kind::Shares,
-    )
-    .await
-}
-
-async fn likes_by_account_id(
-    State(state): State<AppState>,
-    Path((account_id, status_id)): Path<(String, String)>,
-    env: RequestEnv,
-) -> AppResult<Response> {
-    index(
-        &state,
-        Param::IdString(&account_id),
-        &status_id,
-        &env,
-        Kind::Likes,
-    )
-    .await
-}
-
-async fn shares_by_account_id(
-    State(state): State<AppState>,
-    Path((account_id, status_id)): Path<(String, String)>,
-    env: RequestEnv,
-) -> AppResult<Response> {
-    index(
-        &state,
-        Param::IdString(&account_id),
-        &status_id,
+        path.account(),
+        path.get("status_id"),
         &env,
         Kind::Shares,
     )
@@ -106,11 +76,7 @@ async fn index(
     env: &RequestEnv,
     kind: Kind,
 ) -> AppResult<Response> {
-    let resolved =
-        match base_controller::resolve(state, env, Some(param), &Options::default()).await? {
-            Ok(resolved) => resolved,
-            Err(response) => return Ok(response),
-        };
+    let resolved = crate::or_respond!(base_controller::resolve(state, env, Some(param), &Options::default()).await? => Ok);
 
     let status = match set_status(state, &resolved, status_id).await? {
         Some(status) => status,

@@ -1,12 +1,12 @@
 use crate::app::controllers::concerns::api::pagination::param_truthy;
-use axum::extract::{Path, RawQuery, State};
+use axum::extract::{RawQuery, State};
 use axum::response::Response;
 use axum::routing::get;
 use axum::Router;
 
 use crate::app::controllers::activitypub::base_controller::{self, Options};
 use crate::app::controllers::activitypub::likes_controller::set_status;
-use crate::app::controllers::concerns::account_owned_concern::Param;
+use crate::app::controllers::concerns::account_owned_concern::{AccountPath, Param};
 use crate::app::controllers::concerns::api::pagination::{self, Params};
 use crate::app::presenters::activitypub_presenter::collection_presenter::Collection;
 use crate::app::serializers::ap_serializer::{self as ap, Node};
@@ -21,40 +21,24 @@ pub fn routes() -> Router<AppState> {
     Router::new()
         .route(
             "/users/{account_username}/statuses/{status_id}/replies",
-            get(index_by_username),
+            get(index_account),
         )
         .route(
             "/ap/users/{account_id}/statuses/{status_id}/replies",
-            get(index_by_account_id),
+            get(index_account),
         )
 }
 
-async fn index_by_username(
+async fn index_account(
     State(state): State<AppState>,
-    Path((username, status_id)): Path<(String, String)>,
+    path: AccountPath,
     RawQuery(raw): RawQuery,
     env: RequestEnv,
 ) -> AppResult<Response> {
     index(
         &state,
-        Param::Username(&username),
-        &status_id,
-        raw.as_deref(),
-        &env,
-    )
-    .await
-}
-
-async fn index_by_account_id(
-    State(state): State<AppState>,
-    Path((account_id, status_id)): Path<(String, String)>,
-    RawQuery(raw): RawQuery,
-    env: RequestEnv,
-) -> AppResult<Response> {
-    index(
-        &state,
-        Param::IdString(&account_id),
-        &status_id,
+        path.account(),
+        path.get("status_id"),
         raw.as_deref(),
         &env,
     )
@@ -68,11 +52,7 @@ async fn index(
     raw_query: Option<&str>,
     env: &RequestEnv,
 ) -> AppResult<Response> {
-    let resolved =
-        match base_controller::resolve(state, env, Some(param), &Options::default()).await? {
-            Ok(resolved) => resolved,
-            Err(response) => return Ok(response),
-        };
+    let resolved = crate::or_respond!(base_controller::resolve(state, env, Some(param), &Options::default()).await? => Ok);
 
     let Some(status) = set_status(state, &resolved, status_id).await? else {
         return Err(AppError::Status(404));
@@ -90,8 +70,8 @@ async fn index(
     let replies = load_replies(state, account.id, status.id, only_other_accounts, min_id).await?;
 
     let uris = &state.runtime.renderer.ctx.uris;
-    let author = crate::models::account::find(state.reading(), status.account_id).await?;
-    let reference = crate::app::lib::inline_renderer::status_ref(&status, &author, None);
+    // `set_status` found the status among `account`'s own.
+    let reference = crate::app::lib::inline_renderer::status_ref(&status, account, None);
 
     let base_uri = uris
         .replies_uri_for(
@@ -260,11 +240,12 @@ async fn load_replies(
         page.sql
     );
 
-    let mut query = sqlx::query_as::<_, StatusRow>(sqlx::AssertSqlSafe(&*sql))
-        .bind(account_id)
-        .bind(status_id);
-    for bind in &page.binds {
-        query = query.bind(*bind);
-    }
-    Ok(query.fetch_all(state.reading()).await?)
+    Ok(page
+        .fetch_all(
+            sqlx::query_as::<_, StatusRow>(sqlx::AssertSqlSafe(&*sql))
+                .bind(account_id)
+                .bind(status_id),
+            state.reading(),
+        )
+        .await?)
 }

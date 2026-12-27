@@ -103,8 +103,10 @@ pub async fn call<V: ActorVerifier + Sync>(
     }
 
     let (actor_uri, activity_json, object_uri) = if expected_object_type(&json) {
-        let actor_uri = uri_of(crate::app::helpers::json_ld_helper::first_of_value(
-            json.get("attributedTo").unwrap_or(&Value::Null),
+        let actor_uri = crate::app::helpers::json_ld_helper::value_or_id_string(Some(
+            &crate::app::helpers::json_ld_helper::first_of_value(
+                json.get("attributedTo").unwrap_or(&Value::Null),
+            ),
         ));
         let activity = serde_json::json!({
             "type": "Create",
@@ -116,11 +118,13 @@ pub async fn call<V: ActorVerifier + Sync>(
         );
         (actor_uri, Some(activity), object_uri)
     } else if expected_activity_type(&json) {
-        let actor_uri = uri_of(crate::app::helpers::json_ld_helper::first_of_value(
-            json.get("actor").unwrap_or(&Value::Null),
+        let actor_uri = crate::app::helpers::json_ld_helper::value_or_id_string(Some(
+            &crate::app::helpers::json_ld_helper::first_of_value(
+                json.get("actor").unwrap_or(&Value::Null),
+            ),
         ));
         let object_uri = crate::app::lib::activitypub_activity::uri_from_bearcap(
-            uri_of(json.get("object").cloned().unwrap_or(Value::Null)).as_deref(),
+            crate::app::helpers::json_ld_helper::value_or_id_string(json.get("object")).as_deref(),
         );
         (actor_uri, Some(json.clone()), object_uri)
     } else {
@@ -208,9 +212,7 @@ async fn fetch_status(
     uri: &str,
     options: &Options,
 ) -> AppResult<Result<Option<Value>, u16>> {
-    let draft = context.signer_for(options.on_behalf_of).await?;
-    let signing =
-        draft.map(crate::app::lib::http_signature_draft::HttpSignatureDraft::into_request_signer);
+    let signing = context.signer_for(options.on_behalf_of).await?;
     let signer = signing.as_ref();
 
     match crate::app::helpers::json_ld_helper::fetch_resource(
@@ -220,7 +222,6 @@ async fn fetch_status(
         context.date,
         context.environment,
         signer,
-        crate::app::lib::request::DEFAULT_BODY_LIMIT,
     )
     .await
     {
@@ -308,13 +309,6 @@ fn expected_object_type(json: &Value) -> bool {
         || crate::app::lib::activitypub_activity::converted_object_type(json)
 }
 
-fn uri_of(value: Value) -> Option<String> {
-    match crate::app::helpers::json_ld_helper::value_or_id(&value) {
-        Some(Value::String(uri)) => Some(uri),
-        _ => None,
-    }
-}
-
 async fn remove_orphan(
     context: &mut Context<'_>,
     storage: &Storage<'_>,
@@ -335,25 +329,8 @@ async fn remove_orphan(
     };
 
     let id = status.id;
-    let revocation =
-        crate::app::services::revoke_quote_service::Revocation::of_status_inbound(context, id)
-            .await?;
-    let mut remove_context = crate::app::services::remove_status_service::Context {
-        pool: context.pool,
-        redis: context.redis,
-        s3_permissions: context.s3_permissions,
-        cache_buster_enabled: context.cache_buster_enabled,
-        now: context.now,
-    };
-    crate::app::services::remove_status_service::call(
-        &mut remove_context,
-        storage,
-        &mut status,
-        &crate::app::services::remove_status_service::Options::default(),
-        |_| None,
-        revocation,
-    )
-    .await?;
+    crate::app::services::remove_status_service::call_inbound(context, storage, &mut status)
+        .await?;
 
     Ok(Some(id))
 }

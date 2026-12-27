@@ -1,14 +1,14 @@
 use crate::vendor::ruby_string::is_blank;
 use axum::extract::{ConnectInfo, Path, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::post;
 use axum::{Extension, Router};
 use serde_json::Value;
 
 use crate::app::controllers::admin::base_controller::current_user;
 use crate::app::controllers::admin::base_controller::{
-    begin_page, finish_error, finish_page, finish_redirect, finish_response, FORBIDDEN,
+    begin_page, finish_page, finish_response, FORBIDDEN,
 };
 use crate::app::views::account_card;
 use crate::app::views::admin::account_warnings::account_warning as warning_view;
@@ -20,7 +20,7 @@ use crate::app::views::admin::accounts::remote_account;
 use crate::app::views::admin::accounts::show as show_view;
 use crate::app::views::admin::accounts::user_ip;
 use crate::app::views::admin::report_notes::report_note;
-use crate::app::views::admin_page::{self, AdminPage};
+use crate::app::views::admin_page;
 use crate::app::views::page;
 use crate::app::views::shared::error_messages;
 use crate::error::AppError;
@@ -84,7 +84,6 @@ async fn account_bio(
                 crate::vendor::action_view::escape_once_html(&account_field.name),
             ),
             &emojis,
-            crate::app::lib::emoji_formatter::Options::default(),
             autoplay,
         )
         .into_string();
@@ -109,7 +108,6 @@ async fn account_bio(
         let formatted_value = crate::app::helpers::application_helper::prerender_custom_emojis(
             &crate::app::lib::text_formatter::SafeHtml::from(formatted_value),
             &emojis,
-            crate::app::lib::emoji_formatter::Options::default(),
             autoplay,
         )
         .into_string();
@@ -275,7 +273,7 @@ async fn moderation_notes(
 }
 
 pub(crate) struct NoteForm<'a> {
-    pub errors: &'a [String],
+    pub errors: Option<&'a crate::app::lib::validation_error_formatter::ValidationError>,
     pub content: Option<&'a str>,
     pub autofocus: bool,
 }
@@ -434,28 +432,20 @@ pub(crate) async fn render_show(
             can_memorialize: crate::policies::account::memorialize(&actor, &account_record),
         })
     };
+    let table_link = |icon: &str, key: &str, path: &str, options: &[(&str, &str)]| {
+        crate::app::helpers::admin_helpers::filter_helper::table_link_to(
+            &state.web.assets,
+            icon,
+            crate::app::views::views_i18n::t(&locale, key),
+            path,
+            options,
+        )
+    };
     let details = if let Some(domain) = account.domain.as_deref() {
         let domain_block =
             crate::models::domain_block::rule_for_db(state.reading(), Some(domain)).await?;
-        let inbox_host = crate::vendor::addressable_host::normalized_host(&account.inbox_url).ok();
-        let shared_host =
-            crate::vendor::addressable_host::normalized_host(&account.shared_inbox_url).ok();
-        let inbox_available = match inbox_host {
-            Some(host) => {
-                crate::app::lib::delivery_failure_tracker::available(state.reading(), &host)
-                    .await
-                    .map_err(|error| AppError::Internal(format!("{error:?}")))?
-            }
-            None => true,
-        };
-        let shared_available = match shared_host {
-            Some(host) => {
-                crate::app::lib::delivery_failure_tracker::available(state.reading(), &host)
-                    .await
-                    .map_err(|error| AppError::Internal(format!("{error:?}")))?
-            }
-            None => true,
-        };
+        let inbox_available = host_available(state.reading(), &account.inbox_url).await?;
+        let shared_available = host_available(state.reading(), &account.shared_inbox_url).await?;
         let domain_label = if domain_block.is_some() {
             crate::app::views::views_i18n::t(&locale, "admin.domain_blocks.view")
         } else {
@@ -469,15 +459,12 @@ pub(crate) async fn render_show(
             &[],
         );
         let add_link = if domain_block.is_none() {
-            Some(
-                crate::app::helpers::admin_helpers::filter_helper::table_link_to(
-                    &state.web.assets,
-                    "hide_source",
-                    crate::app::views::views_i18n::t(&locale, "admin.domain_blocks.add_new"),
-                    &format!("/admin/domain_blocks/new?_domain={domain}"),
-                    &[],
-                ),
-            )
+            Some(table_link(
+                "hide_source",
+                "admin.domain_blocks.add_new",
+                &format!("/admin/domain_blocks/new?_domain={domain}"),
+                &[],
+            ))
         } else {
             None
         };
@@ -495,10 +482,9 @@ pub(crate) async fn render_show(
         let sure = crate::app::views::views_i18n::t(&locale, "admin.accounts.are_you_sure");
         let avatar_link = account.avatar_file_name.is_some().then(|| {
             if crate::policies::account::remove_avatar(&actor, &account_record) {
-                crate::app::helpers::admin_helpers::filter_helper::table_link_to(
-                    &state.web.assets,
+                table_link(
                     "delete",
-                    crate::app::views::views_i18n::t(&locale, "admin.accounts.remove_avatar"),
+                    "admin.accounts.remove_avatar",
                     &format!("/admin/accounts/{}/remove_avatar", account.id),
                     &[("method", "post"), ("data-confirm", sure)],
                 )
@@ -508,10 +494,9 @@ pub(crate) async fn render_show(
         });
         let header_link = account.header_file_name.is_some().then(|| {
             if crate::policies::account::remove_header(&actor, &account_record) {
-                crate::app::helpers::admin_helpers::filter_helper::table_link_to(
-                    &state.web.assets,
+                table_link(
                     "delete",
-                    crate::app::views::views_i18n::t(&locale, "admin.accounts.remove_header"),
+                    "admin.accounts.remove_header",
                     &format!("/admin/accounts/{}/remove_header", account.id),
                     &[("method", "post"), ("data-confirm", sure)],
                 )
@@ -520,10 +505,9 @@ pub(crate) async fn render_show(
             }
         });
         let change_role_link = if crate::policies::user::change_role(&actor, &user_record) {
-            crate::app::helpers::admin_helpers::filter_helper::table_link_to(
-                &state.web.assets,
+            table_link(
                 "contact_mail",
-                crate::app::views::views_i18n::t(&locale, "admin.accounts.change_role.label"),
+                "admin.accounts.change_role.label",
                 &format!("/admin/users/{}/role", user.id),
                 &[],
             )
@@ -531,10 +515,9 @@ pub(crate) async fn render_show(
             String::new()
         };
         let change_email_link = if crate::policies::user::change_email(&actor, &user_record) {
-            crate::app::helpers::admin_helpers::filter_helper::table_link_to(
-                &state.web.assets,
+            table_link(
                 "edit",
-                crate::app::views::views_i18n::t(&locale, "admin.accounts.change_email.label"),
+                "admin.accounts.change_email.label",
                 &format!("/admin/accounts/{}/change_email", account.id),
                 &[],
             )
@@ -543,35 +526,25 @@ pub(crate) async fn render_show(
         };
         let email_domain = user.email.rsplit_once('@').map_or("", |(_, domain)| domain);
         let encoded_email = crate::vendor::action_view::url_encode(&format!("%@{email_domain}"));
-        let same_email_domain_link =
-            crate::app::helpers::admin_helpers::filter_helper::table_link_to(
-                &state.web.assets,
-                "search",
-                crate::app::views::views_i18n::t(
-                    &locale,
-                    "admin.accounts.search_same_email_domain",
-                ),
-                &format!("/admin/accounts?email={encoded_email}"),
-                &[],
-            );
+        let same_email_domain_link = table_link(
+            "search",
+            "admin.accounts.search_same_email_domain",
+            &format!("/admin/accounts?email={encoded_email}"),
+            &[],
+        );
         let can_block_email_domain = crate::policies::email_domain_block::create(&actor);
         let add_email_domain_block_link = can_block_email_domain.then(|| {
-            crate::app::helpers::admin_helpers::filter_helper::table_link_to(
-                &state.web.assets,
+            table_link(
                 "hide_source",
-                crate::app::views::views_i18n::t(&locale, "admin.accounts.add_email_domain_block"),
+                "admin.accounts.add_email_domain_block",
                 &format!("/admin/email_domain_blocks/new?_domain={email_domain}"),
                 &[],
             )
         });
         let resend_confirmation_link = if crate::policies::user::confirm(&actor, &user_record) {
-            crate::app::helpers::admin_helpers::filter_helper::table_link_to(
-                &state.web.assets,
+            table_link(
                 "refresh",
-                crate::app::views::views_i18n::t(
-                    &locale,
-                    "admin.accounts.resend_confirmation.send",
-                ),
+                "admin.accounts.resend_confirmation.send",
                 &format!("/admin/accounts/{}/confirmation/resend", account.id),
                 &[("method", "post")],
             )
@@ -579,15 +552,6 @@ pub(crate) async fn render_show(
             String::new()
         };
         let two_factor_enabled = user.otp_required_for_login || user.has_webauthn_credentials;
-        let table_link = |icon: &str, key: &str, path: &str, options: &[(&str, &str)]| {
-            crate::app::helpers::admin_helpers::filter_helper::table_link_to(
-                &state.web.assets,
-                icon,
-                crate::app::views::views_i18n::t(&locale, key),
-                path,
-                options,
-            )
-        };
         let sign_in_token_path = format!("/admin/users/{}/sign_in_token_authentication", user.id);
         let mut redis = state.redis.clone();
         let sign_in_token_disabled =
@@ -628,10 +592,9 @@ pub(crate) async fn render_show(
             };
         let can_reset_password = crate::policies::user::reset_password(&actor, &user_record);
         let reset_password_link = can_reset_password.then(|| {
-            crate::app::helpers::admin_helpers::filter_helper::table_link_to(
-                &state.web.assets,
+            table_link(
                 "key",
-                crate::app::views::views_i18n::t(&locale, "admin.accounts.reset_password"),
+                "admin.accounts.reset_password",
                 &format!("/admin/accounts/{}/reset", account.id),
                 &[("method", "post"), ("data-confirm", sure)],
             )
@@ -799,12 +762,13 @@ pub(crate) async fn render_show(
     } else {
         String::new()
     };
-    let errors_html = error_messages::render(&locale, note_form.errors.len(), note_form.errors);
+    let full_messages = note_form
+        .errors
+        .map_or_else(Vec::new, |errors| errors.full_messages(&locale));
+    let errors_html = error_messages::render(&locale, full_messages.len(), &full_messages);
     let content_errors = note_form
         .errors
-        .iter()
-        .map(|error| error.strip_prefix("Content ").unwrap_or(error).to_owned())
-        .collect::<Vec<_>>();
+        .map_or_else(Vec::new, |errors| errors.messages_for("content", &locale));
     let registration_app: Option<String> = match account_user.as_ref() {
         Some(user) => {
             sqlx::query_scalar(
@@ -908,17 +872,13 @@ pub(crate) async fn render_show(
         follow_recommendation_link: follow_recommendation_link.as_deref(),
     });
     let title = show_view::page_title(&account_name);
-    admin_page::render(
+    admin_page::render_plain(
         state,
         web,
         &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: crate::config::Routes::admin_account_path(account.id),
-        },
+        &title,
+        &body,
+        crate::config::Routes::admin_account_path(account.id),
     )
     .await
 }
@@ -929,10 +889,7 @@ pub async fn create(
     headers: HeaderMap,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         let current = current_user(&web)?.user.account_id;
         let current_actor = actor(&web)?;
@@ -941,11 +898,7 @@ pub async fn create(
             return Err(AppError::Forbidden(FORBIDDEN.to_owned()));
         }
         params.require("account_moderation_note")?;
-        let field = |name: &str| {
-            params
-                .dig(&["account_moderation_note", name])
-                .and_then(crate::vendor::action_controller::to_param_string)
-        };
+        let field = |name: &str| params.dig_string(&["account_moderation_note", name]);
         let target_account_id = field("target_account_id")
             .map(|value| crate::vendor::ruby_coerce::to_i(&value))
             .unwrap_or_default();
@@ -970,22 +923,20 @@ pub async fn create(
                         )
                         .to_owned(),
                     );
-                    finish_redirect(
-                        &mut web,
-                        &crate::config::Routes::admin_account_path(target_account_id),
-                    )
+                    web.redirect_to(&crate::config::Routes::admin_account_path(
+                        target_account_id,
+                    ))
                 }
-                Err(AppError::Validation(message)) => {
+                Err(AppError::RecordInvalid(errors)) => {
                     let account =
                         crate::models::account::find(state.reading(), target_account_id).await?;
-                    let errors = vec![message];
                     let autoplay = params.string("autoplay");
                     let rendered = render_show(
                         &state,
                         &mut web,
                         &account,
                         &NoteForm {
-                            errors: &errors,
+                            errors: Some(&errors),
                             content: Some(&content),
                             autofocus: true,
                         },
@@ -995,7 +946,7 @@ pub async fn create(
                     .await;
                     finish_page(&mut web, rendered)
                 }
-                Err(error) => finish_error(&mut web, error),
+                Err(error) => web.halt(error),
             },
         )
     }
@@ -1009,12 +960,9 @@ pub async fn destroy(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let record = AccountModerationNote::find(state.reading(), id).await?;
         let account_role = UserRoleRow::for_account(state.reading(), record.account_id).await?;
         let allowed = crate::policies::account_moderation_note::destroy(
@@ -1038,11 +986,18 @@ pub async fn destroy(
             )
             .to_owned(),
         );
-        Ok(finish_redirect(
-            &mut web,
-            &crate::config::Routes::admin_account_path(record.target_account_id),
-        ))
+        Ok(web.redirect_to(&crate::config::Routes::admin_account_path(
+            record.target_account_id,
+        )))
     }
     .await;
     finish_response(&mut web, result)
+}
+
+/// `DeliveryFailureTracker.available?(url)` for an inbox URL without a host counts as available.
+async fn host_available(pool: &sqlx::PgPool, url: &str) -> crate::error::AppResult<bool> {
+    match crate::vendor::addressable_host::normalized_host(url) {
+        Ok(host) => Ok(crate::app::lib::delivery_failure_tracker::available(pool, &host).await?),
+        Err(_) => Ok(true),
+    }
 }

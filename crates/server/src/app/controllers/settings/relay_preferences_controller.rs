@@ -2,7 +2,7 @@
 
 use axum::extract::{ConnectInfo, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::get;
 use axum::{Extension, Router};
 
@@ -14,7 +14,7 @@ use crate::app::models::form::relay_preferences_batch::{self, Batch};
 use crate::app::views::admin_page::{self, AdminPage};
 use crate::app::views::page;
 use crate::app::views::settings::relay_preferences::show::{self as show_view, RelayRow, Show};
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 use crate::models::relay::Relay;
 use crate::vendor::action_controller::{self, Parameters};
 use crate::AppState;
@@ -30,10 +30,7 @@ pub async fn show(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers, Guards::default()).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers, Guards::default()).await);
     let rendered = render_show(&state, &mut web).await;
     finish_page(&mut web, rendered)
 }
@@ -65,15 +62,9 @@ pub async fn update(
         Ok(params) => params,
         Err(error) => return halt(&state, error, None),
     };
-    let mut web = match begin_page(&state, peer, &headers, Guards::default()).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers, Guards::default()).await);
     let result = async {
-        let current = web
-            .current
-            .clone()
-            .ok_or_else(|| AppError::Internal("missing user".to_owned()))?;
+        let current = web.current_user()?.clone();
         let relay_ids = resource_params(&params)?;
         let account =
             crate::models::account::find(state.writing(), current.user.account_id).await?;
@@ -103,10 +94,7 @@ pub async fn update(
 }
 
 async fn render_show(state: &AppState, web: &mut Web) -> AppResult<page::Rendered> {
-    let current = web
-        .current
-        .clone()
-        .ok_or_else(|| AppError::Internal("missing user".to_owned()))?;
+    let current = web.current_user()?.clone();
     let locale = web.locale();
 
     let enabled = crate::models::relay_preference::enabled_relay_ids(

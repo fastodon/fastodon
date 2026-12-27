@@ -69,7 +69,6 @@ async fn download(
         remotable::Fetch {
             date: DATE,
             environment: &environment(exceptions),
-            signer: None,
         },
     )
     .await

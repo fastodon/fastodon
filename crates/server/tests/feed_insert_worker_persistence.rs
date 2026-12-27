@@ -161,12 +161,7 @@ async fn inserting_pushes_to_every_timeline_kind_and_notifies_once() {
     )
     .await
     .unwrap();
-    assert_eq!(
-        timeline_size(&mut redis, "list", LIST_ID, None)
-            .await
-            .unwrap(),
-        1
-    );
+    assert_eq!(timeline_size(&mut redis, "list", LIST_ID).await.unwrap(), 1);
 
     feed_insert_worker::perform(
         &db,
@@ -222,10 +217,5 @@ async fn a_missing_record_or_unknown_kind_is_a_no_op() {
     .await
     .expect("an unrecognised kind does nothing");
 
-    assert_eq!(
-        timeline_size(&mut redis, "home", MISSING, None)
-            .await
-            .unwrap(),
-        0
-    );
+    assert_eq!(timeline_size(&mut redis, "home", MISSING).await.unwrap(), 0);
 }

@@ -215,12 +215,7 @@ pub fn render(view: &Actions<'_>) -> String {
 
     let token = view
         .authenticity_token
-        .map(|token| {
-            format!(
-                "<input type=\"hidden\" name=\"authenticity_token\" value=\"{}\" />",
-                escape_once_html(token)
-            )
-        })
+        .map(crate::vendor::action_view::authenticity_token_field)
         .unwrap_or_default();
     // `preview_admin_account_moderation_action_path(account_id: report.target_account_id, report_id: report)`.
     format!(

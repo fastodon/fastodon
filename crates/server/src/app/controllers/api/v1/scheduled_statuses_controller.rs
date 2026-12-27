@@ -32,7 +32,7 @@ pub async fn serialize(state: &AppState, record: &ScheduledStatus) -> AppResult<
 
     Ok(ap_serializer::render_rest(
         &rest_serializer::scheduled_status(&rest_serializer::ScheduledStatus {
-            id: record.id,
+            id: Some(record.id),
             scheduled_at: record.scheduled_at.map(|at| at.and_utc()),
             params: record.params.clone().unwrap_or(Value::Object(Map::new())),
             media_attachments: media
@@ -65,15 +65,12 @@ pub async fn index(
         crate::models::scheduled_status::COLUMNS,
         page.sql
     );
-    let mut query =
-        sqlx::query_as::<_, ScheduledStatus>(sqlx::AssertSqlSafe(&*sql)).bind(user.account_id);
-    for bind in &page.binds {
-        query = query.bind(*bind);
-    }
-    let mut rows = query.fetch_all(state.reading()).await?;
-    if page.reverse_after_fetch {
-        rows.reverse();
-    }
+    let rows = page
+        .fetch_all(
+            sqlx::query_as::<_, ScheduledStatus>(sqlx::AssertSqlSafe(&*sql)).bind(user.account_id),
+            state.reading(),
+        )
+        .await?;
 
     let mut documents = Vec::with_capacity(rows.len());
     for record in &rows {
@@ -90,11 +87,7 @@ pub async fn index(
         true,
     );
 
-    Ok((
-        pagination::headers(window.next_path.as_deref(), window.prev_path.as_deref()),
-        Json(Value::Array(documents)),
-    )
-        .into_response())
+    Ok((window.headers(), Json(Value::Array(documents))).into_response())
 }
 
 pub async fn show(

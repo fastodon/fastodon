@@ -33,9 +33,7 @@ pub async fn perform(context: &mut Context<'_>, storage: &Storage<'_>) -> AppRes
     .await?;
 
     let mut successful = true;
-    let draft = context.signer_for(None).await?;
-    let signing =
-        draft.map(crate::app::lib::http_signature_draft::HttpSignatureDraft::into_request_signer);
+    let signing = context.signer_for(None).await?;
     let signer = signing.as_ref();
     for id in ids {
         let Ok(collection) = crate::models::collection::Collection::find(context.pool, id).await
@@ -54,7 +52,6 @@ pub async fn perform(context: &mut Context<'_>, storage: &Storage<'_>) -> AppRes
             context.date,
             context.environment,
             signer,
-            crate::app::lib::request::DEFAULT_BODY_LIMIT,
         )
         .await?;
 

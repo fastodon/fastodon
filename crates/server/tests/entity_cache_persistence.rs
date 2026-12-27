@@ -57,11 +57,7 @@ impl ActorVerifier for RefusingVerifier {
 
 #[tokio::test]
 async fn status_fetches_once_and_caches_for_seven_days() {
-    let redis_url =
-        std::env::var("TEST_REDIS_URL").unwrap_or_else(|_| "redis://127.0.0.1:6379".to_owned());
-    let client = redis::Client::open(redis_url).unwrap();
-    let Ok(mut redis) = redis::aio::ConnectionManager::new(client).await else {
-        eprintln!("skipping: Redis unavailable");
+    let Some(mut redis) = crate::support::db::redis("redis://127.0.0.1:6379").await else {
         return;
     };
     let pool = PgPoolOptions::new()
@@ -102,7 +98,6 @@ async fn status_fetches_once_and_caches_for_seven_days() {
         environment: &environment,
         loader: &loader,
         s3_permissions: "public-read",
-        cache_buster_enabled: false,
         ffprobe_binary: std::path::Path::new("ffprobe"),
         binaries: &BINARIES,
         date: &date,

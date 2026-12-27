@@ -65,13 +65,13 @@ async fn review(
     trendable: bool,
 ) -> AppResult<Response> {
     admin_base::authorize_write(&user)?;
-    admin_base::pundit(&state, &user)
-        .await?
-        .authorize(policies::admin_status::review)?;
+    user.admin()?.authorize(policies::admin_status::review)?;
     let id = crate::auth::parse_id(&id)?;
 
     let record = StatusRow::find(state.reading(), id).await?;
-    let record = record.set_trendable(state.writing(), trendable).await?;
+    let record = record
+        .set_trendable(state.writing(), &mut state.redis.clone(), trendable)
+        .await?;
 
     let viewer_account_id = user.resource_owner().map(|user| user.account_id);
     let mut documents = timelines::render_statuses(&state, &[record.id], viewer_account_id).await?;

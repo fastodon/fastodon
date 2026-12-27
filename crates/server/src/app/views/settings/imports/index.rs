@@ -111,11 +111,11 @@ pub fn render(view: &Index<'_>) -> String {
         "<div class=\"fields-group\">\n{}\n</div>\n<div class=\"fields-row\">\n\
          <div class=\"fields-group fields-row__column fields-row__column-6\">\n{}\n</div>\n\
          <div class=\"fields-group fields-row__column fields-row__column-6\">\n{}\n</div>\n</div>\n\
-         <div class=\"actions\">\n{}\n</div>\n",
+         {}",
         simple_form::render(&kind),
         simple_form::render(&data),
         simple_form::render(&mode),
-        simple_form::button("button", t(view.locale, "imports.upload"), "submit"),
+        simple_form::actions(view.locale, "imports.upload")
     );
 
     let form = simple_form::form_for(

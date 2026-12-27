@@ -881,17 +881,16 @@ async fn deploy(arguments: Deploy) -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
-async fn primary_pool(
-    env: &mastodon::config::Env,
-    rails_env: RailsEnv,
-) -> Result<sqlx::PgPool, Box<dyn std::error::Error>> {
+async fn primary_pool() -> Result<sqlx::PgPool, Box<dyn std::error::Error>> {
+    let env = mastodon::config::env::process();
+    let rails_env = RailsEnv::from_env(env);
     Ok(database::connect(&DbConfig::resolve(env, rails_env, Role::Primary, false)).await?)
 }
 
 async fn registrations(command: RegistrationsCommand) -> Result<(), Box<dyn std::error::Error>> {
     let env = mastodon::config::env::process();
     let rails_env = RailsEnv::from_env(env);
-    let pool = primary_pool(env, rails_env).await?;
+    let pool = primary_pool().await?;
     let mut redis = mastodon::config::redis::connect().await?;
     let runtime_settings =
         mastodon::app::services::activitypub_context::Settings::resolve(env, rails_env);
@@ -924,9 +923,7 @@ async fn registrations(command: RegistrationsCommand) -> Result<(), Box<dyn std:
 async fn canonical_email_blocks(
     command: CanonicalEmailBlocksCommand,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let env = mastodon::config::env::process();
-    let rails_env = RailsEnv::from_env(env);
-    let pool = primary_pool(env, rails_env).await?;
+    let pool = primary_pool().await?;
     let (email, outcome) = match command {
         CanonicalEmailBlocksCommand::Find(arguments) => {
             let outcome = canonical_email_blocks::find(&pool, &arguments.email).await?;
@@ -942,9 +939,7 @@ async fn canonical_email_blocks(
 }
 
 async fn ip_blocks(command: IpBlocksCommand) -> Result<(), Box<dyn std::error::Error>> {
-    let env = mastodon::config::env::process();
-    let rails_env = RailsEnv::from_env(env);
-    let pool = primary_pool(env, rails_env).await?;
+    let pool = primary_pool().await?;
     match command {
         IpBlocksCommand::Add(arguments) => {
             let options = ip_blocks::AddOptions {
@@ -953,14 +948,17 @@ async fn ip_blocks(command: IpBlocksCommand) -> Result<(), Box<dyn std::error::E
                 duration: arguments.duration,
                 force: arguments.force,
             };
-            let summary = ip_blocks::add(&pool, &arguments.addresses, &options).await?;
+            let mut redis = mastodon::config::redis::connect().await?;
+            let summary = ip_blocks::add(&pool, &mut redis, &arguments.addresses, &options).await?;
             for message in &summary.messages {
                 println!("{message}");
             }
             println!("{}", ip_blocks::add_summary(&summary));
         }
         IpBlocksCommand::Remove(arguments) => {
-            let summary = ip_blocks::remove(&pool, &arguments.addresses, arguments.force).await?;
+            let mut redis = mastodon::config::redis::connect().await?;
+            let summary =
+                ip_blocks::remove(&pool, &mut redis, &arguments.addresses, arguments.force).await?;
             for message in &summary.messages {
                 println!("{message}");
             }
@@ -989,9 +987,7 @@ async fn email_domain_blocks(
     ) {
         return Err(email_domain_blocks::Error::ConflictingFilters.into());
     }
-    let env = mastodon::config::env::process();
-    let rails_env = RailsEnv::from_env(env);
-    let pool = primary_pool(env, rails_env).await?;
+    let pool = primary_pool().await?;
     match command {
         EmailDomainBlocksCommand::List(arguments) => {
             let lines = email_domain_blocks::list(
@@ -1047,7 +1043,7 @@ async fn domains(command: DomainsCommand) -> Result<(), Box<dyn std::error::Erro
                 purge_domain_blocks: arguments.purge_domain_blocks,
             };
             domains::validate_purge(&options, &arguments.domains)?;
-            let pool = primary_pool(env, rails_env).await?;
+            let pool = primary_pool().await?;
             if options.dry_run {
                 let summary = domains::purge_dry_run(&pool, &options, &arguments.domains).await?;
                 print!("{}", domains::purge_output(&summary, &options));
@@ -1077,7 +1073,7 @@ async fn domains(command: DomainsCommand) -> Result<(), Box<dyn std::error::Erro
             if arguments.concurrency < 1 {
                 return Err(domains::Error::InvalidConcurrency.into());
             }
-            let pool = primary_pool(env, rails_env).await?;
+            let pool = primary_pool().await?;
             let options = domains::CrawlOptions {
                 concurrency: arguments.concurrency,
                 format: arguments.format,
@@ -1102,7 +1098,7 @@ async fn domains(command: DomainsCommand) -> Result<(), Box<dyn std::error::Erro
 async fn emoji(command: EmojiCommand) -> Result<(), Box<dyn std::error::Error>> {
     let env = mastodon::config::env::process();
     let rails_env = RailsEnv::from_env(env);
-    let pool = primary_pool(env, rails_env).await?;
+    let pool = primary_pool().await?;
     let rails_root = mastodon::config::paths::rails_root(env);
     let paperclip =
         mastodon::config::paperclip::resolve(env, rails_env, &rails_root.to_string_lossy());
@@ -1194,7 +1190,7 @@ async fn self_destruct() -> Result<(), Box<dyn std::error::Error>> {
         domain,
         secret,
     )? {
-        let pool = primary_pool(env, rails_env).await?;
+        let pool = primary_pool().await?;
         let mut redis = mastodon::config::redis::connect().await?;
         print!(
             "{}",
@@ -1222,7 +1218,7 @@ async fn upgrade(command: UpgradeCommand) -> Result<(), Box<dyn std::error::Erro
         UpgradeCommand::StorageSchema(arguments) => {
             let env = mastodon::config::env::process();
             let rails_env = RailsEnv::from_env(env);
-            let pool = primary_pool(env, rails_env).await?;
+            let pool = primary_pool().await?;
             let rails_root = mastodon::config::paths::rails_root(env);
             let paperclip =
                 mastodon::config::paperclip::resolve(env, rails_env, &rails_root.to_string_lossy());
@@ -1248,7 +1244,7 @@ async fn statuses(command: StatusesCommand) -> Result<(), Box<dyn std::error::Er
     statuses::validate(&options)?;
     let env = mastodon::config::env::process();
     let rails_env = RailsEnv::from_env(env);
-    let pool = primary_pool(env, rails_env).await?;
+    let pool = primary_pool().await?;
     let mut redis = mastodon::config::redis::connect().await?;
     let rails_root = mastodon::config::paths::rails_root(env);
     let paperclip =
@@ -1260,15 +1256,8 @@ async fn statuses(command: StatusesCommand) -> Result<(), Box<dyn std::error::Er
         options: &paperclip,
         store: &backend,
     };
-    let summary = statuses::remove(
-        &pool,
-        &mut redis,
-        &storage,
-        mastodon::config::cache_buster::CacheBusterConfig::from_env(env).enabled,
-        &options,
-        chrono::Utc::now(),
-    )
-    .await?;
+    let summary =
+        statuses::remove(&pool, &mut redis, &storage, &options, chrono::Utc::now()).await?;
     for message in summary.messages {
         println!("{message}");
     }
@@ -1352,7 +1341,7 @@ async fn preview_cards(options: preview_cards::Options) -> Result<(), Box<dyn st
 async fn media(command: MediaCommand) -> Result<(), Box<dyn std::error::Error>> {
     let env = mastodon::config::env::process();
     let rails_env = RailsEnv::from_env(env);
-    let pool = primary_pool(env, rails_env).await?;
+    let pool = primary_pool().await?;
     let rails_root = mastodon::config::paths::rails_root(env);
     let paperclip =
         mastodon::config::paperclip::resolve(env, rails_env, &rails_root.to_string_lossy());
@@ -1440,7 +1429,7 @@ async fn media(command: MediaCommand) -> Result<(), Box<dyn std::error::Error>> 
 async fn accounts(command: AccountsCommand) -> Result<(), Box<dyn std::error::Error>> {
     let env = mastodon::config::env::process();
     let rails_env = RailsEnv::from_env(env);
-    let pool = primary_pool(env, rails_env).await?;
+    let pool = primary_pool().await?;
     let mut redis = mastodon::config::redis::connect().await?;
     let environment = mastodon::app::lib::request::Environment::resolve(env, rails_env)?;
     let runtime =
@@ -1509,7 +1498,6 @@ async fn accounts(command: AccountsCommand) -> Result<(), Box<dyn std::error::Er
                     min_age: None,
                     postpone_confirmation_emails,
                     rails_env,
-                    pepper: None,
                 },
                 now,
             )
@@ -1779,9 +1767,7 @@ fn affirmative(answer: &str) -> bool {
 async fn maintenance(command: MaintenanceCommand) -> Result<(), Box<dyn std::error::Error>> {
     match command {
         MaintenanceCommand::FixDuplicates => {
-            let env = mastodon::config::env::process();
-            let rails_env = RailsEnv::from_env(env);
-            let pool = primary_pool(env, rails_env).await?;
+            let pool = primary_pool().await?;
             let mut redis = mastodon::config::redis::connect().await?;
             let readiness = maintenance::readiness(&pool, &mut redis).await?;
             if readiness.newer_than_supported {

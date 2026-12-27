@@ -12,7 +12,6 @@ use mastodon::models::concerns::attachmentable::Storage;
 use mastodon::models::status_edit::{self, PollSnapshot, PreservedMediaAttachment, StatusEdit};
 use mastodon::support::paperclip::storage::Backend;
 use mastodon::vendor::json_ld::context::NoRemoteContexts;
-use mastodon::{AppState, AppStateData};
 use redis::AsyncCommands;
 use sqlx::PgPool;
 
@@ -301,7 +300,6 @@ async fn a_snapshot_round_trips_and_answers_what_status_edit_answers() {
         environment: &environment,
         loader: &loader,
         s3_permissions: "public-read",
-        cache_buster_enabled: false,
         ffprobe_binary: std::path::Path::new("ffprobe"),
         binaries: &BINARIES,
         date: &date,
@@ -465,31 +463,14 @@ async fn a_snapshot_round_trips_and_answers_what_status_edit_answers() {
             .display()
             .to_string(),
     );
-    let endpoint_environment = Environment::resolve(&endpoint_env, RailsEnv::Test).unwrap();
-    let endpoint_runtime = mastodon::app::services::activitypub_context::Runtime::resolve(
-        &endpoint_env,
+    let state = crate::support::app::state(
+        pool.clone(),
+        redis.clone(),
+        redis.clone(),
+        endpoint_env,
         RailsEnv::Test,
-        endpoint_environment.clone(),
+        "{}",
     );
-    let state = AppState::new(AppStateData {
-        database: mastodon::app::helpers::database_helper::Database::new(pool.clone(), None),
-        redis: redis.clone(),
-        worker_redis: redis.clone(),
-        env: endpoint_env,
-        request: endpoint_environment,
-        runtime: std::sync::Arc::new(endpoint_runtime),
-        vite: mastodon::ViteRuntime {
-            config: mastodon::vendor::vite_ruby::Config::resolve(
-                &mastodon::config::Env::new(),
-                mastodon::config::RailsEnv::Test,
-                env!("CARGO_MANIFEST_DIR"),
-            ),
-            manifest: Default::default(),
-        },
-        web: mastodon::app::views::page::WebRuntime::resolve(std::path::Path::new(env!(
-            "MASTODON_WORKSPACE_ROOT"
-        ))),
-    });
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let base = format!("http://{}", listener.local_addr().unwrap());
     let server = tokio::spawn(async move {

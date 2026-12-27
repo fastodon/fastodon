@@ -2,7 +2,7 @@ use chrono::NaiveDateTime;
 use redis::aio::ConnectionManager;
 use sqlx::PgPool;
 
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 
 pub const COLUMNS: &str = "id, account_id, tag_id, created_at, updated_at";
 
@@ -49,18 +49,15 @@ impl TagFollow {
         .fetch_one(pool)
         .await?;
 
-        crate::models::follow::record_rate_limit(
+        crate::app::lib::rate_limiter::record_rate_limit(
             redis,
+            crate::app::lib::rate_limiter::Family::Follows,
             account_id,
             account.is_local(),
             rate_limit,
             chrono::Utc::now().timestamp(),
         )
-        .await
-        .map_err(|error| match error {
-            crate::app::lib::rate_limiter::Error::RateLimitExceeded => AppError::RateLimitExceeded,
-            crate::app::lib::rate_limiter::Error::Redis(error) => AppError::Redis(error),
-        })?;
+        .await?;
 
         Ok(record)
     }

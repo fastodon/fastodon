@@ -33,20 +33,14 @@ pub async fn index(
 
     let limit = params.limit(LIMIT, None);
     let cursor = params.cursor();
-    let rows = AccountConversation::to_a_paginated_by_id(
-        state.reading(),
-        user.account_id,
-        limit,
-        cursor.max_id,
-        cursor.since_id,
-        cursor.min_id,
-    )
-    .await?;
+    let rows =
+        AccountConversation::to_a_paginated_by_id(state.reading(), user.account_id, limit, cursor)
+            .await?;
 
     let renderer = crate::app::lib::inline_renderer::Renderer::shared();
     let mut redis = state.redis.clone();
     let now = chrono::Utc::now();
-    let viewer = crate::app::lib::inline_renderer::Viewer::new(user.account_id, now);
+    let viewer = crate::app::lib::inline_renderer::Viewer::new(user.account_id, now, &state.redis);
 
     let mut documents = Vec::with_capacity(rows.len());
     for row in &rows {
@@ -75,11 +69,7 @@ pub async fn index(
         true,
     );
 
-    Ok((
-        pagination::headers(window.next_path.as_deref(), window.prev_path.as_deref()),
-        Json(Value::Array(documents)),
-    )
-        .into_response())
+    Ok((window.headers(), Json(Value::Array(documents))).into_response())
 }
 
 pub async fn read(
@@ -106,16 +96,13 @@ async fn set_unread(
 ) -> AppResult<Json<Value>> {
     user.require_scope(&["write", "write:conversations"])?;
     let id = crate::auth::parse_id(&id)?;
-    owned(state, user, id).await?;
-
-    sqlx::query("UPDATE account_conversations SET unread = $2 WHERE id = $1")
-        .bind(id)
-        .bind(unread)
-        .execute(state.writing())
+    let mut redis = state.redis.clone();
+    owned(state, user, id)
+        .await?
+        .set_unread(state.writing(), &mut redis, unread)
         .await?;
 
     let renderer = crate::app::lib::inline_renderer::Renderer::shared();
-    let mut redis = state.redis.clone();
     Ok(Json(
         crate::app::lib::inline_renderer::render_conversation(
             state.reading(),

@@ -31,7 +31,7 @@ pub async fn create(
     )
     .map_err(|error| crate::vendor::action_controller::parameter_missing(&error.0))?;
 
-    metrics_params::authorize_dashboard(&state, &user).await?;
+    metrics_params::authorize_dashboard(&user)?;
 
     let mut redis = state.redis.clone();
     let mut body = Vec::with_capacity(measures.len());

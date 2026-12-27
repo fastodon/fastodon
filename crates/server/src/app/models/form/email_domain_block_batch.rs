@@ -32,12 +32,7 @@ impl EmailDomainBlockBatch {
                 NewActionLog {
                     account_id,
                     action: "destroy".to_owned(),
-                    target: LogTarget {
-                        target_type: Some("EmailDomainBlock".to_owned()),
-                        target_id: Some(record.id),
-                        human_identifier: Some(record.domain),
-                        ..LogTarget::default()
-                    },
+                    target: LogTarget::new("EmailDomainBlock", record.id, record.domain),
                 },
             )
             .await?;

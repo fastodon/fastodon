@@ -36,11 +36,15 @@ async fn create_masks_the_ip_exactly_like_active_record() {
     let Some(pool) = crate::support::db::pg().await else {
         return;
     };
+    let Some(mut redis) = crate::support::db::redis("redis://127.0.0.1:6379").await else {
+        return;
+    };
     let fixture = ["192.0.2.0/24", "192.0.2.9/32"];
     wipe_exact(&pool, &fixture).await;
 
     let row = IpBlock::create(
         &pool,
+        &mut redis,
         Some(cidr("192.0.2.5/24")),
         Some(Severity::SignUpBlock.value()),
         "",
@@ -62,6 +66,7 @@ async fn create_masks_the_ip_exactly_like_active_record() {
 
     let host = IpBlock::create(
         &pool,
+        &mut redis,
         Some(cidr("192.0.2.9")),
         Some(Severity::NoAccess.value()),
         "",
@@ -80,11 +85,14 @@ async fn validation_order_and_messages_match_the_real_model() {
     let Some(pool) = crate::support::db::pg().await else {
         return;
     };
+    let Some(mut redis) = crate::support::db::redis("redis://127.0.0.1:6379").await else {
+        return;
+    };
     let fixture = ["203.0.113.2/32", "203.0.113.0/28", "203.0.113.3/32"];
     wipe_exact(&pool, &fixture).await;
 
-    match IpBlock::create(&pool, None, None, "", None).await {
-        Err(error @ AppError::Validation(_)) => {
+    match IpBlock::create(&pool, &mut redis, None, None, "", None).await {
+        Err(error @ AppError::RecordInvalid(_)) => {
             assert_eq!(
                 error.to_string(),
                 "Validation failed: Severity is not included in the list, Ip can't be blank, \
@@ -94,8 +102,18 @@ async fn validation_order_and_messages_match_the_real_model() {
         other => panic!("expected a validation error, got {other:?}"),
     }
 
-    match IpBlock::create(&pool, Some(cidr("203.0.113.1")), Some(1234), "", None).await {
-        Err(AppError::Validation(message)) => {
+    match IpBlock::create(
+        &pool,
+        &mut redis,
+        Some(cidr("203.0.113.1")),
+        Some(1234),
+        "",
+        None,
+    )
+    .await
+    {
+        Err(error @ AppError::RecordInvalid(_)) => {
+            let message = error.to_string();
             assert!(message.contains("Severity is not included in the list"));
             assert!(!message.contains("can't be blank"));
         }
@@ -104,6 +122,7 @@ async fn validation_order_and_messages_match_the_real_model() {
 
     let first = IpBlock::create(
         &pool,
+        &mut redis,
         Some(cidr("203.0.113.2")),
         Some(Severity::SignUpBlock.value()),
         "",
@@ -113,6 +132,7 @@ async fn validation_order_and_messages_match_the_real_model() {
     .unwrap();
     match IpBlock::create(
         &pool,
+        &mut redis,
         Some(cidr("203.0.113.2")),
         Some(Severity::NoAccess.value()),
         "",
@@ -120,7 +140,7 @@ async fn validation_order_and_messages_match_the_real_model() {
     )
     .await
     {
-        Err(error @ AppError::Validation(_)) => {
+        Err(error @ AppError::RecordInvalid(_)) => {
             assert_eq!(
                 error.to_string(),
                 "Validation failed: Ip has already been taken"
@@ -130,6 +150,7 @@ async fn validation_order_and_messages_match_the_real_model() {
     }
     IpBlock::create(
         &pool,
+        &mut redis,
         Some(cidr("203.0.113.2/28")),
         Some(Severity::NoAccess.value()),
         "",
@@ -139,11 +160,19 @@ async fn validation_order_and_messages_match_the_real_model() {
     .expect("a different prefix over the same address is not a duplicate");
 
     first
-        .update(&pool, Some(cidr("203.0.113.2")), None, None, None)
+        .update(
+            &pool,
+            &mut redis,
+            Some(cidr("203.0.113.2")),
+            None,
+            None,
+            None,
+        )
         .await
         .expect("updating a record to its own current ip must not self-collide");
     let second = IpBlock::create(
         &pool,
+        &mut redis,
         Some(cidr("203.0.113.3")),
         Some(Severity::SignUpBlock.value()),
         "",
@@ -152,10 +181,17 @@ async fn validation_order_and_messages_match_the_real_model() {
     .await
     .unwrap();
     match second
-        .update(&pool, Some(cidr("203.0.113.2")), None, None, None)
+        .update(
+            &pool,
+            &mut redis,
+            Some(cidr("203.0.113.2")),
+            None,
+            None,
+            None,
+        )
         .await
     {
-        Err(error @ AppError::Validation(_)) => {
+        Err(error @ AppError::RecordInvalid(_)) => {
             assert_eq!(
                 error.to_string(),
                 "Validation failed: Ip has already been taken"
@@ -172,11 +208,15 @@ async fn expireable_and_find_and_destroy() {
     let Some(pool) = crate::support::db::pg().await else {
         return;
     };
+    let Some(mut redis) = crate::support::db::redis("redis://127.0.0.1:6379").await else {
+        return;
+    };
     let fixture = ["203.0.113.10/32"];
     wipe_exact(&pool, &fixture).await;
 
     let row = IpBlock::create(
         &pool,
+        &mut redis,
         Some(cidr("203.0.113.10")),
         Some(Severity::SignUpBlock.value()),
         "hello",
@@ -197,18 +237,18 @@ async fn expireable_and_find_and_destroy() {
     assert_eq!(found.comment, "hello");
 
     let updated = row
-        .update(&pool, None, None, Some("bye"), None)
+        .update(&pool, &mut redis, None, None, Some("bye"), None)
         .await
         .unwrap();
     assert!(updated.expires());
     let cleared = updated
-        .update(&pool, None, None, None, Some(None))
+        .update(&pool, &mut redis, None, None, None, Some(None))
         .await
         .unwrap();
     assert!(!cleared.expires());
     assert_eq!(cleared.expires_in(), None);
 
-    cleared.destroy(&pool).await.unwrap();
+    cleared.destroy(&pool, &mut redis).await.unwrap();
     assert!(matches!(
         IpBlock::find(&pool, row.id).await,
         Err(AppError::NotFound)
@@ -220,11 +260,15 @@ async fn containing_contained_by_and_severity_scoped_exists() {
     let Some(pool) = crate::support::db::pg().await else {
         return;
     };
+    let Some(mut redis) = crate::support::db::redis("redis://127.0.0.1:6379").await else {
+        return;
+    };
     let fixture = ["203.0.113.16/28"];
     wipe_exact(&pool, &fixture).await;
 
     let range = IpBlock::create(
         &pool,
+        &mut redis,
         Some(cidr("203.0.113.16/28")),
         Some(Severity::NoAccess.value()),
         "",
@@ -281,8 +325,12 @@ async fn containing_contained_by_and_severity_scoped_exists() {
 
     let no_access_ips = IpBlock::severity_no_access_ips(&pool).await.unwrap();
     assert!(no_access_ips.contains(&range.ip()));
-    assert!(IpBlock::is_blocked(&pool, inside).await.unwrap());
-    assert!(!IpBlock::is_blocked(&pool, outside).await.unwrap());
+    assert!(IpBlock::is_blocked(&pool, &mut redis, inside)
+        .await
+        .unwrap());
+    assert!(!IpBlock::is_blocked(&pool, &mut redis, outside)
+        .await
+        .unwrap());
 
     wipe_exact(&pool, &fixture).await;
 }
@@ -290,6 +338,9 @@ async fn containing_contained_by_and_severity_scoped_exists() {
 #[tokio::test]
 async fn cli_add_remove_and_export_match_ruby_with_exact_removal_fixed() {
     let Some(pool) = crate::support::db::pg().await else {
+        return;
+    };
+    let Some(mut redis) = crate::support::db::redis("redis://127.0.0.1:6379").await else {
         return;
     };
     let fixture_ips = [
@@ -307,6 +358,7 @@ async fn cli_add_remove_and_export_match_ruby_with_exact_removal_fixed() {
     let fixture: Value = serde_json::from_str(include_str!("fixtures/cli_ip_blocks.json")).unwrap();
     IpBlock::create(
         &pool,
+        &mut redis,
         Some(cidr("198.51.100.202")),
         Some(Severity::SignUpBlock.value()),
         "Keep",
@@ -317,6 +369,7 @@ async fn cli_add_remove_and_export_match_ruby_with_exact_removal_fixed() {
 
     let mixed = ip_blocks::add(
         &pool,
+        &mut redis,
         &[
             "198.51.100.201".to_owned(),
             "320.15.175.0".to_owned(),
@@ -335,6 +388,7 @@ async fn cli_add_remove_and_export_match_ruby_with_exact_removal_fixed() {
 
     let forced = ip_blocks::add(
         &pool,
+        &mut redis,
         &["198.51.100.202".to_owned()],
         &AddOptions {
             severity: Severity::SignUpRequiresApproval,
@@ -359,6 +413,7 @@ async fn cli_add_remove_and_export_match_ruby_with_exact_removal_fixed() {
 
     let timed = ip_blocks::add(
         &pool,
+        &mut redis,
         &["198.51.100.203".to_owned()],
         &AddOptions {
             severity: Severity::NoAccess,
@@ -381,6 +436,7 @@ async fn cli_add_remove_and_export_match_ruby_with_exact_removal_fixed() {
 
     let removed = ip_blocks::remove(
         &pool,
+        &mut redis,
         &[
             "198.51.100.201".to_owned(),
             "198.51.100.250".to_owned(),
@@ -397,6 +453,7 @@ async fn cli_add_remove_and_export_match_ruby_with_exact_removal_fixed() {
 
     IpBlock::create(
         &pool,
+        &mut redis,
         Some(cidr("198.51.101.0/24")),
         Some(Severity::NoAccess.value()),
         "",
@@ -404,7 +461,7 @@ async fn cli_add_remove_and_export_match_ruby_with_exact_removal_fixed() {
     )
     .await
     .unwrap();
-    let forced = ip_blocks::remove(&pool, &["198.51.101.9".to_owned()], true)
+    let forced = ip_blocks::remove(&pool, &mut redis, &["198.51.101.9".to_owned()], true)
         .await
         .unwrap();
     assert_eq!(
@@ -415,6 +472,7 @@ async fn cli_add_remove_and_export_match_ruby_with_exact_removal_fixed() {
     for address in ["198.51.104.0/24", "198.51.104.9"] {
         IpBlock::create(
             &pool,
+            &mut redis,
             Some(cidr(address)),
             Some(Severity::NoAccess.value()),
             "",
@@ -423,7 +481,7 @@ async fn cli_add_remove_and_export_match_ruby_with_exact_removal_fixed() {
         .await
         .unwrap();
     }
-    ip_blocks::remove(&pool, &["198.51.104.0/24".to_owned()], false)
+    ip_blocks::remove(&pool, &mut redis, &["198.51.104.0/24".to_owned()], false)
         .await
         .unwrap();
     assert!(IpBlock::find_by_ip(&pool, cidr("198.51.104.0/24"))
@@ -437,6 +495,7 @@ async fn cli_add_remove_and_export_match_ruby_with_exact_removal_fixed() {
 
     let netmask = ip_blocks::add(
         &pool,
+        &mut redis,
         &["198.51.105.9/255.255.255.0".to_owned()],
         &AddOptions {
             severity: Severity::NoAccess,
@@ -456,6 +515,7 @@ async fn cli_add_remove_and_export_match_ruby_with_exact_removal_fixed() {
     for address in ["198.51.102.0/24", "198.51.103.4"] {
         IpBlock::create(
             &pool,
+            &mut redis,
             Some(cidr(address)),
             Some(Severity::NoAccess.value()),
             "",
@@ -479,6 +539,7 @@ async fn cli_add_remove_and_export_match_ruby_with_exact_removal_fixed() {
     assert_eq!(
         ip_blocks::add(
             &pool,
+            &mut redis,
             &[],
             &AddOptions {
                 severity: Severity::NoAccess,

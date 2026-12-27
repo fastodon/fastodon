@@ -63,6 +63,25 @@ pub const OOB_REDIRECT_URIS: [&str; 2] = [
     "urn:ietf:wg:oauth:2.0:oob:auto",
 ];
 
+/// `I18n.t(error, scope: %i[doorkeeper errors messages])` for the errors whose message takes no
+/// value: Mastodon's `config/locales/doorkeeper.en.yml` over the gem's own `en.yml`.
+pub fn error_description(error: &str) -> &'static str {
+    match error {
+        "invalid_client" => "Client authentication failed due to unknown client, no client authentication included, or unsupported authentication method.",
+        "invalid_grant" => "The provided authorization grant is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client.",
+        "invalid_redirect_uri" => "The redirect uri included is not valid.",
+        "invalid_request" => "The request is missing a required parameter, includes an unsupported parameter value, or is otherwise malformed.",
+        "invalid_scope" => "The requested scope is invalid, unknown, or malformed.",
+        "invalid_token.expired" => "The access token expired",
+        "invalid_token.revoked" => "The access token was revoked",
+        "server_error" => "The authorization server encountered an unexpected condition which prevented it from fulfilling the request.",
+        "unsupported_grant_type" => "The authorization grant type is not supported by the authorization server.",
+        "unsupported_response_mode" => "The authorization server does not support this response mode.",
+        "unsupported_response_type" => "The authorization server does not support this response type.",
+        _ => "The access token is invalid",
+    }
+}
+
 pub fn server_scopes() -> Vec<String> {
     scopes_from_array(
         &DEFAULT_SCOPES
@@ -307,10 +326,10 @@ pub fn uri_with_query(url: &str, parameters: &[(&str, Option<String>)]) -> Resul
             values.into_iter().map(move |value| match value {
                 Some(value) => format!(
                     "{}={}",
-                    encode_www_form_component(key),
-                    encode_www_form_component(&value)
+                    crate::vendor::hex::www_form_component(key),
+                    crate::vendor::hex::www_form_component(&value)
                 ),
-                None => encode_www_form_component(key),
+                None => crate::vendor::hex::www_form_component(key),
             })
         })
         .collect();
@@ -320,21 +339,6 @@ pub fn uri_with_query(url: &str, parameters: &[(&str, Option<String>)]) -> Resul
     }
     uri.query = Some(built.join("&"));
     Ok(uri.to_s())
-}
-
-/// `URI.encode_www_form_component`, which `Rack::Utils.escape` is.
-fn encode_www_form_component(value: &str) -> String {
-    let mut out = String::with_capacity(value.len());
-    for byte in value.bytes() {
-        match byte {
-            b'*' | b'-' | b'.' | b'_' | b'0'..=b'9' | b'A'..=b'Z' | b'a'..=b'z' => {
-                out.push(byte as char);
-            }
-            b' ' => out.push('+'),
-            _ => out.push_str(&format!("%{byte:02X}")),
-        }
-    }
-    out
 }
 
 #[cfg(test)]

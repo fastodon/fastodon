@@ -8,12 +8,9 @@ pub async fn set_status(
     status_id: i64,
     viewer_account_id: Option<i64>,
 ) -> AppResult<StatusRow> {
-    let Some(status) = StatusRow::find_by_id(state.writing(), status_id).await? else {
+    let Some(status) = StatusRow::find_kept(state.writing(), status_id).await? else {
         return Err(AppError::NotFound);
     };
-    if status.deleted_at.is_some() {
-        return Err(AppError::NotFound);
-    }
 
     let policy = StatusPolicyFacts::load(state.writing(), status.id, viewer_account_id).await?;
     if !policy.show() {
@@ -57,6 +54,30 @@ pub fn apply_overrides(payload: &mut serde_json::Value, overrides: &Overrides) {
     ] {
         if let Some(value) = value {
             map.insert(key.to_owned(), serde_json::Value::from(value));
+        }
+    }
+}
+
+/// `render json: @status, serializer: REST::StatusSerializer` for `viewer_account_id`, or
+/// signed out from `anonymous_pool`.
+pub async fn render_status_for(
+    state: &AppState,
+    anonymous_pool: &sqlx::PgPool,
+    status_id: i64,
+    viewer_account_id: Option<i64>,
+) -> AppResult<serde_json::Value> {
+    match viewer_account_id {
+        Some(account_id) => {
+            render_status(state, status_id, account_id, &Overrides::default()).await
+        }
+        None => {
+            crate::app::lib::inline_renderer::render_status(
+                anonymous_pool,
+                &mut state.redis.clone(),
+                &state.runtime.renderer,
+                status_id,
+            )
+            .await
         }
     }
 }

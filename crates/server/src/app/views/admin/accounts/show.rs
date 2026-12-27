@@ -46,11 +46,7 @@ fn row(heading: &str, value: &str, link: Option<&str>) -> String {
 }
 
 fn plain_row(heading: &str, value: &str) -> String {
-    format!(
-        "<tr>\n<th>{}</th>\n<td>{}</td>\n<td></td>\n</tr>\n",
-        escape_once_html(heading),
-        escape_once_html(value),
-    )
+    crate::app::views::admin::accounts::local_account::row(heading, &escape_once_html(value))
 }
 
 /// The rows `show.html.haml` adds after the local or remote account details.
@@ -143,14 +139,10 @@ fn moderation_note_form(view: &Show<'_>) -> String {
             .push(("autofocus".to_owned(), AttrValue::Boolean(true)));
     }
     let body = format!(
-        "{hidden}\n{}\n<div class=\"field-group\">\n{}\n</div>\n<div class=\"actions\">\n{}\n</div>\n",
+        "{hidden}\n{}\n<div class=\"field-group\">\n{}\n</div>\n{}",
         view.error_messages,
         simple_form::render(&input),
-        simple_form::button(
-            "button",
-            t(view.locale, "admin.account_moderation_notes.create"),
-            "submit",
-        ),
+        simple_form::actions(view.locale, "admin.account_moderation_notes.create")
     );
     simple_form::form_for(
         &Form {

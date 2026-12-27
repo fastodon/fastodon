@@ -91,6 +91,13 @@ async fn jobs(redis: &mut ConnectionManager, queue: &str, class: &str) -> Vec<se
         .collect()
 }
 
+/// The `type` of the activity a delivery job carries.
+fn activity_type(job: &serde_json::Value) -> String {
+    let payload: serde_json::Value =
+        serde_json::from_str(job["args"][0].as_str().expect("a payload")).expect("JSON");
+    payload["type"].as_str().unwrap_or_default().to_owned()
+}
+
 #[tokio::test]
 async fn unfollowing_undoes_follows_then_requests_and_federates_the_right_direction() {
     let Some((pool, mut redis)) = connect().await else {
@@ -125,8 +132,7 @@ async fn unfollowing_undoes_follows_then_requests_and_federates_the_right_direct
         &local,
         &remote,
         false,
-        |id| format!(r#"{{"type":"Undo","id":{id}}}"#),
-        |id| format!(r#"{{"type":"Reject","id":{id}}}"#),
+        &mastodon::app::lib::inline_renderer::Renderer::shared().ctx,
     )
     .await
     .unwrap();
@@ -138,10 +144,7 @@ async fn unfollowing_undoes_follows_then_requests_and_federates_the_right_direct
 
     let pushes = jobs(&mut redis, "push", "ActivityPub::DeliveryWorker").await;
     assert_eq!(pushes.len(), before_push + 1);
-    assert!(pushes.first().expect("a delivery")["args"][0]
-        .as_str()
-        .unwrap()
-        .starts_with(r#"{"type":"Undo""#));
+    assert_eq!(activity_type(pushes.first().expect("a delivery")), "Undo");
 
     let unmerges = jobs(&mut redis, "pull", "UnmergeWorker").await;
     assert_eq!(
@@ -157,19 +160,16 @@ async fn unfollowing_undoes_follows_then_requests_and_federates_the_right_direct
         &remote,
         &local,
         true,
-        |id| format!(r#"{{"type":"Undo","id":{id}}}"#),
-        |id| format!(r#"{{"type":"Reject","id":{id}}}"#),
+        &mastodon::app::lib::inline_renderer::Renderer::shared().ctx,
     )
     .await
     .unwrap();
 
     let pushes = jobs(&mut redis, "push", "ActivityPub::DeliveryWorker").await;
     assert_eq!(pushes.len(), before_push + 2);
-    assert!(
-        pushes.last().expect("a delivery")["args"][0]
-            .as_str()
-            .unwrap()
-            .starts_with(r#"{"type":"Reject""#),
+    assert_eq!(
+        activity_type(pushes.last().expect("a delivery")),
+        "Reject",
         "a remote follower of a local account is rejected, not undone"
     );
     assert_eq!(
@@ -185,8 +185,7 @@ async fn unfollowing_undoes_follows_then_requests_and_federates_the_right_direct
             &local,
             &remote,
             true,
-            |id| format!("{id}"),
-            |id| format!("{id}")
+            &mastodon::app::lib::inline_renderer::Renderer::shared().ctx,
         )
         .await
         .unwrap(),
@@ -248,7 +247,7 @@ async fn rejecting_a_follow_request_removes_it_and_notifies_a_remote_source() {
         &mut redis,
         &source_account,
         &target_account,
-        |request| format!(r#"{{"type":"Reject","id":{}}}"#, request.id),
+        &mastodon::app::lib::inline_renderer::Renderer::shared().ctx,
     )
     .await
     .unwrap();
@@ -259,9 +258,13 @@ async fn rejecting_a_follow_request_removes_it_and_notifies_a_remote_source() {
         .is_none());
 
     assert!(
-        reject_follow_service::call(&pool, &mut redis, &source_account, &target_account, |_| {
-            "{}".to_owned()
-        })
+        reject_follow_service::call(
+            &pool,
+            &mut redis,
+            &source_account,
+            &target_account,
+            &mastodon::app::lib::inline_renderer::Renderer::shared().ctx,
+        )
         .await
         .is_err(),
         "rejecting a request that is gone is a not-found error"

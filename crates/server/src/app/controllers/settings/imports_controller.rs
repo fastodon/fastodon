@@ -1,6 +1,6 @@
 use axum::extract::{ConnectInfo, Path, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::get;
 use axum::{Extension, Router};
 use serde_json::Value;
@@ -10,7 +10,7 @@ use crate::app::controllers::concerns::settings::export_controller_concern;
 use crate::app::controllers::settings::base_controller::{
     begin_page, finish_error, finish_page, finish_redirect,
 };
-use crate::app::views::admin_page::{self, AdminPage};
+use crate::app::views::admin_page;
 use crate::app::views::page;
 use crate::app::views::settings::imports::index::{self as index_view, Index, Recent};
 use crate::app::views::settings::imports::show::{self as show_view, Show};
@@ -18,7 +18,7 @@ use crate::app::views::views_i18n::t;
 use crate::error::{AppError, AppResult};
 use crate::models::bulk_import::{BulkImport, ImportType, State as ImportState};
 use crate::models::form::import::{self as form_import, Messages, Upload};
-use crate::vendor::action_controller::{self, Parameters};
+use crate::vendor::action_controller::Parameters;
 use crate::AppState;
 
 pub const IMPORTS_PATH: &str = "/settings/imports";
@@ -104,10 +104,7 @@ pub async fn index(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers, Guards::default()).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers, Guards::default()).await);
     let rendered = render_index(&state, &mut web, None, false, &[]).await;
     finish_page(&mut web, rendered)
 }
@@ -118,12 +115,9 @@ pub async fn show(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers, Guards::default()).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers, Guards::default()).await);
     let result = async {
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let record = unconfirmed_import(&state, &web, id).await?;
         render_show(&state, &mut web, &record).await
     }
@@ -137,12 +131,9 @@ pub async fn confirm(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers, Guards::default()).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers, Guards::default()).await);
     let result = async {
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let record = unconfirmed_import(&state, &web, id).await?;
         record
             .set_state(state.writing(), ImportState::Scheduled)
@@ -171,12 +162,9 @@ pub async fn destroy(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers, Guards::default()).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers, Guards::default()).await);
     let result = async {
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let record = unconfirmed_import(&state, &web, id).await?;
         sqlx::query("DELETE FROM bulk_imports WHERE id = $1")
             .bind(record.id)
@@ -195,12 +183,9 @@ pub async fn failures(
     Path(id): Path<String>,
     env: crate::support::action_dispatch::request::RequestEnv,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers, Guards::default()).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers, Guards::default()).await);
     let result = async {
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let record = finished_import(&state, &web, id).await?;
         let Some(import_type) = record.import_type() else {
             return Err(AppError::NotFound);
@@ -299,17 +284,10 @@ pub async fn create(
         Ok(params) => params,
         Err(error) => return halt(&state, error, None),
     };
-    let mut web = match begin_page(&state, peer, &headers, Guards::default()).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers, Guards::default()).await);
     let result = async {
         params.require("form_import")?;
-        let field = |name: &str| {
-            params
-                .dig(&["form_import", name])
-                .and_then(action_controller::to_param_string)
-        };
+        let field = |name: &str| params.dig_string(&["form_import", name]);
         let raw_type = field("type");
         let mode = field("mode");
         let overwrite = form_import::mode_is_overwrite(mode.as_deref());
@@ -337,10 +315,7 @@ async fn save(
     overwrite: bool,
     params: &Parameters,
 ) -> AppResult<Result<i64, Vec<String>>> {
-    let current = web
-        .current
-        .clone()
-        .ok_or_else(|| AppError::Internal("missing user".to_owned()))?;
+    let current = web.current_user()?.clone();
     let locale = web.locale();
     let messages = Messages {
         too_large: t(&locale, "imports.errors.too_large"),
@@ -520,10 +495,7 @@ async fn owned_import(
     id: i64,
     state_filter: ImportState,
 ) -> AppResult<BulkImport> {
-    let current = web
-        .current
-        .as_ref()
-        .ok_or_else(|| AppError::Internal("missing user".to_owned()))?;
+    let current = web.current_user()?;
     sqlx::query_as::<_, BulkImport>(sqlx::AssertSqlSafe(format!(
         "SELECT {} FROM bulk_imports WHERE id = $1 AND account_id = $2 AND state = $3",
         crate::models::bulk_import::COLUMNS
@@ -565,19 +537,7 @@ async fn render_show(
     });
     let title = show_view::page_title(&locale, import_type);
 
-    admin_page::render(
-        state,
-        web,
-        &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: import_path(record.id),
-        },
-    )
-    .await
+    admin_page::render_plain(state, web, &locale, &title, &body, import_path(record.id)).await
 }
 
 async fn render_index(
@@ -587,10 +547,7 @@ async fn render_index(
     overwrite: bool,
     errors: &[String],
 ) -> AppResult<page::Rendered> {
-    let current = web
-        .current
-        .clone()
-        .ok_or_else(|| AppError::Internal("missing user".to_owned()))?;
+    let current = web.current_user()?.clone();
     let locale = web.locale();
 
     let records = sqlx::query_as::<_, BulkImport>(sqlx::AssertSqlSafe(format!(
@@ -669,19 +626,7 @@ async fn render_index(
     });
     let title = index_view::page_title(&locale);
 
-    admin_page::render(
-        state,
-        web,
-        &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: IMPORTS_PATH.to_owned(),
-        },
-    )
-    .await
+    admin_page::render_plain(state, web, &locale, &title, &body, IMPORTS_PATH).await
 }
 
 #[cfg(test)]

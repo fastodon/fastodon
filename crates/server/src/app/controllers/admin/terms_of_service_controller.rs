@@ -1,6 +1,6 @@
 use axum::extract::{ConnectInfo, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::get;
 use axum::{Extension, Router};
 
@@ -42,17 +42,7 @@ pub fn routes() -> Router<AppState> {
     Router::new().route(INDEX_PATH, get(index))
 }
 
-pub fn authorize(
-    web: &Web,
-    allowed: impl Fn(&crate::policies::Actor<'_>) -> bool,
-) -> AppResult<()> {
-    let current = current_user(web)?;
-    if allowed(&current.actor()) {
-        Ok(())
-    } else {
-        Err(AppError::Forbidden(FORBIDDEN.to_owned()))
-    }
-}
+pub use crate::app::controllers::admin::base_controller::authorize;
 
 pub fn authorize_record(
     web: &Web,
@@ -98,10 +88,7 @@ pub async fn index(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::terms_of_service::index)?;
         render_index(&state, &mut web).await

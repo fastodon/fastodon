@@ -1,4 +1,4 @@
-use chrono::{DateTime, Duration, NaiveDateTime, SecondsFormat, Utc};
+use chrono::{DateTime, Duration, NaiveDateTime, Utc};
 use openssl::bn::BigNumContext;
 use openssl::ec::{EcGroup, EcPoint};
 use openssl::hash::MessageDigest;
@@ -224,13 +224,7 @@ impl WebPushSubscription {
     }
 
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<WebPushSubscription> {
-        sqlx::query_as::<_, WebPushSubscription>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM web_push_subscriptions WHERE id = $1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "web_push_subscriptions", COLUMNS, id).await
     }
 
     pub async fn valid_persisted(&self, pool: &PgPool) -> AppResult<bool> {
@@ -428,7 +422,7 @@ impl WebPushSubscription {
         let body = serde_json::json!({
             "_rails": {
                 "data": [self.id],
-                "exp": expiry.to_rfc3339_opts(SecondsFormat::Millis, true),
+                "exp": crate::vendor::ruby_datetime::json_time(expiry),
                 "pur": UNSUBSCRIBE_PURPOSE,
             }
         });
@@ -495,14 +489,8 @@ async fn association_exists(pool: &PgPool, table: &str, id: Option<i64>) -> AppR
 }
 
 async fn follows(pool: &PgPool, account_id: i64, target_account_id: i64) -> AppResult<bool> {
-    sqlx::query_scalar(
-        "SELECT EXISTS(SELECT 1 FROM follows WHERE account_id = $1 AND target_account_id = $2)",
-    )
-    .bind(account_id)
-    .bind(target_account_id)
-    .fetch_one(pool)
-    .await
-    .map_err(AppError::from)
+    crate::models::account::relationship_exists(pool, "follows", account_id, target_account_id)
+        .await
 }
 
 fn decode_webpush64(input: &str) -> Result<Vec<u8>, ()> {
@@ -609,8 +597,8 @@ fn token_hmac(secret_key_base: &str, data: &[u8]) -> Option<Vec<u8>> {
 pub fn unsubscribe_token_id(secret_key_base: &str, token: &str, now: DateTime<Utc>) -> Option<i64> {
     let (encoded, supplied_digest) = token.rsplit_once("--")?;
     let digest = token_hmac(secret_key_base, encoded.as_bytes())?;
-    let supplied_digest = decode_hex(supplied_digest)?;
-    if supplied_digest.len() != digest.len() || !openssl::memcmp::eq(&supplied_digest, &digest) {
+    let supplied_digest = crate::vendor::hex::decode(supplied_digest)?;
+    if !crate::vendor::secure_compare(&supplied_digest, &digest) {
         return None;
     }
 
@@ -626,28 +614,6 @@ pub fn unsubscribe_token_id(secret_key_base: &str, token: &str, now: DateTime<Ut
         return None;
     }
     rail.get("data")?.as_array()?.first()?.as_i64()
-}
-
-fn decode_hex(input: &str) -> Option<Vec<u8>> {
-    if !input.len().is_multiple_of(2) {
-        return None;
-    }
-    input
-        .as_bytes()
-        .as_chunks::<2>()
-        .0
-        .iter()
-        .map(|pair| Some(hex_value(pair[0])? << 4 | hex_value(pair[1])?))
-        .collect()
-}
-
-fn hex_value(byte: u8) -> Option<u8> {
-    match byte {
-        b'0'..=b'9' => Some(byte - b'0'),
-        b'a'..=b'f' => Some(byte - b'a' + 10),
-        b'A'..=b'F' => Some(byte - b'A' + 10),
-        _ => None,
-    }
 }
 
 #[cfg(test)]

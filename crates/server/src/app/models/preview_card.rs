@@ -472,13 +472,7 @@ impl PreviewCard {
     }
 
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {CARD_COLUMNS} FROM preview_cards WHERE id = $1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "preview_cards", CARD_COLUMNS, id).await
     }
 
     pub async fn cached(pool: &PgPool) -> AppResult<Vec<Self>> {
@@ -554,7 +548,6 @@ impl PreviewCard {
             source,
             original_file_name,
             claimed_content_type,
-            false,
         )
         .await?;
         card.image = Some(ImageAttachment {
@@ -626,13 +619,8 @@ impl PreviewCard {
         match &outcome {
             remotable::Outcome::Skipped(_) => Ok(self.clone()),
             remotable::Outcome::Downloaded(staged) => {
-                let staging = tempfile::tempdir().map_err(write::Error::Io)?;
-                let path = staging.path().join(&staged.original_filename);
-                tokio::fs::write(&path, &staged.bytes)
-                    .await
-                    .map_err(write::Error::Io)?;
-                let detected =
-                    crate::support::paperclip::content_type_detector::detect_detached(&path).await;
+                let (_staging, path, detected) =
+                    staged.write_to_tempdir().await.map_err(write::Error::Io)?;
                 if !IMAGE_MIME_TYPES.contains(&detected.as_str()) || staged.size >= LIMIT {
                     return self.clear_image(pool, storage).await;
                 }
@@ -641,7 +629,6 @@ impl PreviewCard {
                         &path,
                         &staged.original_filename,
                         &detected,
-                        false,
                     )
                     .await
                     {

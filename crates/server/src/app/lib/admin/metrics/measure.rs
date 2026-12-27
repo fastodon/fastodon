@@ -555,7 +555,9 @@ impl Measure {
         .await?)
     }
 
-    fn domain_scope(&self, column: &str) -> String {
+    /// `Account.where(domain: …)` for the measure's domain, by `accounts.domain`.
+    fn domain_scope(&self) -> String {
+        let column = "accounts.domain";
         match (self.domain(), self.include_subdomains()) {
             (None, _) => format!("{column} IS NULL"),
             (Some(_), false) => format!("{column} = $1"),
@@ -583,7 +585,7 @@ impl Measure {
     }
 
     async fn instance_accounts_total(&self, pool: &PgPool) -> AppResult<i64> {
-        let scope = self.domain_scope("accounts.domain");
+        let scope = self.domain_scope();
         self.scalar_with_domain(
             pool,
             &format!("SELECT COUNT(*) FROM accounts WHERE {scope}"),
@@ -592,7 +594,7 @@ impl Measure {
     }
 
     async fn instance_media_total(&self, pool: &PgPool) -> AppResult<i64> {
-        let scope = self.domain_scope("accounts.domain");
+        let scope = self.domain_scope();
         self.scalar_with_domain(
             pool,
             &format!(
@@ -604,7 +606,7 @@ impl Measure {
     }
 
     async fn instance_reports_total(&self, pool: &PgPool) -> AppResult<i64> {
-        let scope = self.domain_scope("accounts.domain");
+        let scope = self.domain_scope();
         self.scalar_with_domain(
             pool,
             &format!(
@@ -616,7 +618,7 @@ impl Measure {
     }
 
     async fn instance_statuses_total(&self, pool: &PgPool) -> AppResult<i64> {
-        let scope = self.domain_scope("accounts.domain");
+        let scope = self.domain_scope();
         self.scalar_with_domain(
             pool,
             &format!(
@@ -628,7 +630,7 @@ impl Measure {
     }
 
     async fn instance_follows_total(&self, pool: &PgPool, column: &str) -> AppResult<i64> {
-        let scope = self.domain_scope("accounts.domain");
+        let scope = self.domain_scope();
         self.scalar_with_domain(
             pool,
             &format!(
@@ -808,10 +810,7 @@ mod tests {
             window: Some(window()),
             params: Params::new(),
         };
-        assert_eq!(
-            measure.domain_scope("accounts.domain"),
-            "accounts.domain IS NULL"
-        );
+        assert_eq!(measure.domain_scope(), "accounts.domain IS NULL");
         assert!(measure.domain_bind().is_none());
     }
 }

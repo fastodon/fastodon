@@ -204,13 +204,7 @@ async fn domain_block_by_domain(
 }
 
 fn domain_block_target(id: i64, domain: &str) -> LogTarget {
-    LogTarget {
-        target_type: Some("DomainBlock".to_owned()),
-        target_id: Some(id),
-        human_identifier: Some(domain.to_owned()),
-        route_param: None,
-        permalink: None,
-    }
+    LogTarget::new("DomainBlock", id, domain.to_owned())
 }
 
 /// `handle_retractions!`.
@@ -296,13 +290,7 @@ async fn apply_automatic_advisory(
                 NewActionLog {
                     account_id: representative.id,
                     action: "create".to_owned(),
-                    target: LogTarget {
-                        target_type: Some("DomainAllow".to_owned()),
-                        target_id: Some(allow.id),
-                        human_identifier: Some(allow.domain.clone()),
-                        route_param: None,
-                        permalink: None,
-                    },
+                    target: LogTarget::new("DomainAllow", allow.id, allow.domain.clone()),
                 },
                 Some(advisory.moderation_subscription_id),
             )

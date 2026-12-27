@@ -1,18 +1,18 @@
 use crate::vendor::ruby_string::is_blank;
 use axum::extract::{ConnectInfo, Path, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::get;
 use axum::{Extension, Router};
 use serde_json::Value;
 
 use crate::app::controllers::admin::base_controller::{
-    begin_page, finish_page, finish_redirect, finish_response, TargetRecord, TargetUser,
+    begin_page, finish_page, finish_response, TargetRecord, TargetUser,
 };
 use crate::app::controllers::application_controller::Web;
 use crate::app::controllers::concerns::accountable_concern::log_action;
 use crate::app::views::admin::users::roles::show::{self as show_view, Show};
-use crate::app::views::admin_page::{self, AdminPage};
+use crate::app::views::admin_page;
 use crate::app::views::page;
 use crate::app::views::views_i18n::t;
 use crate::error::{AppError, AppResult};
@@ -84,12 +84,9 @@ pub async fn show(
     headers: HeaderMap,
     Path(user_id): Path<String>,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
-        let user_id = user_id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let user_id = crate::auth::parse_id(&user_id)?;
         let target = load(&state, user_id).await?;
         authorize(&web, &target)?;
         render_show(&state, &mut web, &target, target.role_id).await
@@ -105,20 +102,16 @@ pub async fn update(
     Path(user_id): Path<String>,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
-        let user_id = user_id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let user_id = crate::auth::parse_id(&user_id)?;
         let params = Parameters::from_request(request).await?;
         let target = load(&state, user_id).await?;
         let account_id = authorize(&web, &target)?;
 
         params.require("user")?;
         let requested = params
-            .dig(&["user", "role_id"])
-            .and_then(crate::vendor::action_controller::to_param_string)
+            .dig_string(&["user", "role_id"])
             .filter(|value| !is_blank(value))
             .map(|value| crate::vendor::ruby_coerce::to_i(&value))
             .filter(|id| *id != crate::models::user_role::EVERYONE_ROLE_ID);
@@ -164,13 +157,11 @@ pub async fn update(
             state.writing(),
             account_id,
             "change_role",
-            LogTarget {
-                target_type: Some("User".to_owned()),
-                target_id: Some(user_id),
-                human_identifier: Some(target.user.account_acct.clone()),
-                route_param: Some(target.user.account_id.to_string()),
-                permalink: None,
-            },
+            LogTarget::user(
+                user_id,
+                target.user.account_acct.clone(),
+                target.user.account_id,
+            ),
         )
         .await?;
 
@@ -179,10 +170,9 @@ pub async fn update(
             "notice",
             Value::String(t(&locale, "admin.accounts.change_role.changed_msg").to_owned()),
         );
-        Ok(finish_redirect(
-            &mut web,
-            &crate::config::Routes::admin_account_path(target.user.account_id),
-        ))
+        Ok(web.redirect_to(&crate::config::Routes::admin_account_path(
+            target.user.account_id,
+        )))
     }
     .await;
     finish_response(&mut web, result)
@@ -213,17 +203,13 @@ async fn render_show(
     });
     let title = show_view::page_title(&locale, &target.username);
 
-    admin_page::render(
+    admin_page::render_plain(
         state,
         web,
         &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: crate::config::Routes::admin_account_path(target.user.account_id),
-        },
+        &title,
+        &body,
+        crate::config::Routes::admin_account_path(target.user.account_id),
     )
     .await
 }

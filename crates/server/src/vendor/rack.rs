@@ -67,6 +67,14 @@ pub const OVERRIDABLE_HTTP_METHODS: [&str; 9] = [
     "GET", "HEAD", "PUT", "POST", "DELETE", "OPTIONS", "PATCH", "LINK", "UNLINK",
 ];
 
+/// The first value of the response header `name`, matched without regard to case.
+pub fn header<'a>(headers: &'a [(String, String)], name: &str) -> Option<&'a str> {
+    headers
+        .iter()
+        .find(|(key, _)| key.eq_ignore_ascii_case(name))
+        .map(|(_, value)| value.as_str())
+}
+
 pub fn media_type(headers: &axum::http::HeaderMap) -> Option<String> {
     let value = headers.get(CONTENT_TYPE)?.to_str().ok()?;
     let base = value.split(';').next()?.trim();
@@ -76,7 +84,8 @@ pub fn media_type(headers: &axum::http::HeaderMap) -> Option<String> {
     Some(base.to_ascii_lowercase())
 }
 
-fn parses_body(media_type: Option<&str>) -> bool {
+/// `Rack::Request#POST` parses only form bodies.
+pub fn parses_body(media_type: Option<&str>) -> bool {
     match media_type {
         None => true,
         Some(value) => matches!(
@@ -154,22 +163,16 @@ impl Form {
     pub fn query(&self) -> String {
         self.fields
             .iter()
-            .map(|(name, value)| format!("{}={}", escape(name), escape(value)))
+            .map(|(name, value)| {
+                format!(
+                    "{}={}",
+                    crate::vendor::hex::url_encode(name),
+                    crate::vendor::hex::url_encode(value)
+                )
+            })
             .collect::<Vec<_>>()
             .join("&")
     }
-}
-
-fn escape(value: &str) -> String {
-    let mut out = String::with_capacity(value.len());
-    for byte in value.bytes() {
-        if byte.is_ascii_alphanumeric() || b"-._~".contains(&byte) {
-            out.push(byte as char);
-        } else {
-            crate::vendor::hex::push_percent_upper(&mut out, byte);
-        }
-    }
-    out
 }
 
 /// `Rack::Request#POST` for a multipart body: parsed once, as it streams in, and kept in the
@@ -322,8 +325,7 @@ pub fn digest_body(body: &[u8]) -> Option<String> {
     if body.is_empty() {
         return None;
     }
-    use sha2::{Digest, Sha256};
-    Some(crate::vendor::hex::lower(&Sha256::digest(body)[..16]))
+    Some(crate::vendor::hex::lower(&openssl::sha::sha256(body)[..16]))
 }
 
 pub fn entity_tag(digest: &str) -> String {
@@ -386,10 +388,6 @@ pub enum QueryError {
     TooDeep,
 }
 
-fn hex_digit(byte: u8) -> Option<u8> {
-    char::from(byte).to_digit(16).map(|digit| digit as u8)
-}
-
 fn percent_decode(value: &str, plus_as_space: bool, strict: bool) -> Option<Vec<u8>> {
     let bytes = value.as_bytes();
     let mut out = Vec::with_capacity(bytes.len());
@@ -398,8 +396,8 @@ fn percent_decode(value: &str, plus_as_space: bool, strict: bool) -> Option<Vec<
         let byte = bytes[index];
         let escaped = || {
             Some((
-                hex_digit(*bytes.get(index + 1)?)?,
-                hex_digit(*bytes.get(index + 2)?)?,
+                crate::vendor::hex::digit(*bytes.get(index + 1)?)?,
+                crate::vendor::hex::digit(*bytes.get(index + 2)?)?,
             ))
         };
         match byte {
@@ -1039,11 +1037,7 @@ pub async fn deflater(request: Request, next: Next) -> Response {
             .and_then(|value| value.to_str().ok())
             .unwrap_or_default(),
     );
-    let fullpath = request
-        .uri()
-        .path_and_query()
-        .map(|value| value.as_str().to_owned())
-        .unwrap_or_else(|| request.uri().path().to_owned());
+    let fullpath = fullpath(request.uri());
     let mut response = next.run(request).await;
     if !should_deflate(&response) {
         return response;
@@ -1058,10 +1052,7 @@ pub async fn deflater(request: Request, next: Next) -> Response {
         .collect::<Vec<_>>()
         .join(",");
     // `vary.to_s.split(",").map(&:strip)`: Ruby's split drops the trailing empty fields.
-    let mut fields: Vec<&str> = vary.split(',').collect();
-    while fields.last() == Some(&"") {
-        fields.pop();
-    }
+    let fields = crate::vendor::ruby_string::split(&vary, ',');
     let mut entries: Vec<String> = fields
         .into_iter()
         .map(|field| crate::vendor::ruby_string::strip(field).to_owned())
@@ -1292,4 +1283,11 @@ mod deflater_tests {
         )));
         assert!(!should_deflate(&response(200, &[("content-length", "0")])));
     }
+}
+
+/// `Rack::Request#fullpath`: the path with its query string.
+pub fn fullpath(uri: &axum::http::Uri) -> String {
+    uri.path_and_query()
+        .map(|value| value.as_str().to_owned())
+        .unwrap_or_else(|| uri.path().to_owned())
 }

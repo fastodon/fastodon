@@ -1,5 +1,3 @@
-use std::sync::OnceLock;
-
 use crate::vendor::ruby_string::is_blank;
 use chrono::NaiveDateTime;
 use regex::Regex;
@@ -239,10 +237,9 @@ pub async fn local_signing_material(
 }
 
 /// `format: { with: /\A#[A-Z0-9-]+\Z/i }`; `\Z` also matches before a final newline.
-fn local_fragment_format() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| Regex::new(r"(?i)\A#[A-Z0-9-]+\n?\z").expect("the format is valid"))
-}
+static LOCAL_FRAGMENT_FORMAT: std::sync::LazyLock<Regex> = std::sync::LazyLock::new(|| {
+    Regex::new(r"(?i)\A#[A-Z0-9-]+\n?\z").expect("the format is valid")
+});
 
 fn present(value: Option<&str>) -> bool {
     value.is_some_and(|value| !is_blank(value))
@@ -279,7 +276,7 @@ pub fn validate(
         if !present(candidate.local_fragment) {
             errors.push(Error::LocalFragmentBlank);
         }
-        if !local_fragment_format().is_match(candidate.local_fragment.unwrap_or_default()) {
+        if !LOCAL_FRAGMENT_FORMAT.is_match(candidate.local_fragment.unwrap_or_default()) {
             errors.push(Error::LocalFragmentInvalid);
         }
     } else if present(candidate.local_fragment) {
@@ -507,25 +504,17 @@ pub fn from_legacy_account(
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone)]
 pub enum FromKeyid {
     Stored(Box<Keypair>),
-    Legacy(LegacyKeypair),
+    /// The key of an account without a stored keypair, with that account.
+    Legacy(LegacyKeypair, Box<AccountRow>),
     None,
 }
 
 fn account_target(account: &AccountRow) -> crate::app::lib::activitypub_tag_manager::Target {
     crate::app::lib::activitypub_tag_manager::Target::Account(
-        crate::app::lib::activitypub_tag_manager::AccountRef {
-            id: account.id,
-            username: account.username.clone(),
-            local: account.is_local(),
-            instance_actor: account.is_instance_actor(),
-            numeric_ap_id: account.is_numeric_ap_id(),
-            uri: Some(account.uri.clone()).filter(|uri| !uri.is_empty()),
-            url: account.url.clone(),
-            followers_url: Some(account.followers_url.clone()).filter(|url| !url.is_empty()),
-        },
+        crate::app::lib::inline_renderer::account_ref(account),
     )
 }
 
@@ -574,11 +563,10 @@ pub async fn from_keyid(
         return Ok(FromKeyid::None);
     }
     let key_uri = account_key_uri(uris, &account);
-    Ok(FromKeyid::Legacy(from_legacy_account(
-        &account,
-        Some(uri),
-        &key_uri,
-    )))
+    Ok(FromKeyid::Legacy(
+        from_legacy_account(&account, Some(uri), &key_uri),
+        Box::new(account),
+    ))
 }
 
 #[cfg(test)]

@@ -1,17 +1,8 @@
 use crate::app::views::admin::webhooks::{OBJECT_NAME, TEMPLATE_PLACEHOLDER, URL_PLACEHOLDER};
-use crate::app::views::views_i18n::t;
 use crate::vendor::action_view::{self, AttrValue, Content};
 use crate::vendor::simple_form::{self, Input, Kind};
 
-pub const EVENTS: [&str; 7] = [
-    "account.approved",
-    "account.created",
-    "account.updated",
-    "report.created",
-    "report.updated",
-    "status.created",
-    "status.updated",
-];
+pub use crate::models::webhook::EVENTS;
 
 pub struct Fields<'a> {
     pub locale: &'a str,
@@ -69,12 +60,5 @@ pub fn render(view: &Fields<'_>) -> String {
         simple_form::render(&url),
         simple_form::render(&events),
         simple_form::render(&template),
-    )
-}
-
-pub fn actions(locale: &str, label_key: &str) -> String {
-    format!(
-        "<div class=\"actions\">\n{}\n</div>\n",
-        simple_form::button("button", t(locale, label_key), "submit")
     )
 }

@@ -46,7 +46,14 @@ async fn all_maps_filters_overrides_and_authors_are_loaded() {
     let Some(pool) = crate::support::db::pg().await else {
         return;
     };
+    let Some(mut redis) = crate::support::db::redis("redis://127.0.0.1:6379").await else {
+        return;
+    };
     cleanup(&pool).await;
+    // The filters are inserted directly, so the cached ones of an earlier run are dropped here.
+    mastodon::config::cache::delete(&mut redis, &format!("filters:v3:{CURRENT}"))
+        .await
+        .unwrap();
 
     for (id, username) in [
         (CURRENT, "relationships-current"),
@@ -181,6 +188,7 @@ async fn all_maps_filters_overrides_and_authors_are_loaded() {
 
     let loaded = load(
         &pool,
+        &mut redis,
         &arena,
         &input,
         Some(CURRENT),
@@ -206,6 +214,7 @@ async fn all_maps_filters_overrides_and_authors_are_loaded() {
     );
     let signed_out = load(
         &pool,
+        &mut redis,
         &arena,
         &input,
         None,

@@ -125,12 +125,15 @@ impl Routes {
     }
 
     pub fn admin_accounts_email_path(&self, email: &str) -> String {
-        format!("/admin/accounts?email={}", escape_query_value(email))
+        format!(
+            "/admin/accounts?email={}",
+            crate::vendor::hex::cgi_escape(email)
+        )
     }
 
     pub fn admin_accounts_path(&self, ip: Option<&str>) -> String {
         match ip {
-            Some(ip) => format!("/admin/accounts?ip={}", escape_query_value(ip)),
+            Some(ip) => format!("/admin/accounts?ip={}", crate::vendor::hex::cgi_escape(ip)),
             None => "/admin/accounts".to_owned(),
         }
     }
@@ -144,7 +147,7 @@ impl Routes {
     }
 
     pub fn admin_report_path(&self, report_id: i64) -> String {
-        format!("/admin/reports/{report_id}")
+        crate::app::controllers::admin::reports_controller::report_path(report_id)
     }
 
     pub fn admin_instance_path(&self, domain: &str) -> String {
@@ -206,16 +209,16 @@ impl Routes {
     pub fn admin_accounts_filtered_path(&self, key: &str, value: &str) -> String {
         format!(
             "/admin/accounts?{}={}",
-            escape_query_value(key),
-            escape_query_value(value)
+            crate::vendor::hex::cgi_escape(key),
+            crate::vendor::hex::cgi_escape(value)
         )
     }
 
     pub fn admin_reports_filtered_path(&self, key: &str, value: &str) -> String {
         format!(
             "/admin/reports?{}={}",
-            escape_query_value(key),
-            escape_query_value(value)
+            crate::vendor::hex::cgi_escape(key),
+            crate::vendor::hex::cgi_escape(value)
         )
     }
 
@@ -224,13 +227,16 @@ impl Routes {
     }
 
     pub fn admin_trends_tags_filtered_path(&self, status: &str) -> String {
-        format!("/admin/trends/tags?status={}", escape_query_value(status))
+        format!(
+            "/admin/trends/tags?status={}",
+            crate::vendor::hex::cgi_escape(status)
+        )
     }
 
     pub fn admin_disputes_appeals_filtered_path(&self, status: &str) -> String {
         format!(
             "/admin/disputes/appeals?status={}",
-            escape_query_value(status)
+            crate::vendor::hex::cgi_escape(status)
         )
     }
 
@@ -489,7 +495,7 @@ impl Routes {
         match name {
             Some(name) => format!(
                 "/settings/featured_tags?featured_tag%5Bname%5D={}",
-                escape_query_value(name)
+                crate::vendor::hex::cgi_escape(name)
             ),
             None => "/settings/featured_tags".to_owned(),
         }
@@ -697,21 +703,21 @@ impl Routes {
         format!(
             "{}?confirmation_token={}",
             self.root_url(),
-            escape_query_value(token)
+            crate::vendor::hex::cgi_escape(token)
         )
     }
 
     pub fn user_confirmation_url(&self, token: &str) -> String {
         self.url(&format!(
             "/auth/confirmation?confirmation_token={}",
-            escape_query_value(token)
+            crate::vendor::hex::cgi_escape(token)
         ))
     }
 
     pub fn edit_user_password_url(&self, token: &str) -> String {
         self.url(&format!(
             "/auth/password/edit?reset_password_token={}",
-            escape_query_value(token)
+            crate::vendor::hex::cgi_escape(token)
         ))
     }
 
@@ -722,15 +728,18 @@ impl Routes {
     pub fn email_subscriptions_confirmation_url(&self, token: &str) -> String {
         self.url(&format!(
             "/email_subscriptions/confirmation?confirmation_token={}",
-            escape_query_value(token)
+            crate::vendor::hex::cgi_escape(token)
         ))
     }
 
     pub fn unsubscribe_url(&self, token: &str, notification_type: Option<&str>) -> String {
-        let mut url = self.url(&format!("/unsubscribe?token={}", escape_query_value(token)));
+        let mut url = self.url(&format!(
+            "/unsubscribe?token={}",
+            crate::vendor::hex::cgi_escape(token)
+        ));
         if let Some(notification_type) = notification_type {
             url.push_str("&type=");
-            url.push_str(&escape_query_value(notification_type));
+            url.push_str(&crate::vendor::hex::cgi_escape(notification_type));
         }
         url
     }
@@ -1082,15 +1091,7 @@ impl Routes {
 }
 
 pub fn escape_segment(value: &str) -> String {
-    let mut out = String::with_capacity(value.len());
-    for byte in value.bytes() {
-        if is_unreserved_segment_byte(byte) {
-            out.push(byte as char);
-        } else {
-            crate::vendor::hex::push_percent_upper(&mut out, byte);
-        }
-    }
-    out
+    crate::vendor::hex::percent_escape(value, is_unreserved_segment_byte)
 }
 
 fn is_unreserved_segment_byte(byte: u8) -> bool {
@@ -1101,9 +1102,13 @@ pub fn to_query(params: &[(&str, Option<String>)]) -> String {
     let mut pairs: Vec<String> = params
         .iter()
         .filter_map(|(key, value)| {
-            value
-                .as_ref()
-                .map(|value| format!("{}={}", escape_query_value(key), escape_query_value(value)))
+            value.as_ref().map(|value| {
+                format!(
+                    "{}={}",
+                    crate::vendor::hex::cgi_escape(key),
+                    crate::vendor::hex::cgi_escape(value)
+                )
+            })
         })
         .collect();
     pairs.sort();
@@ -1117,20 +1122,6 @@ pub fn with_query(url: &str, params: &[(&str, Option<String>)]) -> String {
     } else {
         format!("{url}?{query}")
     }
-}
-
-fn escape_query_value(value: &str) -> String {
-    let mut out = String::with_capacity(value.len());
-    for byte in value.bytes() {
-        if byte.is_ascii_alphanumeric() || b"-._~".contains(&byte) {
-            out.push(byte as char);
-        } else if byte == b' ' {
-            out.push('+');
-        } else {
-            crate::vendor::hex::push_percent_upper(&mut out, byte);
-        }
-    }
-    out
 }
 
 fn escape_username_segment(username: &str) -> Option<String> {

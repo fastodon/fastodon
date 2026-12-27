@@ -25,7 +25,7 @@ async fn skip_timeline(
     if !skip_filled_timelines {
         return Ok(false);
     }
-    let size = feed_manager::timeline_size(redis, timeline_type, id, None).await? as isize;
+    let size = feed_manager::timeline_size(redis, timeline_type, id).await? as isize;
     Ok(size * 2 > MAX_ITEMS)
 }
 

@@ -2,7 +2,7 @@ use chrono::NaiveDateTime;
 use indexmap::IndexMap;
 use sqlx::PgPool;
 
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 use crate::models::domain_block::domain_variants;
 use crate::models::preview_card::Provider;
 
@@ -155,13 +155,7 @@ impl PreviewCardProvider {
     }
 
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM preview_card_providers WHERE id=$1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "preview_card_providers", COLUMNS, id).await
     }
 
     pub async fn matching_domain(pool: &PgPool, domain: Option<&str>) -> AppResult<Option<Self>> {
@@ -226,13 +220,11 @@ pub async fn paginated_by_id(
         "SELECT {COLUMNS} FROM preview_card_providers WHERE TRUE{}",
         page.sql
     );
-    let mut query = sqlx::query_as::<_, PreviewCardProvider>(sqlx::AssertSqlSafe(&*sql));
-    for bind in &page.binds {
-        query = query.bind(bind);
-    }
-    let mut rows = query.fetch_all(pool).await?;
-    if page.reverse_after_fetch {
-        rows.reverse();
-    }
+    let rows = page
+        .fetch_all(
+            sqlx::query_as::<_, PreviewCardProvider>(sqlx::AssertSqlSafe(&*sql)),
+            pool,
+        )
+        .await?;
     Ok(rows)
 }

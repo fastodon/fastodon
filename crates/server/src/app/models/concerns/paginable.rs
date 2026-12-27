@@ -17,6 +17,45 @@ impl Cursor {
     pub fn is_min_id_paged(&self) -> bool {
         self.min_id.is_some()
     }
+
+    /// `to_a_paginated_by_id`'s id bounds and order: a min_id page reads oldest first.
+    fn bounds(&self) -> ([(&'static str, Option<i64>); 2], &'static str) {
+        if self.is_min_id_paged() {
+            ([(">", self.min_id), ("<", self.max_id)], "ASC")
+        } else {
+            ([("<", self.max_id), (">", self.since_id)], "DESC")
+        }
+    }
+
+    /// The bounds on a `QueryBuilder`; `push_order` adds the order and limit after any GROUP BY.
+    pub fn push_bounds(&self, query: &mut sqlx::QueryBuilder<sqlx::Postgres>, column: &str) {
+        for (operator, value) in self.bounds().0 {
+            if let Some(value) = value {
+                query
+                    .push(format!(" AND {column} {operator} "))
+                    .push_bind(value);
+            }
+        }
+    }
+
+    pub fn push_order(
+        &self,
+        query: &mut sqlx::QueryBuilder<sqlx::Postgres>,
+        column: &str,
+        limit: i64,
+    ) {
+        query
+            .push(format!(" ORDER BY {column} {} LIMIT ", self.bounds().1))
+            .push_bind(limit);
+    }
+
+    /// Reads a min_id page back newest first, as `to_a_paginated_by_id` does.
+    pub fn read_back<T>(&self, mut rows: Vec<T>) -> Vec<T> {
+        if self.is_min_id_paged() {
+            rows.reverse();
+        }
+        rows
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -26,6 +65,56 @@ pub struct Page {
     pub reverse_after_fetch: bool,
 }
 
+impl Page {
+    /// Binds the page after `query`'s own placeholders, fetches, and reads a min_id page back
+    /// newest first.
+    pub async fn fetch_all<'q, O>(
+        &self,
+        mut query: sqlx::query::QueryAs<'q, sqlx::Postgres, O, sqlx::postgres::PgArguments>,
+        pool: &sqlx::PgPool,
+    ) -> Result<Vec<O>, sqlx::Error>
+    where
+        O: Send + Unpin + for<'r> sqlx::FromRow<'r, sqlx::postgres::PgRow>,
+    {
+        for bind in &self.binds {
+            query = query.bind(*bind);
+        }
+        let mut rows = query.fetch_all(pool).await?;
+        if self.reverse_after_fetch {
+            rows.reverse();
+        }
+        Ok(rows)
+    }
+}
+
+/// The id bounds, newest first. A min_id page reads oldest first; `to_a_paginated_by_id_on`
+/// marks it for reversal after the fetch, as upstream's `to_a_paginated_by_id` does.
+fn bounded(
+    column: &str,
+    limit: i64,
+    bounds: [(&str, Option<i64>); 2],
+    order: &str,
+    first_placeholder: usize,
+) -> Page {
+    let mut sql = String::new();
+    let mut binds = Vec::new();
+    let mut next = first_placeholder;
+    for (operator, value) in bounds {
+        if let Some(value) = value {
+            sql.push_str(&format!(" AND {column} {operator} ${next}"));
+            binds.push(value);
+            next += 1;
+        }
+    }
+    sql.push_str(&format!(" ORDER BY {column} {order} LIMIT ${next}"));
+    binds.push(limit);
+    Page {
+        sql,
+        binds,
+        reverse_after_fetch: false,
+    }
+}
+
 pub fn paginate_by_max_id_on(
     column: &str,
     limit: i64,
@@ -33,28 +122,13 @@ pub fn paginate_by_max_id_on(
     since_id: Option<i64>,
     first_placeholder: usize,
 ) -> Page {
-    let mut sql = String::new();
-    let mut binds = Vec::new();
-    let mut next = first_placeholder;
-
-    if let Some(max_id) = max_id {
-        sql.push_str(&format!(" AND {column} < ${next}"));
-        binds.push(max_id);
-        next += 1;
-    }
-    if let Some(since_id) = since_id {
-        sql.push_str(&format!(" AND {column} > ${next}"));
-        binds.push(since_id);
-        next += 1;
-    }
-    sql.push_str(&format!(" ORDER BY {column} DESC LIMIT ${next}"));
-    binds.push(limit);
-
-    Page {
-        sql,
-        binds,
-        reverse_after_fetch: false,
-    }
+    bounded(
+        column,
+        limit,
+        [("<", max_id), (">", since_id)],
+        "DESC",
+        first_placeholder,
+    )
 }
 
 pub fn paginate_by_min_id_on(
@@ -64,28 +138,13 @@ pub fn paginate_by_min_id_on(
     max_id: Option<i64>,
     first_placeholder: usize,
 ) -> Page {
-    let mut sql = String::new();
-    let mut binds = Vec::new();
-    let mut next = first_placeholder;
-
-    if let Some(min_id) = min_id {
-        sql.push_str(&format!(" AND {column} > ${next}"));
-        binds.push(min_id);
-        next += 1;
-    }
-    if let Some(max_id) = max_id {
-        sql.push_str(&format!(" AND {column} < ${next}"));
-        binds.push(max_id);
-        next += 1;
-    }
-    sql.push_str(&format!(" ORDER BY {column} ASC LIMIT ${next}"));
-    binds.push(limit);
-
-    Page {
-        sql,
-        binds,
-        reverse_after_fetch: true,
-    }
+    bounded(
+        column,
+        limit,
+        [(">", min_id), ("<", max_id)],
+        "ASC",
+        first_placeholder,
+    )
 }
 
 pub fn to_a_paginated_by_id_on(
@@ -94,23 +153,15 @@ pub fn to_a_paginated_by_id_on(
     cursor: Cursor,
     first_placeholder: usize,
 ) -> Page {
-    if cursor.is_min_id_paged() {
-        paginate_by_min_id_on(
-            column,
-            limit,
-            cursor.min_id,
-            cursor.max_id,
-            first_placeholder,
-        )
-    } else {
-        paginate_by_max_id_on(
-            column,
-            limit,
-            cursor.max_id,
-            cursor.since_id,
-            first_placeholder,
-        )
+    let (bounds, order) = cursor.bounds();
+    Page {
+        reverse_after_fetch: cursor.is_min_id_paged(),
+        ..bounded(column, limit, bounds, order, first_placeholder)
     }
+}
+
+pub fn to_a_paginated_by_id(limit: i64, cursor: Cursor, first_placeholder: usize) -> Page {
+    to_a_paginated_by_id_on("id", limit, cursor, first_placeholder)
 }
 
 pub fn paginate_by_max_id(
@@ -119,28 +170,7 @@ pub fn paginate_by_max_id(
     since_id: Option<i64>,
     first_placeholder: usize,
 ) -> Page {
-    let mut sql = String::new();
-    let mut binds = Vec::new();
-    let mut next = first_placeholder;
-
-    if let Some(max_id) = max_id {
-        sql.push_str(&format!(" AND id < ${next}"));
-        binds.push(max_id);
-        next += 1;
-    }
-    if let Some(since_id) = since_id {
-        sql.push_str(&format!(" AND id > ${next}"));
-        binds.push(since_id);
-        next += 1;
-    }
-    sql.push_str(&format!(" ORDER BY id DESC LIMIT ${next}"));
-    binds.push(limit);
-
-    Page {
-        sql,
-        binds,
-        reverse_after_fetch: false,
-    }
+    paginate_by_max_id_on("id", limit, max_id, since_id, first_placeholder)
 }
 
 pub fn paginate_by_min_id(
@@ -149,36 +179,7 @@ pub fn paginate_by_min_id(
     max_id: Option<i64>,
     first_placeholder: usize,
 ) -> Page {
-    let mut sql = String::new();
-    let mut binds = Vec::new();
-    let mut next = first_placeholder;
-
-    if let Some(min_id) = min_id {
-        sql.push_str(&format!(" AND id > ${next}"));
-        binds.push(min_id);
-        next += 1;
-    }
-    if let Some(max_id) = max_id {
-        sql.push_str(&format!(" AND id < ${next}"));
-        binds.push(max_id);
-        next += 1;
-    }
-    sql.push_str(&format!(" ORDER BY id ASC LIMIT ${next}"));
-    binds.push(limit);
-
-    Page {
-        sql,
-        binds,
-        reverse_after_fetch: true,
-    }
-}
-
-pub fn to_a_paginated_by_id(limit: i64, cursor: Cursor, first_placeholder: usize) -> Page {
-    if cursor.is_min_id_paged() {
-        paginate_by_min_id(limit, cursor.min_id, cursor.max_id, first_placeholder)
-    } else {
-        paginate_by_max_id(limit, cursor.max_id, cursor.since_id, first_placeholder)
-    }
+    paginate_by_min_id_on("id", limit, min_id, max_id, first_placeholder)
 }
 
 #[cfg(test)]
@@ -197,14 +198,14 @@ mod tests {
     }
 
     #[test]
-    fn min_id_paging_reorders_ascending_and_reverses() {
+    fn min_id_paging_is_ascending() {
         let page = paginate_by_min_id(20, Some(5), Some(100), 1);
         assert_eq!(
             page.sql,
             " AND id > $1 AND id < $2 ORDER BY id ASC LIMIT $3"
         );
         assert_eq!(page.binds, vec![5, 100, 20]);
-        assert!(page.reverse_after_fetch);
+        assert!(!page.reverse_after_fetch);
     }
 
     #[test]

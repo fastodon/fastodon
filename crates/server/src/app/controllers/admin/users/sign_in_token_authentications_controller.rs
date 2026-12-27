@@ -3,16 +3,15 @@
 
 use axum::extract::{ConnectInfo, Path, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::post;
 use axum::{Extension, Router};
 
 use crate::app::controllers::admin::base_controller::authorize;
 use crate::app::controllers::admin::base_controller::{
-    begin_page, finish_redirect, finish_response, user_by_id, user_record,
+    begin_page, finish_response, user_by_id, user_record,
 };
 use crate::app::controllers::concerns::accountable_concern::log_action;
-use crate::error::AppError;
 use crate::models::admin_action_log::LogTarget;
 use crate::models::concerns::user::sign_in_token;
 use crate::AppState;
@@ -55,12 +54,9 @@ async fn change(
     Path(user_id): Path<String>,
     change: Change,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
-        let user_id = user_id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let user_id = crate::auth::parse_id(&user_id)?;
         let target = user_by_id(state.reading(), user_id).await?;
         let record = user_record(state.reading(), &target).await?;
         let account_id = authorize(&web, |actor| match change {
@@ -88,20 +84,13 @@ async fn change(
             state.writing(),
             account_id,
             action,
-            LogTarget {
-                target_type: Some("User".to_owned()),
-                target_id: Some(user_id),
-                human_identifier: Some(target.account_acct.clone()),
-                route_param: Some(target.account_id.to_string()),
-                permalink: None,
-            },
+            LogTarget::user(user_id, target.account_acct.clone(), target.account_id),
         )
         .await?;
 
-        Ok(finish_redirect(
-            &mut web,
-            &crate::config::Routes::admin_account_path(target.account_id),
-        ))
+        Ok(web.redirect_to(&crate::config::Routes::admin_account_path(
+            target.account_id,
+        )))
     }
     .await;
     finish_response(&mut web, result)

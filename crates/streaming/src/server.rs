@@ -13,6 +13,7 @@ pub enum BindTarget {
 pub const SOCKET_MODE: u32 = 0o666;
 
 #[cfg(unix)]
+#[derive(Debug)]
 pub struct UnixSocketGuard {
     device: u64,
     inode: u64,
@@ -21,7 +22,8 @@ pub struct UnixSocketGuard {
 
 #[cfg(unix)]
 impl UnixSocketGuard {
-    fn new(path: &Path, metadata: &std::fs::Metadata) -> Self {
+    /// Removes the socket at `path` on drop, unless another socket has replaced it.
+    pub fn new(path: &Path, metadata: &std::fs::Metadata) -> Self {
         use std::os::unix::fs::MetadataExt;
 
         Self {

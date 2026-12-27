@@ -11,7 +11,6 @@ use crate::app::services::activitypub_context;
 use crate::auth::CurrentUser;
 use crate::error::AppResult;
 use crate::models::account;
-use crate::models::concerns::attachmentable::Storage;
 use crate::{app::serializers::ap_serializer, AppState};
 
 pub fn routes() -> Router<AppState> {
@@ -51,10 +50,7 @@ pub async fn show(
     let mut redis = state.redis.clone();
     let mut context = runtime.context(state.writing(), &mut redis, &loader, &date, now);
     let store = runtime.storage_backend()?;
-    let storage = Storage {
-        options: &runtime.renderer.paperclip,
-        store: &store,
-    };
+    let storage = runtime.storage(&store);
 
     let ids = crate::app::services::account_search_service::call(
         &mut context,

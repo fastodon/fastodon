@@ -13,7 +13,7 @@ pub async fn call(
     redis: &mut ConnectionManager,
     account: &AccountRow,
     status: &StatusRow,
-    payload: impl FnOnce(&Favourite) -> String,
+    ctx: &crate::app::serializers::ap_serializer::Ctx,
 ) -> AppResult<Favourite> {
     let favourite = Favourite::find_by_pair(pool, account.id, status.id)
         .await?
@@ -27,7 +27,14 @@ pub async fn call(
             redis,
             workers::activitypub_delivery(),
             vec![
-                serde_json::json!(payload(&favourite)),
+                serde_json::json!(crate::app::services::favourite_service::like_payload(
+                    ctx,
+                    crate::app::serializers::ap_serializer::undo_like,
+                    &favourite,
+                    account,
+                    status,
+                    &author,
+                )),
                 serde_json::json!(favourite.account_id),
                 serde_json::json!(author.inbox_url),
             ],

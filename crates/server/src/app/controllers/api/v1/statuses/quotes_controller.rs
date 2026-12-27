@@ -34,9 +34,7 @@ pub async fn index(
         .map(|user| user.account_id);
     let status_id = crate::auth::parse_id(&status_id)?;
     let status = base_controller::set_status(&state, status_id, viewer_account_id).await?;
-    let user = user
-        .0
-        .ok_or_else(|| AppError::Unauthorized("The access token is invalid".to_owned()))?;
+    let user = user.require_token()?;
     user.require_scope(&["read", "read:statuses"])?;
     let viewer_account_id = (user.user_id != 0).then_some(user.account_id);
 
@@ -69,14 +67,15 @@ pub async fn index(
         page.sql
     );
 
-    let mut query = sqlx::query_as::<_, (i64, i64)>(sqlx::AssertSqlSafe(&*sql))
-        .bind(status.id)
-        .bind(crate::models::quote::State::Accepted.value())
-        .bind(&excluded);
-    for bind in &page.binds {
-        query = query.bind(*bind);
-    }
-    let rows = query.fetch_all(state.reading()).await?;
+    let rows = page
+        .fetch_all(
+            sqlx::query_as::<_, (i64, i64)>(sqlx::AssertSqlSafe(&*sql))
+                .bind(status.id)
+                .bind(crate::models::quote::State::Accepted.value())
+                .bind(&excluded),
+            state.reading(),
+        )
+        .await?;
 
     let records_continue = rows.len() as i64 == limit;
     let pagination_since_id = rows.first().map(|(quote_id, _)| *quote_id);
@@ -110,7 +109,6 @@ pub async fn index(
             &mut redis,
             renderer,
             &row,
-            false,
             now,
         )
         .await?;
@@ -134,7 +132,7 @@ pub async fn index(
         Json(Value::Array(documents)),
     )
         .into_response();
-    caching_concern::cache_if_unauthenticated(&mut response);
+    caching_concern::cache_if_unauthenticated(&mut response, viewer_account_id);
     Ok(response)
 }
 
@@ -181,32 +179,18 @@ pub async fn revoke(
         created: &created,
     };
 
-    let payload = match crate::app::serializers::ap_hydrate::delete_quote_authorization(
+    let payload = crate::app::services::revoke_quote_service::signed_activity_json(
         state.writing(),
         &runtime.renderer,
+        &payload_context,
         &quote,
     )
-    .await?
-    {
-        Some((doc, signer)) => Some(
-            crate::app::serializers::ap_hydrate::sign_always(
-                state.writing(),
-                &runtime.renderer,
-                &payload_context,
-                &doc,
-                &signer,
-                true,
-            )
-            .await?,
-        ),
-        None => None,
-    };
-
+    .await?;
     crate::app::services::revoke_quote_service::call(
         state.writing(),
         &mut redis,
         &mut quote,
-        move |_| payload,
+        payload,
     )
     .await?;
 

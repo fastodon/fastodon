@@ -171,12 +171,7 @@ impl CustomEmojiBatch {
             NewActionLog {
                 account_id: self.current_account_id.ok_or(AppError::NotFound)?,
                 action: action.to_owned(),
-                target: LogTarget {
-                    target_type: Some("CustomEmoji".to_owned()),
-                    target_id: Some(record.id),
-                    human_identifier: Some(record.shortcode.clone()),
-                    ..LogTarget::default()
-                },
+                target: LogTarget::new("CustomEmoji", record.id, record.shortcode.clone()),
             },
         )
         .await?;

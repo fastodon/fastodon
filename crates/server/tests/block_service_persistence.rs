@@ -37,7 +37,7 @@ async fn seed(pool: &PgPool) {
     .unwrap();
     // Mastodon 5 keeps a local account's keys in keypairs.
     mastodon::models::keypair::insert_local(
-        &mut *pool.acquire().await.unwrap(),
+        &mut pool.acquire().await.unwrap(),
         BLOCKER,
         &mastodon::models::keypair::generated_local_fragment(),
         &public_key,

@@ -2,7 +2,6 @@ use std::collections::HashSet;
 use std::sync::Arc;
 use std::time::Duration;
 
-use redis::AsyncCommands;
 use tokio::sync::Mutex;
 
 use crate::subscriptions::{
@@ -136,27 +135,52 @@ impl RedisSubscriber {
     }
 }
 
+/// One command connection shared by every stream's heartbeat, as upstream shares its
+/// `redisClient`: made on first use and made again after an error.
+pub struct RedisCommands {
+    connector: crate::redis::RedisConnector,
+    connection: Mutex<Option<redis::aio::MultiplexedConnection>>,
+}
+
+impl RedisCommands {
+    pub fn new(connector: impl Into<crate::redis::RedisConnector>) -> Arc<Self> {
+        Arc::new(Self {
+            connector: connector.into(),
+            connection: Mutex::new(None),
+        })
+    }
+
+    async fn connection(&self) -> Result<redis::aio::MultiplexedConnection, String> {
+        let mut connection = self.connection.lock().await;
+        if let Some(connection) = connection.as_ref() {
+            return Ok(connection.clone());
+        }
+        let client = self.connector.connect().await?;
+        let fresh = client
+            .get_multiplexed_async_connection()
+            .await
+            .map_err(|error| error.to_string())?;
+        *connection = Some(fresh.clone());
+        Ok(fresh)
+    }
+
+    async fn reset(&self) {
+        *self.connection.lock().await = None;
+    }
+}
+
 pub fn subscription_heartbeat(
-    connector: impl Into<crate::redis::RedisConnector>,
+    commands: Arc<RedisCommands>,
     channels: Vec<String>,
     namespace: Option<String>,
 ) -> Result<tokio::task::JoinHandle<()>, String> {
-    let connector = connector.into();
-
     Ok(tokio::spawn(async move {
         let mut interval = tokio::time::interval(Duration::from_secs(HEARTBEAT_INTERVAL_SECS));
 
         loop {
             interval.tick().await;
 
-            let client = match connector.connect().await {
-                Ok(client) => client,
-                Err(error) => {
-                    tracing::error!(%error, "Redis Client Error!");
-                    continue;
-                }
-            };
-            let mut connection = match client.get_multiplexed_async_connection().await {
+            let mut connection = match commands.connection().await {
                 Ok(connection) => connection,
                 Err(error) => {
                     tracing::error!(%error, "Redis Client Error!");
@@ -164,14 +188,19 @@ pub fn subscription_heartbeat(
                 }
             };
 
+            let mut pipeline = redis::pipe();
             for channel in &channels {
-                let key = heartbeat_key(namespace.as_deref(), channel);
-                if let Err(error) = connection
-                    .set_ex::<_, _, ()>(&key, "1", HEARTBEAT_EXPIRY_SECS)
-                    .await
-                {
-                    tracing::error!(%error, %key, "Redis Client Error!");
-                }
+                pipeline
+                    .set_ex(
+                        heartbeat_key(namespace.as_deref(), channel),
+                        "1",
+                        HEARTBEAT_EXPIRY_SECS,
+                    )
+                    .ignore();
+            }
+            if let Err(error) = pipeline.query_async::<()>(&mut connection).await {
+                tracing::error!(%error, ?channels, "Redis Client Error!");
+                commands.reset().await;
             }
         }
     }))

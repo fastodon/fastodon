@@ -1,8 +1,9 @@
+use crate::app::controllers::admin::reports_controller::report_path;
 use std::collections::HashMap;
 
 use axum::extract::{ConnectInfo, Path, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::{get, post};
 use axum::{Extension, Router};
 use serde_json::Value;
@@ -10,7 +11,7 @@ use serde_json::Value;
 use crate::app::controllers::admin::base_controller::actor;
 use crate::app::controllers::admin::base_controller::authorize;
 use crate::app::controllers::admin::base_controller::{
-    begin_page, finish_page, finish_redirect, finish_response, FORBIDDEN,
+    begin_page, finish_page, finish_response, FORBIDDEN,
 };
 use crate::app::controllers::admin::status_card::{self, status_path};
 use crate::app::controllers::application_controller::Web;
@@ -33,10 +34,6 @@ pub fn statuses_path(account_id: i64) -> String {
 
 pub fn batch_path(account_id: i64) -> String {
     format!("/admin/accounts/{account_id}/statuses/batch")
-}
-
-pub fn report_path(report_id: i64) -> String {
-    format!("/admin/reports/{report_id}")
 }
 
 pub fn routes() -> Router<AppState> {
@@ -87,13 +84,10 @@ pub async fn index(
     Path(account_id): Path<String>,
     axum::extract::RawQuery(raw): axum::extract::RawQuery,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::admin_status::index)?;
-        let account_id = account_id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let account_id = crate::auth::parse_id(&account_id)?;
         let query = crate::vendor::action_controller::Parameters::query_strings(raw.as_deref())?;
         render_index(&state, &mut web, account_id, &query).await
     }
@@ -108,13 +102,10 @@ pub async fn show(
     Path((account_id, id)): Path<(String, String)>,
     axum::extract::RawQuery(raw): axum::extract::RawQuery,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
-        let account_id = account_id.parse::<i64>().map_err(|_| AppError::NotFound)?;
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let account_id = crate::auth::parse_id(&account_id)?;
+        let id = crate::auth::parse_id(&id)?;
         let query = crate::vendor::action_controller::Parameters::query_strings(raw.as_deref())?;
         render_show(&state, &mut web, account_id, id, &query).await
     }
@@ -130,34 +121,18 @@ pub async fn batch(
     axum::extract::RawQuery(raw): axum::extract::RawQuery,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         let current_account_id = authorize(&web, crate::policies::admin_status::index)?;
-        let account_id = account_id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let account_id = crate::auth::parse_id(&account_id)?;
         let query = crate::vendor::action_controller::Parameters::query_strings(raw.as_deref())?;
         let params = Parameters::from_request(request).await?;
         let locale = web.locale();
 
-        let report_id = params
-            .get("report_id")
-            .and_then(|value| value.as_str().map(crate::vendor::ruby_coerce::to_i))
-            .or_else(|| {
-                query
-                    .get("report_id")
-                    .map(|value| crate::vendor::ruby_coerce::to_i(value))
-            })
-            .filter(|value| *value > 0);
-
-        let action = if params.get("report").is_some() {
-            Some("report")
-        } else if params.get("remove_from_report").is_some() {
-            Some("remove_from_report")
-        } else {
-            None
-        };
+        let (report_id, action) =
+            crate::app::controllers::admin::statuses_controller::report_batch_target(
+                &params, &query,
+            );
 
         let missing = params.require(BATCH_OBJECT_NAME).is_err();
         let status_ids: Vec<i64> = if missing {
@@ -184,6 +159,8 @@ pub async fn batch(
         } else if let Some(action) = action {
             crate::models::admin_status_batch_action::process_action(
                 state.writing(),
+                &mut state.redis.clone(),
+                &state.runtime.renderer.ctx.routes.root_url(),
                 action,
                 current_account_id,
                 report_id,
@@ -202,7 +179,7 @@ pub async fn batch(
                 crate::config::routes::with_query(&statuses_path(account_id), &carried)
             }
         };
-        Ok(finish_redirect(&mut web, &redirect))
+        Ok(web.redirect_to(&redirect))
     }
     .await;
     finish_response(&mut web, result)
@@ -240,13 +217,7 @@ async fn render_index(
 
     let ids =
         crate::models::record_filters::admin_status::execute(state.reading(), account_id, &params)
-            .await
-            .map_err(|error| match error {
-                crate::models::record_filters::FilterExecutionError::Database(error) => {
-                    AppError::Db(error)
-                }
-                other => AppError::InvalidParameter(other.to_string()),
-            })?;
+            .await?;
 
     let number = crate::vendor::kaminari::page_number(query.get("page"));
     let total = ids.len() as i64;
@@ -325,14 +296,11 @@ async fn render_index(
     );
     let statuses_url = statuses_path(account_id);
     let pagination = page::paginate(state, &locale, number, total_pages, &|page| {
-        let mut pairs: Vec<(&str, Option<String>)> = carried
-            .iter()
-            .map(|(key, value)| (key.as_str(), Some(value.clone())))
-            .collect();
-        if page > 1 {
-            pairs.push(("page", Some(page.to_string())));
-        }
-        crate::config::routes::with_query(&statuses_url, &pairs)
+        crate::app::views::page::page_url(
+            &statuses_url,
+            crate::app::views::page::carry(&carried),
+            page,
+        )
     });
 
     let token = web.csrf_token();
@@ -354,17 +322,13 @@ async fn render_index(
     });
     let title = index_view::page_title(&locale, &account.pretty_acct());
 
-    admin_page::render(
+    admin_page::render_plain(
         state,
         web,
         &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: statuses_path(account_id),
-        },
+        &title,
+        &body,
+        statuses_path(account_id),
     )
     .await
 }
@@ -449,15 +413,9 @@ async fn render_show(
         None
     };
 
-    let application_name = match record.application_id {
-        Some(app_id) => {
-            sqlx::query_scalar::<_, String>("SELECT name FROM oauth_applications WHERE id = $1")
-                .bind(app_id)
-                .fetch_optional(state.reading())
-                .await?
-        }
-        None => None,
-    };
+    let application_name =
+        crate::vendor::doorkeeper::application::name_of(state.reading(), record.application_id)
+            .await?;
 
     let language_name = crate::app::helpers::languages_helper::standard_locale_name(
         record.language.as_deref(),
@@ -567,4 +525,28 @@ async fn render_show(
         },
     )
     .await
+}
+
+/// The batch form's `report_id`, from the form or the query, and the button pressed.
+pub fn report_batch_target(
+    params: &Parameters,
+    query: &std::collections::HashMap<String, String>,
+) -> (Option<i64>, Option<&'static str>) {
+    let report_id = params
+        .get("report_id")
+        .and_then(|value| value.as_str().map(crate::vendor::ruby_coerce::to_i))
+        .or_else(|| {
+            query
+                .get("report_id")
+                .map(|value| crate::vendor::ruby_coerce::to_i(value))
+        })
+        .filter(|value| *value > 0);
+    let action = if params.get("report").is_some() {
+        Some("report")
+    } else if params.get("remove_from_report").is_some() {
+        Some("remove_from_report")
+    } else {
+        None
+    };
+    (report_id, action)
 }

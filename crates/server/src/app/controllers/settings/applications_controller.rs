@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use axum::extract::{ConnectInfo, Path, RawQuery, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::get;
 use axum::{Extension, Router};
 
@@ -61,11 +61,7 @@ struct Fields {
 
 fn application_params(params: &Parameters) -> Result<Fields, AppError> {
     params.require("doorkeeper_application")?;
-    let field = |name: &str| {
-        params
-            .dig(&["doorkeeper_application", name])
-            .and_then(action_controller::to_param_string)
-    };
+    let field = |name: &str| params.dig_string(&["doorkeeper_application", name]);
     let scopes = match params.dig(&["doorkeeper_application", "scopes"]) {
         Some(serde_json::Value::Array(items)) => items
             .iter()
@@ -111,10 +107,7 @@ pub async fn index(
     headers: HeaderMap,
     RawQuery(raw): RawQuery,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers, Guards::default()).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers, Guards::default()).await);
     let result = async {
         let query = Parameters::query_strings(raw.as_deref())?;
         render_index(&state, &mut web, &query).await
@@ -128,10 +121,7 @@ pub async fn new(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers, Guards::default()).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers, Guards::default()).await);
     let fields = Fields {
         name: None,
         redirect_uri: Some(NATIVE_REDIRECT_URI.to_owned()),
@@ -152,14 +142,9 @@ pub async fn create(
         Ok(params) => params,
         Err(error) => return halt(&state, error, None),
     };
-    let mut web = match begin_page(&state, peer, &headers, Guards::default()).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers, Guards::default()).await);
     let result = async {
-        let Some(current) = web.current.clone() else {
-            return Err(AppError::Internal("missing user".to_owned()));
-        };
+        let current = web.current_user()?.clone();
         let fields = application_params(&params)?;
 
         let outcome = Application::create(
@@ -203,12 +188,9 @@ pub async fn show(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers, Guards::default()).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers, Guards::default()).await);
     let result = async {
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let application = owned_application(&state, &web, id).await?;
         let fields = fields_from(&application);
         render_show(&state, &mut web, &application, &fields, &[]).await
@@ -224,15 +206,10 @@ pub async fn update(
     Path(id): Path<String>,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers, Guards::default()).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers, Guards::default()).await);
     let result = async {
-        let Some(current) = web.current.clone() else {
-            return Err(AppError::Internal("missing user".to_owned()));
-        };
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let current = web.current_user()?.clone();
+        let id = crate::auth::parse_id(&id)?;
         let params = Parameters::from_request(request).await?;
         let application = owned_application(&state, &web, id).await?;
         let fields = application_params(&params)?;
@@ -296,12 +273,9 @@ pub async fn destroy(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers, Guards::default()).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers, Guards::default()).await);
     let result = async {
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let application = owned_application(&state, &web, id).await?;
         sqlx::query("DELETE FROM oauth_applications WHERE id = $1")
             .bind(application.id)
@@ -324,15 +298,10 @@ pub async fn regenerate(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers, Guards::default()).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers, Guards::default()).await);
     let result = async {
-        let Some(current) = web.current.clone() else {
-            return Err(AppError::Internal("missing user".to_owned()));
-        };
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let current = web.current_user()?.clone();
+        let id = crate::auth::parse_id(&id)?;
         let application = owned_application(&state, &web, id).await?;
         destroy_token(&state, &current, application.id).await?;
         let locale = web.locale();
@@ -365,10 +334,7 @@ async fn destroy_token(
 }
 
 async fn owned_application(state: &AppState, web: &Web, id: i64) -> AppResult<Application> {
-    let current = web
-        .current
-        .as_ref()
-        .ok_or_else(|| AppError::Internal("missing user".to_owned()))?;
+    let current = web.current_user()?;
     let application = Application::find_by_id(state.reading(), id)
         .await?
         .filter(|application| {
@@ -413,10 +379,7 @@ async fn render_index(
     web: &mut Web,
     query: &HashMap<String, String>,
 ) -> AppResult<page::Rendered> {
-    let current = web
-        .current
-        .clone()
-        .ok_or_else(|| AppError::Internal("missing user".to_owned()))?;
+    let current = web.current_user()?.clone();
     let locale = web.locale();
 
     let total: i64 = sqlx::query_scalar(
@@ -485,12 +448,7 @@ async fn render_index(
         .collect();
 
     let pagination = page::paginate(state, &locale, page_number, total_pages, &|page| {
-        let pairs: Vec<(&str, Option<String>)> = if page > 1 {
-            vec![("page", Some(page.to_string()))]
-        } else {
-            Vec::new()
-        };
-        crate::config::routes::with_query(APPLICATIONS_PATH, &pairs)
+        crate::app::views::page::page_url(APPLICATIONS_PATH, Vec::new(), page)
     });
 
     let body = index_view::render(&Index {
@@ -534,19 +492,7 @@ async fn render_new(
     });
     let title = new_view::page_title(&locale);
 
-    admin_page::render(
-        state,
-        web,
-        &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: NEW_APPLICATION_PATH.to_owned(),
-        },
-    )
-    .await
+    admin_page::render_plain(state, web, &locale, &title, &body, NEW_APPLICATION_PATH).await
 }
 
 async fn render_show(
@@ -556,10 +502,7 @@ async fn render_show(
     fields: &Fields,
     errors: &[String],
 ) -> AppResult<page::Rendered> {
-    let current = web
-        .current
-        .clone()
-        .ok_or_else(|| AppError::Internal("missing user".to_owned()))?;
+    let current = web.current_user()?.clone();
     let locale = web.locale();
     let groups = scope_groups();
 
@@ -600,17 +543,13 @@ async fn render_show(
     });
     let title = show_view::page_title(&locale, &application.name);
 
-    admin_page::render(
+    admin_page::render_plain(
         state,
         web,
         &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: application_path(application.id),
-        },
+        &title,
+        &body,
+        application_path(application.id),
     )
     .await
 }

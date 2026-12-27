@@ -22,14 +22,10 @@ pub fn render(view: &Index<'_>) -> String {
 
     if view.can_create {
         let body = format!(
-            "{}\n{}\n<div class=\"actions\">\n{}\n</div>\n",
+            "{}\n{}\n{}",
             view.error_messages,
             view.fields,
-            simple_form::button(
-                "button",
-                t(view.locale, "admin.warning_presets.add_new"),
-                "submit"
-            )
+            simple_form::actions(view.locale, "admin.warning_presets.add_new")
         );
         out.push_str(&simple_form::form_for(
             &Form {

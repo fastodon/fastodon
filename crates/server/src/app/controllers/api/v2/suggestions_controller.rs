@@ -20,10 +20,6 @@ pub fn routes() -> Router<AppState> {
     Router::new().route("/api/v2/suggestions", get(index))
 }
 
-pub fn refresh_key(account_id: i64) -> String {
-    format!("fasp:follow_recommendation:{account_id}")
-}
-
 pub async fn index(
     State(state): State<AppState>,
     user: CurrentUser,
@@ -99,7 +95,7 @@ async fn schedule_fasp_retrieval(
     }
 
     let mut redis = state.redis.clone();
-    let key = refresh_key(account_id);
+    let key = crate::app::workers::fasp::follow_recommendation_worker::redis_key(account_id);
     if AsyncRefresh::new(&mut redis, &key).await?.is_running() {
         return Ok(None);
     }

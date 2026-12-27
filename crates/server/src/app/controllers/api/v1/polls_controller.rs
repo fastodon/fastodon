@@ -27,9 +27,7 @@ pub async fn show(
     refresh_poll(&state, &poll, viewer_account_id).await?;
 
     let mut response = Json(render(&state, poll.id, viewer_account_id).await?).into_response();
-    if viewer_account_id.is_none() {
-        caching_concern::cache_if_unauthenticated(&mut response);
-    }
+    caching_concern::cache_if_unauthenticated(&mut response, viewer_account_id);
     Ok(response)
 }
 
@@ -77,24 +75,11 @@ pub async fn refresh_poll(
     let mut context = runtime.context(state.writing(), &mut redis, &loader, &date, now);
 
     let store = runtime.storage_backend()?;
-    let storage = crate::models::concerns::attachmentable::Storage {
-        options: &runtime.renderer.paperclip,
-        store: &store,
-    };
+    let storage = runtime.storage(&store);
 
-    let draft = context.account_key_signer(account_id).await?;
-    let signing =
-        draft.map(crate::app::lib::http_signature_draft::HttpSignatureDraft::into_request_signer);
+    let signing = context.signer_for(Some(account_id)).await?;
     let signer = signing.as_ref();
-    let verifier =
-        crate::app::services::activitypub_process_activity_service::DatabaseActorVerifier {
-            pool: state.writing(),
-            uris: &runtime.renderer.ctx.uris,
-            tag_manager: &runtime.renderer.tag_manager,
-            ostatus: &runtime.renderer.ctx.ostatus,
-            loader: &loader,
-            now,
-        };
+    let verifier = runtime.verifier(state.writing(), &loader, now);
 
     crate::app::services::activitypub_fetch_remote_poll_service::call(
         &verifier,

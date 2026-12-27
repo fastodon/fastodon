@@ -320,7 +320,6 @@ fn statuses_page(
         carried,
         locales,
         selected_locale: selected,
-        locales_disabled: locales.is_empty(),
         trending_links: &trending_links(),
         assets: assets(),
         items,

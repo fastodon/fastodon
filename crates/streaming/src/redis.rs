@@ -1,21 +1,6 @@
 use crate::env::Env;
 use crate::utils::parse_int_from_env_value;
 
-fn percent_encode_userinfo(value: &str) -> String {
-    let mut encoded = String::with_capacity(value.len());
-
-    for byte in value.bytes() {
-        match byte {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'.' | b'_' | b'~' => {
-                encoded.push(byte as char);
-            }
-            _ => mastodon_core::hex::push_percent_upper(&mut encoded, byte),
-        }
-    }
-
-    encoded
-}
-
 fn redis_url_host(host: &str) -> String {
     if host.contains(':') && !(host.starts_with('[') && host.ends_with(']')) {
         format!("[{host}]")
@@ -69,11 +54,11 @@ pub async fn create_client(config: &RedisConfiguration) -> Result<RedisConnector
 
             if options.password.is_some() || options.username.is_some() {
                 if let Some(username) = &options.username {
-                    url.push_str(&percent_encode_userinfo(username));
+                    url.push_str(&mastodon_core::hex::url_encode(username));
                 }
                 if let Some(password) = &options.password {
                     url.push(':');
-                    url.push_str(&percent_encode_userinfo(password));
+                    url.push_str(&mastodon_core::hex::url_encode(password));
                 }
                 url.push('@');
             }
@@ -103,11 +88,11 @@ async fn sentinel_client(options: &crate::redis::SentinelOptions) -> Result<redi
 
             if options.sentinel_password.is_some() || options.sentinel_username.is_some() {
                 if let Some(username) = &options.sentinel_username {
-                    url.push_str(&percent_encode_userinfo(username));
+                    url.push_str(&mastodon_core::hex::url_encode(username));
                 }
                 if let Some(password) = &options.sentinel_password {
                     url.push(':');
-                    url.push_str(&percent_encode_userinfo(password));
+                    url.push_str(&mastodon_core::hex::url_encode(password));
                 }
                 url.push('@');
             }
@@ -151,23 +136,26 @@ mod client_tests {
 
     #[test]
     fn structural_characters_are_encoded() {
-        assert_eq!(percent_encode_userinfo("p@ss"), "p%40ss");
-        assert_eq!(percent_encode_userinfo("p#ss"), "p%23ss");
-        assert_eq!(percent_encode_userinfo("p/ss"), "p%2Fss");
-        assert_eq!(percent_encode_userinfo("p?ss"), "p%3Fss");
-        assert_eq!(percent_encode_userinfo("p:ss"), "p%3Ass");
-        assert_eq!(percent_encode_userinfo("p ss"), "p%20ss");
+        assert_eq!(mastodon_core::hex::url_encode("p@ss"), "p%40ss");
+        assert_eq!(mastodon_core::hex::url_encode("p#ss"), "p%23ss");
+        assert_eq!(mastodon_core::hex::url_encode("p/ss"), "p%2Fss");
+        assert_eq!(mastodon_core::hex::url_encode("p?ss"), "p%3Fss");
+        assert_eq!(mastodon_core::hex::url_encode("p:ss"), "p%3Ass");
+        assert_eq!(mastodon_core::hex::url_encode("p ss"), "p%20ss");
     }
 
     #[test]
     fn unreserved_characters_are_left_alone() {
-        assert_eq!(percent_encode_userinfo("aZ09-._~"), "aZ09-._~");
-        assert_eq!(percent_encode_userinfo(""), "");
+        assert_eq!(mastodon_core::hex::url_encode("aZ09-._~"), "aZ09-._~");
+        assert_eq!(mastodon_core::hex::url_encode(""), "");
     }
 
     #[test]
     fn non_ascii_is_encoded_as_utf8_bytes() {
-        assert_eq!(percent_encode_userinfo("pässwörd"), "p%C3%A4ssw%C3%B6rd");
+        assert_eq!(
+            mastodon_core::hex::url_encode("pässwörd"),
+            "p%C3%A4ssw%C3%B6rd"
+        );
     }
 
     #[test]

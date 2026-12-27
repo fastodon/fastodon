@@ -580,7 +580,6 @@ fn the_reports_show_matches_the_haml_oracle() {
         reason_selector,
         comment: Some(&comment),
         assets: assets(),
-        statuses_open: false,
         statuses_count: 0,
         statuses: show_view::Batch {
             batch_path: "/admin/accounts/4/statuses/batch?report_id=42",
@@ -592,7 +591,6 @@ fn the_reports_show_matches_the_haml_oracle() {
             empty: true,
             nothing_here: NOTHING_HERE,
         },
-        collections_open: false,
         collections_count: 0,
         collections: show_view::Batch {
             batch_path: "/admin/accounts/4/collections/batch?report_id=42",

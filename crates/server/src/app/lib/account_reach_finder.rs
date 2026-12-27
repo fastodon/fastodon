@@ -3,7 +3,7 @@ use std::collections::HashSet;
 use chrono::{Duration, NaiveDateTime, Utc};
 use sqlx::PgPool;
 
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 use crate::support::mastodon::snowflake::id_at_seconds;
 
 const RECENT_LIMIT: usize = 2_000;
@@ -108,28 +108,14 @@ pub(super) async fn account_inboxes(pool: &PgPool, account_ids: &[i64]) -> AppRe
     if account_ids.is_empty() {
         return Ok(Vec::new());
     }
-    let mut urls: Vec<String> = sqlx::query_scalar(
+    let urls: Vec<String> = sqlx::query_scalar(
         "SELECT coalesce(nullif(shared_inbox_url,''),inbox_url) AS preferred_inbox_url \
          FROM accounts WHERE id=ANY($1) AND protocol=1 GROUP BY preferred_inbox_url",
     )
     .bind(account_ids)
     .fetch_all(pool)
     .await?;
-    let refs = urls.iter().map(String::as_str).collect::<Vec<_>>();
-    let kept = crate::app::lib::delivery_failure_tracker::without_unavailable_from_db(pool, &refs)
-        .await
-        .map_err(|error| match error {
-            crate::app::lib::delivery_failure_tracker::Error::Database(error) => {
-                AppError::Db(error)
-            }
-            crate::app::lib::delivery_failure_tracker::Error::Redis(error) => {
-                AppError::Redis(error)
-            }
-            other => AppError::Validation(other.to_string()),
-        })?;
-    let allowed = kept.into_iter().map(str::to_owned).collect::<HashSet<_>>();
-    urls.retain(|url| allowed.contains(url.as_str()));
-    Ok(urls)
+    crate::models::account::keep_available_inboxes(pool, urls).await
 }
 
 pub(super) fn deduplicate(urls: Vec<String>) -> Vec<String> {

@@ -8,7 +8,7 @@ use crate::models::status::StatusRow;
 pub fn settings(preset: Preset) -> Value {
     json!({
         "settings": {
-            "index": index_settings(preset, "30s", Some(5)),
+            "index": index_settings(preset, Some(5)),
             "analysis": statuses_analysis(),
         },
     })

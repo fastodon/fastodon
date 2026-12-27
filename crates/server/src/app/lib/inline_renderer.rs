@@ -159,14 +159,21 @@ where
         return Ok(first);
     }
 
-    let mut answers = Vec::with_capacity(asked.len());
-    for (username, domain) in asked {
-        let found =
-            crate::app::lib::entity_cache::mention(pool, redis, &username, domain.as_deref())
-                .await?;
-        let account = found.map(|found| found.to_formatter_account(renderer.routes()));
-        answers.push(((username, domain), account));
-    }
+    let pairs: Vec<(&str, Option<&str>)> = asked
+        .iter()
+        .map(|(username, domain)| (username.as_str(), domain.as_deref()))
+        .collect();
+    let found = crate::app::lib::entity_cache::mentions(pool, redis, &pairs).await?;
+    let answers = asked
+        .into_iter()
+        .zip(found)
+        .map(|(pair, found)| {
+            (
+                pair,
+                found.map(|found| found.to_formatter_account(renderer.routes())),
+            )
+        })
+        .collect();
 
     Ok(format(&Resolved {
         routes: renderer.routes(),
@@ -226,7 +233,7 @@ pub async fn load_account(
             pool,
             redis,
             renderer,
-            &account_emojifiable_text(row),
+            &row.emojifiable_text(),
             row.domain.as_deref(),
         )
         .await?
@@ -325,19 +332,6 @@ pub async fn load_account(
         roles: associations.roles.clone(),
         fields,
     })
-}
-
-fn account_emojifiable_text(row: &AccountRow) -> String {
-    let fields = row.fields();
-    let names: Vec<&str> = fields.iter().map(|field| field.name.as_str()).collect();
-    let values: Vec<&str> = fields.iter().map(|field| field.value.as_str()).collect();
-    [
-        row.note.as_str(),
-        row.display_name.as_str(),
-        &names.join(" "),
-        &values.join(" "),
-    ]
-    .join(" ")
 }
 
 async fn load_account_fields(
@@ -504,7 +498,7 @@ pub async fn render_status_at(
     now: chrono::DateTime<chrono::Utc>,
 ) -> AppResult<Value> {
     let row = StatusRow::find(pool, status_id).await?;
-    let doc = status_doc(pool, redis, renderer, &row, false, now).await?;
+    let doc = status_doc(pool, redis, renderer, &row, now).await?;
     Ok(render_rest(&doc))
 }
 
@@ -513,10 +507,9 @@ pub fn status_doc<'a>(
     redis: &'a mut ConnectionManager,
     renderer: &'a Renderer,
     row: &'a StatusRow,
-    shallow: bool,
     now: chrono::DateTime<chrono::Utc>,
 ) -> std::pin::Pin<Box<dyn std::future::Future<Output = AppResult<Doc>> + Send + 'a>> {
-    status_doc_for(pool, redis, renderer, row, shallow, None, now)
+    status_doc_for(pool, redis, renderer, row, false, None, now)
 }
 
 pub fn status_doc_for<'a>(
@@ -569,14 +562,20 @@ pub fn status_doc_for_source<'a>(
 pub struct Viewer {
     pub account_id: i64,
     now: chrono::DateTime<chrono::Utc>,
+    redis: redis::aio::ConnectionManager,
     filters: tokio::sync::OnceCell<Vec<CachedFilter>>,
 }
 
 impl Viewer {
-    pub fn new(account_id: i64, now: chrono::DateTime<chrono::Utc>) -> Self {
+    pub fn new(
+        account_id: i64,
+        now: chrono::DateTime<chrono::Utc>,
+        redis: &redis::aio::ConnectionManager,
+    ) -> Self {
         Self {
             account_id,
             now,
+            redis: redis.clone(),
             filters: tokio::sync::OnceCell::new(),
         }
     }
@@ -584,12 +583,14 @@ impl Viewer {
     pub async fn filters(&self, pool: &PgPool) -> AppResult<&[CachedFilter]> {
         let filters = self
             .filters
-            .get_or_try_init(|| {
+            .get_or_try_init(|| async {
                 crate::models::custom_filter::cached_filters_for(
                     pool,
+                    &mut self.redis.clone(),
                     self.account_id,
                     self.now.timestamp(),
                 )
+                .await
             })
             .await?;
         Ok(filters)
@@ -697,10 +698,8 @@ async fn load_status(
         None => None,
     };
 
-    let application = match row.application_id.filter(|_| show_application) {
-        Some(application_id) => load_application(pool, application_id).await?,
-        None => None,
-    };
+    let application =
+        load_application(pool, row.application_id.filter(|_| show_application)).await?;
 
     let quote = match quote_row.as_ref().filter(|quote| quote.is_acceptable()) {
         Some(quote) => Some(build_quote(pool, redis, renderer, quote, view).await?),
@@ -1001,13 +1000,7 @@ async fn load_mentions(
     renderer: &Renderer,
     status_id: i64,
 ) -> AppResult<Vec<LoadedMention>> {
-    let account_ids = sqlx::query_scalar::<_, i64>(
-        "SELECT account_id FROM mentions \
-         WHERE status_id = $1 AND silent = FALSE ORDER BY id ASC",
-    )
-    .bind(status_id)
-    .fetch_all(pool)
-    .await?;
+    let account_ids = crate::models::mention::Mention::active_account_ids(pool, status_id).await?;
 
     let mut out = Vec::with_capacity(account_ids.len());
     for account in account::find_by_ids(pool, &account_ids).await? {
@@ -1045,20 +1038,8 @@ pub async fn load_media_attachments(
     renderer: &Renderer,
     row: &StatusRow,
 ) -> AppResult<Vec<Doc>> {
-    let mut ordered = MediaAttachmentRow::for_status(pool, row.id).await?;
+    let ordered = MediaAttachmentRow::ordered_for_status(pool, row).await?;
     let discarded = row.deleted_at.is_some();
-    if let Some(order) = &row.ordered_media_attachment_ids {
-        ordered = order
-            .iter()
-            .filter_map(|wanted| {
-                ordered
-                    .iter()
-                    .find(|attachment| attachment.id == *wanted)
-                    .cloned()
-            })
-            .collect();
-    }
-    ordered.truncate(crate::models::status::MEDIA_ATTACHMENTS_LIMIT);
 
     let mut docs = Vec::with_capacity(ordered.len());
     for attachment in &ordered {
@@ -1181,7 +1162,14 @@ async fn load_poll(
     Ok(Some((options, doc)))
 }
 
-async fn load_application(pool: &PgPool, application_id: i64) -> AppResult<Option<Doc>> {
+/// `REST::Status::ApplicationSerializer` for application `application_id`, if any.
+pub async fn load_application(
+    pool: &PgPool,
+    application_id: Option<i64>,
+) -> AppResult<Option<Doc>> {
+    let Some(application_id) = application_id else {
+        return Ok(None);
+    };
     let row = sqlx::query_as::<_, (Option<String>, Option<String>)>(
         "SELECT name, website FROM oauth_applications WHERE id = $1",
     )
@@ -1518,30 +1506,14 @@ pub async fn tag_doc(
         .as_json(redis, now)
         .await?;
 
-    let viewer = match viewer_account_id {
-        None => None,
-        Some(account_id) => Some(rest::TagViewer {
-            following: sqlx::query_scalar::<_, bool>(
-                "SELECT EXISTS(SELECT 1 FROM tag_follows WHERE tag_id=$1 AND account_id=$2)",
-            )
-            .bind(row.id)
-            .bind(account_id)
-            .fetch_one(pool)
-            .await?,
-            featuring: sqlx::query_scalar::<_, bool>(
-                "SELECT EXISTS(SELECT 1 FROM featured_tags WHERE tag_id=$1 AND account_id=$2)",
-            )
-            .bind(row.id)
-            .bind(account_id)
-            .fetch_one(pool)
-            .await?,
-        }),
-    };
+    let viewer =
+        crate::app::serializers::rest_serializer::TagViewer::load(pool, row.id, viewer_account_id)
+            .await?;
 
     Ok(Some(rest::full_tag(
         &renderer.ctx,
         &rest::FullTag {
-            id: row.id,
+            id: Some(row.id),
             display_name: Some(row.display_name().to_owned()),
             name: row.name.clone(),
             history,
@@ -1699,7 +1671,7 @@ pub async fn render_notification(
     now: chrono::DateTime<chrono::Utc>,
 ) -> AppResult<Value> {
     let row = crate::models::notification::NotificationRow::find(pool, notification_id).await?;
-    let recipient = Viewer::new(recipient_account_id, now);
+    let recipient = Viewer::new(recipient_account_id, now, redis);
     let doc = notification_doc(
         pool,
         redis,
@@ -1784,8 +1756,8 @@ pub async fn notification_doc(
         filtered: row.filtered,
         supported_notification_types,
         fallback: extras.fallback,
-        event_present: extras.event_present,
-        report_present: extras.report_present,
+        event_present: extras.event.is_some(),
+        report_present: extras.report.is_some(),
         collection_present: extras.collection_present,
         account,
         status,
@@ -1839,7 +1811,7 @@ pub async fn render_conversation(
         account_conversation_id,
     )
     .await?;
-    let viewer = viewer_account_id.map(|account_id| Viewer::new(account_id, now));
+    let viewer = viewer_account_id.map(|account_id| Viewer::new(account_id, now, redis));
     let doc = conversation_doc(pool, redis, renderer, &record, viewer.as_ref(), now).await?;
     Ok(render_rest(&doc))
 }
@@ -1859,17 +1831,12 @@ pub async fn conversation_doc(
     }
 
     let last_status = match record.last_status_id {
-        Some(status_id) => {
-            match StatusRow::find_by_id(pool, status_id)
-                .await?
-                .filter(|row| row.deleted_at.is_none())
-            {
-                Some(row) => {
-                    Some(status_doc_for(pool, redis, renderer, &row, false, viewer, now).await?)
-                }
-                None => None,
+        Some(status_id) => match StatusRow::find_kept(pool, status_id).await? {
+            Some(row) => {
+                Some(status_doc_for(pool, redis, renderer, &row, false, viewer, now).await?)
             }
-        }
+            None => None,
+        },
         None => None,
     };
 
@@ -1890,7 +1857,7 @@ pub async fn render_announcement(
     now: chrono::DateTime<chrono::Utc>,
 ) -> AppResult<Value> {
     let record = Announcement::find(pool, announcement_id).await?;
-    let viewer = viewer_account_id.map(|account_id| Viewer::new(account_id, now));
+    let viewer = viewer_account_id.map(|account_id| Viewer::new(account_id, now, redis));
     let doc = announcement_doc(pool, redis, renderer, &record, viewer.as_ref(), now).await?;
     Ok(render_rest(&doc))
 }

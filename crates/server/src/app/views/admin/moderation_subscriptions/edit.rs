@@ -1,7 +1,6 @@
 //! `admin/moderation_subscriptions/edit`.
 
 use crate::app::views::admin::moderation_subscriptions::{subscription_title, DOM_CLASS};
-use crate::app::views::views_i18n::t;
 use crate::vendor::simple_form::{self, Form, Record};
 
 pub struct Edit<'a> {
@@ -21,10 +20,10 @@ pub fn page_title(locale: &str, name: Option<&str>) -> String {
 
 pub fn render(view: &Edit<'_>) -> String {
     let body = format!(
-        "{}\n{}\n<div class=\"actions\">\n{}\n</div>\n",
+        "{}\n{}\n{}",
         view.error_messages,
         view.fields,
-        simple_form::button("button", t(view.locale, "generic.save_changes"), "submit")
+        simple_form::actions(view.locale, "generic.save_changes")
     );
 
     simple_form::form_for(

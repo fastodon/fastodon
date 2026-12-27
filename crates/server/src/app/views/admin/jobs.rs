@@ -258,17 +258,6 @@ pub fn job_row(tab: Tab, row: &JobRow<'_>) -> String {
     )
 }
 
-fn authenticity_token(token: &str) -> String {
-    action_view::self_closing(
-        "input",
-        &[
-            ("type".to_owned(), AttrValue::str("hidden")),
-            ("name".to_owned(), AttrValue::str("authenticity_token")),
-            ("value".to_owned(), AttrValue::str(token)),
-        ],
-    )
-}
-
 fn action_button(
     assets: &Assets,
     icon: &str,
@@ -340,7 +329,7 @@ pub fn job_set(view: &JobSet<'_>) -> String {
          </label>\n<div class=\"batch-table__toolbar__actions\">\n{actions}</div>\n</div>\n\
          <div class=\"batch-table__body\">\n{body}</div>\n</div>\n</form>\n{}\n",
         escape_once_html(view.tab.path()),
-        authenticity_token(view.authenticity_token),
+        crate::vendor::action_view::authenticity_token_field(view.authenticity_token),
         action_view::hidden_field_tag("page", Some(&view.page.to_string())),
         view.pagination
     )
@@ -354,7 +343,7 @@ pub fn bulk_actions(tab: Tab, total: &str, token: &str) -> String {
              <button name=\"commit\" value=\"{commit}\" type=\"submit\" class=\"{class}\" \
              data-confirm=\"{}\">{}</button>\n</form>",
             escape_once_html(tab.path()),
-            authenticity_token(token),
+            crate::vendor::action_view::authenticity_token_field(token),
             action_view::hidden_field_tag("confirm", Some("1")),
             escape_once_html(&confirm),
             escape_once_html(&label)

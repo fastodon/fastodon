@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 
 use crate::app::helpers::application_helper::material_symbol;
+use crate::app::views::admin::{option, select};
 use crate::app::views::views_i18n::{t, t_count, title};
 use crate::config::propshaft::Assets;
 use crate::vendor::action_view::{self, escape_once_html, AttrValue, Content};
@@ -24,31 +25,6 @@ pub struct Index<'a> {
 
 pub fn page_title(locale: &str) -> String {
     title(locale, "admin.accounts.title")
-}
-
-fn option(label: &str, value: &str, selected: bool, safe: bool) -> String {
-    let mut attributes = Vec::new();
-    if selected {
-        attributes.push(("selected".to_owned(), AttrValue::str("selected")));
-    }
-    attributes.push(("value".to_owned(), AttrValue::str(value)));
-    let content = if safe {
-        Content::safe(label)
-    } else {
-        Content::text(label)
-    };
-    action_view::tag("option", Some(&content), &attributes)
-}
-
-fn select(name: &str, options: &[String]) -> String {
-    action_view::tag(
-        "select",
-        Some(&Content::safe(options.join("\n"))),
-        &[
-            ("name".to_owned(), AttrValue::str(name)),
-            ("id".to_owned(), AttrValue::str(name)),
-        ],
-    )
 }
 
 fn subset(label: &str, control: &str, optional: bool) -> String {
@@ -108,48 +84,45 @@ fn action_button(view: &Index<'_>, name: &str, icon: &str, key: &str) -> String 
 pub fn render(view: &Index<'_>) -> String {
     let selected = |key: &str, value: &str| view.params.get(key).map(String::as_str) == Some(value);
     let location_options = vec![
-        option(t(view.locale, "generic.all"), "", false, false),
+        option(t(view.locale, "generic.all"), "", false),
         option(
             t(view.locale, "admin.accounts.location.local"),
             "local",
             selected("origin", "local"),
-            false,
         ),
         option(
             t(view.locale, "admin.accounts.location.remote"),
             "remote",
             selected("origin", "remote"),
-            false,
         ),
     ];
-    let mut moderation_options = vec![option(t(view.locale, "generic.all"), "", false, false)];
-    moderation_options.extend(
-        view.moderation_options
-            .iter()
-            .map(|(label, value)| option(label, value, selected("status", value), true)),
-    );
+    let mut moderation_options = vec![option(t(view.locale, "generic.all"), "", false)];
+    moderation_options.extend(view.moderation_options.iter().map(|(label, value)| {
+        option(
+            Content::safe(label.as_str()),
+            value,
+            selected("status", value),
+        )
+    }));
     let mut role_options = vec![option(
         t(view.locale, "admin.accounts.moderation.all"),
         "",
         false,
-        false,
     )];
     role_options.extend(view.roles.iter().map(|(id, name)| {
         let id = id.to_string();
-        option(name, &id, selected("role_ids", &id), false)
+        option(name.as_str(), &id, selected("role_ids", &id))
     }));
     let order_options = vec![
         option(
             t(view.locale, "relationships.most_recent"),
             "recent",
             selected("order", "recent"),
-            false,
         ),
         option(
             t(view.locale, "relationships.last_active"),
             "active",
             selected("order", "active"),
-            false,
         ),
     ];
     let mut fields = String::new();

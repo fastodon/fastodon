@@ -57,8 +57,7 @@ pub fn lookup_key(domain: Option<&str>) -> Result<Option<String>, addressable_ho
     if is_blank(domain) {
         return Ok(None);
     }
-    let stripped: String = domain
-        .trim_matches(|c: char| c.is_ascii_whitespace() || c == '\0')
+    let stripped: String = crate::vendor::ruby_string::strip(domain)
         .chars()
         .filter(|&c| c != '/')
         .collect();
@@ -162,25 +161,17 @@ pub async fn paginated_by_id(
 ) -> AppResult<Vec<DomainAllow>> {
     let page = paginable::to_a_paginated_by_id(limit, cursor, 1);
     let sql = format!("SELECT {COLUMNS} FROM domain_allows WHERE TRUE{}", page.sql);
-    let mut query = sqlx::query_as::<_, DomainAllow>(sqlx::AssertSqlSafe(&*sql));
-    for bind in &page.binds {
-        query = query.bind(bind);
-    }
-    let mut rows = query.fetch_all(pool).await?;
-    if page.reverse_after_fetch {
-        rows.reverse();
-    }
+    let rows = page
+        .fetch_all(
+            sqlx::query_as::<_, DomainAllow>(sqlx::AssertSqlSafe(&*sql)),
+            pool,
+        )
+        .await?;
     Ok(rows)
 }
 
 pub async fn find(pool: &PgPool, id: i64) -> AppResult<DomainAllow> {
-    sqlx::query_as::<_, DomainAllow>(sqlx::AssertSqlSafe(format!(
-        "SELECT {COLUMNS} FROM domain_allows WHERE id = $1"
-    )))
-    .bind(id)
-    .fetch_optional(pool)
-    .await?
-    .ok_or(crate::error::AppError::NotFound)
+    crate::models::application_record::find(pool, "domain_allows", COLUMNS, id).await
 }
 
 pub async fn find_by_domain(pool: &PgPool, domain: &str) -> AppResult<Option<DomainAllow>> {
@@ -201,6 +192,13 @@ pub async fn destroy(pool: &PgPool, id: i64) -> AppResult<bool> {
         .await?
         .rows_affected();
     Ok(affected > 0)
+}
+
+/// `log_action(action, target)`: the target's class, id and `to_log_human_identifier`.
+impl From<&DomainAllow> for crate::models::admin_action_log::LogTarget {
+    fn from(record: &DomainAllow) -> Self {
+        Self::new("DomainAllow", record.id, record.to_log_human_identifier())
+    }
 }
 
 #[cfg(test)]

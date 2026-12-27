@@ -33,17 +33,11 @@ def load_cookies(client, cookies):
 def enable_totp(client, password):
     page = client.get("/settings/otp_authentication", token=False)
     r = client.request("POST", "/settings/otp_authentication", data={"authenticity_token": client.form_token(page.text)}, token=False)
-    if "form_challenge[current_password]" in r.text:
-        fields, form = form_fields(r.text, 0)
-        fields["form_challenge[current_password]"] = password
-        # An empty action posts back to the challenged URL, as a browser does.
-        r = client.request("POST", form["action"] or urllib.parse.urlsplit(r.url).path, data=fields, token=False)
+    r = client.answer_challenge(r, password)
     conf = r if "otp_attempt" in r.text else client.get("/settings/two_factor_authentication/confirmation/new", token=False)
     # Shown in groups of four.
     secret = re.search(r'<samp class="qr-alternative__code">([A-Z2-7 ]{16,})</samp>', conf.text).group(1).replace(" ", "")
-    fields, form = form_fields(conf.text, 0, "/settings/two_factor_authentication/confirmation")
-    fields["form_two_factor_confirmation[otp_attempt]"] = totp(secret)
-    r = client.request("POST", form["action"], data=fields, token=False)
+    r = client.submit_form(conf, "/settings/two_factor_authentication/confirmation", {"form_two_factor_confirmation[otp_attempt]": totp(secret)})
     codes = re.findall(r'<li[^>]*>\s*(?:<samp>)?([0-9a-f]{10,})(?:</samp>)?\s*</li>', r.text)
     return secret, codes
 
@@ -73,7 +67,7 @@ if MODE == "populate":
     s["avatar"] = r.json["avatar"]
     # media post, poll, hashtag, pin, DM
     media = AD.post("/api/v2/media", {"description": "upstream image"}, files={"file": ("gps.jpg", open(M + "/gps.jpg", "rb").read(), "image/jpeg")}).json
-    wait_for(lambda: AD.get("/api/v1/media/" + media["id"]).json.get("url"), 60)
+    wait_for(lambda: AD.media(media["id"]), 60)
     st = AD.post("/api/v1/statuses", {"status": "upstream post #crossver", "media_ids[]": media["id"]}).json
     check("upstream: media post", st and st["media_attachments"], st)
     s["status_id"], s["media_url"] = st["id"], st["media_attachments"][0]["url"]
@@ -94,25 +88,24 @@ if MODE == "populate":
     s["filter_id"] = flt["id"]
     # 2FA for the user, a web session for both
     s["totp"], s["codes"] = enable_totp(US, s["user_pw"])
+    s["totp_step"] = int(time.time() // 30)
     check("upstream: user has 2FA", s["totp"] and len(s["codes"]) >= 5, s["totp"])
     W = Client(BASE)
     W.sign_in(address("upadmin"), s["admin_pw"])
     check("upstream: web session works", W.get("/settings/profile", token=False, follow=False).status == 200)
     s["admin_cookies"] = save_cookies(W)
     # federation with A
-    r = US.get("/api/v2/search?q=admin@%s&resolve=true&type=accounts" % A_HOST)
-    a_acct = (r.json or {}).get("accounts") or []
-    check("upstream: resolves A's admin", a_acct, r)
+    a_acct = resolve_account(US, "admin@" + A_HOST)
+    check("upstream: resolves A's admin", a_acct)
     if a_acct:
-        s["a_admin_on_up"] = a_acct[0]["id"]
-        check("upstream: user follows A's admin", US.post("/api/v1/accounts/%s/follow" % a_acct[0]["id"]).status == 200)
+        s["a_admin_on_up"] = a_acct["id"]
+        check("upstream: user follows A's admin", US.post("/api/v1/accounts/%s/follow" % a_acct["id"]).status == 200)
     ADM_A = Client(A_BASE, token("admin"))
-    r = ADM_A.get("/api/v2/search?q=upadmin@%s&resolve=true&type=accounts" % UP_HOST)
-    up_on_a = (r.json or {}).get("accounts") or []
-    check("A: resolves upstream's admin", up_on_a, r)
+    up_on_a = resolve_account(ADM_A, "upadmin@" + UP_HOST)
+    check("A: resolves upstream's admin", up_on_a)
     if up_on_a:
-        s["up_admin_on_a"] = up_on_a[0]["id"]
-        check("A: follows upstream's admin", ADM_A.post("/api/v1/accounts/%s/follow" % up_on_a[0]["id"]).status == 200)
+        s["up_admin_on_a"] = up_on_a["id"]
+        check("A: follows upstream's admin", ADM_A.post("/api/v1/accounts/%s/follow" % up_on_a["id"]).status == 200)
     # a scheduled status that comes due after the switch
     from datetime import datetime, timedelta, timezone
     at = (datetime.now(timezone.utc) + timedelta(minutes=25)).strftime("%Y-%m-%dT%H:%M:%S.000Z")
@@ -153,8 +146,11 @@ check(WHO + ": admin password sign-in", P.sign_in(address("upadmin"), s["admin_p
 T = Client(BASE)
 r = T.sign_in(address("upuser"), s["user_pw"])
 check(WHO + ": 2FA asked", r.status == 200 and "otp_attempt" in r.text, r.status)
-time.sleep(1)
-r = T.request("POST", "/auth/sign_in", data={"authenticity_token": T.form_token(r.text), "user[otp_attempt]": totp(s["totp"])}, token=False, follow=False)
+# A code from the window 2FA was enabled in counts as replayed, upstream as here.
+while int(time.time() // 30) <= s.get("totp_step", 0):
+    time.sleep(1)
+r = T.submit_otp(r, totp(s["totp"]))
+s["totp_step"] = int(time.time() // 30)
 check(WHO + ": TOTP made upstream accepted", r.status == 302, (r.status, r.text[:200]))
 st = AD.get("/api/v1/statuses/" + s["status_id"]).json
 check(WHO + ": old status", st and st["content"].find("upstream post") >= 0 and st["media_attachments"], st)
@@ -195,7 +191,7 @@ check(WHO + ": admin API", admin_view.status == 200 and admin_view.json["email"]
 media = AD.post("/api/v2/media", {"description": WHO + " image"}, files={"file": ("plain.jpg", open(M + "/plain.jpg", "rb").read(), "image/jpeg")})
 check(WHO + ": upload", media.status in (200, 202), media)
 mid = media.json["id"]
-m = wait_for(lambda: AD.get("/api/v1/media/" + mid).json.get("url"), 120)
+wait_for(lambda: AD.media(mid), 120)
 new = AD.post("/api/v1/statuses", {"status": "posted on %s #crossver" % WHO, "media_ids[]": mid})
 check(WHO + ": post with media", new.status == 200, new)
 US.post("/api/v1/statuses/%s/favourite" % new.json["id"])

@@ -175,12 +175,7 @@ impl Webhook {
     }
 
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Option<Webhook>> {
-        Ok(sqlx::query_as::<_, Webhook>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM webhooks WHERE id = $1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?)
+        crate::models::application_record::find_by_id(pool, "webhooks", COLUMNS, id).await
     }
 
     pub async fn enabled(pool: &PgPool) -> AppResult<Vec<Webhook>> {

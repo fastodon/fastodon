@@ -58,9 +58,7 @@ async fn resolve(
         return Ok(Err(error("No key URI given")));
     }
 
-    let draft = context.signer_for(None).await?;
-    let signing =
-        draft.map(crate::app::lib::http_signature_draft::HttpSignatureDraft::into_request_signer);
+    let signing = context.signer_for(None).await?;
     let signer = signing.as_ref();
 
     let json = match crate::app::helpers::json_ld_helper::fetch_resource(
@@ -70,7 +68,6 @@ async fn resolve(
         context.date,
         context.environment,
         signer,
-        crate::app::lib::request::DEFAULT_BODY_LIMIT,
     )
     .await
     {
@@ -129,12 +126,8 @@ async fn resolve(
     }
 
     let owner_field = if multikey { "controller" } else { "owner" };
-    let owner_uri = match crate::app::helpers::json_ld_helper::value_or_id(
-        json.get(owner_field).unwrap_or(&Value::Null),
-    ) {
-        Some(Value::String(owner)) => owner,
-        _ => String::new(),
-    };
+    let owner_uri = crate::app::helpers::json_ld_helper::value_or_id_string(json.get(owner_field))
+        .unwrap_or_default();
 
     let owner = match crate::app::helpers::json_ld_helper::fetch_resource(
         &owner_uri,
@@ -143,7 +136,6 @@ async fn resolve(
         context.date,
         context.environment,
         signer,
-        crate::app::lib::request::DEFAULT_BODY_LIMIT,
     )
     .await
     {
@@ -182,12 +174,7 @@ async fn resolve(
         owner.get(confirmation_field).unwrap_or(&Value::Null),
     )
     .iter()
-    .filter_map(
-        |value| match crate::app::helpers::json_ld_helper::value_or_id(value) {
-            Some(Value::String(id)) => Some(id),
-            _ => None,
-        },
-    )
+    .filter_map(|value| crate::app::helpers::json_ld_helper::value_or_id_string(Some(value)))
     .any(|id| Some(id.as_str()) == json.get("id").and_then(Value::as_str));
     if !confirmed {
         return Ok(Err(error(format!(

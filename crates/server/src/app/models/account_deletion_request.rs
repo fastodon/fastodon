@@ -1,7 +1,7 @@
 use chrono::{Duration, NaiveDateTime};
 use sqlx::PgPool;
 
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 
 pub fn delay_to_deletion() -> Duration {
     Duration::days(30)
@@ -23,13 +23,8 @@ impl AccountDeletionRequest {
     }
 
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM account_deletion_requests WHERE id = $1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "account_deletion_requests", COLUMNS, id)
+            .await
     }
 
     pub async fn find_by_account(pool: &PgPool, account_id: i64) -> AppResult<Option<Self>> {

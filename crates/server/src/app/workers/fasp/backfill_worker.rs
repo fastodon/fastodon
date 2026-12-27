@@ -40,21 +40,8 @@ pub async fn perform(
     let more = request.more_objects_available(pool, &next_ids).await?;
     let body = announcement_body(request.id, &request.category, &object_uris, more);
 
-    let outcome = super::base_worker::with_provider(pool, &provider, now, || async {
-        crate::app::lib::fasp_request::perform(
-            pool,
-            redis,
-            environment,
-            &provider,
-            "post",
-            "/data_sharing/v0/announcements",
-            Some(&body),
-            now,
-        )
-        .await
-        .map(|_| ())
-    })
-    .await?;
+    let outcome =
+        super::base_worker::announce(pool, redis, environment, &provider, &body, true, now).await?;
 
     match outcome {
         super::base_worker::Outcome::Skipped => Ok(()),

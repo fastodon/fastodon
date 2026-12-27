@@ -36,5 +36,12 @@ pub async fn show(State(state): State<AppState>) -> AppResult<Response> {
             body
         }
     };
-    Ok(([(CONTENT_TYPE, "application/json; charset=utf-8")], body).into_response())
+    Ok((
+        [(
+            CONTENT_TYPE,
+            crate::support::action_dispatch::mime::JSON_UTF8,
+        )],
+        body,
+    )
+        .into_response())
 }

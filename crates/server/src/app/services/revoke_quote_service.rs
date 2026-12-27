@@ -68,20 +68,30 @@ impl Revocation {
         {
             return Ok(None);
         }
-        let payload = match ap_hydrate::delete_quote_authorization(pool, renderer, &quote).await? {
-            Some((doc, signer)) => {
-                Some(ap_hydrate::sign_always(pool, renderer, payloads, &doc, &signer, true).await?)
-            }
-            None => None,
-        };
+        let payload = signed_activity_json(pool, renderer, payloads, &quote).await?;
         Ok(Some(Self { quote, payload }))
     }
 
     /// Revokes, and hands back the quote as it now stands.
     pub async fn apply(self, pool: &PgPool, redis: &mut ConnectionManager) -> AppResult<Quote> {
         let Self { mut quote, payload } = self;
-        call(pool, redis, &mut quote, move |_| payload).await?;
+        call(pool, redis, &mut quote, payload).await?;
         Ok(quote)
+    }
+}
+
+/// `signed_activity_json`: the stamp deletion, always signed, built before the quote moves on.
+pub async fn signed_activity_json(
+    pool: &PgPool,
+    renderer: &Renderer,
+    payloads: &PayloadContext<'_>,
+    quote: &Quote,
+) -> AppResult<Option<String>> {
+    match ap_hydrate::delete_quote_authorization(pool, renderer, quote).await? {
+        Some((doc, signer)) => Ok(Some(
+            ap_hydrate::sign_always(pool, renderer, payloads, &doc, &signer, true).await?,
+        )),
+        None => Ok(None),
     }
 }
 
@@ -89,7 +99,7 @@ pub async fn call(
     pool: &PgPool,
     redis: &mut ConnectionManager,
     quote: &mut Quote,
-    payload: impl FnOnce(&Quote) -> Option<String>,
+    payload: Option<String>,
 ) -> AppResult<()> {
     let quoted_account_id = quote.quoted_account_id;
     quote.reject(pool).await?;
@@ -110,7 +120,7 @@ pub async fn call(
     let Some(account_id) = quoted_account_id else {
         return Ok(());
     };
-    let Some(body) = payload(quote) else {
+    let Some(body) = payload else {
         return Ok(());
     };
 

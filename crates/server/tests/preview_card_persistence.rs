@@ -429,7 +429,6 @@ fn fetch() -> Fetch<'static> {
     Fetch {
         date: "Wed, 21 Oct 2015 07:28:00 GMT",
         environment: Box::leak(Box::new(fetch_environment())),
-        signer: None,
     }
 }
 

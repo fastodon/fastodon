@@ -6,7 +6,7 @@ use axum::response::Response;
 
 pub const VARY_BY: &str = "Authorization";
 
-pub const NO_STORE: &str = "private, no-store";
+pub const NO_STORE: &str = crate::app::controllers::application_controller::CACHE_CONTROL;
 
 pub const UNAUTHENTICATED_MAX_AGE: u64 = 15;
 pub const AUTHENTICATED_MAX_AGE: u64 = 5 * 60;
@@ -25,10 +25,13 @@ pub fn public_cache_control(max_age: u64) -> String {
     )
 }
 
-pub fn cache_if_unauthenticated(response: &mut Response) {
-    response
-        .extensions_mut()
-        .insert(CachePolicy::IfUnauthenticated);
+/// `cache_if_unauthenticated!`: public for a short while `unless user_signed_in?`.
+pub fn cache_if_unauthenticated<T>(response: &mut Response, current_user: Option<T>) {
+    if current_user.is_none() {
+        response
+            .extensions_mut()
+            .insert(CachePolicy::IfUnauthenticated);
+    }
 }
 
 pub fn cache_even_if_authenticated(response: &mut Response) {

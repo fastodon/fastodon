@@ -326,7 +326,7 @@ pub fn render(view: &Appearance<'_>) -> String {
     let heading = |key: &str| format!("<h2>{}</h2>\n", escape_once_html(t(view.locale, key)));
 
     let body = format!(
-        "{rows}{}{prompt}{}{}{}{}{}{}{}{}{}{}{}{}{}{}<div class=\"actions\">\n{}\n</div>\n",
+        "{rows}{}{prompt}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}",
         group(&options),
         heading("appearance.animations_and_accessibility"),
         group(&format!("{}\n", simple_form::render(&pending))),
@@ -379,7 +379,7 @@ pub fn render(view: &Appearance<'_>) -> String {
                 view.missing_alt_text_modal
             )
         )),
-        simple_form::button("button", t(view.locale, "generic.save_changes"), "submit"),
+        simple_form::actions(view.locale, "generic.save_changes")
     );
 
     form(view.url, FORM_ID, view.authenticity_token, &body)

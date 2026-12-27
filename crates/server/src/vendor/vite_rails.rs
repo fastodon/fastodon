@@ -7,6 +7,7 @@ use indexmap::IndexMap;
 
 use crate::app::helpers::routing_helper::{self, AssetConfig};
 use crate::vendor::action_view::{self, AttrValue};
+use crate::vendor::simple_form::merge;
 use crate::vendor::vite_ruby::{Config, EntryType, Error, Manifest};
 
 pub const DEFAULT_TYPE: &str = "module";
@@ -395,15 +396,6 @@ impl<'a> Runtime<'a> {
 fn push_integrity(attributes: &mut Vec<(String, AttrValue)>, integrity: Option<&str>) {
     if let Some(integrity) = integrity {
         attributes.push(("integrity".to_owned(), AttrValue::str(integrity)));
-    }
-}
-
-fn merge(attributes: &mut Vec<(String, AttrValue)>, extra: &[(String, AttrValue)]) {
-    for (name, value) in extra {
-        match attributes.iter_mut().find(|(key, _)| key == name) {
-            Some(slot) => slot.1 = value.clone(),
-            None => attributes.push((name.clone(), value.clone())),
-        }
     }
 }
 

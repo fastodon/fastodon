@@ -7,13 +7,7 @@ use crate::models::{account::AccountRow, generated_annual_report::GeneratedAnnua
 use crate::AppState;
 
 fn display_name(account: &AccountRow) -> String {
-    accounts_helper::display_name(
-        Some(&account.display_name),
-        &account.username,
-        false,
-        |value| value.to_owned(),
-    )
-    .text
+    accounts_helper::name_or_username(&account.display_name, &account.username).to_owned()
 }
 
 pub fn header_tags(

@@ -48,7 +48,6 @@ pub async fn serialize(state: &AppState, record: &NotificationRequest) -> AppRes
                 &mut redis,
                 renderer,
                 &status,
-                false,
                 chrono::Utc::now(),
             )
             .await?,
@@ -114,11 +113,7 @@ pub async fn index(
         true,
     );
 
-    Ok((
-        pagination::headers(window.next_path.as_deref(), window.prev_path.as_deref()),
-        Json(Value::Array(documents)),
-    )
-        .into_response())
+    Ok((window.headers(), Json(Value::Array(documents))).into_response())
 }
 
 pub async fn merged(State(state): State<AppState>, user: CurrentUser) -> AppResult<Json<Value>> {

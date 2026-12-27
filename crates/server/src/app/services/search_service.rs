@@ -1,5 +1,4 @@
 use crate::vendor::ruby_string::is_blank;
-use std::sync::OnceLock;
 
 use regex::Regex;
 
@@ -13,18 +12,16 @@ use crate::error::AppResult;
 use crate::models::account::AccountRow;
 use crate::models::concerns::attachmentable::Storage;
 
-fn quote_equivalent_characters() -> &'static Regex {
-    static REGEX: OnceLock<Regex> = OnceLock::new();
-    REGEX.get_or_init(|| {
+static QUOTE_EQUIVALENT_CHARACTERS_REGEX: std::sync::LazyLock<Regex> = std::sync::LazyLock::new(
+    || {
         Regex::new("[\u{201c}\u{201d}\u{201e}\u{ab}\u{bb}\u{300c}\u{300d}\u{300e}\u{300f}\u{300a}\u{300b}]")
             .expect("QUOTE_EQUIVALENT_CHARACTERS compiles")
-    })
-}
+    },
+);
 
-fn url_query_regex() -> &'static Regex {
-    static REGEX: OnceLock<Regex> = OnceLock::new();
-    REGEX.get_or_init(|| Regex::new(r"(?i)\Ahttps?://").expect("url query pattern compiles"))
-}
+static URL_QUERY_REGEX: std::sync::LazyLock<Regex> = std::sync::LazyLock::new(|| {
+    Regex::new(r"(?i)\Ahttps?://").expect("url query pattern compiles")
+});
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Options {
@@ -49,10 +46,8 @@ pub struct Results {
 }
 
 pub fn normalize_query(query: Option<&str>) -> String {
-    let trimmed = query
-        .unwrap_or_default()
-        .trim_matches(|c: char| c.is_ascii_whitespace() || c == '\0');
-    quote_equivalent_characters()
+    let trimmed = crate::vendor::ruby_string::strip(query.unwrap_or_default());
+    QUOTE_EQUIVALENT_CHARACTERS_REGEX
         .replace_all(trimmed, "\"")
         .into_owned()
 }
@@ -79,7 +74,7 @@ pub async fn call<V: ActorVerifier + Sync>(
         return Ok(results);
     }
 
-    if options.resolve && url_query_regex().is_match(&query) {
+    if options.resolve && URL_QUERY_REGEX.is_match(&query) {
         let resolved = resolve_url_service::call(
             verifier,
             context,

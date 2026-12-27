@@ -54,11 +54,12 @@ async fn mail_suggestions(pool: &PgPool, redis: &mut ConnectionManager) -> AppRe
         return Ok(());
     }
 
-    let mut user_ids =
-        crate::models::user::PersistedUser::those_who_can(pool, &[Privilege::ManageFederation])
-            .await?;
-    user_ids.sort_unstable();
-    for user_id in user_ids {
+    let staff = crate::models::user::PersistedUser::those_who_can_with_accounts(
+        pool,
+        &[Privilege::ManageFederation],
+    )
+    .await?;
+    for (user_id, account_id) in staff {
         let settings =
             crate::models::user_settings::UserSettings::load_for_user(pool, user_id).await?;
         let wanted = settings
@@ -69,10 +70,6 @@ async fn mail_suggestions(pool: &PgPool, redis: &mut ConnectionManager) -> AppRe
         if !wanted {
             continue;
         }
-        let account_id: i64 = sqlx::query_scalar("SELECT account_id FROM users WHERE id = $1")
-            .bind(user_id)
-            .fetch_one(pool)
-            .await?;
         crate::app::workers::admin_mail_delivery::enqueue(
             redis,
             account_id,

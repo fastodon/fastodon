@@ -100,7 +100,6 @@ async fn omniauth_creation_attaches_identity_keys_and_collision_safe_username() 
     let config = OmniauthConfig {
         allow_unsafe_reattach: false,
         email_policy: ExternalEmailPolicy {
-            skip_mx_check: true,
             ..ExternalEmailPolicy::default()
         },
     };
@@ -131,7 +130,6 @@ async fn omniauth_creation_attaches_identity_keys_and_collision_safe_username() 
                 fetch: Fetch {
                     date: "Wed, 21 Oct 2015 07:28:00 GMT",
                     environment: &environment,
-                    signer: None,
                 },
             },
             Utc::now(),

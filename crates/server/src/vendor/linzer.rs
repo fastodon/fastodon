@@ -486,15 +486,9 @@ fn truthy(value: Option<&Value>) -> bool {
 }
 
 fn encode_uri_component(value: &str) -> String {
-    let mut out = String::with_capacity(value.len());
-    for byte in value.bytes() {
-        if byte.is_ascii_alphanumeric() || matches!(byte, b'*' | b'-' | b'.' | b'_') {
-            out.push(byte as char);
-        } else {
-            crate::vendor::hex::push_percent_upper(&mut out, byte);
-        }
-    }
-    out
+    crate::vendor::hex::percent_escape(value, |byte| {
+        byte.is_ascii_alphanumeric() || matches!(byte, b'*' | b'-' | b'.' | b'_')
+    })
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -720,7 +714,14 @@ fn ruby_integer_from_string(input: &str) -> Option<i64> {
 
 pub trait SignatureSource {
     fn value_for(&self, field_id: &FieldId) -> Option<String>;
-    fn has_field(&self, component: &str) -> Result<bool, LinzerError>;
+
+    fn has_field(&self, component: &str) -> Result<bool, LinzerError> {
+        let field_id = FieldId::new(component);
+        if field_id.item.is_none() {
+            return Ok(false);
+        }
+        Ok(self.value_for(&field_id).is_some())
+    }
 }
 
 impl SignatureSource for Message<'_> {
@@ -757,17 +758,22 @@ fn signature_base_line<S: SignatureSource + ?Sized>(
     Ok(format!("{serialized}: {value}"))
 }
 
+/// The serialized component identifiers, parsed back into structured-field items.
+fn parse_identifiers(serialized_components: &[String]) -> Result<Vec<Item>, LinzerError> {
+    serialized_components
+        .iter()
+        .map(|component| {
+            starry::parse_item(component)
+                .map_err(|_| LinzerError("Cannot serialize signature parameters".to_owned()))
+        })
+        .collect()
+}
+
 fn signature_params_line(
     serialized_components: &[String],
     parameters: &Parameters,
 ) -> Result<String, LinzerError> {
-    let mut identifiers = Vec::with_capacity(serialized_components.len());
-    for component in serialized_components {
-        match starry::parse_item(component) {
-            Ok(item) => identifiers.push(item),
-            Err(_) => return error("Cannot serialize signature parameters"),
-        }
-    }
+    let identifiers = parse_identifiers(serialized_components)?;
     let list = InnerList {
         value: identifiers,
         parameters: parameters.clone(),
@@ -1021,14 +1027,6 @@ impl SignatureSource for OutboundRequest {
             .get(&name.to_ascii_lowercase())
             .map(|value| ruby_string::strip(value).to_owned())
     }
-
-    fn has_field(&self, component: &str) -> Result<bool, LinzerError> {
-        let field_id = FieldId::new(component);
-        if field_id.item.is_none() {
-            return Ok(false);
-        }
-        Ok(SignatureSource::value_for(self, &field_id).is_some())
-    }
 }
 
 #[derive(Debug, Clone, Default)]
@@ -1068,14 +1066,6 @@ impl SignatureSource for OutboundResponse {
             .get(&name.to_ascii_lowercase())
             .map(|value| ruby_string::strip(value).to_owned())
     }
-
-    fn has_field(&self, component: &str) -> Result<bool, LinzerError> {
-        let field_id = FieldId::new(component);
-        if field_id.item.is_none() {
-            return Ok(false);
-        }
-        Ok(SignatureSource::value_for(self, &field_id).is_some())
-    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -1084,24 +1074,43 @@ pub struct SignatureHeaders {
     pub signature: String,
 }
 
-pub fn sign_ed25519(
-    private_key_pem: &str,
-    key_id: Option<&str>,
-    request: &OutboundRequest,
-    components: &[&str],
-    created: i64,
-    label: &str,
-) -> Result<SignatureHeaders, LinzerError> {
-    sign_ed25519_source(private_key_pem, key_id, request, components, created, label)
-}
-
-pub fn sign_ed25519_source<S: SignatureSource + ?Sized>(
+pub fn sign_ed25519<S: SignatureSource + ?Sized>(
     private_key_pem: &str,
     key_id: Option<&str>,
     request: &S,
     components: &[&str],
     created: i64,
     label: &str,
+) -> Result<SignatureHeaders, LinzerError> {
+    sign_source(key_id, request, components, created, label, |base| {
+        ed25519_sign(private_key_pem, base)
+    })
+}
+
+pub fn sign_rsa_v1_5_sha256_source<S: SignatureSource + ?Sized>(
+    private_key: &PKey<Private>,
+    key_id: Option<&str>,
+    request: &S,
+    components: &[&str],
+    created: i64,
+    label: &str,
+) -> Result<SignatureHeaders, LinzerError> {
+    sign_source(key_id, request, components, created, label, |base| {
+        let mut signer = openssl::sign::Signer::new(MessageDigest::sha256(), private_key)
+            .map_err(|_| LinzerError("Key object is invalid!".to_owned()))?;
+        signer
+            .sign_oneshot_to_vec(base)
+            .map_err(|_| LinzerError("Failed to sign message".to_owned()))
+    })
+}
+
+fn sign_source<S: SignatureSource + ?Sized>(
+    key_id: Option<&str>,
+    request: &S,
+    components: &[&str],
+    created: i64,
+    label: &str,
+    sign: impl FnOnce(&[u8]) -> Result<Vec<u8>, LinzerError>,
 ) -> Result<SignatureHeaders, LinzerError> {
     let serialized: Vec<String> = components
         .iter()
@@ -1117,15 +1126,9 @@ pub fn sign_ed25519_source<S: SignatureSource + ?Sized>(
     }
 
     let base = signature_base(request, &serialized, &parameters)?;
-    let signature = ed25519_sign(private_key_pem, base.as_bytes())?;
+    let signature = sign(base.as_bytes())?;
 
-    let mut identifiers = Vec::with_capacity(serialized.len());
-    for component in &serialized {
-        match starry::parse_item(component) {
-            Ok(item) => identifiers.push(item),
-            Err(_) => return error("Cannot serialize signature parameters"),
-        }
-    }
+    let identifiers = parse_identifiers(&serialized)?;
 
     let mut input_dictionary = starry::Dictionary::new();
     input_dictionary.insert(
@@ -1154,71 +1157,6 @@ pub fn sign_ed25519_source<S: SignatureSource + ?Sized>(
     Ok(SignatureHeaders {
         signature_input: input,
         signature: value,
-    })
-}
-
-pub fn sign_rsa_v1_5_sha256_source<S: SignatureSource + ?Sized>(
-    private_key: &PKey<Private>,
-    key_id: Option<&str>,
-    request: &S,
-    components: &[&str],
-    created: i64,
-    label: &str,
-) -> Result<SignatureHeaders, LinzerError> {
-    let serialized: Vec<String> = components
-        .iter()
-        .map(|component| FieldId::new(component).serialize())
-        .collect::<Result<_, _>>()?;
-    validate_components(request, &serialized)?;
-
-    let mut parameters = Parameters::new();
-    parameters.insert("created".to_owned(), Value::Integer(created));
-    if let Some(key_id) = key_id {
-        parameters.insert("keyid".to_owned(), Value::String(key_id.to_owned()));
-    }
-
-    let base = signature_base(request, &serialized, &parameters)?;
-    let mut signer = openssl::sign::Signer::new(MessageDigest::sha256(), private_key)
-        .map_err(|_| LinzerError("Key object is invalid!".to_owned()))?;
-    let signature = signer
-        .sign_oneshot_to_vec(base.as_bytes())
-        .map_err(|_| LinzerError("Failed to sign message".to_owned()))?;
-
-    let mut identifiers = Vec::with_capacity(serialized.len());
-    for component in &serialized {
-        match starry::parse_item(component) {
-            Ok(item) => identifiers.push(item),
-            Err(_) => return error("Cannot serialize signature parameters"),
-        }
-    }
-
-    let mut input_dictionary = starry::Dictionary::new();
-    input_dictionary.insert(
-        label.to_owned(),
-        Member::InnerList(InnerList {
-            value: identifiers,
-            parameters,
-        }),
-    );
-    let signature_input = starry::serialize(&Input::Dictionary(input_dictionary))
-        .map_err(|_| LinzerError("Cannot serialize signature input".to_owned()))?
-        .unwrap_or_default();
-
-    let mut value_dictionary = starry::Dictionary::new();
-    value_dictionary.insert(
-        label.to_owned(),
-        Member::Item(Item {
-            value: Value::ByteSequence(signature),
-            parameters: Parameters::new(),
-        }),
-    );
-    let signature = starry::serialize(&Input::Dictionary(value_dictionary))
-        .map_err(|_| LinzerError("Cannot serialize signature".to_owned()))?
-        .unwrap_or_default();
-
-    Ok(SignatureHeaders {
-        signature_input,
-        signature,
     })
 }
 

@@ -1,7 +1,7 @@
 use chrono::NaiveDateTime;
 use sqlx::{PgExecutor, Row};
 
-use crate::channels::{placeholders, FeedAccess, FeedKind};
+use crate::channels::{FeedAccess, FeedKind};
 use crate::database::database_error;
 use crate::errors::StreamingError;
 use crate::filters::CustomFilterRow;
@@ -13,26 +13,11 @@ pub const AUTHORIZE_LIST_ACCESS_SQL: &str =
 
 pub const FEED_ACCESS_SETTINGS_SQL: &str = "SELECT var, value FROM settings WHERE var IN ($1, $2)";
 
-pub const DOMAIN_BLOCK_SQL: &str =
-    "SELECT 1 FROM account_domain_blocks WHERE account_id = $1 AND domain = $2";
-
 pub const CUSTOM_FILTERS_SQL: &str = "SELECT filter.id AS id, filter.phrase AS title, filter.context AS context, filter.expires_at AS expires_at, filter.action AS filter_action, keyword.keyword AS keyword, keyword.whole_word AS whole_word FROM custom_filter_keywords keyword JOIN custom_filters filter ON keyword.custom_filter_id = filter.id WHERE filter.account_id = $1 AND (filter.expires_at IS NULL OR filter.expires_at > NOW())";
 
-pub fn blocks_and_mutes_sql(target_account_count: usize) -> String {
-    let targets = placeholders(target_account_count, 2);
-
-    format!(
-        "SELECT 1
-                        FROM blocks
-                        WHERE (account_id = $1 AND target_account_id IN ({targets}))
-                           OR (account_id = $2 AND target_account_id = $1)
-                        UNION
-                        SELECT 1
-                        FROM mutes
-                        WHERE account_id = $1
-                          AND target_account_id IN ({targets})"
-    )
-}
+/// The block and mute check and the domain block check of `streaming/index.js`, in one query:
+/// the account blocks or mutes any of `$3` or is blocked by `$2`, or blocks the domain `$4`.
+pub const HIDDEN_SQL: &str = "SELECT (cardinality($3::bigint[]) > 0 AND (EXISTS (SELECT 1 FROM blocks WHERE (account_id = $1 AND target_account_id = ANY($3)) OR (account_id = $2 AND target_account_id = $1)) OR EXISTS (SELECT 1 FROM mutes WHERE account_id = $1 AND target_account_id = ANY($3)))) OR ($4::text IS NOT NULL AND EXISTS (SELECT 1 FROM account_domain_blocks WHERE account_id = $1 AND domain = $4))";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ResolvedAccount {
@@ -133,26 +118,40 @@ pub async fn feed_access_settings<'c>(
     Ok(crate::channels::feed_access_from_rows(kind, &rows))
 }
 
+/// Whether a message about `target_account_ids` (by `status_account_id`) or from `domain` is
+/// hidden from `account_id`.
+pub async fn is_hidden<'c>(
+    db: impl PgExecutor<'c>,
+    account_id: i64,
+    status_account_id: i64,
+    target_account_ids: &[i64],
+    domain: Option<&str>,
+) -> Result<bool, StreamingError> {
+    tracing::debug!(
+        text = HIDDEN_SQL,
+        ?account_id,
+        ?status_account_id,
+        ?target_account_ids,
+        ?domain,
+        "PostgreSQL query"
+    );
+    sqlx::query_scalar(HIDDEN_SQL)
+        .bind(account_id)
+        .bind(status_account_id)
+        .bind(target_account_ids)
+        .bind(domain)
+        .fetch_one(db)
+        .await
+        .map_err(database_error)
+}
+
 pub async fn is_blocked_or_muted<'c>(
     db: impl PgExecutor<'c>,
     account_id: i64,
     status_account_id: i64,
     target_account_ids: &[i64],
 ) -> Result<bool, StreamingError> {
-    let sql = blocks_and_mutes_sql(target_account_ids.len());
-
-    tracing::debug!(text = %sql, ?account_id, ?status_account_id, ?target_account_ids, "PostgreSQL query");
-
-    // The SQL holds only numbered placeholders: the ids are bound, never interpolated.
-    let mut query = sqlx::query(sqlx::AssertSqlSafe(sql))
-        .bind(account_id)
-        .bind(status_account_id);
-    for id in target_account_ids {
-        query = query.bind(*id);
-    }
-    let row = query.fetch_optional(db).await.map_err(database_error)?;
-
-    Ok(row.is_some())
+    is_hidden(db, account_id, status_account_id, target_account_ids, None).await
 }
 
 pub async fn is_domain_blocked<'c>(
@@ -160,20 +159,7 @@ pub async fn is_domain_blocked<'c>(
     account_id: i64,
     domain: &str,
 ) -> Result<bool, StreamingError> {
-    tracing::debug!(
-        text = DOMAIN_BLOCK_SQL,
-        ?account_id,
-        domain,
-        "PostgreSQL query"
-    );
-    let row = sqlx::query(DOMAIN_BLOCK_SQL)
-        .bind(account_id)
-        .bind(domain)
-        .fetch_optional(db)
-        .await
-        .map_err(database_error)?;
-
-    Ok(row.is_some())
+    is_hidden(db, account_id, 0, &[], Some(domain)).await
 }
 
 pub async fn custom_filters<'c>(
@@ -212,16 +198,14 @@ mod tests {
     use super::*;
 
     #[test]
-    fn blocks_query_scales_with_the_target_count() {
-        let sql = blocks_and_mutes_sql(3);
-        assert!(sql.contains("target_account_id IN ($3, $4, $5)"));
-        assert_eq!(sql.matches("($3, $4, $5)").count(), 2);
-        assert!(sql.contains("UNION"));
+    fn hidden_query_checks_every_target_in_blocks_and_mutes() {
+        assert_eq!(HIDDEN_SQL.matches("target_account_id = ANY($3)").count(), 2);
+        assert!(HIDDEN_SQL.contains("(account_id = $2 AND target_account_id = $1)"));
     }
 
     #[test]
-    fn blocks_query_with_a_single_target() {
-        let sql = blocks_and_mutes_sql(1);
-        assert!(sql.contains("target_account_id IN ($3)"));
+    fn hidden_query_checks_the_domain_only_when_given() {
+        assert!(HIDDEN_SQL.contains("$4::text IS NOT NULL AND EXISTS"));
+        assert!(HIDDEN_SQL.contains("cardinality($3::bigint[]) > 0"));
     }
 }

@@ -20,7 +20,7 @@ pub async fn create(State(state): State<AppState>, env: RequestEnv) -> AppResult
     };
 
     let Some(format) = base_controller::respond_to_json(&env) else {
-        return Ok(base_controller::respond_with_error(&env, 406));
+        return Ok(base_controller::respond_with_error(&state, &env, 406));
     };
 
     DebugCallback::create(

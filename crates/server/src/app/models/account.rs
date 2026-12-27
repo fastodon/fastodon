@@ -369,10 +369,10 @@ pub(crate) fn mention_re_pattern() -> &'static str {
 }
 
 /// `Account::MENTION_RE`.
-pub(crate) fn mention_re() -> &'static fancy_regex::Regex {
-    static RE: std::sync::OnceLock<fancy_regex::Regex> = std::sync::OnceLock::new();
-    RE.get_or_init(|| fancy_regex::Regex::new(mention_re_pattern()).expect("MENTION_RE compiles"))
-}
+pub(crate) static ACCOUNT_MENTION_REGEX: std::sync::LazyLock<fancy_regex::Regex> =
+    std::sync::LazyLock::new(|| {
+        fancy_regex::Regex::new(mention_re_pattern()).expect("MENTION_RE compiles")
+    });
 
 pub mod field;
 
@@ -820,20 +820,8 @@ impl AccountRow {
         let Some(other_id) = other_account_id else {
             return Ok(feature_policy_for_account(self.feature_settings(), None));
         };
-        let other_follows_self: bool = sqlx::query_scalar(
-            "SELECT EXISTS(SELECT 1 FROM follows WHERE account_id = $1 AND target_account_id = $2)",
-        )
-        .bind(other_id)
-        .bind(self.id)
-        .fetch_one(pool)
-        .await?;
-        let self_follows_other: bool = sqlx::query_scalar(
-            "SELECT EXISTS(SELECT 1 FROM follows WHERE account_id = $1 AND target_account_id = $2)",
-        )
-        .bind(self.id)
-        .bind(other_id)
-        .fetch_one(pool)
-        .await?;
+        let other_follows_self = relationship_exists(pool, "follows", other_id, self.id).await?;
+        let self_follows_other = relationship_exists(pool, "follows", self.id, other_id).await?;
 
         Ok(feature_policy_for_account(
             self.feature_settings(),
@@ -895,12 +883,7 @@ pub async fn find_available_by_id(pool: &PgPool, id: i64) -> AppResult<Option<Ac
 }
 
 pub async fn find_by_id(pool: &PgPool, id: i64) -> AppResult<Option<AccountRow>> {
-    Ok(sqlx::query_as::<_, AccountRow>(sqlx::AssertSqlSafe(format!(
-        "SELECT {COLUMNS} FROM accounts WHERE id = $1"
-    )))
-    .bind(id)
-    .fetch_optional(pool)
-    .await?)
+    crate::models::application_record::find_by_id(pool, "accounts", COLUMNS, id).await
 }
 
 pub async fn find_many(pool: &PgPool, ids: &[i64]) -> AppResult<Vec<AccountRow>> {
@@ -1296,7 +1279,6 @@ pub async fn account_stats(
 
 pub async fn update_count(
     pool: &PgPool,
-    redis: &mut ConnectionManager,
     account_id: i64,
     key: CounterKey,
     value: i64,
@@ -1359,33 +1341,20 @@ pub async fn update_count(
         .execute(pool)
         .await?;
     }
-    crate::support::chewy::strategy::mastodon::update(
-        redis,
-        crate::config::chewy::enabled_from_process(),
-        crate::app::chewy::Index::Accounts,
-        &[account_id],
-    )
-    .await?;
     Ok(())
 }
 
 pub async fn increment_count(
     pool: &PgPool,
-    redis: &mut ConnectionManager,
     account_id: i64,
     key: CounterKey,
     status_created_at: Option<chrono::DateTime<chrono::Utc>>,
 ) -> AppResult<()> {
-    update_count(pool, redis, account_id, key, 1, status_created_at).await
+    update_count(pool, account_id, key, 1, status_created_at).await
 }
 
-pub async fn decrement_count(
-    pool: &PgPool,
-    redis: &mut ConnectionManager,
-    account_id: i64,
-    key: CounterKey,
-) -> AppResult<()> {
-    update_count(pool, redis, account_id, key, -1, None).await
+pub async fn decrement_count(pool: &PgPool, account_id: i64, key: CounterKey) -> AppResult<()> {
+    update_count(pool, account_id, key, -1, None).await
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
@@ -1826,6 +1795,21 @@ pub async fn inboxes(pool: &PgPool) -> AppResult<Vec<String>> {
     keep_available_inboxes(pool, urls).await
 }
 
+/// `account.followers.inboxes`: the followers' preferred inboxes, unavailable ones left out.
+pub async fn follower_inboxes(pool: &PgPool, account_id: i64) -> AppResult<Vec<String>> {
+    let urls = sqlx::query_scalar::<_, String>(
+        "SELECT coalesce(nullif(accounts.shared_inbox_url, ''), accounts.inbox_url) \
+                AS preferred_inbox_url \
+         FROM accounts INNER JOIN follows ON follows.account_id = accounts.id \
+         WHERE follows.target_account_id = $1 AND accounts.protocol = 1 \
+         GROUP BY preferred_inbox_url",
+    )
+    .bind(account_id)
+    .fetch_all(pool)
+    .await?;
+    keep_available_inboxes(pool, urls).await
+}
+
 pub async fn keep_available_inboxes(pool: &PgPool, urls: Vec<String>) -> AppResult<Vec<String>> {
     let refs: Vec<&str> = urls.iter().map(String::as_str).collect();
     let kept = crate::app::lib::delivery_failure_tracker::without_unavailable_from_db(pool, &refs)
@@ -1866,9 +1850,27 @@ impl Relations {
     }
 }
 
-async fn relationship_exists(
+/// The account's `domain`; `None` for a local or missing account.
+/// `delegate :local?, to: :account` for the account `account_id`.
+pub async fn is_local_id(pool: &PgPool, account_id: i64) -> AppResult<bool> {
+    Ok(domain_of(pool, account_id).await?.is_none())
+}
+
+pub async fn domain_of(pool: &PgPool, account_id: i64) -> AppResult<Option<String>> {
+    Ok(
+        sqlx::query_scalar("SELECT domain FROM accounts WHERE id = $1")
+            .bind(account_id)
+            .fetch_optional(pool)
+            .await?
+            .flatten(),
+    )
+}
+
+/// Whether `table` (`follows`, `blocks`, `mutes`, `follow_requests`) has the row
+/// `account_id` → `target_account_id`.
+pub async fn relationship_exists(
     pool: &PgPool,
-    table: &str,
+    table: &'static str,
     account_id: i64,
     target_account_id: i64,
 ) -> AppResult<bool> {
@@ -1877,6 +1879,24 @@ async fn relationship_exists(
     )))
     .bind(account_id)
     .bind(target_account_id)
+    .fetch_one(pool)
+    .await?)
+}
+
+/// Whether `account_id` blocks `domain` (`false` for a local account's `nil` domain).
+pub async fn domain_blocking_exists(
+    pool: &PgPool,
+    account_id: i64,
+    domain: Option<&str>,
+) -> AppResult<bool> {
+    let Some(domain) = domain else {
+        return Ok(false);
+    };
+    Ok(sqlx::query_scalar::<_, bool>(
+        "SELECT EXISTS(SELECT 1 FROM account_domain_blocks WHERE account_id = $1 AND domain = $2)",
+    )
+    .bind(account_id)
+    .bind(domain)
     .fetch_one(pool)
     .await?)
 }
@@ -1935,14 +1955,7 @@ impl AccountRow {
     ) -> AppResult<bool> {
         match relations.and_then(|r| r.preloaded_domain_blocking(domain)) {
             Some(answer) => Ok(answer),
-            None => Ok(sqlx::query_scalar::<_, bool>(
-                "SELECT EXISTS(SELECT 1 FROM account_domain_blocks \
-                 WHERE account_id = $1 AND domain = $2)",
-            )
-            .bind(self.id)
-            .bind(domain)
-            .fetch_one(pool)
-            .await?),
+            None => domain_blocking_exists(pool, self.id, Some(domain)).await,
         }
     }
 
@@ -2320,18 +2333,6 @@ pub fn normalized_domain(domain: &str) -> Option<String> {
         .flatten()
 }
 
-fn xor_sha256(digest: &mut [u8; 32], value: &str) {
-    let hashed = openssl::hash::hash(openssl::hash::MessageDigest::sha256(), value.as_bytes())
-        .expect("SHA-256 is available");
-    for (slot, byte) in digest.iter_mut().zip(hashed.iter()) {
-        *slot ^= byte;
-    }
-}
-
-fn unpack_hex(digest: &[u8; 32]) -> String {
-    crate::vendor::hex::lower(digest)
-}
-
 impl AccountRow {
     pub async fn remote_followers_hash(
         &self,
@@ -2364,9 +2365,11 @@ impl AccountRow {
 
             let mut digest = [0_u8; 32];
             for uri in &uris {
-                xor_sha256(&mut digest, uri);
+                crate::vendor::xor_sha256(&mut digest, uri);
             }
-            Ok(serde_json::Value::String(unpack_hex(&digest)))
+            Ok(serde_json::Value::String(crate::vendor::hex::lower(
+                &digest,
+            )))
         })
         .await?;
 
@@ -2398,9 +2401,11 @@ impl AccountRow {
                 } else {
                     uris.uri_for_username(username)
                 };
-                xor_sha256(&mut digest, &uri);
+                crate::vendor::xor_sha256(&mut digest, &uri);
             }
-            Ok(serde_json::Value::String(unpack_hex(&digest)))
+            Ok(serde_json::Value::String(crate::vendor::hex::lower(
+                &digest,
+            )))
         })
         .await?;
 
@@ -2669,11 +2674,9 @@ impl AccountRow {
                 self.domain = normalized;
                 Ok(())
             }
-            Err(_) => Err(crate::app::lib::validation_error_formatter::validation(&[
-                crate::app::lib::validation_error_formatter::Entry::new(
-                    MODEL_NAME, "domain", "invalid",
-                ),
-            ])),
+            Err(_) => Err(crate::app::lib::validation_error_formatter::error(
+                MODEL_NAME, "domain", "invalid",
+            )),
         }
     }
 }
@@ -2700,25 +2703,30 @@ pub async fn from_text(
         }
     }
 
-    let mut found = Vec::new();
-    for (username, domain) in pairs {
-        let domain = match domain {
-            Some(domain) if tag_manager.local_domain(Some(&domain)) => None,
-            Some(domain) => normalized_domain(&domain),
-            None => None,
-        };
-        if let Some(account) =
-            crate::app::lib::entity_cache::mention(pool, redis, &username, domain.as_deref())
-                .await?
-        {
-            found.push(account);
-        }
-    }
-    Ok(found)
+    let pairs: Vec<(String, Option<String>)> = pairs
+        .into_iter()
+        .map(|(username, domain)| {
+            let domain = match domain {
+                Some(domain) if tag_manager.local_domain(Some(&domain)) => None,
+                Some(domain) => normalized_domain(&domain),
+                None => None,
+            };
+            (username, domain)
+        })
+        .collect();
+    let pairs: Vec<(&str, Option<&str>)> = pairs
+        .iter()
+        .map(|(username, domain)| (username.as_str(), domain.as_deref()))
+        .collect();
+    Ok(crate::app::lib::entity_cache::mentions(pool, redis, &pairs)
+        .await?
+        .into_iter()
+        .flatten()
+        .collect())
 }
 
 pub fn scan_mentions(text: &str) -> Vec<String> {
-    let re = mention_re();
+    let re = &ACCOUNT_MENTION_REGEX;
     re.captures_iter(text)
         .filter_map(Result::ok)
         .filter_map(|captures| captures.get(1).map(|m| m.as_str().to_owned()))
@@ -2726,7 +2734,7 @@ pub fn scan_mentions(text: &str) -> Vec<String> {
 }
 
 pub fn mention_captures(text: &str) -> Vec<(usize, usize, String)> {
-    let re = mention_re();
+    let re = &ACCOUNT_MENTION_REGEX;
     re.captures_iter(text)
         .filter_map(Result::ok)
         .filter_map(|captures| {
@@ -2926,12 +2934,7 @@ impl AccountRow {
         }
 
         if self.is_local() && changes.username && !application_actor {
-            if !self
-                .username
-                .chars()
-                .all(|c| c.is_ascii_alphanumeric() || c == '_')
-                || self.username.is_empty()
-            {
+            if !matches_strict_username(&self.username) {
                 errors.push(AccountError {
                     attribute: "username",
                     kind: AccountErrorKind::Invalid,
@@ -3095,28 +3098,7 @@ impl AccountRow {
 
     /// `after_update_commit`: `update_index('accounts', :self)` and `:trigger_update_webhooks`.
     pub async fn updated(&self, redis: &mut ConnectionManager) -> AppResult<()> {
-        self.enqueue_accounts_index(redis).await?;
-        self.trigger_update_webhooks(redis).await?;
-        Ok(())
-    }
-
-    pub async fn trigger_update_webhooks(
-        &self,
-        redis: &mut ConnectionManager,
-    ) -> Result<Option<String>, redis::RedisError> {
-        if !self.is_local() {
-            return Ok(None);
-        }
-        crate::app::workers::perform_async(
-            redis,
-            crate::app::workers::trigger_webhook(),
-            vec![
-                serde_json::Value::from("account.updated"),
-                serde_json::Value::from("Account"),
-                serde_json::Value::from(self.id),
-            ],
-        )
-        .await
+        updated(redis, self.id, self.is_local()).await
     }
 
     pub async fn schedule_refresh_if_stale(
@@ -3974,27 +3956,17 @@ pub async fn assign_remote_media(
             raised: None,
         },
         remotable::Outcome::Downloaded(staged) => {
-            let Ok(directory) = tempfile::tempdir() else {
+            let Ok((directory, path, detected)) = staged.write_to_tempdir().await else {
                 return MediaAssignment {
                     staged: None,
                     raised: None,
                 };
             };
-            let path = directory.path().join(&staged.original_filename);
-            if tokio::fs::write(&path, &staged.bytes).await.is_err() {
-                return MediaAssignment {
-                    staged: None,
-                    raised: None,
-                };
-            }
-            let detected =
-                crate::support::paperclip::content_type_detector::detect_detached(&path).await;
             let Ok(prepared) =
                 crate::models::concerns::attachmentable::prepare_attachment_detached(
                     &path,
                     &staged.original_filename,
                     &detected,
-                    false,
                 )
                 .await
             else {
@@ -4096,7 +4068,6 @@ pub async fn assign_local_media(
         &path,
         original_filename,
         &detected,
-        false,
     )
     .await
     .map_err(|error| match error {
@@ -4392,7 +4363,35 @@ fn bind_full<'q, O>(
         .bind(row.created_at)
 }
 
-pub async fn insert_full(pool: &PgPool, row: &mut AccountRow) -> AppResult<()> {
+/// [`AccountRow::updated`] for an account written by id.
+pub async fn updated(redis: &mut ConnectionManager, id: i64, local: bool) -> AppResult<()> {
+    crate::support::chewy::strategy::mastodon::update(
+        redis,
+        crate::config::chewy::enabled_from_process(),
+        crate::app::chewy::Index::Accounts,
+        &[id],
+    )
+    .await?;
+    if local {
+        crate::app::workers::perform_async(
+            redis,
+            crate::app::workers::trigger_webhook(),
+            vec![
+                serde_json::Value::from("account.updated"),
+                serde_json::Value::from("Account"),
+                serde_json::Value::from(id),
+            ],
+        )
+        .await?;
+    }
+    Ok(())
+}
+
+pub async fn insert_full(
+    pool: &PgPool,
+    redis: &mut ConnectionManager,
+    row: &mut AccountRow,
+) -> AppResult<()> {
     row.prepare_contents();
     row.normalize_domain()?;
 
@@ -4444,31 +4443,43 @@ pub async fn insert_full(pool: &PgPool, row: &mut AccountRow) -> AppResult<()> {
     .map_err(AppError::Db)?;
 
     *row = saved;
-    Ok(())
+    crate::models::concerns::domain_materializable::after_create_commit(
+        pool,
+        redis,
+        row.domain.as_deref(),
+    )
+    .await
 }
 
-pub async fn update_full(pool: &PgPool, row: &mut AccountRow) -> AppResult<()> {
+/// `valid?` on update, after the `before_validation` callbacks.
+async fn update_errors(pool: &PgPool, row: &mut AccountRow) -> AppResult<Vec<AccountError>> {
     row.prepare_contents();
     row.normalize_domain()?;
 
     let username_taken =
         username_exists_excluding(pool, &row.username, row.domain.as_deref(), row.id).await?;
     let username_reserved = is_username_reserved(pool, &row.username).await?;
-    let errors = row.validate(
+    Ok(row.validate(
         false,
         AccountChanges::all(),
         username_taken,
         username_reserved,
         false,
-    );
-    if let Some(error) = errors.first() {
+    ))
+}
+
+pub async fn update_full(pool: &PgPool, row: &mut AccountRow) -> AppResult<()> {
+    if let Some(error) = update_errors(pool, row).await?.first() {
         return Err(AppError::Validation(format!(
             "{} {}",
             error.attribute,
             error.kind.name()
         )));
     }
+    persist_full(pool, row).await
+}
 
+async fn persist_full(pool: &PgPool, row: &mut AccountRow) -> AppResult<()> {
     let sql = format!(
         "UPDATE accounts SET {FULL_ASSIGNMENTS}, updated_at = (now() AT TIME ZONE 'UTC') \
          WHERE id = $1 RETURNING {COLUMNS}"
@@ -4483,21 +4494,20 @@ pub async fn update_full(pool: &PgPool, row: &mut AccountRow) -> AppResult<()> {
     Ok(())
 }
 
+/// `save_with_optional_media!`: an invalid avatar or header is dropped, and the save retried.
 pub async fn save_full_with_optional_media(pool: &PgPool, row: &mut AccountRow) -> AppResult<()> {
-    match update_full(pool, row).await {
-        Ok(()) => Ok(()),
-        Err(AppError::Validation(message))
-            if message.starts_with("avatar") || message.starts_with("header") =>
-        {
-            if message.starts_with("avatar") {
-                row.clear_avatar();
-            } else {
-                row.clear_header();
-            }
-            update_full(pool, row).await
-        }
-        Err(error) => Err(error),
+    let errors = update_errors(pool, row).await?;
+    if errors.is_empty() {
+        return persist_full(pool, row).await;
     }
+    for error in &errors {
+        match error.attribute {
+            "avatar" => row.clear_avatar(),
+            "header" => row.clear_header(),
+            _ => {}
+        }
+    }
+    update_full(pool, row).await
 }
 
 impl AccountRow {
@@ -4620,7 +4630,6 @@ pub async fn destroy(
         }
     }
 
-    let cache_buster = crate::config::cache_buster::CacheBusterConfig::enabled_from_process();
     let mut attachments = OwnedBatches::new(
         pool,
         row.id,
@@ -4632,9 +4641,7 @@ pub async fn destroy(
         .await?
     {
         for attachment in batch {
-            attachment
-                .destroy(pool, redis, storage, cache_buster)
-                .await?;
+            attachment.destroy(pool, redis, storage).await?;
         }
     }
 

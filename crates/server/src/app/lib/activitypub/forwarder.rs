@@ -118,7 +118,7 @@ pub async fn forward(
     Ok(crate::app::workers::perform_bulk_unlimited(
         redis,
         crate::app::workers::activitypub_low_priority_delivery(),
-        &delivery_arguments(&plan),
+        delivery_arguments(&plan),
     )
     .await?)
 }

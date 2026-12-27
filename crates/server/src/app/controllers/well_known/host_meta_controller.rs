@@ -12,8 +12,6 @@ use crate::AppState;
 
 pub const XML_CONTENT_TYPE: &str = "application/xrd+xml";
 
-pub const JSON_CONTENT_TYPE: &str = "application/json; charset=utf-8";
-
 pub const EXPIRES_IN: i64 = 3 * 24 * 60 * 60;
 
 pub const XRD_NAMESPACE: &str = "http://docs.oasis-open.org/ns/xri/xrd-1.0";
@@ -46,18 +44,11 @@ pub fn xml_body(template: &str) -> String {
     crate::vendor::ox_dump::dump(&document).expect("host-meta holds no invalid XML characters")
 }
 
-fn wants_json(env: &crate::support::action_dispatch::request::RequestEnv) -> bool {
-    crate::support::action_dispatch::mime::formats(&env.mime_negotiation())
-        .first()
-        .and_then(|format| format.symbol.as_deref())
-        == Some("json")
-}
-
 async fn show(
     State(state): State<AppState>,
     env: crate::support::action_dispatch::request::RequestEnv,
 ) -> AppResult<Response> {
-    if wants_json(&env) {
+    if crate::app::controllers::auth::sessions_controller::wants_json_response(&env) {
         return show_json(State(state)).await;
     }
 
@@ -72,7 +63,14 @@ async fn show_json(State(state): State<AppState>) -> AppResult<Response> {
     let body = crate::vendor::active_support_json::encode(&json!({
         "links": [{ "rel": "lrdd", "template": template }]
     }));
-    let mut response = ([(CONTENT_TYPE, JSON_CONTENT_TYPE)], body).into_response();
+    let mut response = (
+        [(
+            CONTENT_TYPE,
+            crate::support::action_dispatch::mime::JSON_UTF8,
+        )],
+        body,
+    )
+        .into_response();
     action_controller::expires_in(&mut response, EXPIRES_IN, true);
     Ok(response)
 }
@@ -95,6 +93,6 @@ mod tests {
             "HTTP_ACCEPT".to_owned(),
             "application/xml;q=0.2, application/activity+json;q=0.8".to_owned(),
         );
-        assert!(wants_json(&env));
+        assert!(crate::app::controllers::auth::sessions_controller::wants_json_response(&env));
     }
 }

@@ -46,13 +46,7 @@ pub fn normalize(value: &str) -> String {
 
 impl UsernameBlock {
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM username_blocks WHERE id=$1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(crate::error::AppError::NotFound)
+        crate::models::application_record::find(pool, "username_blocks", COLUMNS, id).await
     }
 
     pub fn comparison(&self) -> &'static str {

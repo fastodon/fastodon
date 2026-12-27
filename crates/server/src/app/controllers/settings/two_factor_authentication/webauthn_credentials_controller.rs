@@ -9,7 +9,7 @@ use crate::app::controllers::settings::base_controller::{
     begin_page, finish_error, finish_page, finish_redirect,
 };
 use crate::app::controllers::settings::two_factor_authentication_methods_controller as methods;
-use crate::app::views::admin_page::{self, AdminPage};
+use crate::app::views::admin_page;
 use crate::app::views::page;
 use crate::app::views::settings::two_factor_authentication::webauthn_credentials::{
     index::{self as index_view, Credential, Index},
@@ -40,17 +40,13 @@ pub async fn index(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin_page(
+    let mut web = crate::or_respond!(begin_page(
         &state,
         peer,
         &headers,
         crate::app::controllers::application_controller::Guards::SKIP_SELF_DESTRUCT_AND_FUNCTIONAL,
     )
-    .await
-    {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    .await);
     if let Some(response) = redirect_invalid_webauthn(&state, &mut web).await {
         return response;
     }
@@ -64,17 +60,13 @@ pub async fn new(
     headers: HeaderMap,
     RawQuery(raw): RawQuery,
 ) -> Response {
-    let mut web = match begin_page(
+    let mut web = crate::or_respond!(begin_page(
         &state,
         peer,
         &headers,
         crate::app::controllers::application_controller::Guards::SKIP_SELF_DESTRUCT_AND_FUNCTIONAL,
     )
-    .await
-    {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    .await);
     let result = async {
         let query = Parameters::query_strings(raw.as_deref())?;
         if let Some(response) = methods::challenge(
@@ -101,21 +93,15 @@ pub async fn options(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin_page(
+    let mut web = crate::or_respond!(begin_page(
         &state,
         peer,
         &headers,
         crate::app::controllers::application_controller::Guards::SKIP_SELF_DESTRUCT_AND_FUNCTIONAL,
     )
-    .await
-    {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    .await);
     let result = async {
-        let Some(current) = web.current.clone() else {
-            return Err(AppError::Internal("missing user".to_owned()));
-        };
+        let current = web.current_user()?.clone();
         let generated_id = crate::vendor::webauthn::generate_user_id();
         let row: (String, String) = sqlx::query_as(
             "WITH updated AS (UPDATE users SET \
@@ -155,21 +141,15 @@ pub async fn create(
         Ok(params) => params,
         Err(error) => return halt(&state, error, None),
     };
-    let mut web = match begin_page(
+    let mut web = crate::or_respond!(begin_page(
         &state,
         peer,
         &headers,
         crate::app::controllers::application_controller::Guards::SKIP_SELF_DESTRUCT_AND_FUNCTIONAL,
     )
-    .await
-    {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    .await);
     let result = async {
-        let Some(current) = web.current.clone() else {
-            return Err(AppError::Internal("missing user".to_owned()));
-        };
+        let current = web.current_user()?.clone();
         // `JSON.parse(params.require(:credential))`; a malformed credential, like one that
         // fails verification (`WebAuthn::Error`), re-renders the form.
         let credential = match params.require("credential")? {
@@ -240,7 +220,6 @@ pub async fn create(
             Some(
                 user.generate_otp_backup_codes(
                     state.writing(),
-                    None,
                     crate::vendor::devise::stretches(state.rails_env()),
                 )
                 .await?,
@@ -315,25 +294,19 @@ pub async fn destroy(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let mut web = match begin_page(
+    let mut web = crate::or_respond!(begin_page(
         &state,
         peer,
         &headers,
         crate::app::controllers::application_controller::Guards::SKIP_SELF_DESTRUCT_AND_FUNCTIONAL,
     )
-    .await
-    {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    .await);
     let result = async {
         if let Some(response) = redirect_invalid_webauthn(&state, &mut web).await {
             return Ok(response);
         }
-        let Some(current) = web.current.clone() else {
-            return Err(AppError::Internal("missing user".to_owned()));
-        };
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let current = web.current_user()?.clone();
+        let id = crate::auth::parse_id(&id)?;
         let credential = sqlx::query_as::<_, WebauthnCredential>(sqlx::AssertSqlSafe(format!(
             "SELECT {} FROM webauthn_credentials WHERE id=$1 AND user_id=$2",
             crate::models::webauthn_credential::COLUMNS
@@ -415,10 +388,7 @@ fn credential_validation_error(error: &AppError) -> bool {
 }
 
 async fn render_index(state: &AppState, web: &mut Web) -> AppResult<page::Rendered> {
-    let current = web
-        .current
-        .clone()
-        .ok_or_else(|| AppError::Internal("missing user".to_owned()))?;
+    let current = web.current_user()?.clone();
     let locale = web.locale();
     let records = WebauthnCredential::for_user(state.reading(), current.user.id).await?;
     let links: Vec<String> = records
@@ -454,19 +424,7 @@ async fn render_index(state: &AppState, web: &mut Web) -> AppResult<page::Render
         new_path: NEW_PATH,
     });
     let title = index_view::page_title(&locale);
-    admin_page::render(
-        state,
-        web,
-        &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: PATH_ROOT.to_owned(),
-        },
-    )
-    .await
+    admin_page::render_plain(state, web, &locale, &title, &body, PATH_ROOT).await
 }
 
 async fn render_new(state: &AppState, web: &mut Web) -> AppResult<page::Rendered> {
@@ -480,17 +438,5 @@ async fn render_new(state: &AppState, web: &mut Web) -> AppResult<page::Rendered
         script_tag: &script,
     });
     let title = new_view::page_title(&locale);
-    admin_page::render(
-        state,
-        web,
-        &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: NEW_PATH.to_owned(),
-        },
-    )
-    .await
+    admin_page::render_plain(state, web, &locale, &title, &body, NEW_PATH).await
 }

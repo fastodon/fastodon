@@ -2,7 +2,7 @@ static BINARIES: std::sync::LazyLock<mastodon::models::media_attachment::Binarie
     std::sync::LazyLock::new(mastodon::models::media_attachment::Binaries::from_process);
 
 use mastodon::app::lib::activitypub::activity::{
-    Activity, ActivityAccount, ActivityOptions, RelayedActor, StatusSource,
+    Activity, ActivityOptions, RelayedActor, StatusSource,
 };
 use mastodon::app::lib::inline_renderer::Renderer;
 use mastodon::app::lib::ostatus::tag_manager::OStatusTagManager;
@@ -30,19 +30,6 @@ fn renderer(domain: &str) -> Renderer {
     env.insert("LOCAL_HTTPS".to_owned(), "true".to_owned());
     env.insert("RAILS_ENV".to_owned(), "test".to_owned());
     Renderer::resolve(&env, RailsEnv::Test)
-}
-
-async fn redis() -> Option<redis::aio::ConnectionManager> {
-    let url =
-        std::env::var("TEST_REDIS_URL").unwrap_or_else(|_| "redis://localhost:6379".to_owned());
-    let client = redis::Client::open(url).ok()?;
-    match client.get_connection_manager().await {
-        Ok(manager) => Some(manager),
-        Err(_) => {
-            eprintln!("skipping: Redis unavailable");
-            None
-        }
-    }
 }
 
 fn value_of(cell: &Value) -> Option<&Value> {
@@ -87,9 +74,10 @@ fn seed_of(fixture: &Value) -> Seed {
 fn activity(object: &Value, seed: &Seed, options: ActivityOptions) -> Activity {
     Activity::new(
         serde_json::json!({ "type": "Accept", "object": object }),
-        ActivityAccount {
+        AccountRow {
             id: seed.sender_id,
             uri: seed.sender_uri.clone(),
+            ..AccountRow::blank()
         },
         options,
     )
@@ -171,9 +159,10 @@ async fn the_database_backed_half_matches_rails() {
         payload["type"] = Value::String("Create".into());
         let act = Activity::new(
             payload,
-            ActivityAccount {
+            AccountRow {
                 id: seed.sender_id,
                 uri: seed.sender_uri.clone(),
+                ..AccountRow::blank()
             },
             ActivityOptions::default(),
         );
@@ -212,9 +201,10 @@ async fn the_database_backed_half_matches_rails() {
         };
         let act = Activity::new(
             serde_json::json!({ "type": "Create" }),
-            ActivityAccount {
+            AccountRow {
                 id: seed.sender_id,
                 uri: seed.sender_uri.clone(),
+                ..AccountRow::blank()
             },
             options,
         );
@@ -258,9 +248,10 @@ async fn the_database_backed_half_matches_rails() {
         });
         let act = Activity::new(
             serde_json::json!({ "type": "Create" }),
-            ActivityAccount {
+            AccountRow {
                 id: seed.sender_id,
                 uri: seed.sender_uri.clone(),
+                ..AccountRow::blank()
             },
             ActivityOptions {
                 relayed_through_actor: actor,
@@ -301,9 +292,10 @@ async fn the_database_backed_half_matches_rails() {
         };
         let act = Activity::new(
             serde_json::json!({ "type": "Create" }),
-            ActivityAccount {
+            AccountRow {
                 id: account_id,
                 uri: seed.other_uri.clone(),
+                ..AccountRow::blank()
             },
             ActivityOptions {
                 relayed_through_actor: relayed,
@@ -325,9 +317,10 @@ async fn the_database_backed_half_matches_rails() {
         let object = &row["object"];
         let act = Activity::new(
             serde_json::json!({ "type": "Announce", "object": object }),
-            ActivityAccount {
+            AccountRow {
                 id: seed.sender_id,
                 uri: seed.sender_uri.clone(),
+                ..AccountRow::blank()
             },
             ActivityOptions::default(),
         );
@@ -400,7 +393,7 @@ async fn a_like_delivery_creates_the_upstream_favourite() {
     let Some(pool) = crate::support::db::pg().await else {
         return;
     };
-    let Some(mut redis) = redis().await else {
+    let Some(mut redis) = crate::support::db::redis("redis://localhost:6379").await else {
         return;
     };
     let fixture = fixture();
@@ -474,7 +467,6 @@ async fn a_like_delivery_creates_the_upstream_favourite() {
         ffprobe_binary: std::path::Path::new("ffprobe"),
         binaries: &BINARIES,
         s3_permissions: "public-read",
-        cache_buster_enabled: false,
         date: &date,
         now: chrono::Utc::now(),
     };
@@ -523,7 +515,7 @@ async fn a_remote_vote_is_counted_in_the_poll() {
     let Some(pool) = crate::support::db::pg().await else {
         return;
     };
-    let Some(mut redis) = redis().await else {
+    let Some(mut redis) = crate::support::db::redis("redis://localhost:6379").await else {
         return;
     };
     let fixture = fixture();
@@ -612,7 +604,6 @@ async fn a_remote_vote_is_counted_in_the_poll() {
         ffprobe_binary: std::path::Path::new("ffprobe"),
         binaries: &BINARIES,
         s3_permissions: "public-read",
-        cache_buster_enabled: false,
         date: &date,
         now: chrono::Utc::now(),
     };
@@ -656,7 +647,7 @@ async fn a_flag_against_a_deleted_account_is_dropped() {
     let Some(pool) = crate::support::db::pg().await else {
         return;
     };
-    let Some(mut redis) = redis().await else {
+    let Some(mut redis) = crate::support::db::redis("redis://localhost:6379").await else {
         return;
     };
     let fixture = fixture();
@@ -727,7 +718,6 @@ async fn a_flag_against_a_deleted_account_is_dropped() {
         ffprobe_binary: std::path::Path::new("ffprobe"),
         binaries: &BINARIES,
         s3_permissions: "public-read",
-        cache_buster_enabled: false,
         date: &date,
         now: chrono::Utc::now(),
     };
@@ -770,7 +760,7 @@ async fn remove_deliveries_delete_each_upstream_target() {
     let Some(pool) = crate::support::db::pg().await else {
         return;
     };
-    let Some(mut redis) = redis().await else {
+    let Some(mut redis) = crate::support::db::redis("redis://localhost:6379").await else {
         return;
     };
     let fixture = fixture();
@@ -899,7 +889,6 @@ async fn remove_deliveries_delete_each_upstream_target() {
         ffprobe_binary: std::path::Path::new("ffprobe"),
         binaries: &BINARIES,
         s3_permissions: "public-read",
-        cache_buster_enabled: false,
         date: &date,
         now: chrono::Utc::now(),
     };
@@ -1010,7 +999,7 @@ async fn block_deliveries_match_creation_refresh_teardown_and_prior_undo() {
     let Some(pool) = crate::support::db::pg().await else {
         return;
     };
-    let Some(mut redis) = redis().await else {
+    let Some(mut redis) = crate::support::db::redis("redis://localhost:6379").await else {
         return;
     };
     let fixture = fixture();
@@ -1072,7 +1061,6 @@ async fn block_deliveries_match_creation_refresh_teardown_and_prior_undo() {
         ffprobe_binary: std::path::Path::new("ffprobe"),
         binaries: &BINARIES,
         s3_permissions: "public-read",
-        cache_buster_enabled: false,
         date: &date,
         now: chrono::Utc::now(),
     };
@@ -1252,7 +1240,7 @@ async fn block_deliveries_match_creation_refresh_teardown_and_prior_undo() {
 
 #[tokio::test]
 async fn the_delete_tombstone_matches_rails() {
-    let Some(mut redis) = redis().await else {
+    let Some(mut redis) = crate::support::db::redis("redis://localhost:6379").await else {
         return;
     };
     let fixture = fixture();
@@ -1262,17 +1250,19 @@ async fn the_delete_tombstone_matches_rails() {
     let uri = "https://remote.example/s/gone";
     let sender = Activity::new(
         serde_json::json!({ "type": "Delete" }),
-        ActivityAccount {
+        AccountRow {
             id: seed.sender_id,
             uri: seed.sender_uri.clone(),
+            ..AccountRow::blank()
         },
         ActivityOptions::default(),
     );
     let other = Activity::new(
         serde_json::json!({ "type": "Delete" }),
-        ActivityAccount {
+        AccountRow {
             id: seed.other_id,
             uri: seed.other_uri.clone(),
+            ..AccountRow::blank()
         },
         ActivityOptions::default(),
     );

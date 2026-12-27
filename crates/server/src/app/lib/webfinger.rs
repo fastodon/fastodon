@@ -97,11 +97,7 @@ impl Response {
 }
 
 pub fn domain_from_uri(uri: &str) -> Option<&str> {
-    let mut parts: Vec<&str> = uri.split('@').collect();
-    while parts.last() == Some(&"") {
-        parts.pop();
-    }
-    parts.get(1).copied()
+    crate::vendor::ruby_string::split(uri, '@').get(1).copied()
 }
 
 pub fn standard_url(domain: &str, uri: &str) -> String {

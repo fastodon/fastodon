@@ -3,17 +3,10 @@ use mastodon::app::lib::feed_manager::{
     unmerge_from_feed, MAX_ITEMS,
 };
 use redis::AsyncCommands;
-use sqlx::postgres::PgPoolOptions;
-use std::time::Duration;
 
 #[tokio::test]
 async fn redis_feed_and_reblog_tracking_match_upstream_transitions() {
-    let redis_url =
-        std::env::var("TEST_REDIS_URL").unwrap_or_else(|_| "redis://127.0.0.1:6379".to_owned());
-    let Ok(client) = redis::Client::open(redis_url) else {
-        return;
-    };
-    let Ok(mut redis) = redis::aio::ConnectionManager::new(client).await else {
+    let Some(mut redis) = crate::support::db::redis("redis://127.0.0.1:6379").await else {
         return;
     };
     let timeline_type = "feed-manager-test";
@@ -98,7 +91,7 @@ async fn redis_feed_and_reblog_tracking_match_upstream_transitions() {
     }
     trim(&mut redis, timeline_type, feed_id).await.unwrap();
     assert_eq!(
-        timeline_size(&mut redis, timeline_type, feed_id, None)
+        timeline_size(&mut redis, timeline_type, feed_id)
             .await
             .unwrap(),
         MAX_ITEMS as usize
@@ -114,21 +107,10 @@ async fn database_backed_merge_and_unmerge_are_wired() {
     const INTO: i64 = 9_684_100_002;
     const USER: i64 = 9_684_100_003;
     const STATUS: i64 = 9_684_100_004;
-    let database_url = std::env::var("TEST_DATABASE_URL")
-        .unwrap_or_else(|_| "postgresql://localhost/mastodon_test".to_owned());
-    let Ok(pool) = PgPoolOptions::new()
-        .acquire_timeout(Duration::from_secs(2))
-        .connect(&database_url)
-        .await
-    else {
+    let Some(pool) = crate::support::db::pg().await else {
         return;
     };
-    let redis_url =
-        std::env::var("TEST_REDIS_URL").unwrap_or_else(|_| "redis://127.0.0.1:6379".to_owned());
-    let Ok(client) = redis::Client::open(redis_url) else {
-        return;
-    };
-    let Ok(mut redis) = redis::aio::ConnectionManager::new(client).await else {
+    let Some(mut redis) = crate::support::db::redis("redis://127.0.0.1:6379").await else {
         return;
     };
     clean_feeds(&mut redis, "home", &[INTO]).await.unwrap();
@@ -183,10 +165,7 @@ async fn database_backed_merge_and_unmerge_are_wired() {
     unmerge_from_feed(&pool, &mut redis, "home", INTO, FROM, Some(true))
         .await
         .unwrap();
-    assert_eq!(
-        timeline_size(&mut redis, "home", INTO, None).await.unwrap(),
-        0
-    );
+    assert_eq!(timeline_size(&mut redis, "home", INTO).await.unwrap(), 0);
 
     clean_feeds(&mut redis, "home", &[INTO]).await.unwrap();
     let _ = sqlx::query("DELETE FROM users WHERE id=$1")

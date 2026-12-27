@@ -8,7 +8,7 @@ pub const DOM_CLASS: &str = "custom_emoji";
 
 pub const BATCH_OBJECT_NAME: &str = "form_custom_emoji_batch";
 
-pub const FILTER_KEYS: [&str; 4] = ["local", "remote", "by_domain", "shortcode"];
+pub use crate::models::record_filters::custom_emoji::KEYS as FILTER_KEYS;
 
 /// `filter_hidden_fields`: `CustomEmojiFilter::KEYS - FILTER_FIELDS`.
 pub const FILTER_HIDDEN_FIELDS: [&str; 2] = ["local", "remote"];

@@ -18,7 +18,7 @@ pub fn is_compliant(value: &str) -> bool {
         return false;
     }
 
-    split_drop_trailing_empty(&host)
+    crate::vendor::ruby_string::split(&host, '.')
         .into_iter()
         .all(is_compliant_label)
 }
@@ -30,16 +30,6 @@ fn is_compliant_label(label: &str) -> bool {
         && label
             .bytes()
             .all(|byte| byte.is_ascii_alphanumeric() || byte == b'-')
-}
-
-fn split_drop_trailing_empty(value: &str) -> Vec<&str> {
-    let mut segments: Vec<&str> = value.split('.').collect();
-
-    while segments.last().is_some_and(|segment| segment.is_empty()) {
-        segments.pop();
-    }
-
-    segments
 }
 
 pub fn is_compliant_acct(value: &str) -> Option<bool> {

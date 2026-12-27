@@ -122,6 +122,13 @@ impl FlashHash {
             .iter()
             .map(|(key, value)| (key.as_str(), value))
     }
+
+    pub fn to_map(&self) -> serde_json::Map<String, Value> {
+        self.flashes
+            .iter()
+            .map(|(key, value)| (key.clone(), value.clone()))
+            .collect()
+    }
 }
 
 #[cfg(test)]

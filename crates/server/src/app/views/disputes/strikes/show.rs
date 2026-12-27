@@ -267,13 +267,9 @@ pub fn render(view: &Show<'_>) -> String {
         input.required_class_only = true;
 
         let body = format!(
-            "<div class=\"fields-group\">\n{}\n</div>\n<div class=\"actions\">\n{}\n</div>\n",
+            "<div class=\"fields-group\">\n{}\n</div>\n{}",
             simple_form::render(&input),
-            simple_form::button(
-                "button",
-                t(view.locale, "disputes.strikes.appeals.submit"),
-                "submit"
-            )
+            simple_form::actions(view.locale, "disputes.strikes.appeals.submit")
         );
 
         out.push_str(&format!(

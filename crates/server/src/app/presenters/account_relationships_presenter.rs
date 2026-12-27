@@ -16,6 +16,43 @@ pub struct AccountReference {
     pub domain: Option<String>,
 }
 
+impl AccountReference {
+    /// The account `id`, if it exists.
+    pub async fn find(pool: &PgPool, id: i64) -> AppResult<Option<Self>> {
+        let row: Option<(i64, Option<String>)> =
+            sqlx::query_as("SELECT id, domain FROM accounts WHERE id = $1")
+                .bind(id)
+                .fetch_optional(pool)
+                .await?;
+        Ok(row.map(|(id, domain)| Self { id, domain }))
+    }
+}
+
+/// `render json: account, serializer: REST::RelationshipSerializer` for one account,
+/// `account_id`, which `account` describes when it exists.
+pub async fn relationship_json(
+    pool: &PgPool,
+    redis: &mut ConnectionManager,
+    current_account_id: i64,
+    account_id: i64,
+    account: Option<AccountReference>,
+) -> AppResult<serde_json::Value> {
+    let accounts: Vec<AccountReference> = account.into_iter().collect();
+    let relationships = AccountRelationships::load(
+        pool,
+        redis,
+        &accounts,
+        current_account_id,
+        AccountRelationshipOverrides::default(),
+    )
+    .await?;
+    Ok(crate::app::serializers::ap_serializer::render_rest(
+        &crate::app::serializers::rest_serializer::relationship(
+            &relationships.relationship(account_id),
+        ),
+    ))
+}
+
 #[derive(Debug, Clone, Default)]
 pub struct AccountRelationshipOverrides {
     pub following: HashMap<i64, FollowSettings>,

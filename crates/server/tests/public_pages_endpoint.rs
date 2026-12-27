@@ -4,7 +4,7 @@
 use axum::body::Body;
 use axum::http::{Method, Request};
 use mastodon::config::{Env, RailsEnv};
-use mastodon::{AppState, AppStateData};
+use mastodon::AppState;
 use redis::aio::ConnectionManager;
 use serde_json::Value;
 use sqlx::PgPool;
@@ -31,45 +31,21 @@ fn state(pool: PgPool, redis: ConnectionManager) -> AppState {
             "seo-schema-endpoint-secret".to_owned(),
         ),
     ]);
-    let request =
-        mastodon::app::lib::request::Environment::resolve(&env, RailsEnv::Production).unwrap();
-    let vite_config = mastodon::vendor::vite_ruby::Config::resolve(
-        &Env::new(),
+    crate::support::app::state(
+        pool,
+        redis.clone(),
+        redis,
+        env,
         RailsEnv::Production,
-        env!("CARGO_MANIFEST_DIR"),
-    );
-    let vite_manifest = mastodon::vendor::vite_ruby::Manifest::load(
-        &vite_config,
-        &[r#"{
+        r#"{
             "themes/default.css":{"file":"assets/default.css","name":"themes/default","isEntry":true},
             "entrypoints/common.ts":{"file":"assets/common.js"},
             "entrypoints/application.ts":{"file":"assets/application.js"},
             "entrypoints/public.tsx":{"file":"assets/public.js"},
             "styles/entrypoints/inert.scss":{"file":"assets/inert.css"},
             "locales/en.json":{"file":"assets/en.json"}
-        }"#],
-    );
-    AppState::new(AppStateData {
-        database: mastodon::app::helpers::database_helper::Database::new(pool, None),
-        worker_redis: redis.clone(),
-        redis,
-        env: env.clone(),
-        request: request.clone(),
-        runtime: std::sync::Arc::new(
-            mastodon::app::services::activitypub_context::Runtime::resolve(
-                &env,
-                RailsEnv::Production,
-                request,
-            ),
-        ),
-        vite: mastodon::ViteRuntime {
-            config: vite_config,
-            manifest: vite_manifest,
-        },
-        web: mastodon::app::views::page::WebRuntime::resolve(std::path::Path::new(env!(
-            "MASTODON_WORKSPACE_ROOT"
-        ))),
-    })
+        }"#,
+    )
 }
 
 async fn get(state: AppState, uri: &str) -> (u16, String) {

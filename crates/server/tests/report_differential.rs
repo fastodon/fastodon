@@ -1,12 +1,10 @@
 use std::collections::HashSet;
-use std::time::Duration;
 
 use mastodon::models::report::{
     self, action_taken, create_validation_errors, media_attachments_count, unresolved, Category,
     NewReport, Report, OBJECT_TYPE,
 };
 use serde_json::Value;
-use sqlx::postgres::PgPoolOptions;
 
 const FIXTURES: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/");
 
@@ -215,32 +213,12 @@ fn comment_length_validation_matches_the_real_model() {
 
 #[tokio::test]
 async fn database_backed_report_methods_match_active_record() {
-    let database_url = std::env::var("TEST_DATABASE_URL")
-        .unwrap_or_else(|_| "postgresql://localhost/mastodon_test".to_owned());
-    let pool = match PgPoolOptions::new()
-        .acquire_timeout(Duration::from_secs(2))
-        .connect(&database_url)
-        .await
-    {
-        Ok(pool) => pool,
-        Err(_) => {
-            eprintln!("skipping: PostgreSQL unavailable");
-            return;
-        }
-    };
-
-    let redis_url =
-        std::env::var("TEST_REDIS_URL").unwrap_or_else(|_| "redis://localhost:6379".to_owned());
-    let Ok(client) = redis::Client::open(redis_url) else {
-        eprintln!("skipping: Redis unavailable");
+    let Some(pool) = crate::support::db::pg().await else {
         return;
     };
-    let mut redis = match client.get_connection_manager().await {
-        Ok(manager) => manager,
-        Err(_) => {
-            eprintln!("skipping: Redis unavailable");
-            return;
-        }
+
+    let Some(mut redis) = crate::support::db::redis("redis://localhost:6379").await else {
+        return;
     };
 
     let fixture = report_fixture();
@@ -475,7 +453,7 @@ async fn database_backed_report_methods_match_active_record() {
         before,
         "before_sibling_resolved"
     );
-    let sib_b = sib_b.resolve(&pool, reporter_id).await.unwrap();
+    let sib_b = sib_b.resolve(&pool, &mut redis, reporter_id).await.unwrap();
     assert!(sib_b.is_action_taken());
     assert_eq!(
         sib_a.unresolved_siblings(&pool).await.unwrap(),
@@ -488,13 +466,19 @@ async fn database_backed_report_methods_match_active_record() {
         "no_siblings_different_target"
     );
 
-    let assigned = unrelated.assign_to_self(&pool, reporter_id).await.unwrap();
+    let assigned = unrelated
+        .assign_to_self(&pool, &mut redis, reporter_id)
+        .await
+        .unwrap();
     assert_eq!(assigned.assigned_account_id, Some(reporter_id));
-    let unassigned = assigned.unassign(&pool).await.unwrap();
+    let unassigned = assigned.unassign(&pool, &mut redis).await.unwrap();
     assert_eq!(unassigned.assigned_account_id, None);
-    let resolved = unassigned.resolve(&pool, reporter_id).await.unwrap();
+    let resolved = unassigned
+        .resolve(&pool, &mut redis, reporter_id)
+        .await
+        .unwrap();
     assert!(resolved.is_action_taken());
-    let reopened = resolved.unresolve(&pool).await.unwrap();
+    let reopened = resolved.unresolve(&pool, &mut redis).await.unwrap();
     assert!(reopened.is_unresolved());
 
     let rejected = Report::create(

@@ -3,7 +3,7 @@ use std::collections::HashMap;
 
 use axum::extract::{ConnectInfo, RawQuery, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::get;
 use axum::{Extension, Router};
 use serde_json::Value;
@@ -12,7 +12,7 @@ use crate::app::controllers::application_controller::{Guards, Web};
 use crate::app::controllers::settings::base_controller::{
     begin_page, finish_page, finish_redirect,
 };
-use crate::app::views::admin_page::{self, AdminPage};
+use crate::app::views::admin_page;
 use crate::app::views::page;
 use crate::app::views::relationships::show as show_view;
 use crate::app::views::views_i18n::t;
@@ -47,10 +47,7 @@ pub async fn show(
     headers: HeaderMap,
     RawQuery(raw): RawQuery,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers, Guards::default()).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers, Guards::default()).await);
     let result = async {
         let query = Parameters::query_strings(raw.as_deref())?;
         render_show(&state, &mut web, &query).await
@@ -66,17 +63,11 @@ pub async fn update(
     RawQuery(_raw): RawQuery,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers, Guards::default()).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers, Guards::default()).await);
     let result = async {
         let params = Parameters::from_request(request).await?;
         let query = params.strings();
-        let current_account_id = match web.current.as_ref() {
-            Some(current) => current.user.account_id,
-            None => return Err(AppError::Internal("missing user".to_owned())),
-        };
+        let current_account_id = web.current_user()?.user.account_id;
         let action = if params.get("follow").is_some() {
             Some("follow".to_owned())
         } else if params.get("unfollow").is_some() {
@@ -91,15 +82,9 @@ pub async fn update(
             None
         };
         if params.require("form_account_batch").is_ok() {
-            let account_ids = match params.dig(&["form_account_batch", "account_ids"]) {
-                Some(Value::Array(items)) => items
-                    .iter()
-                    .filter_map(crate::vendor::action_controller::to_param_string)
-                    .filter(|value| !value.is_empty())
-                    .map(|value| crate::vendor::ruby_coerce::to_i(&value))
-                    .collect(),
-                _ => Vec::new(),
-            };
+            let account_ids = params
+                .dig_ids(&["form_account_batch", "account_ids"])
+                .unwrap_or_default();
             let batch = AccountBatch {
                 action: action.clone(),
                 current_account_id: Some(current_account_id),
@@ -235,10 +220,7 @@ async fn render_show(
     web: &mut Web,
     query: &HashMap<String, String>,
 ) -> AppResult<page::Rendered> {
-    let current = web
-        .current
-        .clone()
-        .ok_or_else(|| AppError::Internal("missing user".to_owned()))?;
+    let current = web.current_user()?.clone();
     let locale = web.locale();
     let mut filter_params = query
         .iter()
@@ -254,11 +236,7 @@ async fn render_show(
         &filter_params,
         chrono::Utc::now(),
     )
-    .await
-    .map_err(|error| match error {
-        crate::models::record_filters::FilterExecutionError::Database(error) => AppError::Db(error),
-        other => AppError::InvalidParameter(other.to_string()),
-    })?;
+    .await?;
     let page_number = crate::vendor::kaminari::page_number(query.get("page"));
     let total_pages = crate::vendor::kaminari::total_pages(ids.len() as i64, PER_PAGE);
     let offset = crate::vendor::kaminari::offset(page_number, PER_PAGE) as usize;
@@ -287,7 +265,6 @@ async fn render_show(
             Default::default(),
         )
         .await?;
-    let routes = web.routes.clone();
     let autoplay = crate::app::helpers::statuses_helper::viewer_autoplay(
         state.reading(),
         Some(current.user.id),
@@ -302,34 +279,9 @@ async fn render_show(
             crate::models::account_stat::AccountStat::find_by_account(state.reading(), id).await?;
         let statuses_count = stats.as_ref().map_or(0, |stats| stats.statuses_count());
         let followers_count = stats.as_ref().map_or(0, |stats| stats.followers_count());
-        let emojis =
-            crate::app::helpers::accounts_helper::account_custom_emojis(state, &account).await?;
-        let display_name = crate::app::helpers::accounts_helper::custom_emojified_display_name(
-            &account,
-            &emojis,
-            autoplay.preferred,
-        );
-        let activitypub_url = routes.account_url(&account.username);
-        let web_url = routes.web_url(&format!("@{}", account.pretty_acct()));
-        let avatar_original = account.avatar_original_url(&state.runtime.renderer.paperclip);
-        let avatar_static = account.avatar_static_url(&state.runtime.renderer.paperclip);
-        let account_link = crate::app::helpers::home_helper::account_link_to(
-            Some(&crate::app::helpers::home_helper::MinimalAccount {
-                acct: &account.pretty_acct(),
-                display_name_html: &display_name,
-                avatar_original_url: &avatar_original,
-                avatar_static_url: &avatar_static,
-                suspended: account.suspended_at.is_some(),
-                activitypub_url: &activitypub_url,
-                web_url: &web_url,
-            }),
-            "",
-            None,
-            autoplay.setting,
-            "",
-            "",
-            "",
-        );
+        let account_link =
+            crate::app::helpers::home_helper::minimal_account_link(state, &account, autoplay, None)
+                .await?;
         let following = relationships.following.contains_key(&id);
         let followed_by = relationships.followed_by.get(&id).copied().unwrap_or(false);
         let last = stats
@@ -450,14 +402,7 @@ async fn render_show(
         .filter(|(_, value)| !is_blank(value))
         .collect::<Vec<_>>();
     let pagination = page::paginate(state, &locale, page_number, total_pages, &|page| {
-        let mut pairs = filter_query(query)
-            .into_iter()
-            .filter(|(key, _)| *key != "page")
-            .collect::<Vec<_>>();
-        if page > 1 {
-            pairs.push(("page", Some(page.to_string())));
-        }
-        crate::config::routes::with_query(PATH, &pairs)
+        crate::app::views::page::page_url(PATH, filter_query(query), page)
     });
     let nothing_here = crate::app::helpers::statuses_helper::nothing_here(
         Some("nothing-here--under-tabs"),
@@ -480,17 +425,5 @@ async fn render_show(
         pagination: &pagination,
     });
     let title = show_view::page_title(&locale);
-    admin_page::render(
-        state,
-        web,
-        &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: PATH.to_owned(),
-        },
-    )
-    .await
+    admin_page::render_plain(state, web, &locale, &title, &body, PATH).await
 }

@@ -1,4 +1,4 @@
-use chrono::{DateTime, TimeDelta, Utc};
+use chrono::{DateTime, Utc};
 use futures_util::{stream, StreamExt};
 use sqlx::PgPool;
 
@@ -65,12 +65,7 @@ pub fn validate(options: &Options) -> Result<(), Error> {
 
 pub fn cutoff(options: &Options, now: DateTime<Utc>) -> Result<DateTime<Utc>, Error> {
     validate(options)?;
-    let milliseconds = options.days * 86_400_000.0;
-    if milliseconds < i64::MIN as f64 || milliseconds > i64::MAX as f64 {
-        return Err(Error::InvalidDays);
-    }
-    now.checked_sub_signed(TimeDelta::milliseconds(milliseconds as i64))
-        .ok_or(Error::InvalidDays)
+    super::days_before(options.days, now).ok_or(Error::InvalidDays)
 }
 
 async fn batch(
@@ -161,7 +156,7 @@ pub async fn remove(
 pub fn message(summary: &Summary, options: &Options) -> String {
     let link = if options.link { "link-type " } else { "" };
     let size = number_to_human_size_for_locale(summary.bytes, "en").unwrap_or_default();
-    let dry_run = if options.dry_run { " (DRY RUN)" } else { "" };
+    let dry_run = super::dry_run_suffix(options.dry_run);
     format!(
         "Removed media from {} {link}preview cards (approx. {size}){dry_run}",
         summary.processed

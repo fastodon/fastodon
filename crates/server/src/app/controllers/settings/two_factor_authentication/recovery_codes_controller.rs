@@ -2,19 +2,19 @@ use std::collections::HashMap;
 
 use axum::extract::{ConnectInfo, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::{Extension, Router};
 
 use crate::app::controllers::application_controller::Web;
 use crate::app::controllers::settings::base_controller::{begin_page, finish_html};
 use crate::app::controllers::settings::two_factor_authentication_methods_controller as methods;
-use crate::app::views::admin_page::{self, AdminPage};
+use crate::app::views::admin_page;
 use crate::app::views::page;
 use crate::app::views::settings::two_factor_authentication::recovery_codes::index::{
     self as index_view, Index,
 };
 use crate::app::views::views_i18n::t;
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 use crate::vendor::action_controller::Parameters;
 use crate::AppState;
 
@@ -30,10 +30,7 @@ pub async fn create(
     headers: HeaderMap,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers, methods::GUARDS).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers, methods::GUARDS).await);
     let result = async {
         let params = Parameters::from_request(request).await?;
         let query = params.strings();
@@ -50,18 +47,12 @@ pub async fn create(
             return Ok(response);
         }
 
-        let Some(current) = web.current.clone() else {
-            return Err(AppError::Internal("missing user".to_owned()));
-        };
+        let current = web.current_user()?.clone();
         let user =
             crate::models::user::PersistedUser::find(state.reading(), current.user.id).await?;
         let rails_env = state.rails_env();
         let codes = user
-            .generate_otp_backup_codes(
-                state.writing(),
-                None,
-                crate::vendor::devise::stretches(rails_env),
-            )
+            .generate_otp_backup_codes(state.writing(), crate::vendor::devise::stretches(rails_env))
             .await?;
 
         let locale = web.locale();
@@ -111,19 +102,7 @@ pub async fn render_index(
     });
     let title = index_view::page_title(&locale);
 
-    admin_page::render(
-        state,
-        web,
-        &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: RECOVERY_CODES_PATH.to_owned(),
-        },
-    )
-    .await
+    admin_page::render_plain(state, web, &locale, &title, &body, RECOVERY_CODES_PATH).await
 }
 
 pub fn stored_location(web: &Web) -> Option<String> {

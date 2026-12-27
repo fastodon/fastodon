@@ -8,7 +8,7 @@ use crate::app::controllers::application_controller::{begin_web, halt, Guards, W
 use crate::app::controllers::concerns::challengable_concern as challengable;
 use crate::app::views::auth::challenges::new::{self, New};
 use crate::app::views::auth::shared::links::{self, Links};
-use crate::app::views::page::{self, AuthPage, ModalPage, Request as PageRequest, UserChrome};
+use crate::app::views::page::{self, AuthPage, ModalPage, Request as PageRequest};
 use crate::app::views::views_i18n::t;
 use crate::error::AppResult;
 use crate::vendor::action_controller::Parameters;
@@ -49,17 +49,15 @@ pub async fn create(
         Err(error) => return halt(&state, error, None),
     };
 
-    let mut web = match begin_web(
-        &state,
-        peer.map(|Extension(ConnectInfo(peer))| peer),
-        &headers,
-        Guards::SKIP_SELF_DESTRUCT_AND_FUNCTIONAL,
-    )
-    .await
-    {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(
+        begin_web(
+            &state,
+            peer.map(|Extension(ConnectInfo(peer))| peer),
+            &headers,
+            Guards::SKIP_SELF_DESTRUCT_AND_FUNCTIONAL,
+        )
+        .await
+    );
 
     if web.current.is_none() {
         let path = web.routes.new_user_session_path();
@@ -74,7 +72,7 @@ pub async fn create(
         .unwrap_or_default();
     let passed = match current_password.as_deref() {
         Some(password) => {
-            crate::vendor::devise::compare_detached(&encrypted_password, password, None).await
+            crate::vendor::devise::compare_detached(&encrypted_password, password).await
         }
         None => false,
     };
@@ -115,10 +113,7 @@ pub async fn render_challenge(
     oauth: bool,
     request_method: &str,
 ) -> AppResult<page::Rendered> {
-    let user = match web.current.as_ref() {
-        Some(current) => Some(UserChrome::load(state.reading(), current.user.id).await?),
-        None => None,
-    };
+    let user = crate::app::views::page::UserChrome::for_web(state, web).await?;
     let token = web.csrf_token();
     let hosts = state.hosts();
 
@@ -149,19 +144,9 @@ pub async fn render_challenge(
         links: &footer,
     });
 
-    let flashes = crate::app::views::application::flashes::render(&flash_map(web));
+    let flashes = crate::app::views::application::flashes::render(&web.flash.to_map());
     let page_title = new::page_title(locale);
-    let request = PageRequest {
-        locale,
-        user: user.as_ref(),
-        csrf_token: Some(&token),
-        skip_csrf_meta_tags: false,
-        force_color_scheme: None,
-        html_classes: None,
-        host: &hosts.web_domain,
-        web_app: false,
-        admin: false,
-    };
+    let request = PageRequest::new(locale, user.as_ref(), &token, &hosts.web_domain);
 
     if oauth {
         let mascot = page::mascot_url(state).await?;
@@ -230,11 +215,4 @@ pub async fn account_header(
             &[("continue", Some("true".to_owned()))],
         ),
     })
-}
-
-fn flash_map(web: &Web) -> serde_json::Map<String, serde_json::Value> {
-    web.flash
-        .iter()
-        .map(|(key, value)| (key.to_owned(), value.clone()))
-        .collect()
 }

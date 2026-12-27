@@ -75,7 +75,7 @@ pub async fn destroy(
     )
     .await
     else {
-        return Ok(base_controller::respond_with_error(&env, 404));
+        return Ok(base_controller::respond_with_error(&state, &env, 404));
     };
 
     subscription.destroy(state.writing()).await?;

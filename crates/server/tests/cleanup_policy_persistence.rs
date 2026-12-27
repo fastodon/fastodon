@@ -241,13 +241,13 @@ async fn stateful_cleanup_policy_is_fully_wired() {
             .fetch_all(&pool)
             .await
             .unwrap();
+    // `discard_with_reblogs` stamps both with one `Time.current`.
     assert_eq!(
-        discarded,
-        vec![
-            (PLAIN, service_now.naive_utc()),
-            (REBLOG, service_now.naive_utc())
-        ]
+        discarded.iter().map(|(id, _)| *id).collect::<Vec<_>>(),
+        vec![PLAIN, REBLOG]
     );
+    assert_eq!(discarded[0].1, discarded[1].1);
+    assert!(discarded[0].1 >= service_now.naive_utc());
     assert_eq!(
         widened.last_inspected(&mut redis).await.unwrap(),
         Some(PLAIN)

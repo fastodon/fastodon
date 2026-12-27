@@ -51,10 +51,10 @@ pub fn render(view: &Show<'_>) -> String {
     input.input_html = vec![("rows".to_owned(), AttrValue::str("8"))];
 
     let body = format!(
-        "{}\n<div class=\"fields-group\">\n{}\n</div>\n<div class=\"actions\">\n{}\n</div>\n",
+        "{}\n<div class=\"fields-group\">\n{}\n</div>\n{}",
         view.error_messages,
         simple_form::render(&input),
-        simple_form::button("button", t(view.locale, "generic.save_changes"), "submit"),
+        simple_form::actions(view.locale, "generic.save_changes")
     );
 
     simple_form::form_for(

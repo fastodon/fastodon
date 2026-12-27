@@ -6,7 +6,7 @@ use crate::app::serializers::ap_serializer::{render_rest, Ctx};
 use crate::app::serializers::rest_serializer;
 use crate::error::AppResult;
 use crate::models::media_attachment::MediaAttachmentRow;
-use crate::models::status::{self, StatusRow};
+use crate::models::status::StatusRow;
 use crate::support::paperclip::attachment::Options as PaperclipOptions;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -39,17 +39,9 @@ impl MediaStatus {
     ) -> AppResult<Self> {
         let status = StatusRow::find(pool, status_id).await?;
         let account = crate::models::account::find(pool, status.account_id).await?;
-        let rows = MediaAttachmentRow::for_status(pool, status.id).await?;
-        let all_ids = rows.iter().map(|row| row.id).collect::<Vec<_>>();
-        let ordered_ids = status::ordered_media_attachments(
-            &all_ids,
-            status.ordered_media_attachment_ids.as_deref(),
-        );
-        let mut attachments = Vec::with_capacity(ordered_ids.len());
-        for id in ordered_ids {
-            let Some(row) = rows.iter().find(|row| row.id == id) else {
-                continue;
-            };
+        let rows = MediaAttachmentRow::ordered_for_status(pool, &status).await?;
+        let mut attachments = Vec::with_capacity(rows.len());
+        for row in &rows {
             let facts = row.facts(paperclip, false);
             let original_url = serializer.full_asset_url(&facts.file_url_original);
             let small_url = serializer.full_asset_url(&facts.file_url_small);

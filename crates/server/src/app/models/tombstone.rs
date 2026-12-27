@@ -2,7 +2,7 @@ use crate::vendor::ruby_string::is_blank;
 use chrono::NaiveDateTime;
 use sqlx::PgPool;
 
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 
 pub const COLUMNS: &str = "id, account_id, by_moderator, created_at, updated_at, uri";
 
@@ -69,13 +69,7 @@ async fn validate(pool: &PgPool, account_id: i64, uri: &str) -> AppResult<()> {
 
 impl Tombstone {
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM tombstones WHERE id=$1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "tombstones", COLUMNS, id).await
     }
 
     pub async fn find_by_uri(pool: &PgPool, uri: &str) -> AppResult<Option<Self>> {

@@ -3,13 +3,11 @@
 
 use axum::extract::{ConnectInfo, Path, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::post;
 use axum::{Extension, Router};
 
-use crate::app::controllers::admin::base_controller::{
-    authorize, begin_page, finish_redirect, finish_response,
-};
+use crate::app::controllers::admin::base_controller::{authorize, begin_page, finish_response};
 use crate::error::AppError;
 use crate::models::form::account_batch::{AccountBatch, Authorizer, Services};
 use crate::AppState;
@@ -46,10 +44,7 @@ async fn change(
     Path(account_id): Path<String>,
     suppress: bool,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         let current_account_id = authorize(&web, |actor| {
             if suppress {
@@ -100,13 +95,10 @@ async fn change(
         )
         .await?;
 
-        Ok(finish_redirect(
-            &mut web,
-            &format!(
-                "/admin/accounts/{}",
-                crate::config::routes::escape_segment(&account_id)
-            ),
-        ))
+        Ok(web.redirect_to(&format!(
+            "/admin/accounts/{}",
+            crate::config::routes::escape_segment(&account_id)
+        )))
     }
     .await;
     finish_response(&mut web, result)

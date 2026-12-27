@@ -15,6 +15,7 @@ impl IpBlockBatch {
     pub async fn save(
         &self,
         pool: &PgPool,
+        redis: &mut redis::aio::ConnectionManager,
         authorize_destroy: impl Fn(i64) -> AppResult<()>,
     ) -> AppResult<()> {
         if self.action.as_deref() != Some("delete") {
@@ -30,18 +31,13 @@ impl IpBlockBatch {
             records.push(record);
         }
         for record in records {
-            record.destroy(pool).await?;
+            record.destroy(pool, redis).await?;
             ActionLog::create(
                 pool,
                 NewActionLog {
                     account_id,
                     action: "destroy".to_owned(),
-                    target: LogTarget {
-                        target_type: Some("IpBlock".to_owned()),
-                        target_id: Some(record.id),
-                        human_identifier: Some(record.to_log_human_identifier()),
-                        ..LogTarget::default()
-                    },
+                    target: LogTarget::new("IpBlock", record.id, record.to_log_human_identifier()),
                 },
             )
             .await?;

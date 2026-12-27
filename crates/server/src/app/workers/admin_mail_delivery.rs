@@ -1,4 +1,3 @@
-use crate::vendor::ruby_string::is_blank;
 use chrono::{DateTime, Duration, Utc};
 use serde::{Deserialize, Serialize};
 
@@ -87,11 +86,10 @@ pub async fn prepare(
         &locale,
     )
     .await?;
-    let recipient_name = if is_blank(&recipient_account.display_name) {
-        recipient_account.username.as_str()
-    } else {
-        recipient_account.display_name.as_str()
-    };
+    let recipient_name = crate::app::helpers::accounts_helper::name_or_username(
+        &recipient_account.display_name,
+        &recipient_account.username,
+    );
     let prepared = match action {
         Action::NewReport { report_id } => {
             prepare_report(

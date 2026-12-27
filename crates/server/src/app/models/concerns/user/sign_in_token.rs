@@ -64,8 +64,7 @@ pub fn valid(
     !expired(sent_at, now)
         && !is_blank(token)
         && !is_blank(attempt)
-        && token.len() == attempt.len()
-        && openssl::memcmp::eq(token.as_bytes(), attempt.as_bytes())
+        && crate::vendor::secure_compare(token, attempt)
 }
 
 /// The user's code and when it was sent.

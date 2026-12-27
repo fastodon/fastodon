@@ -28,7 +28,10 @@ pub async fn show(
         .ok_or(AppError::NotFound)?;
 
     Ok((
-        [(CONTENT_TYPE, "application/json; charset=utf-8")],
+        [(
+            CONTENT_TYPE,
+            crate::support::action_dispatch::mime::JSON_UTF8,
+        )],
         refresh.to_json(&verifier),
     )
         .into_response())

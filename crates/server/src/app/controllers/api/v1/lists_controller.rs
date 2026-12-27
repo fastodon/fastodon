@@ -39,13 +39,11 @@ impl<'de, T: Deserialize<'de>> Deserialize<'de> for Param<T> {
 }
 
 fn replies_policy_error() -> AppError {
-    crate::app::lib::validation_error_formatter::validation(&[
-        crate::app::lib::validation_error_formatter::Entry::new(
-            crate::models::list::MODEL_NAME,
-            "replies_policy",
-            "inclusion",
-        ),
-    ])
+    crate::app::lib::validation_error_formatter::error(
+        crate::models::list::MODEL_NAME,
+        "replies_policy",
+        "inclusion",
+    )
 }
 
 impl ListParams {

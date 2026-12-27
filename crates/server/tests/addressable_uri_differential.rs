@@ -15,7 +15,7 @@ fn render(result: &Result<Option<Vec<u8>>, Error>) -> String {
         Err(Error::InvalidUri) => "E_INVALID_URI".to_owned(),
         Err(Error::InvalidEncoding) => "E_ARG".to_owned(),
         Ok(None) => "NIL".to_owned(),
-        Ok(Some(bytes)) => bytes.iter().map(|b| format!("{b:02x}")).collect(),
+        Ok(Some(bytes)) => mastodon::vendor::hex::lower(bytes),
     }
 }
 

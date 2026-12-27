@@ -39,7 +39,7 @@ fn the_fixture_reads_the_same_settings_file_ruby_did() {
         SETTINGS_YML.as_bytes(),
     )
     .expect("SHA-256 is available");
-    let hex: String = digest.iter().map(|byte| format!("{byte:02x}")).collect();
+    let hex = mastodon::vendor::hex::lower(&digest);
     assert_eq!(
         Json::String(hex),
         expect(&document, "settings_yml_sha256"),

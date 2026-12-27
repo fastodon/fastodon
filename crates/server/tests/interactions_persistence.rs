@@ -700,7 +700,7 @@ async fn counters_move_only_on_create_and_destroy() {
     assert_eq!(counters(&pool, ALICE2).await, (0, 0));
     assert_eq!(counters(&pool, BOB2).await, (0, 0));
 
-    account::decrement_count(&pool, &mut redis, REMOTE2, CounterKey::FollowersCount)
+    account::decrement_count(&pool, REMOTE2, CounterKey::FollowersCount)
         .await
         .unwrap();
     assert_eq!(counters(&pool, REMOTE2).await, (0, 0));

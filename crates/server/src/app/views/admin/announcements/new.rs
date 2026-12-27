@@ -1,5 +1,5 @@
 use crate::app::views::admin::announcements::DOM_CLASS;
-use crate::app::views::views_i18n::{t, title};
+use crate::app::views::views_i18n::title;
 use crate::vendor::action_view::AttrValue;
 use crate::vendor::simple_form::{self, Form, Record};
 
@@ -21,10 +21,10 @@ pub fn page_title(locale: &str) -> String {
 
 pub fn render(view: &New<'_>) -> String {
     let body = format!(
-        "{}\n{}\n<div class=\"actions\">\n{}\n</div>\n",
+        "{}\n{}\n{}",
         view.error_messages,
         view.fields,
-        simple_form::button("button", t(view.locale, CREATE_KEY), "submit")
+        simple_form::actions(view.locale, CREATE_KEY)
     );
 
     simple_form::form_for(

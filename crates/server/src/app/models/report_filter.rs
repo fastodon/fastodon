@@ -46,31 +46,9 @@ impl ReportFilter {
         cursor: crate::models::paginable::Cursor,
     ) -> Result<Vec<Report>, Error> {
         let mut query = self.scope()?;
-        let reverse_after_fetch = cursor.is_min_id_paged();
-
-        if reverse_after_fetch {
-            if let Some(min_id) = cursor.min_id {
-                query.push(" AND id > ").push_bind(min_id);
-            }
-            if let Some(max_id) = cursor.max_id {
-                query.push(" AND id < ").push_bind(max_id);
-            }
-            query.push(" ORDER BY id ASC LIMIT ").push_bind(limit);
-        } else {
-            if let Some(max_id) = cursor.max_id {
-                query.push(" AND id < ").push_bind(max_id);
-            }
-            if let Some(since_id) = cursor.since_id {
-                query.push(" AND id > ").push_bind(since_id);
-            }
-            query.push(" ORDER BY id DESC LIMIT ").push_bind(limit);
-        }
-
-        let mut rows = query.build_query_as::<Report>().fetch_all(pool).await?;
-        if reverse_after_fetch {
-            rows.reverse();
-        }
-        Ok(rows)
+        cursor.push_bounds(&mut query, "id");
+        cursor.push_order(&mut query, "id", limit);
+        Ok(cursor.read_back(query.build_query_as::<Report>().fetch_all(pool).await?))
     }
 
     pub async fn results(&self, pool: &sqlx::PgPool) -> Result<Vec<Report>, Error> {

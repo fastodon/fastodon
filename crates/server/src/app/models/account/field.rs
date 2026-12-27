@@ -3,7 +3,6 @@ use crate::vendor::html_parse;
 use crate::vendor::ruby_string;
 use crate::vendor::ruby_string::is_blank;
 use chrono::NaiveDateTime;
-use scraper::Node;
 
 pub const MAX_CHARACTERS_LOCAL: usize = 255;
 pub const MAX_CHARACTERS_COMPAT: usize = 2_047;
@@ -140,7 +139,7 @@ impl Field {
             return None;
         }
 
-        let text = text_content(first);
+        let text = crate::vendor::html_parse::text_content(first);
         let href = element.attr("href")?;
         (href == text).then(|| href.to_owned())
     }
@@ -159,16 +158,6 @@ pub fn sanitize(str: &str, local: bool) -> String {
         .chars()
         .take(character_limit(local))
         .collect()
-}
-
-fn text_content(node: ego_tree::NodeRef<'_, Node>) -> String {
-    let mut out = String::new();
-    for descendant in node.descendants() {
-        if let Node::Text(text) = descendant.value() {
-            out.push_str(text);
-        }
-    }
-    out
 }
 
 #[cfg(test)]

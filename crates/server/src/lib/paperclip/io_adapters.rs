@@ -97,6 +97,18 @@ pub struct Staged {
     pub bytes: Vec<u8>,
 }
 
+impl Staged {
+    /// Writes the download into a new temporary directory and detects its content type, as
+    /// the attachment's adapter does. The file goes away when the returned directory drops.
+    pub async fn write_to_tempdir(&self) -> std::io::Result<(tempfile::TempDir, PathBuf, String)> {
+        let directory = tempfile::tempdir()?;
+        let path = directory.path().join(&self.original_filename);
+        tokio::fs::write(&path, &self.bytes).await?;
+        let detected = super::content_type_detector::detect_detached(&path).await;
+        Ok((directory, path, detected))
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StagedFile {
     pub adapter: Adapter,

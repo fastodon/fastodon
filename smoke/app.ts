@@ -206,12 +206,9 @@ const DELETE_RESERVE = 6;
  * it keeps a test server from filling up with these runs' posts.
  */
 export async function tidyPosts(page: Page) {
-  return page.evaluate(async (reserve: number) => {
-    const state: ApiJson = JSON.parse(
-      document.getElementById('initial-state')?.textContent ?? '{}',
-    );
-    const me = state.meta?.me;
-    const headers = { Authorization: `Bearer ${state.meta?.access_token}` };
+  const { id: me, token } = await session(page);
+  return page.evaluate(async ({ reserve, me, token }) => {
+    const headers = { Authorization: `Bearer ${token}` };
     // A run marks its posts with "smoke" and the time it started in base 36 (RUN in lib.ts).
     const since = Date.now() - 365 * 24 * 60 * 60 * 1000;
     const fromRun = (text: string) =>
@@ -254,7 +251,7 @@ export async function tidyPosts(page: Page) {
       maxId = statuses.at(-1).id;
     }
     return { deleted, left };
-  }, DELETE_RESERVE);
+  }, { reserve: DELETE_RESERVE, me, token });
 }
 
 /** Tidies the page's account as a step of its own, and says what it left for a later run. */
@@ -299,15 +296,13 @@ export async function api(
   path: string,
   body?: unknown,
 ): Promise<{ status: number; json: ApiJson }> {
+  const { token } = await session(page);
   return page.evaluate(
-    async ({ method, path, body }) => {
-      const state: ApiJson = JSON.parse(
-        document.getElementById('initial-state')?.textContent ?? '{}',
-      );
+    async ({ method, path, body, token }) => {
       const response = await fetch(path, {
         method,
         headers: {
-          Authorization: `Bearer ${state.meta?.access_token}`,
+          Authorization: `Bearer ${token}`,
           ...(body ? { 'Content-Type': 'application/json' } : {}),
         },
         body: body ? JSON.stringify(body) : undefined,
@@ -319,7 +314,7 @@ export async function api(
       } catch {}
       return { status: response.status, json };
     },
-    { method, path, body },
+    { method, path, body, token },
   );
 }
 

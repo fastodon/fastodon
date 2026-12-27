@@ -74,9 +74,5 @@ pub async fn index(
         .api_v2_notification_accounts_url(&group_key);
     let window = pagination::window(&base, &params, &ids, limit, true);
 
-    Ok((
-        pagination::headers(window.next_path.as_deref(), window.prev_path.as_deref()),
-        Json(Value::Array(documents)),
-    )
-        .into_response())
+    Ok((window.headers(), Json(Value::Array(documents))).into_response())
 }

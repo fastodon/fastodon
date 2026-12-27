@@ -14,6 +14,7 @@ pub struct New<'a> {
     pub severity: Option<&'a str>,
     pub comment: Option<&'a str>,
     pub ip_errors: &'a [String],
+    pub severity_errors: &'a [String],
     pub error_messages: &'a str,
 }
 
@@ -71,6 +72,7 @@ pub fn render(view: &New<'_>) -> String {
         "with_block_label",
     );
     severity.translate_label_and_hint(view.locale);
+    severity.errors = view.severity_errors.to_vec();
     severity.collection = crate::models::ip_block::Severity::ALL
         .iter()
         .map(|value| {
@@ -93,17 +95,13 @@ pub fn render(view: &New<'_>) -> String {
          <div class=\"fields-group\">\n{}\n</div>\n\
          <div class=\"fields-group\">\n{}\n</div>\n\
          <div class=\"fields-group\">\n{}\n</div>\n\
-         <div class=\"actions\">\n{}\n</div>\n",
+         {}",
         view.error_messages,
         simple_form::render(&ip),
         simple_form::render(&expires_in),
         simple_form::render(&severity),
         simple_form::render(&comment),
-        simple_form::button(
-            "button",
-            t(view.locale, "admin.ip_blocks.add_new"),
-            "submit"
-        )
+        simple_form::actions(view.locale, "admin.ip_blocks.add_new")
     );
 
     simple_form::form_for(

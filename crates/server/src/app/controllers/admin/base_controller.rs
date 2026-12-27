@@ -1,112 +1,13 @@
 use axum::http::{HeaderMap, HeaderValue};
-use axum::response::IntoResponse;
 use sqlx::PgPool;
 
-use crate::config::Routes;
 use crate::error::AppResult;
 
-pub const CACHE_CONTROL: &str = "private, no-store";
 pub const REFERRER_POLICY: &str = "same-origin";
 
 pub fn apply_response_headers(headers: &mut HeaderMap) {
-    headers.insert("cache-control", HeaderValue::from_static(CACHE_CONTROL));
+    crate::app::controllers::application_controller::apply_response_headers(headers);
     headers.insert("referrer-policy", HeaderValue::from_static(REFERRER_POLICY));
-}
-
-pub struct Session {
-    pub current: crate::app::controllers::application_controller::CurrentUser,
-    pub cookie: String,
-    pub routes: Routes,
-}
-
-pub enum Begin {
-    Ready(Box<Session>),
-    Halt(axum::response::Response),
-}
-
-pub async fn begin(
-    state: &crate::AppState,
-    peer: Option<std::net::SocketAddr>,
-    headers: &HeaderMap,
-) -> Begin {
-    use crate::app::controllers::application_controller;
-
-    let hosts = state.hosts();
-    let routes = Routes::from_hosts(&hosts);
-
-    let Some(secret) = crate::config::env::presence(&state.env, "SECRET_KEY_BASE") else {
-        return Begin::Halt(
-            crate::error::AppError::Internal("missing secret".into()).into_response(),
-        );
-    };
-
-    let cookie = headers
-        .get(axum::http::header::COOKIE)
-        .and_then(|value| value.to_str().ok());
-    if let Err(error) = crate::support::action_dispatch::remote_ip::for_headers(
-        headers,
-        peer.map(|peer| peer.ip()),
-        &state.env,
-    ) {
-        return Begin::Halt(error_response(state, error, None));
-    }
-
-    let mut redis = state.redis.clone();
-    let current = match application_controller::authenticate(
-        state.writing(),
-        &mut redis,
-        cookie,
-        secret,
-        chrono::Utc::now(),
-    )
-    .await
-    {
-        Ok(Some(current)) => current,
-        Ok(None) => return Begin::Halt(redirect_to(&routes.new_user_session_path(), None)),
-        Err(error) => return Begin::Halt(error_response(state, error, None)),
-    };
-
-    let refreshed = application_controller::signed_session_cookie(
-        &current.session.session_id,
-        secret,
-        chrono::Utc::now() + chrono::Duration::days(365),
-        hosts.use_https,
-    );
-
-    match application_controller::require_functional_failure(&current, state.writing(), &routes)
-        .await
-    {
-        Ok(Some(failure)) => {
-            return Begin::Halt(redirect_to(&failure.redirect, Some(&refreshed)));
-        }
-        Ok(None) => {}
-        Err(error) => return Begin::Halt(error_response(state, error, None)),
-    }
-
-    Begin::Ready(Box::new(Session {
-        current,
-        cookie: refreshed,
-        routes,
-    }))
-}
-
-pub fn redirect_to(path: &str, cookie: Option<&str>) -> axum::response::Response {
-    use axum::response::IntoResponse;
-    let mut response = axum::http::StatusCode::FOUND.into_response();
-    if let Ok(location) = HeaderValue::from_str(path) {
-        response
-            .headers_mut()
-            .insert(axum::http::header::LOCATION, location);
-    }
-    apply_response_headers(response.headers_mut());
-    if let Some(cookie) = cookie {
-        if let Ok(value) = HeaderValue::from_str(cookie) {
-            response
-                .headers_mut()
-                .append(axum::http::header::SET_COOKIE, value);
-        }
-    }
-    response
 }
 
 pub struct TargetUser {
@@ -220,18 +121,11 @@ pub async fn begin_page(
         headers,
         Guards::default(),
     )
-    .await
-    .map_err(|halted| {
-        let mut response = halted.into_response();
-        apply_response_headers(response.headers_mut());
-        crate::app::controllers::application_controller::Halted::from(response)
-    })?;
+    .await?;
 
     if web.current.is_none() {
         let path = web.routes.new_user_session_path();
-        let mut response = web.redirect_to(&path);
-        apply_response_headers(response.headers_mut());
-        return Err(response.into());
+        return Err(web.redirect_to(&path).into());
     }
 
     let allowed = web
@@ -239,24 +133,12 @@ pub async fn begin_page(
         .as_ref()
         .is_some_and(|current| crate::policies::admin_base::access(&current.actor()));
     if !allowed {
-        return Err(finish_error(
-            &mut web,
-            crate::error::AppError::Forbidden(FORBIDDEN.to_owned()),
-        )
-        .into());
+        return Err(web
+            .halt(crate::error::AppError::Forbidden(FORBIDDEN.to_owned()))
+            .into());
     }
 
     Ok(web)
-}
-
-pub fn finish_html(
-    web: &mut crate::app::controllers::application_controller::Web,
-    rendered: crate::app::views::page::Rendered,
-) -> axum::response::Response {
-    let response = rendered.into_response();
-    let mut response = web.finish(response);
-    apply_response_headers(response.headers_mut());
-    response
 }
 
 pub fn finish_page(
@@ -264,8 +146,8 @@ pub fn finish_page(
     result: AppResult<crate::app::views::page::Rendered>,
 ) -> axum::response::Response {
     match result {
-        Ok(rendered) => finish_html(web, rendered),
-        Err(error) => finish_error(web, error),
+        Ok(rendered) => web.finish(rendered),
+        Err(error) => web.halt(error),
     }
 }
 
@@ -273,25 +155,7 @@ pub fn finish_response(
     web: &mut crate::app::controllers::application_controller::Web,
     result: AppResult<axum::response::Response>,
 ) -> axum::response::Response {
-    result.unwrap_or_else(|error| finish_error(web, error))
-}
-
-pub fn finish_redirect(
-    web: &mut crate::app::controllers::application_controller::Web,
-    path: &str,
-) -> axum::response::Response {
-    let mut response = web.redirect_to(path);
-    apply_response_headers(response.headers_mut());
-    response
-}
-
-pub fn finish_error(
-    web: &mut crate::app::controllers::application_controller::Web,
-    error: crate::error::AppError,
-) -> axum::response::Response {
-    let mut response = web.halt(error);
-    apply_response_headers(response.headers_mut());
-    response
+    result.unwrap_or_else(|error| web.halt(error))
 }
 
 pub const FORBIDDEN: &str = "This action is not allowed";
@@ -322,24 +186,6 @@ pub fn authorize(
     }
 }
 
-pub fn error_response(
-    state: &crate::AppState,
-    error: crate::error::AppError,
-    cookie: Option<&str>,
-) -> axum::response::Response {
-    let mut response =
-        crate::app::controllers::concerns::error_responses::respond_with_error(state, None, &error);
-    apply_response_headers(response.headers_mut());
-    if let Some(cookie) = cookie {
-        if let Ok(value) = HeaderValue::from_str(cookie) {
-            response
-                .headers_mut()
-                .append(axum::http::header::SET_COOKIE, value);
-        }
-    }
-    response
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -348,7 +194,10 @@ mod tests {
     fn admin_base_headers_match_upstream() {
         let mut headers = HeaderMap::new();
         apply_response_headers(&mut headers);
-        assert_eq!(headers["cache-control"], CACHE_CONTROL);
+        assert_eq!(
+            headers["cache-control"],
+            crate::app::controllers::application_controller::CACHE_CONTROL
+        );
         assert_eq!(headers["referrer-policy"], REFERRER_POLICY);
     }
 }

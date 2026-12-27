@@ -1,12 +1,9 @@
-use std::sync::OnceLock;
-
 use regex::Regex;
 use scraper::{node::Node, Html};
 
-fn newline_tags_regex() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| Regex::new(r"(?i)(<br />|<br>|</p>)+").expect("newline tags regex is valid"))
-}
+static NEWLINE_TAGS_REGEX: std::sync::LazyLock<Regex> = std::sync::LazyLock::new(|| {
+    Regex::new(r"(?i)(<br />|<br>|</p>)+").expect("newline tags regex is valid")
+});
 
 const REMOVED_ELEMENTS: [&str; 10] = [
     "iframe",
@@ -22,7 +19,7 @@ const REMOVED_ELEMENTS: [&str; 10] = [
 ];
 
 fn insert_newlines(text: &str) -> String {
-    newline_tags_regex()
+    NEWLINE_TAGS_REGEX
         .replace_all(text, |captures: &regex::Captures| {
             format!("{}\n", &captures[0])
         })

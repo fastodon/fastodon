@@ -1,5 +1,4 @@
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
-use std::sync::OnceLock;
 
 use regex::Regex;
 
@@ -16,10 +15,8 @@ pub enum TrustedProxy {
     Cidr { address: IpAddr, prefix: u8 },
 }
 
-fn separator_regex() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| Regex::new(r"(?:\s*,\s*|\s+)").expect("separator regex is valid"))
-}
+static SEPARATOR_REGEX: std::sync::LazyLock<Regex> =
+    std::sync::LazyLock::new(|| Regex::new(r"(?:\s*,\s*|\s+)").expect("separator regex is valid"));
 
 pub fn trusted_proxies(env: &Env) -> Result<Vec<TrustedProxy>, String> {
     let raw = match env.get("TRUSTED_PROXY_IP") {
@@ -27,7 +24,7 @@ pub fn trusted_proxies(env: &Env) -> Result<Vec<TrustedProxy>, String> {
         _ => DEFAULT_TRUSTED_PROXIES,
     };
 
-    separator_regex().split(raw).map(parse_entry).collect()
+    SEPARATOR_REGEX.split(raw).map(parse_entry).collect()
 }
 
 fn parse_entry(entry: &str) -> Result<TrustedProxy, String> {

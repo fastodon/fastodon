@@ -1,6 +1,6 @@
 use axum::extract::{ConnectInfo, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::get;
 use axum::{Extension, Router};
 
@@ -37,8 +37,7 @@ fn account_params(params: &Parameters, settings: &UserSettings) -> Result<Fields
 
     let boolean = |name: &str| {
         params
-            .dig(&["account", name])
-            .and_then(action_controller::to_param_string)
+            .dig_string(&["account", name])
             .map(|value| crate::vendor::active_model::truthy(Some(value.as_str())))
     };
 
@@ -75,10 +74,7 @@ pub async fn show(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers, Guards::default()).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers, Guards::default()).await);
     let rendered = render_show(&state, &mut web, &[]).await;
     finish_page(&mut web, rendered)
 }
@@ -93,14 +89,9 @@ pub async fn update(
         Ok(params) => params,
         Err(error) => return halt(&state, error, None),
     };
-    let mut web = match begin_page(&state, peer, &headers, Guards::default()).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers, Guards::default()).await);
     let result = async {
-        let Some(current) = web.current.clone() else {
-            return Err(AppError::Internal("missing user".to_owned()));
-        };
+        let current = web.current_user()?.clone();
 
         let mut settings = match UserSettings::load_for_user(state.reading(), current.user.id).await
         {
@@ -169,10 +160,7 @@ async fn render_show(
     web: &mut Web,
     errors: &[String],
 ) -> AppResult<page::Rendered> {
-    let current = web
-        .current
-        .clone()
-        .ok_or_else(|| AppError::Internal("missing user".to_owned()))?;
+    let current = web.current_user()?.clone();
     let locale = web.locale();
     let account = crate::models::account::find(state.reading(), current.user.account_id).await?;
     let settings = UserSettings::load_for_user(state.reading(), current.user.id)

@@ -15,17 +15,7 @@ pub const NO_OLDER_THAN: i64 = 5 * 60;
 
 pub const SIGNED_COMPONENTS: [&str; 2] = ["@status", "content-digest"];
 
-pub const CACHE_CONTROL_DEFAULTS: &str = "private, no-store";
-
-pub fn base64_digest(body: &[u8]) -> String {
-    let digest = openssl::hash::hash(openssl::hash::MessageDigest::sha256(), body)
-        .expect("sha256 is available");
-    crate::vendor::base64::strict_encode64(&digest)
-}
-
-pub fn content_digest(body: &[u8]) -> String {
-    format!("sha-256=:{}:", base64_digest(body))
-}
+pub use crate::app::lib::request::content_digest_header as content_digest;
 
 pub fn digest_from_header(value: &str) -> Option<&str> {
     let rest = value.split_once("sha-256=:")?.1;
@@ -68,7 +58,7 @@ impl Rendered {
         Self {
             status,
             body: crate::vendor::active_support_json::encode(document).into_bytes(),
-            content_type: Some("application/json; charset=utf-8".to_owned()),
+            content_type: Some(crate::support::action_dispatch::mime::JSON_UTF8.to_owned()),
         }
     }
 
@@ -94,16 +84,8 @@ pub fn head(status: u16, format: Option<&MimeType>) -> Response {
 fn apply_cache_control(response: &mut Response) {
     response.headers_mut().insert(
         CACHE_CONTROL,
-        HeaderValue::from_static(CACHE_CONTROL_DEFAULTS),
+        HeaderValue::from_static(crate::app::controllers::application_controller::CACHE_CONTROL),
     );
-}
-
-pub fn error_page(code: u16) -> Rendered {
-    Rendered {
-        status: code,
-        body: Vec::new(),
-        content_type: Some("text/html; charset=utf-8".to_owned()),
-    }
 }
 
 pub fn error_json(code: u16) -> Rendered {
@@ -113,10 +95,15 @@ pub fn error_json(code: u16) -> Rendered {
     )
 }
 
-pub fn respond_with_error(env: &RequestEnv, code: u16) -> Response {
+/// `ApplicationController#respond_with_error`: the JSON error, or the `errors/<code>` page.
+pub fn respond_with_error(state: &AppState, env: &RequestEnv, code: u16) -> Response {
     match respond_to_json(env) {
         Some(_) => error_json(code).into_response(),
-        None => error_page(code).into_response(),
+        None => crate::app::controllers::concerns::error_responses::respond_with_error_html(
+            state,
+            &crate::app::controllers::concerns::localized::current_locale(&state.env),
+            code,
+        ),
     }
 }
 
@@ -132,10 +119,10 @@ pub fn before_action(
     env: &RequestEnv,
 ) -> Result<(), crate::app::controllers::application_controller::Halted> {
     if state.runtime.self_destruct {
-        return Err(respond_with_error(env, 410).into());
+        return Err(respond_with_error(state, env, 410).into());
     }
     if !fasp_enabled(state) {
-        return Err(respond_with_error(env, 404).into());
+        return Err(respond_with_error(state, env, 404).into());
     }
     Ok(())
 }
@@ -148,7 +135,7 @@ pub async fn authenticate(
 
     let unauthorized = || match respond_to_json(env) {
         Some(format) => head(401, Some(&format)),
-        None => respond_with_error(env, 406),
+        None => respond_with_error(state, env, 406),
     };
 
     validate_content_digest(env).map_err(|()| unauthorized())?;
@@ -164,7 +151,7 @@ fn validate_content_digest(env: &RequestEnv) -> Result<(), ()> {
         .header("content-digest")
         .filter(|value| !is_blank(value));
     let received = header.and_then(digest_from_header).ok_or(())?;
-    if received != base64_digest(&env.body) {
+    if received != crate::vendor::sha256_base64(&env.body) {
         return Err(());
     }
     Ok(())
@@ -222,7 +209,7 @@ async fn validate_signature(
 pub fn sign_response(provider: &Provider, rendered: Rendered) -> AppResult<Response> {
     let digest = content_digest(&rendered.body);
     let message = linzer::OutboundResponse::new(rendered.status).header("content-digest", &digest);
-    let signature = linzer::sign_ed25519_source(
+    let signature = linzer::sign_ed25519(
         &provider.server_private_key_pem,
         None,
         &message,

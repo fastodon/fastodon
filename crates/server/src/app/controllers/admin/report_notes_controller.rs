@@ -1,21 +1,19 @@
 use axum::extract::{ConnectInfo, Path, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::{Extension, Router};
 
 use crate::app::controllers::admin::base_controller::authorize;
 use crate::app::controllers::admin::base_controller::current_user;
-use crate::app::controllers::admin::base_controller::{
-    begin_page, finish_page, finish_redirect, finish_response,
-};
+use crate::app::controllers::admin::base_controller::{begin_page, finish_page, finish_response};
+use crate::app::controllers::admin::reports_controller::log;
 use crate::app::controllers::admin::reports_controller::{render_show, report_path, REPORTS_PATH};
-use crate::app::controllers::application_controller::Web;
 use crate::app::views::shared::error_messages;
 use crate::app::views::views_i18n::t;
-use crate::error::{AppError, AppResult};
+use crate::error::AppError;
 use crate::models::report::Report;
 use crate::models::report_note::ReportNote;
-use crate::vendor::action_controller::{self, Parameters};
+use crate::vendor::action_controller::Parameters;
 use crate::AppState;
 
 pub const REPORT_NOTES_PATH: &str = "/admin/report_notes";
@@ -32,21 +30,14 @@ pub async fn create(
     headers: HeaderMap,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::report::update)?;
         let params = Parameters::from_request(request).await?;
         params.require("report_note")?;
         let current = current_user(&web)?.clone();
 
-        let field = |name: &str| {
-            params
-                .dig(&["report_note", name])
-                .and_then(action_controller::to_param_string)
-        };
+        let field = |name: &str| params.dig_string(&["report_note", name]);
         let content = field("content").unwrap_or_default();
         let report_id = field("report_id")
             .map(|value| crate::vendor::ruby_coerce::to_i(&value))
@@ -59,6 +50,7 @@ pub async fn create(
 
         match ReportNote::create(
             state.writing(),
+            &mut state.redis.clone(),
             current.user.account_id,
             report_id,
             &content,
@@ -87,11 +79,17 @@ pub async fn create(
 
         if create_and_resolve {
             report
-                .resolve(state.writing(), current.user.account_id)
+                .resolve(
+                    state.writing(),
+                    &mut state.redis.clone(),
+                    current.user.account_id,
+                )
                 .await?;
             log(&state, &web, "resolve", &report).await?;
         } else if create_and_unresolve {
-            report.unresolve(state.writing()).await?;
+            report
+                .unresolve(state.writing(), &mut state.redis.clone())
+                .await?;
             log(&state, &web, "reopen", &report).await?;
         }
 
@@ -105,7 +103,7 @@ pub async fn create(
         } else {
             report_path(report.id)
         };
-        Ok(finish_redirect(&mut web, &path))
+        Ok(web.redirect_to(&path))
     }
     .await;
     finish_response(&mut web, result)
@@ -117,41 +115,21 @@ pub async fn destroy(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::report::update)?;
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let note = ReportNote::find(state.reading(), id).await?;
         let report_id = note.report_id;
-        note.destroy(state.writing()).await?;
+        note.destroy(state.writing(), &mut state.redis.clone())
+            .await?;
         let locale = web.locale();
         web.flash.set(
             "notice",
             serde_json::Value::String(t(&locale, "admin.report_notes.destroyed_msg").to_owned()),
         );
-        Ok(finish_redirect(&mut web, &report_path(report_id)))
+        Ok(web.redirect_to(&report_path(report_id)))
     }
     .await;
     finish_response(&mut web, result)
-}
-
-async fn log(state: &AppState, web: &Web, action: &str, report: &Report) -> AppResult<()> {
-    let current = current_user(web)?;
-    crate::app::controllers::concerns::accountable_concern::log_action(
-        state.writing(),
-        current.user.account_id,
-        action,
-        crate::models::admin_action_log::LogTarget {
-            target_type: Some(report.object_type().to_owned()),
-            target_id: Some(report.id),
-            human_identifier: Some(report.to_log_human_identifier().to_string()),
-            route_param: None,
-            permalink: None,
-        },
-    )
-    .await?;
-    Ok(())
 }

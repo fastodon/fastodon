@@ -217,10 +217,3 @@ pub fn render(view: &Fields<'_>) -> String {
 
     out
 }
-
-pub fn actions(locale: &str, label_key: &str) -> String {
-    format!(
-        "<div class=\"actions\">\n{}\n</div>\n",
-        simple_form::button("button", t(locale, label_key), "submit")
-    )
-}

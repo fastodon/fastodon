@@ -67,14 +67,7 @@ pub fn render(view: &Index<'_>) -> String {
         ],
     );
     let token = match view.authenticity_token {
-        Some(token) => action_view::self_closing(
-            "input",
-            &[
-                ("type".to_owned(), AttrValue::str("hidden")),
-                ("name".to_owned(), AttrValue::str("authenticity_token")),
-                ("value".to_owned(), AttrValue::str(token)),
-            ],
-        ),
+        Some(token) => crate::vendor::action_view::authenticity_token_field(token),
         None => String::new(),
     };
     let mut ip_attributes = Vec::new();

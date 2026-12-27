@@ -463,7 +463,6 @@ impl CustomEmojiRow {
             source,
             upload.original_file_name,
             upload.claimed_content_type,
-            false,
         )
         .await?;
         new.image_file_name = Some(prepared.file_name);
@@ -536,7 +535,6 @@ impl CustomEmojiRow {
             upload.path,
             upload.original_file_name,
             upload.claimed_content_type,
-            false,
         )
         .await?;
         let new = NewCustomEmoji {
@@ -607,15 +605,9 @@ impl CustomEmojiRow {
                 else {
                     return Ok(());
                 };
-                let Ok(staging) = tempfile::tempdir() else {
+                let Ok((_staging, path, detected)) = staged.write_to_tempdir().await else {
                     return Ok(());
                 };
-                let path = staging.path().join(&staged.original_filename);
-                if tokio::fs::write(&path, &staged.bytes).await.is_err() {
-                    return Ok(());
-                }
-                let detected =
-                    crate::support::paperclip::content_type_detector::detect_detached(&path).await;
                 let new = NewCustomEmoji {
                     shortcode,
                     domain: domain.map(str::to_owned),
@@ -828,19 +820,13 @@ impl CustomEmojiRow {
         match &outcome {
             remotable::Outcome::Skipped(_) => Ok(self.clone()),
             remotable::Outcome::Downloaded(staged) => {
-                let staging = tempfile::tempdir().map_err(write::Error::Io)?;
-                let path = staging.path().join(&staged.original_filename);
-                tokio::fs::write(&path, &staged.bytes)
-                    .await
-                    .map_err(write::Error::Io)?;
-                let detected =
-                    crate::support::paperclip::content_type_detector::detect_detached(&path).await;
+                let (_staging, path, detected) =
+                    staged.write_to_tempdir().await.map_err(write::Error::Io)?;
                 let prepared =
                     crate::models::concerns::attachmentable::prepare_attachment_detached(
                         &path,
                         &staged.original_filename,
                         &detected,
-                        false,
                     )
                     .await?;
                 let new = NewCustomEmoji {

@@ -2,7 +2,7 @@ use chrono::NaiveDateTime;
 use serde_json::Value;
 use sqlx::PgPool;
 
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 
 pub const COLUMNS: &str = "id, bulk_import_id, created_at, data, updated_at";
 
@@ -17,13 +17,7 @@ pub struct BulkImportRow {
 
 impl BulkImportRow {
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM bulk_import_rows WHERE id = $1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "bulk_import_rows", COLUMNS, id).await
     }
 
     pub async fn for_import(pool: &PgPool, bulk_import_id: i64) -> AppResult<Vec<Self>> {

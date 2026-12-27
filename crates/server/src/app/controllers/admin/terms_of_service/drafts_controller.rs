@@ -1,13 +1,11 @@
 use axum::extract::{ConnectInfo, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::get;
 use axum::{Extension, Router};
 use chrono::Datelike;
 
-use crate::app::controllers::admin::base_controller::{
-    begin_page, finish_page, finish_redirect, finish_response,
-};
+use crate::app::controllers::admin::base_controller::{begin_page, finish_page, finish_response};
 use crate::app::controllers::admin::terms_of_service_controller::{
     authorize, navigation, DRAFT_PATH, INDEX_PATH,
 };
@@ -71,10 +69,7 @@ pub async fn show(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::terms_of_service::create)?;
         let record = load_draft(&state).await?;
@@ -90,10 +85,7 @@ pub async fn update(
     headers: HeaderMap,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         let record = load_draft(&state).await?;
         crate::app::controllers::admin::terms_of_service_controller::authorize_record(
@@ -109,16 +101,11 @@ pub async fn update(
             == Some("publish");
         let field = |name: &str| {
             params
-                .dig(&[show_view::OBJECT_NAME, name])
-                .and_then(action_controller::to_param_string)
+                .dig_string(&[show_view::OBJECT_NAME, name])
                 .unwrap_or_default()
         };
         let effective_date = {
-            let get = |key: &str| {
-                params
-                    .dig(&[show_view::OBJECT_NAME, key])
-                    .and_then(action_controller::to_param_string)
-            };
+            let get = |key: &str| params.dig_string(&[show_view::OBJECT_NAME, key]);
             match (
                 get("effective_date(1i)"),
                 get("effective_date(2i)"),
@@ -159,14 +146,11 @@ pub async fn update(
                 .await
         };
         Ok(match result {
-            Ok(updated) => finish_redirect(
-                &mut web,
-                if updated.is_published() {
-                    INDEX_PATH
-                } else {
-                    DRAFT_PATH
-                },
-            ),
+            Ok(updated) => web.redirect_to(if updated.is_published() {
+                INDEX_PATH
+            } else {
+                DRAFT_PATH
+            }),
             Err(error) => {
                 let rendered = render_show(&state, &mut web, &record, &[error.to_string()]).await;
                 finish_page(&mut web, rendered)

@@ -1,7 +1,7 @@
 use crate::vendor::ruby_string::is_blank;
 use axum::extract::{ConnectInfo, OriginalUri, Path, RawQuery, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::get;
 use axum::{Extension, Router};
 
@@ -62,9 +62,33 @@ async fn followers_by_username(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
     uri: OriginalUri,
+    path: Path<String>,
+    query: RawQuery,
+    env: RequestEnv,
+) -> Response {
+    index_by_username(
+        state,
+        peer,
+        headers,
+        uri,
+        path,
+        query,
+        env,
+        Direction::Followers,
+    )
+    .await
+}
+
+#[allow(clippy::too_many_arguments)]
+async fn index_by_username(
+    state: State<AppState>,
+    peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
+    headers: HeaderMap,
+    uri: OriginalUri,
     Path(username): Path<String>,
     query: RawQuery,
     env: RequestEnv,
+    direction: Direction,
 ) -> Response {
     if username.contains('@') {
         return crate::app::controllers::remote_accounts_controller::index(
@@ -72,18 +96,14 @@ async fn followers_by_username(
         )
         .await;
     }
-    let username = username
-        .strip_suffix(".json")
-        .or_else(|| username.strip_suffix(".html"))
-        .unwrap_or(&username);
     index(
         state,
         peer,
         headers,
         uri,
         FollowList {
-            account: Param::Username(username),
-            direction: Direction::Followers,
+            account: Param::Username(&username),
+            direction,
         },
         query,
         env,
@@ -96,31 +116,19 @@ async fn following_by_username(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
     uri: OriginalUri,
-    Path(username): Path<String>,
+    path: Path<String>,
     query: RawQuery,
     env: RequestEnv,
 ) -> Response {
-    if username.contains('@') {
-        return crate::app::controllers::remote_accounts_controller::index(
-            state, peer, headers, uri,
-        )
-        .await;
-    }
-    let username = username
-        .strip_suffix(".json")
-        .or_else(|| username.strip_suffix(".html"))
-        .unwrap_or(&username);
-    index(
+    index_by_username(
         state,
         peer,
         headers,
         uri,
-        FollowList {
-            account: Param::Username(username),
-            direction: Direction::Following,
-        },
+        path,
         query,
         env,
+        Direction::Following,
     )
     .await
 }
@@ -130,19 +138,42 @@ async fn followers_by_id(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
     uri: OriginalUri,
-    Path(account_id): Path<String>,
+    path: Path<String>,
     query: RawQuery,
     env: RequestEnv,
 ) -> Response {
-    let account_id = account_id.strip_suffix(".json").unwrap_or(&account_id);
+    index_by_id(
+        state,
+        peer,
+        headers,
+        uri,
+        path,
+        query,
+        env,
+        Direction::Followers,
+    )
+    .await
+}
+
+#[allow(clippy::too_many_arguments)]
+async fn index_by_id(
+    state: State<AppState>,
+    peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
+    headers: HeaderMap,
+    uri: OriginalUri,
+    Path(account_id): Path<String>,
+    query: RawQuery,
+    env: RequestEnv,
+    direction: Direction,
+) -> Response {
     index(
         state,
         peer,
         headers,
         uri,
         FollowList {
-            account: Param::IdString(account_id),
-            direction: Direction::Followers,
+            account: Param::IdString(&account_id),
+            direction,
         },
         query,
         env,
@@ -155,22 +186,19 @@ async fn following_by_id(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
     uri: OriginalUri,
-    Path(account_id): Path<String>,
+    path: Path<String>,
     query: RawQuery,
     env: RequestEnv,
 ) -> Response {
-    let account_id = account_id.strip_suffix(".json").unwrap_or(&account_id);
-    index(
+    index_by_id(
         state,
         peer,
         headers,
         uri,
-        FollowList {
-            account: Param::IdString(account_id),
-            direction: Direction::Following,
-        },
+        path,
         query,
         env,
+        Direction::Following,
     )
     .await
 }
@@ -188,12 +216,15 @@ async fn index(
         account: param,
         direction,
     } = list;
-    let legacy_path = match param {
-        Param::Username(username) if uri.path().starts_with("/users/") => {
-            Some(format!("/@{username}/{}", direction.path_segment()))
+    if let Param::Username(username) = param {
+        if let Some(redirect) =
+            crate::app::controllers::web_app_controllers::legacy_users_redirect(&env, || {
+                format!("/@{username}/{}", direction.path_segment())
+            })
+        {
+            return redirect;
         }
-        _ => None,
-    };
+    }
     let format = crate::support::action_dispatch::mime::respond_to(
         &env.mime_negotiation(),
         &[
@@ -202,22 +233,15 @@ async fn index(
         ],
     );
     if format.as_ref().and_then(|format| format.symbol.as_deref()) == Some("json") {
-        let session = match application_controller::begin_optional_json(
-            &state,
-            peer.as_ref().map(|Extension(ConnectInfo(peer))| *peer),
-            &headers,
-            Guards {
-                check_self_destruct: true,
-                require_functional: false,
-                update_user_sign_in: true,
-                store_referrer: false,
-            },
-        )
-        .await
-        {
-            Ok(session) => session,
-            Err(response) => return response.into_response(),
-        };
+        let session = crate::or_respond!(
+            application_controller::begin_optional_json(
+                &state,
+                peer.as_ref().map(|Extension(ConnectInfo(peer))| *peer),
+                &headers,
+                Guards::SKIP_FUNCTIONAL,
+            )
+            .await
+        );
         let viewer_account_id = session
             .current
             .as_ref()
@@ -240,10 +264,6 @@ async fn index(
                 session.cookie.as_deref(),
             ),
         };
-    }
-
-    if let Some(path) = legacy_path {
-        return crate::app::controllers::web_app_controllers::permanent_redirect_with_vary(&path);
     }
 
     if format.is_none() {
@@ -272,7 +292,7 @@ async fn render_json(
     direction: Direction,
     viewer_account_id: Option<i64>,
 ) -> AppResult<Response> {
-    let resolved = match base_controller::resolve(
+    let resolved = crate::or_respond!(base_controller::resolve(
         state,
         env,
         Some(param),
@@ -281,11 +301,7 @@ async fn render_json(
             ..Options::default()
         },
     )
-    .await?
-    {
-        Ok(resolved) => resolved,
-        Err(response) => return Ok(response),
-    };
+    .await? => Ok);
     let query = crate::vendor::action_controller::Parameters::query_strings(raw_query)?;
 
     let account = resolved.account().clone();

@@ -1,7 +1,7 @@
 use chrono::NaiveDateTime;
 use sqlx::PgPool;
 
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 
 pub const COLUMNS: &str = "id, created_at, updated_at, collection_id, report_id";
 
@@ -16,13 +16,7 @@ pub struct CollectionReport {
 
 impl CollectionReport {
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM collection_reports WHERE id = $1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "collection_reports", COLUMNS, id).await
     }
 
     pub async fn create(pool: &PgPool, collection_id: i64, report_id: i64) -> AppResult<Self> {

@@ -18,7 +18,7 @@ const RAW_TEXT_ELEMENTS: [&str; 8] = [
     "noscript",
 ];
 
-fn escape_text(text: &str, out: &mut String) {
+pub fn escape_text(text: &str, out: &mut String) {
     for c in text.chars() {
         match c {
             '&' => out.push_str("&amp;"),

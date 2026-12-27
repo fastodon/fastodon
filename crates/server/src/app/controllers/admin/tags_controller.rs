@@ -2,16 +2,14 @@ use std::collections::HashMap;
 
 use axum::extract::{ConnectInfo, Path, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::get;
 use axum::{Extension, Router};
 use serde_json::Value;
 
 use crate::app::controllers::admin::base_controller::authorize;
 use crate::app::controllers::admin::base_controller::current_user;
-use crate::app::controllers::admin::base_controller::{
-    begin_page, finish_error, finish_page, finish_redirect, finish_response,
-};
+use crate::app::controllers::admin::base_controller::{begin_page, finish_page, finish_response};
 use crate::app::controllers::application_controller::Web;
 use crate::app::views::admin::tags::index::{self as index_view, Index};
 use crate::app::views::admin::tags::show::{self as show_view, Show};
@@ -60,11 +58,7 @@ impl Fields {
 
     fn from_params(params: &Parameters) -> Result<Self, AppError> {
         params.require("tag")?;
-        let field = |name: &str| {
-            params
-                .dig(&["tag", name])
-                .and_then(crate::vendor::action_controller::to_param_string)
-        };
+        let field = |name: &str| params.dig_string(&["tag", name]);
         Ok(Self {
             display_name: field("display_name"),
             usable: crate::vendor::active_model::truthy(field("usable").as_deref()),
@@ -80,10 +74,7 @@ pub async fn index(
     headers: HeaderMap,
     axum::extract::RawQuery(raw): axum::extract::RawQuery,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::tag::index)?;
         let query = crate::vendor::action_controller::Parameters::query_strings(raw.as_deref())?;
@@ -99,12 +90,9 @@ pub async fn show(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let record = TagRow::find(state.reading(), id).await?;
         authorize(&web, crate::policies::tag::show)?;
         let fields = Fields::from_record(&record);
@@ -121,12 +109,9 @@ pub async fn update(
     Path(id): Path<String>,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let params = Parameters::from_request(request).await?;
         let record = TagRow::find(state.writing(), id).await?;
         authorize(&web, crate::policies::tag::update)?;
@@ -136,6 +121,7 @@ pub async fn update(
             match record
                 .update_review(
                     state.writing(),
+                    &mut state.redis.clone(),
                     Some(fields.display_name.clone()),
                     Some(Some(fields.listable)),
                     Some(Some(fields.trendable)),
@@ -161,13 +147,11 @@ pub async fn update(
                         crate::models::admin_action_log::NewActionLog {
                             account_id: acting_account_id,
                             action: "update".to_owned(),
-                            target: crate::models::admin_action_log::LogTarget {
-                                target_type: Some("Tag".to_owned()),
-                                target_id: Some(updated.id),
-                                human_identifier: Some(formatted_name),
-                                route_param: None,
-                                permalink: None,
-                            },
+                            target: crate::models::admin_action_log::LogTarget::new(
+                                "Tag",
+                                updated.id,
+                                formatted_name,
+                            ),
                         },
                         Value::Object(changes),
                         "tags_format_1.0",
@@ -179,14 +163,14 @@ pub async fn update(
                         "notice",
                         Value::String(t(&locale, "admin.tags.updated_msg").to_owned()),
                     );
-                    finish_redirect(&mut web, &tag_path(updated.id))
+                    web.redirect_to(&tag_path(updated.id))
                 }
                 Err(AppError::Validation(message)) => {
                     let errors = vec![message];
                     let rendered = render_show(&state, &mut web, &record, &fields, &errors).await;
                     finish_page(&mut web, rendered)
                 }
-                Err(error) => finish_error(&mut web, error),
+                Err(error) => web.halt(error),
             },
         )
     }
@@ -231,11 +215,7 @@ async fn render_index(
         &params,
         trendable_by_default,
     )
-    .await
-    .map_err(|error| match error {
-        crate::models::record_filters::FilterExecutionError::Database(error) => AppError::Db(error),
-        other => AppError::InvalidParameter(other.to_string()),
-    })?;
+    .await?;
 
     let page_number = crate::vendor::kaminari::page_number(query.get("page"));
     let total_pages = crate::vendor::kaminari::total_pages(ids.len() as i64, PER_PAGE);
@@ -272,14 +252,7 @@ async fn render_index(
         t(&locale, "accounts.nothing_here"),
     );
     let pagination = page::paginate(state, &locale, page_number, total_pages, &|page| {
-        let mut pairs: Vec<(&str, Option<String>)> = params
-            .iter()
-            .map(|(key, value)| (key.as_str(), Some(value.clone())))
-            .collect();
-        if page > 1 {
-            pairs.push(("page", Some(page.to_string())));
-        }
-        crate::config::routes::with_query(TAGS_PATH, &pairs)
+        crate::app::views::page::page_url(TAGS_PATH, crate::app::views::page::carry(&params), page)
     });
 
     let body = index_view::render(&Index {
@@ -295,19 +268,7 @@ async fn render_index(
     });
     let title = index_view::page_title(&locale);
 
-    admin_page::render(
-        state,
-        web,
-        &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: TAGS_PATH.to_owned(),
-        },
-    )
-    .await
+    admin_page::render_plain(state, web, &locale, &title, &body, TAGS_PATH).await
 }
 
 async fn render_show(
@@ -350,13 +311,7 @@ async fn render_show(
     let log_params = vec![("target_tag".to_owned(), formatted_name.clone())];
     let log_ids =
         crate::models::record_filters::admin_action_log::execute(state.reading(), &log_params)
-            .await
-            .map_err(|error| match error {
-                crate::models::record_filters::FilterExecutionError::Database(error) => {
-                    AppError::Db(error)
-                }
-                other => AppError::InvalidParameter(other.to_string()),
-            })?;
+            .await?;
     let log_ids = log_ids.into_iter().take(5).collect::<Vec<_>>();
     let action_logs = crate::app::controllers::admin::action_logs_controller::render_items(
         state, &locale, &routes, &log_ids,

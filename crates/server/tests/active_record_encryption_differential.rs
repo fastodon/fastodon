@@ -23,9 +23,7 @@ fn config(fixture: &Value) -> are::Config {
     }
 }
 
-fn hex(bytes: &[u8]) -> String {
-    bytes.iter().map(|byte| format!("{byte:02x}")).collect()
-}
+use mastodon::vendor::hex::lower as hex;
 
 #[test]
 fn the_cipher_geometry_matches() {

@@ -22,20 +22,16 @@ pub fn routes() -> Router<AppState> {
 }
 
 pub fn carried(raw: Option<&str>) -> Vec<(String, String)> {
-    query_pairs(raw)
-        .into_iter()
-        .filter(|(key, _)| matches!(key.as_str(), "local" | "limit" | "only_media"))
-        .collect()
+    crate::app::controllers::concerns::api::pagination::carried(
+        raw,
+        &["local", "limit", "only_media"],
+    )
 }
 
 fn names(pairs: &[(String, String)], name: &str) -> Vec<String> {
-    let bracketed = format!("{name}[]");
-    pairs
-        .iter()
-        .filter(|(key, _)| key == name || *key == bracketed)
-        .map(|(_, value)| value.clone())
-        .take(LIMIT_PER_MODE)
-        .collect()
+    let mut names = crate::app::controllers::concerns::api::pagination::list_param(pairs, name);
+    names.truncate(LIMIT_PER_MODE);
+    names
 }
 
 async fn tag_ids(state: &AppState, names: &[String]) -> AppResult<Vec<i64>> {
@@ -127,8 +123,6 @@ pub async fn show(
     )
         .into_response();
 
-    if gate.account_id().is_none() {
-        caching_concern::cache_if_unauthenticated(&mut response);
-    }
+    caching_concern::cache_if_unauthenticated(&mut response, gate.account_id());
     Ok(response)
 }

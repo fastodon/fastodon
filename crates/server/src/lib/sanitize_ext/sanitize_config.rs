@@ -1,5 +1,3 @@
-use std::sync::OnceLock;
-
 use regex::Regex;
 
 pub const HTTP_PROTOCOLS: [&str; 2] = ["http", "https"];
@@ -43,17 +41,14 @@ pub const ALLOWED_ATTRIBUTES: [(&str, &[&str]); 6] = [
 pub const ADDED_ANCHOR_ATTRIBUTES: [(&str, &str); 2] =
     [("rel", "nofollow noopener"), ("target", "_blank")];
 
-fn protocol_regex() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| {
-        Regex::new(r"(?i)^[ \t\r\n\x0c\x0b]*([^/#]*?)(?::|&#0*58|&#x0*3a)")
-            .expect("protocol regex is valid")
-    })
-}
+static PROTOCOL_REGEX: std::sync::LazyLock<Regex> = std::sync::LazyLock::new(|| {
+    Regex::new(r"(?i)^[ \t\r\n\x0c\x0b]*([^/#]*?)(?::|&#0*58|&#x0*3a)")
+        .expect("protocol regex is valid")
+});
 
 pub fn scheme_of(href: Option<&str>) -> Option<String> {
     let href = href?;
-    let captures = protocol_regex().captures(href)?;
+    let captures = PROTOCOL_REGEX.captures(href)?;
     Some(captures.get(1)?.as_str().to_lowercase())
 }
 

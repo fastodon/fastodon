@@ -1,12 +1,12 @@
 use axum::extract::{ConnectInfo, Path, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::get;
 use axum::{Extension, Router};
 
 use crate::app::controllers::admin::base_controller::{begin_page, finish_page, finish_response};
 use crate::app::controllers::application_controller::Web;
-use crate::app::views::admin_page::{self, AdminPage};
+use crate::app::views::admin_page;
 use crate::app::views::page;
 use crate::app::views::severed_relationships::download as download_view;
 use crate::app::views::severed_relationships::event::{self as event_view, Event};
@@ -32,10 +32,7 @@ pub async fn index(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let rendered = render_index(&state, &mut web).await;
     finish_page(&mut web, rendered)
 }
@@ -68,15 +65,12 @@ async fn download(
     direction: Direction,
     env: &crate::support::action_dispatch::request::RequestEnv,
 ) -> Response {
-    let mut web = match begin_page(state, peer, headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(state, peer, headers).await);
     let result = async {
         let Some(current) = web.current.clone() else {
             return Err(AppError::NotFound);
         };
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let event = owned_event(state.reading(), id, current.user.account_id).await?;
         if !crate::app::controllers::concerns::admin::export_controller_concern::accepts_csv(env) {
             return Err(AppError::Status(406));
@@ -176,10 +170,7 @@ pub async fn csv_rows(
 
 async fn render_index(state: &AppState, web: &mut Web) -> AppResult<page::Rendered> {
     let locale = web.locale();
-    let current = web
-        .current
-        .clone()
-        .ok_or_else(|| AppError::Internal("missing user".to_owned()))?;
+    let current = web.current_user()?.clone();
     let records =
         AccountRelationshipSeveranceEvent::for_account(state.reading(), current.user.account_id)
             .await?;
@@ -222,17 +213,5 @@ async fn render_index(state: &AppState, web: &mut Web) -> AppResult<page::Render
         events: &events,
     });
     let title = index_view::page_title(&locale);
-    admin_page::render(
-        state,
-        web,
-        &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: PATH.to_owned(),
-        },
-    )
-    .await
+    admin_page::render_plain(state, web, &locale, &title, &body, PATH).await
 }

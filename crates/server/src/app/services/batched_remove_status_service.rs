@@ -12,13 +12,6 @@ pub const BATCH_SIZE: usize = 50;
 
 pub const PUBLIC_CUTOFF_WEEKS: i64 = 2;
 
-pub fn payload(status_id: i64) -> String {
-    crate::vendor::active_support_json::encode(&serde_json::json!({
-        "event": "delete",
-        "payload": status_id.to_string(),
-    }))
-}
-
 pub async fn call(
     pool: &PgPool,
     redis: &mut ConnectionManager,
@@ -165,7 +158,7 @@ async fn unpush_from_public_timelines(
         return Ok(());
     }
 
-    let body = payload(status.id);
+    let body = crate::app::services::remove_status_service::payload(status.id);
     let local = status.is_local();
 
     let _: usize = redis.publish("timeline:public", &body).await?;

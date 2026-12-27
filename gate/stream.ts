@@ -1,11 +1,16 @@
 // Streaming collector: bun stream.ts <base> <token> <seconds> <out.json> <stream[:param]>...
 // One WebSocket (token as Sec-WebSocket-Protocol, like the web app) subscribed to every stream given,
 // plus one Server-Sent Events connection to the first stream. Writes every event it saw.
+// Prints "ready" once both are connected.
 import fs from 'node:fs';
 
 const [base, token, seconds, out, ...streams] = process.argv.slice(2);
 const events: any[] = [];
 const notes: string[] = [];
+let pending = 2;
+const connected = () => {
+  if (--pending === 0) console.log('ready');
+};
 const ws = new WebSocket(
   base.replace(/^http/, 'ws') + '/api/v1/streaming',
   token,
@@ -19,6 +24,7 @@ ws.onopen = () => {
     if (stream === 'list') msg.list = p;
     ws.send(JSON.stringify(msg));
   }
+  connected();
 };
 ws.onmessage = (m) => {
   const e = JSON.parse(String(m.data));
@@ -53,6 +59,7 @@ void (async () => {
       signal: abort.signal,
     });
     notes.push(`sse ${r.status} ${r.headers.get('content-type')}`);
+    connected();
     const reader = r.body!.getReader();
     let buf = '';
     for (;;) {

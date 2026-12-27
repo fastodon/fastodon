@@ -68,17 +68,6 @@ pub fn routes(state: AppState, limited_federation_mode: bool) -> Router<AppState
         .merge(v1::directories_controller::routes())
         .merge(v1::domain_blocks::previews_controller::routes())
         .merge(v1::featured_tags::suggestions_controller::routes())
-        .merge(v1::instances::activity_controller::routes())
-        .merge(v1::instances::domain_blocks_controller::routes())
-        .merge(v1::instances::extended_descriptions_controller::routes())
-        .merge(v1::instances::languages_controller::routes())
-        .merge(v1::instances::privacy_policies_controller::routes())
-        .merge(v1::instances::terms_of_service_controller::routes())
-        .merge(v1::instances::peers_controller::routes())
-        .merge(v1::instances::rules_controller::routes())
-        .merge(v1::instances::translation_languages_controller::routes())
-        .merge(v1::instances_controller::routes())
-        .merge(v2::instances_controller::routes())
         .merge(v1::lists_controller::routes())
         .merge(v1::lists::accounts_controller::routes())
         .merge(v1::domain_blocks_controller::routes())
@@ -88,17 +77,13 @@ pub fn routes(state: AppState, limited_federation_mode: bool) -> Router<AppState
         .merge(v1_alpha::async_refreshes_controller::routes())
         .merge(v1::reports_controller::routes())
         .merge(v1::streaming_controller::routes())
-        .merge(v1::invites_controller::routes())
-        .merge(oembed_controller::routes())
         .merge(v1::push::subscriptions_controller::routes())
-        .merge(v1::apps_controller::routes())
         .merge(v1::apps::credentials_controller::routes())
         .merge(v1::markers_controller::routes())
         .merge(v1::media_controller::routes())
         .merge(v1::notifications_controller::routes())
         .merge(v1::notifications::policies_controller::routes())
         .merge(v1::notifications::requests_controller::routes())
-        .merge(v1::peers::search_controller::routes())
         .merge(v1::polls_controller::routes())
         .merge(v1::polls::votes_controller::routes())
         .merge(v1::preferences_controller::routes())
@@ -147,10 +132,19 @@ pub fn routes(state: AppState, limited_federation_mode: bool) -> Router<AppState
         .merge(v2::search_controller::routes())
         .merge(v2::suggestions_controller::routes())
         .merge(crate::app::controllers::oauth::userinfo_controller::routes())
+        .merge(instance_details(limited_federation_mode))
         .layer(axum::middleware::from_fn_with_state(
             state.clone(),
             base_controller::require_authenticated_user_layer,
         ))
+        // `skip_before_action :require_authenticated_user!`
+        .merge(v1::accounts_controller::create_route())
+        .merge(v1::apps_controller::routes())
+        .merge(v1::instances_controller::routes())
+        .merge(v2::instances_controller::routes())
+        .merge(v1::invites_controller::routes())
+        .merge(oembed_controller::routes())
+        .merge(instance_details(!limited_federation_mode))
         .layer(axum::middleware::from_fn_with_state(
             state,
             base_controller::check_self_destruct_layer,
@@ -166,4 +160,23 @@ pub fn routes(state: AppState, limited_federation_mode: bool) -> Router<AppState
             )
             .await
         }))
+}
+
+/// `Instances::BaseController` and peers search, which skip `require_authenticated_user!` unless
+/// in limited federation mode; empty unless `included`.
+fn instance_details(included: bool) -> Router<AppState> {
+    if !included {
+        return Router::new();
+    }
+    Router::new()
+        .merge(v1::instances::activity_controller::routes())
+        .merge(v1::instances::domain_blocks_controller::routes())
+        .merge(v1::instances::extended_descriptions_controller::routes())
+        .merge(v1::instances::languages_controller::routes())
+        .merge(v1::instances::privacy_policies_controller::routes())
+        .merge(v1::instances::terms_of_service_controller::routes())
+        .merge(v1::instances::peers_controller::routes())
+        .merge(v1::instances::rules_controller::routes())
+        .merge(v1::instances::translation_languages_controller::routes())
+        .merge(v1::peers::search_controller::routes())
 }

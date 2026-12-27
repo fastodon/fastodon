@@ -311,7 +311,7 @@ pub async fn prune_list_keys(
 }
 
 pub fn build_message(outcome: &BuildOutcome, dry_run: bool) -> String {
-    let suffix = if dry_run { " (DRY RUN)" } else { "" };
+    let suffix = super::dry_run_suffix(dry_run);
     match outcome {
         BuildOutcome::All(summary) => {
             format!(

@@ -2,14 +2,13 @@
 
 use axum::extract::{ConnectInfo, Path, RawQuery, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::get;
 use axum::{Extension, Router};
 use serde_json::Value;
 
 use crate::app::controllers::admin::base_controller::{
-    authorize, begin_page, current_user, finish_error, finish_page, finish_redirect,
-    finish_response,
+    authorize, begin_page, current_user, finish_page, finish_response,
 };
 use crate::app::controllers::application_controller::Web;
 use crate::app::controllers::concerns::accountable_concern::log_action;
@@ -57,7 +56,7 @@ pub(crate) fn check_feature_enabled(state: &AppState) -> AppResult<()> {
 
 /// `set_moderation_subscription`.
 async fn find(state: &AppState, id: &str) -> AppResult<ModerationSubscription> {
-    let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+    let id = crate::auth::parse_id(id)?;
     ModerationSubscription::find(state.reading(), id).await
 }
 
@@ -124,10 +123,7 @@ pub async fn index(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         check_feature_enabled(&state)?;
         authorize(&web, crate::policies::moderation_subscription::index)?;
@@ -144,10 +140,7 @@ pub async fn show(
     Path(id): Path<String>,
     RawQuery(raw): RawQuery,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         check_feature_enabled(&state)?;
         let subscription = find(&state, &id).await?;
@@ -164,10 +157,7 @@ pub async fn new(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         check_feature_enabled(&state)?;
         authorize(&web, crate::policies::moderation_subscription::create)?;
@@ -183,10 +173,7 @@ pub async fn edit(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         check_feature_enabled(&state)?;
         let subscription = find(&state, &id).await?;
@@ -210,10 +197,7 @@ pub async fn create(
     headers: HeaderMap,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         check_feature_enabled(&state)?;
         authorize(&web, crate::policies::moderation_subscription::create)?;
@@ -225,15 +209,15 @@ pub async fn create(
                 Ok(Ok(subscription)) => match log(&state, &web, "create", &subscription).await {
                     Ok(()) => {
                         let path = web.routes.admin_moderation_subscriptions_path();
-                        finish_redirect(&mut web, &path)
+                        web.redirect_to(&path)
                     }
-                    Err(error) => finish_error(&mut web, error),
+                    Err(error) => web.halt(error),
                 },
                 Ok(Err(errors)) => {
                     let rendered = render_new(&state, &mut web, &attributes, &errors).await;
                     finish_page(&mut web, rendered)
                 }
-                Err(error) => finish_error(&mut web, error),
+                Err(error) => web.halt(error),
             },
         )
     }
@@ -248,10 +232,7 @@ pub async fn update(
     Path(id): Path<String>,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         check_feature_enabled(&state)?;
         let subscription = find(&state, &id).await?;
@@ -264,16 +245,16 @@ pub async fn update(
                 Ok(Ok(updated)) => match log(&state, &web, "update", &updated).await {
                     Ok(()) => {
                         let path = web.routes.admin_moderation_subscription_path(updated.id);
-                        finish_redirect(&mut web, &path)
+                        web.redirect_to(&path)
                     }
-                    Err(error) => finish_error(&mut web, error),
+                    Err(error) => web.halt(error),
                 },
                 Ok(Err(errors)) => {
                     let rendered =
                         render_edit(&state, &mut web, subscription.id, &attributes, &errors).await;
                     finish_page(&mut web, rendered)
                 }
-                Err(error) => finish_error(&mut web, error),
+                Err(error) => web.halt(error),
             },
         )
     }
@@ -287,10 +268,7 @@ pub async fn destroy(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         check_feature_enabled(&state)?;
         let subscription = find(&state, &id).await?;
@@ -322,7 +300,7 @@ pub async fn destroy(
             )),
         );
         let path = web.routes.admin_moderation_subscriptions_path();
-        Ok(finish_redirect(&mut web, &path))
+        Ok(web.redirect_to(&path))
     }
     .await;
     finish_response(&mut web, result)
@@ -334,10 +312,7 @@ pub async fn logs(
     headers: HeaderMap,
     RawQuery(raw): RawQuery,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         check_feature_enabled(&state)?;
         authorize(&web, crate::policies::moderation_subscription::index)?;
@@ -363,12 +338,7 @@ fn links(state: &AppState, web: &Web, locale: &str, current_path: &str) -> Strin
 /// `paginate` of a page of `total_pages`, linking `path?page=n`.
 fn pagination(state: &AppState, locale: &str, path: &str, page: i64, total_pages: i64) -> String {
     page::paginate(state, locale, page, total_pages, &|page| {
-        let pairs: Vec<(&str, Option<String>)> = if page > 1 {
-            vec![("page", Some(page.to_string()))]
-        } else {
-            Vec::new()
-        };
-        crate::config::routes::with_query(path, &pairs)
+        crate::app::views::page::page_url(path, Vec::new(), page)
     })
 }
 
@@ -488,17 +458,13 @@ async fn render_new(
     });
     let title = new_view::page_title(&locale);
 
-    admin_page::render(
+    admin_page::render_plain(
         state,
         web,
         &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: web.routes.new_admin_moderation_subscription_path(),
-        },
+        &title,
+        &body,
+        web.routes.new_admin_moderation_subscription_path(),
     )
     .await
 }
@@ -524,17 +490,13 @@ async fn render_edit(
     });
     let title = edit_view::page_title(&locale, attributes.name.as_deref());
 
-    admin_page::render(
+    admin_page::render_plain(
         state,
         web,
         &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: web.routes.edit_admin_moderation_subscription_path(id),
-        },
+        &title,
+        &body,
+        web.routes.edit_admin_moderation_subscription_path(id),
     )
     .await
 }

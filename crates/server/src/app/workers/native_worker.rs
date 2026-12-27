@@ -43,6 +43,17 @@ const QUEUES: [QueueDescriptor; 7] = [
     QueueDescriptor::new("fasp", "queue:fasp", 1),
 ];
 
+/// The queues the worker reads, in priority order.
+pub const QUEUE_NAMES: [&str; QUEUES.len()] = {
+    let mut names = [""; QUEUES.len()];
+    let mut index = 0;
+    while index < QUEUES.len() {
+        names[index] = QUEUES[index].name;
+        index += 1;
+    }
+    names
+};
+
 struct WorkerRuntime {
     env: Env,
     database: Database,
@@ -168,7 +179,7 @@ impl WorkerProcess {
             std::process::id(),
             crate::vendor::secure_random::hex(6)
         );
-        let queues = QUEUES.map(|queue| queue.name);
+        let queues = QUEUE_NAMES;
         let mut sorted_queues = queues;
         sorted_queues.sort_unstable();
         let queue_label = sorted_queues.join(",");
@@ -1459,15 +1470,7 @@ async fn dispatch(
             let mut $context = runtime
                 .activitypub
                 .context(pool, redis, &loader, &date, now);
-            let $verifier =
-                crate::app::services::activitypub_process_activity_service::DatabaseActorVerifier {
-                    pool,
-                    uris: &runtime.activitypub.renderer.ctx.uris,
-                    tag_manager: &runtime.activitypub.renderer.tag_manager,
-                    ostatus: &runtime.activitypub.renderer.ctx.ostatus,
-                    loader: &loader,
-                    now,
-                };
+            let $verifier = runtime.activitypub.verifier(pool, &loader, now);
             let backend = runtime.activitypub.storage_backend()?;
             let $storage = runtime.storage(&backend);
             $body
@@ -1652,7 +1655,6 @@ async fn dispatch(
                 redis,
                 Utc::now(),
                 enabled,
-                trendable_by_default,
                 trendable_by_default,
             )
             .await
@@ -2357,15 +2359,7 @@ async fn dispatch(
             let mut context = runtime
                 .activitypub
                 .context(pool, redis, &loader, &date, now);
-            let verifier =
-                crate::app::services::activitypub_process_activity_service::DatabaseActorVerifier {
-                    pool,
-                    uris: &runtime.activitypub.renderer.ctx.uris,
-                    tag_manager: &runtime.activitypub.renderer.tag_manager,
-                    ostatus: &runtime.activitypub.renderer.ctx.ostatus,
-                    loader: &loader,
-                    now,
-                };
+            let verifier = runtime.activitypub.verifier(pool, &loader, now);
             let backend = runtime.activitypub.storage_backend()?;
             let storage = runtime.storage(&backend);
             super::import::row_worker::perform(
@@ -2380,17 +2374,12 @@ async fn dispatch(
         }
         "LinkCrawlWorker" => {
             let JobClock { now, date, .. } = JobClock::now();
-            let locales = crate::app::lib::link_details_extractor::SupportedLocales::new(
-                crate::config::i18n::AVAILABLE_LOCALES
-                    .iter()
-                    .map(|locale| (*locale).to_owned()),
-            );
             let backend = runtime.activitypub.storage_backend()?;
             let storage = runtime.storage(&backend);
             super::link_crawl_worker::perform(
                 &mut crate::app::services::fetch_link_card_service::Context {
                     pool,
-                    locales: &locales,
+                    locales: crate::app::lib::link_details_extractor::SupportedLocales::available(),
                     redis,
                     storage: &storage,
                     tag_manager: &runtime.activitypub.renderer.tag_manager,
@@ -2598,7 +2587,6 @@ async fn dispatch(
                 crate::models::concerns::remotable::Fetch {
                     date: &date,
                     environment: &runtime.activitypub.environment,
-                    signer: None,
                 },
             )
             .await
@@ -2637,7 +2625,6 @@ async fn dispatch(
                 pool,
                 redis,
                 s3_permissions: &runtime.activitypub.s3_permissions,
-                cache_buster_enabled: runtime.activitypub.cache_buster_enabled,
                 now,
             };
             let backend = runtime.activitypub.storage_backend()?;
@@ -2695,19 +2682,20 @@ async fn dispatch(
             .await
         }
         "TaggedCollectionResolveWorker" => {
-            with_verifier_storage!(|context, storage, verifier| {
-                super::tagged_collection_resolve_worker::perform(
-                    &verifier,
-                    &mut context,
-                    &storage,
-                    integer(args, 0)?,
-                    string(args, 1)?,
-                    option_value(args, 2)
-                        .and_then(|value| value.get("request_id"))
-                        .and_then(Value::as_str),
-                )
-                .await
-            })
+            let JobClock { now, date, .. } = JobClock::now();
+            let loader = runtime.activitypub.loader(&date);
+            let mut context = runtime
+                .activitypub
+                .context(pool, redis, &loader, &date, now);
+            super::tagged_collection_resolve_worker::perform(
+                &mut context,
+                integer(args, 0)?,
+                string(args, 1)?,
+                option_value(args, 2)
+                    .and_then(|value| value.get("request_id"))
+                    .and_then(Value::as_str),
+            )
+            .await
         }
         "ThreadResolveWorker" => with_verifier_storage!(|context, storage, verifier| {
             let options = option_value(args, 2);

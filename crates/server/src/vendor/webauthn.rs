@@ -275,7 +275,7 @@ pub fn verify(
         .get("challenge")
         .and_then(serde_json::Value::as_str)
         .ok_or(Error::Challenge)?;
-    if !constant_time_eq(challenge.as_bytes(), expectations.challenge.as_bytes()) {
+    if !crate::vendor::secure_compare(challenge.as_bytes(), expectations.challenge.as_bytes()) {
         return Err(Error::Challenge);
     }
 
@@ -345,10 +345,6 @@ fn verify_signature(
         verifier.update(signed).map_err(|_| Error::Signature)?;
         verifier.verify(signature).map_err(|_| Error::Signature)
     }
-}
-
-fn constant_time_eq(left: &[u8], right: &[u8]) -> bool {
-    left.len() == right.len() && openssl::memcmp::eq(left, right)
 }
 
 pub const TYPE_PUBLIC_KEY: &str = "public-key";
@@ -459,7 +455,7 @@ pub fn verify_registration(
         crate::vendor::base64::urlsafe_decode64(challenge).map_err(|_| Error::Challenge)?;
     let expected = crate::vendor::base64::urlsafe_decode64(expected_challenge)
         .map_err(|_| Error::Challenge)?;
-    if !constant_time_eq(&challenge, &expected) {
+    if !crate::vendor::secure_compare(&challenge, &expected) {
         return Err(Error::Challenge);
     }
     let origin = client_json

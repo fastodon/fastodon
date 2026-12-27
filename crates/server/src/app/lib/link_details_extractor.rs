@@ -5,7 +5,7 @@ use std::collections::HashSet;
 
 use chardetng::{EncodingDetector, Iso2022JpDetection, Utf8Detection};
 use encoding_rs::Encoding;
-use scraper::{Html, Node};
+use scraper::Html;
 use serde_json::Value;
 
 use crate::app::lib::nokogiri_handler::{casecmp, link_rel_include};
@@ -95,11 +95,13 @@ fn decode(bytes: &[u8], charset: Charset) -> Option<String> {
     match charset {
         Charset::Bytes => Some(bytes_as_chars(bytes)),
         Charset::Utf32 { big_endian } => {
-            if bytes.len() % 4 != 0 {
+            if !bytes.len().is_multiple_of(4) {
                 return None;
             }
             bytes
-                .chunks_exact(4)
+                .as_chunks::<4>()
+                .0
+                .iter()
                 .map(|unit| {
                     let unit = [unit[0], unit[1], unit[2], unit[3]];
                     char::from_u32(if big_endian {
@@ -507,6 +509,18 @@ impl SupportedLocales {
             locales: locales.into_iter().collect(),
         }
     }
+
+    /// `I18n.available_locales`, built once.
+    pub fn available() -> &'static Self {
+        static AVAILABLE: std::sync::LazyLock<SupportedLocales> = std::sync::LazyLock::new(|| {
+            SupportedLocales::new(
+                crate::config::i18n::AVAILABLE_LOCALES
+                    .iter()
+                    .map(|locale| (*locale).to_owned()),
+            )
+        });
+        &AVAILABLE
+    }
 }
 
 impl Context for SupportedLocales {
@@ -628,19 +642,7 @@ impl<'a, C: Context> LinkDetailsExtractor<'a, C> {
                 .is_some_and(|e| e.name() == "title")
         })?;
 
-        Some(Self::text_content(title))
-    }
-
-    fn text_content(node: ego_tree::NodeRef<'_, Node>) -> String {
-        let mut out = String::new();
-
-        for descendant in node.descendants() {
-            if let Node::Text(text) = descendant.value() {
-                out.push_str(text);
-            }
-        }
-
-        out
+        Some(crate::vendor::html_parse::text_content(title))
     }
 
     fn root_lang(&self) -> Option<String> {
@@ -661,7 +663,7 @@ impl<'a, C: Context> LinkDetailsExtractor<'a, C> {
                 continue;
             }
 
-            let content = Self::text_content(node);
+            let content = crate::vendor::html_parse::text_content(node);
             let json_ld = strip_cdata_junk(&content);
 
             if is_blank(&json_ld) {

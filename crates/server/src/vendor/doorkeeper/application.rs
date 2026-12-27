@@ -133,24 +133,26 @@ pub fn validation_error(errors: &[Error]) -> Option<AppError> {
     ]))
 }
 
+/// `application&.name`.
+pub async fn name_of(pool: &PgPool, id: Option<i64>) -> AppResult<Option<String>> {
+    let Some(id) = id else {
+        return Ok(None);
+    };
+    Ok(
+        sqlx::query_scalar("SELECT name FROM oauth_applications WHERE id = $1")
+            .bind(id)
+            .fetch_optional(pool)
+            .await?,
+    )
+}
+
 impl Application {
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM oauth_applications WHERE id = $1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "oauth_applications", COLUMNS, id).await
     }
 
     pub async fn find_by_id(pool: &PgPool, id: i64) -> AppResult<Option<Self>> {
-        Ok(sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM oauth_applications WHERE id = $1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?)
+        crate::models::application_record::find_by_id(pool, "oauth_applications", COLUMNS, id).await
     }
 
     pub async fn create(pool: &PgPool, new: &NewApplication) -> AppResult<Self> {

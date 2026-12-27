@@ -1,15 +1,13 @@
 use axum::extract::{ConnectInfo, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::get;
 use axum::{Extension, Router};
 use indexmap::IndexMap;
 use serde_json::Value;
 
 use crate::app::controllers::admin::base_controller::authorize;
-use crate::app::controllers::admin::base_controller::{
-    begin_page, finish_page, finish_redirect, finish_response,
-};
+use crate::app::controllers::admin::base_controller::{begin_page, finish_page, finish_response};
 use crate::app::controllers::application_controller::Web;
 use crate::app::views::admin::settings::appearance::Upload;
 use crate::app::views::admin::settings::links::{self as links_view, Links};
@@ -170,10 +168,7 @@ pub async fn show(
     headers: HeaderMap,
     section: Section,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::settings::show)?;
         render(&state, &mut web, section, &Submitted::default(), &[]).await
@@ -189,10 +184,7 @@ pub async fn update(
     request: axum::extract::Request,
     section: Section,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::settings::update)?;
         let params = Parameters::from_request(request).await?;
@@ -206,10 +198,7 @@ pub async fn update(
                 }
                 continue;
             }
-            if let Some(value) = params
-                .dig(&[form_model::OBJECT_PARAM, key])
-                .and_then(crate::vendor::action_controller::to_param_string)
-            {
+            if let Some(value) = params.dig_string(&[form_model::OBJECT_PARAM, key]) {
                 form.values.insert(key.to_owned(), value);
             }
         }
@@ -275,7 +264,7 @@ pub async fn update(
             "notice",
             Value::String(t(&locale, "generic.changes_saved_msg").to_owned()),
         );
-        Ok(finish_redirect(&mut web, &section.path()))
+        Ok(web.redirect_to(&section.path()))
     }
     .await;
     finish_response(&mut web, result)
@@ -356,8 +345,8 @@ async fn render(
     let field_errors = |attribute: &str| -> Vec<String> {
         errors
             .iter()
-            .filter(|error| error.attribute == attribute)
-            .map(|error| error.message.clone())
+            .filter(|error| error.reported == attribute)
+            .map(|error| error.message(&locale))
             .collect()
     };
 

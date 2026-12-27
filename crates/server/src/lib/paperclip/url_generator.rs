@@ -86,15 +86,7 @@ fn is_url_safe(byte: u8) -> bool {
 }
 
 pub fn escape_url(url: &str) -> String {
-    let mut out = String::with_capacity(url.len());
-    for byte in url.bytes() {
-        if is_url_safe(byte) {
-            out.push(byte as char);
-        } else {
-            crate::vendor::hex::push_percent_upper(&mut out, byte);
-        }
-    }
-    out
+    crate::vendor::hex::percent_escape(url, is_url_safe)
 }
 
 #[cfg(test)]

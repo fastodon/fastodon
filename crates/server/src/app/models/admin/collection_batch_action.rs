@@ -86,6 +86,8 @@ pub fn difference(existing: &[i64], selected: &[i64]) -> Vec<i64> {
 
 pub async fn add_to_report(
     pool: &PgPool,
+    redis: &mut redis::aio::ConnectionManager,
+    root_url: &str,
     current_account_id: i64,
     report_id: Option<i64>,
     collection_ids: &[i64],
@@ -105,27 +107,42 @@ pub async fn add_to_report(
 
     let selected = selected_collection_ids(pool, target_account_id, collection_ids).await?;
 
-    let report_id = match report_id {
-        Some(report_id) => report_id,
-        None => {
-            sqlx::query_scalar::<_, i64>(
-                "INSERT INTO reports (account_id, target_account_id, created_at, updated_at) \
-                 VALUES ($1, $2, now(), now()) RETURNING id",
-            )
-            .bind(current_account_id)
-            .bind(target_account_id)
-            .fetch_one(pool)
-            .await?
+    Ok(match report_id {
+        Some(report_id) => {
+            let existing = report_collection_ids(pool, report_id).await?;
+            set_report_collections(pool, report_id, &union(&existing, &selected)).await?;
+            crate::models::report::Report::updated(redis, &[report_id]).await?;
+            report_id
         }
-    };
-
-    let existing = report_collection_ids(pool, report_id).await?;
-    set_report_collections(pool, report_id, &union(&existing, &selected)).await?;
-    Ok(report_id)
+        None => {
+            let id = crate::models::report::Report::create(
+                pool,
+                redis,
+                crate::models::report::NewReport {
+                    account_id: current_account_id,
+                    target_account_id,
+                    application_id: None,
+                    category: crate::models::report::Category::Other,
+                    comment: String::new(),
+                    is_local: true,
+                    rule_ids: None,
+                    status_ids: Vec::new(),
+                    forwarded: None,
+                    uri: None,
+                },
+                root_url,
+            )
+            .await?
+            .id;
+            set_report_collections(pool, id, &selected).await?;
+            id
+        }
+    })
 }
 
 pub async fn remove_from_report(
     pool: &PgPool,
+    redis: &mut redis::aio::ConnectionManager,
     report_id: Option<i64>,
     collection_ids: &[i64],
 ) -> AppResult<()> {
@@ -135,11 +152,14 @@ pub async fn remove_from_report(
     let report = crate::models::report::Report::find(pool, report_id).await?;
     let selected = selected_collection_ids(pool, report.target_account_id, collection_ids).await?;
     let existing = report_collection_ids(pool, report_id).await?;
-    set_report_collections(pool, report_id, &difference(&existing, &selected)).await
+    set_report_collections(pool, report_id, &difference(&existing, &selected)).await?;
+    crate::models::report::Report::updated(redis, &[report_id]).await
 }
 
 pub async fn process_action(
     pool: &PgPool,
+    redis: &mut redis::aio::ConnectionManager,
+    root_url: &str,
     action_type: &str,
     current_account_id: i64,
     report_id: Option<i64>,
@@ -149,11 +169,18 @@ pub async fn process_action(
         return Ok(report_id);
     };
     match action_type {
-        "report" => add_to_report(pool, current_account_id, report_id, collection_ids)
-            .await
-            .map(Some),
+        "report" => add_to_report(
+            pool,
+            redis,
+            root_url,
+            current_account_id,
+            report_id,
+            collection_ids,
+        )
+        .await
+        .map(Some),
         "remove_from_report" => {
-            remove_from_report(pool, report_id, collection_ids).await?;
+            remove_from_report(pool, redis, report_id, collection_ids).await?;
             Ok(report_id)
         }
         _ => Ok(report_id),

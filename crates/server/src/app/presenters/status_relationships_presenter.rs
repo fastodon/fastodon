@@ -145,6 +145,7 @@ pub struct MapOverrides {
 
 pub async fn load(
     pool: &sqlx::PgPool,
+    redis: &mut redis::aio::ConnectionManager,
     arena: &Arena,
     input: &[Option<usize>],
     current_account_id: Option<i64>,
@@ -155,7 +156,7 @@ pub async fn load(
         return Ok(LoadedRelationships::default());
     };
 
-    let cached_filters = custom_filter::cached_filters_for(pool, account_id, now).await?;
+    let cached_filters = custom_filter::cached_filters_for(pool, redis, account_id, now).await?;
     let relationships = build(arena, input, account_id, &cached_filters);
 
     let mut loaded = LoadedRelationships {

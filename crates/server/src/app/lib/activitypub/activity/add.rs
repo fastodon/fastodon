@@ -3,7 +3,7 @@ use serde_json::Value;
 
 use crate::app::helpers::json_ld_helper::blank;
 
-use super::{Activity, StatusSource};
+use super::Activity;
 use crate::app::services::activitypub_context::Context;
 use crate::app::services::activitypub_process_activity_service::ActorVerifier;
 use crate::error::AppResult;
@@ -33,18 +33,18 @@ pub async fn perform<V: ActorVerifier + Sync>(
     if blank(target) {
         return Ok(Outcome::MissingTarget);
     }
-    let target_uri = uri_of(target);
-    let account = crate::models::account::find(context.pool, activity.account().id).await?;
+    let target_uri = crate::app::helpers::json_ld_helper::value_or_id_string(Some(target));
+    let account = activity.account();
 
     if target_uri.as_deref() == account.featured_collection_url.as_deref() {
         if activity.object().get("type").and_then(Value::as_str) == Some("Hashtag") {
-            return add_featured_tag(context, activity, &account).await;
+            return add_featured_tag(context, activity, account).await;
         }
-        return add_featured(verifier, context, storage, activity, &account).await;
+        return add_featured(verifier, context, storage, activity, account).await;
     }
 
     if target_uri.as_deref() == account.collections_url.as_deref() {
-        return add_collection(context, activity, &account).await;
+        return add_collection(context, activity, account).await;
     }
 
     let Some(target_uri) = target_uri else {
@@ -80,61 +80,9 @@ async fn add_featured<V: ActorVerifier + Sync>(
     activity: &Activity,
     account: &crate::models::account::AccountRow,
 ) -> AppResult<Outcome> {
-    let source = activity
-        .status_from_object(context.pool, context.tag_manager, context.ostatus)
+    let status_id = activity
+        .resolve_status_from_object(verifier, context, storage)
         .await?;
-
-    let status_id = match source {
-        StatusSource::Known(id) => Some(id),
-        StatusSource::SelfBoost(json) => {
-            Box::pin(
-                crate::app::services::activitypub_process_activity_service::perform_activity(
-                    verifier,
-                    context,
-                    storage,
-                    json,
-                    account,
-                    activity.options().clone(),
-                ),
-            )
-            .await?;
-            let uri = activity.object_uri();
-            activity
-                .status_from_uri(
-                    context.pool,
-                    uri.as_deref(),
-                    context.tag_manager,
-                    context.ostatus,
-                )
-                .await?
-        }
-        StatusSource::FetchActivityPub { uri, on_behalf_of } => {
-            Box::pin(
-                crate::app::services::activitypub_fetch_remote_status_service::call(
-                    verifier,
-                    context,
-                    storage,
-                    &uri,
-                    &crate::app::services::activitypub_fetch_remote_status_service::Options {
-                        on_behalf_of,
-                        request_id: activity.options().request_id.clone(),
-                        depth: Some(activity.options().depth),
-                        ..Default::default()
-                    },
-                ),
-            )
-            .await?;
-            activity
-                .status_from_uri(
-                    context.pool,
-                    Some(&uri),
-                    context.tag_manager,
-                    context.ostatus,
-                )
-                .await?
-        }
-        StatusSource::FetchByUrl(_) | StatusSource::None => None,
-    };
 
     let Some(status_id) = status_id else {
         return Ok(Outcome::Noop);
@@ -187,11 +135,4 @@ async fn add_collection(
         Some(collection) => Outcome::Collection(collection.id),
         None => Outcome::Noop,
     })
-}
-
-fn uri_of(value: &Value) -> Option<String> {
-    match crate::app::helpers::json_ld_helper::value_or_id(value) {
-        Some(Value::String(uri)) => Some(uri),
-        _ => None,
-    }
 }

@@ -4,7 +4,9 @@ use axum::response::Response;
 use axum::routing::post;
 use axum::{Extension, Router};
 
-use crate::app::controllers::admin::base_controller::{self, Begin, Session, TargetUser};
+use crate::app::controllers::admin::base_controller::{
+    self, authorize, begin_page, finish_response,
+};
 use crate::error::{AppError, AppResult};
 use crate::models::admin_action_log::LogTarget;
 use crate::AppState;
@@ -49,54 +51,42 @@ async fn dispatch(
     headers: HeaderMap,
     action: Action,
 ) -> Response {
-    let session = match base_controller::begin(
-        &state,
-        peer.as_ref().map(|Extension(ConnectInfo(peer))| *peer),
-        &headers,
-    )
-    .await
-    {
-        Begin::Ready(session) => session,
-        Begin::Halt(response) => return response,
-    };
-
-    let account_id = match account_id.parse::<i64>() {
-        Ok(account_id) => account_id,
-        Err(_) => {
-            return base_controller::error_response(
-                &state,
-                AppError::NotFound,
-                Some(session.cookie.as_str()),
-            );
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
+    let result = async {
+        let account_id = crate::auth::parse_id(&account_id)?;
+        let target = base_controller::user_for_account(state.writing(), account_id).await?;
+        let flash = if action == Action::Resend && target.confirmed {
+            (
+                "error",
+                "admin.accounts.resend_confirmation.already_confirmed",
+            )
+        } else {
+            perform(&state, &web, &target, action).await?;
+            ("notice", "admin.accounts.resend_confirmation.success")
+        };
+        if action == Action::Resend {
+            let message = crate::app::views::views_i18n::t(&web.locale(), flash.1);
+            web.flash
+                .set(flash.0, serde_json::Value::String(message.to_owned()));
         }
-    };
-
-    let cookie = Some(session.cookie.as_str());
-    let target = match base_controller::user_for_account(state.writing(), account_id).await {
-        Ok(target) => target,
-        Err(error) => return base_controller::error_response(&state, error, cookie),
-    };
-
-    if action == Action::Resend && target.confirmed {
-        return base_controller::redirect_to(&session.routes.admin_accounts_path(None), cookie);
+        let path = web.routes.admin_accounts_path(None);
+        Ok(web.redirect_to(&path))
     }
-
-    match perform(&state, &session, &target, action).await {
-        Ok(()) => base_controller::redirect_to(&session.routes.admin_accounts_path(None), cookie),
-        Err(error) => base_controller::error_response(&state, error, cookie),
-    }
+    .await;
+    finish_response(&mut web, result)
 }
 
 async fn perform(
     state: &AppState,
-    session: &Session,
-    target: &TargetUser,
+    web: &crate::app::controllers::application_controller::Web,
+    target: &base_controller::TargetUser,
     action: Action,
 ) -> AppResult<()> {
     let record = base_controller::user_record(state.writing(), target).await?;
-    if !crate::policies::user::confirm(&session.current.actor(), &record.as_record()) {
-        return Err(AppError::NotPermitted);
-    }
+    let current_account_id = authorize(web, |actor| {
+        crate::policies::user::confirm(actor, &record.as_record())
+    })?;
+    let locale = base_controller::current_user(web)?.locale.clone();
 
     let mut redis = state.redis.clone();
     let mut user = crate::models::user::PersistedUser::find(state.writing(), target.id).await?;
@@ -112,7 +102,6 @@ async fn perform(
                 state.writing(),
                 &mut redis,
                 &registrations_mode,
-                state.rails_env().is_local(),
                 chrono::Utc::now(),
             )
             .await?;
@@ -123,7 +112,7 @@ async fn perform(
                 state.writing(),
                 &mut redis,
                 user.id,
-                session.current.locale.as_deref().unwrap_or("en"),
+                locale.as_deref().unwrap_or("en"),
                 chrono::Utc::now(),
             )
             .await?
@@ -134,15 +123,9 @@ async fn perform(
 
     crate::app::controllers::concerns::accountable_concern::log_action(
         state.writing(),
-        session.current.user.account_id,
+        current_account_id,
         logged,
-        LogTarget {
-            target_type: Some("User".to_owned()),
-            target_id: Some(target.id),
-            human_identifier: Some(target.account_acct.clone()),
-            route_param: Some(target.account_id.to_string()),
-            permalink: None,
-        },
+        LogTarget::user(target.id, target.account_acct.clone(), target.account_id),
     )
     .await?;
 

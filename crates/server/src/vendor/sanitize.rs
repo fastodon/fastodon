@@ -1,5 +1,4 @@
 use crate::vendor::ruby_string::strip as ruby_strip;
-use std::sync::OnceLock;
 
 use regex::Regex;
 
@@ -11,24 +10,21 @@ use crate::support::sanitize_config::{
 };
 use crate::vendor::html5_serialize::{serialize, Dom};
 
-fn unsuitable_chars_regex() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| {
-        Regex::new(concat!(
-            r"[\x{1}-\x{8}\x{b}\x{e}-\x{1f}\x{7f}-\x{9f}",
-            r"\x{fdd0}-\x{fdef}",
-            r"\x{fffe}\x{ffff}\x{1fffe}\x{1ffff}\x{2fffe}\x{2ffff}\x{3fffe}\x{3ffff}",
-            r"\x{4fffe}\x{4ffff}\x{5fffe}\x{5ffff}\x{6fffe}\x{6ffff}\x{7fffe}\x{7ffff}",
-            r"\x{8fffe}\x{8ffff}\x{9fffe}\x{9ffff}\x{afffe}\x{affff}\x{bfffe}\x{bffff}",
-            r"\x{cfffe}\x{cffff}\x{dfffe}\x{dffff}\x{efffe}\x{effff}\x{ffffe}\x{fffff}",
-            r"\x{10fffe}\x{10ffff}]+"
-        ))
-        .expect("unsuitable chars regex is valid")
-    })
-}
+static UNSUITABLE_CHARS_REGEX: std::sync::LazyLock<Regex> = std::sync::LazyLock::new(|| {
+    Regex::new(concat!(
+        r"[\x{1}-\x{8}\x{b}\x{e}-\x{1f}\x{7f}-\x{9f}",
+        r"\x{fdd0}-\x{fdef}",
+        r"\x{fffe}\x{ffff}\x{1fffe}\x{1ffff}\x{2fffe}\x{2ffff}\x{3fffe}\x{3ffff}",
+        r"\x{4fffe}\x{4ffff}\x{5fffe}\x{5ffff}\x{6fffe}\x{6ffff}\x{7fffe}\x{7ffff}",
+        r"\x{8fffe}\x{8ffff}\x{9fffe}\x{9ffff}\x{afffe}\x{affff}\x{bfffe}\x{bffff}",
+        r"\x{cfffe}\x{cffff}\x{dfffe}\x{dffff}\x{efffe}\x{effff}\x{ffffe}\x{fffff}",
+        r"\x{10fffe}\x{10ffff}]+"
+    ))
+    .expect("unsuitable chars regex is valid")
+});
 
 pub fn preprocess(html: &str) -> String {
-    unsuitable_chars_regex().replace_all(html, "").into_owned()
+    UNSUITABLE_CHARS_REGEX.replace_all(html, "").into_owned()
 }
 
 pub fn sanitize_fragment(html: &str) -> String {

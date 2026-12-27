@@ -7,7 +7,7 @@ pub const SESSION_KEY: &str = "registration_form_time";
 pub fn set_registration_form_time(session: &mut Session, now: DateTime<Utc>) {
     session.set(
         SESSION_KEY,
-        serde_json::Value::String(now.format("%Y-%m-%dT%H:%M:%S%.3fZ").to_string()),
+        serde_json::Value::String(crate::vendor::ruby_datetime::json_time(now)),
     );
 }
 

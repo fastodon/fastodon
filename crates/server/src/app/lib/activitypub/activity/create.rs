@@ -48,7 +48,7 @@ pub async fn perform<V: ActorVerifier + Sync>(
     storage: &Storage<'_>,
     activity: &mut Activity,
 ) -> AppResult<Outcome> {
-    let account = crate::models::account::find(context.pool, activity.account().id).await?;
+    let account = activity.account().clone();
     account
         .schedule_refresh_if_stale(context.pool, context.redis, context.now.timestamp())
         .await?;
@@ -85,11 +85,7 @@ pub async fn perform<V: ActorVerifier + Sync>(
         crate::vendor::secure_random::uuid(),
         || locked(verifier, context, storage, activity, &account, &object_uri),
     )
-    .await
-    .map_err(|error| match error {
-        crate::models::concerns::lockable::Error::Redis(error) => AppError::Redis(error),
-        other => AppError::Internal(other.to_string()),
-    })?;
+    .await?;
 
     outcome
         .transpose()?
@@ -136,9 +132,7 @@ async fn process_status<V: ActorVerifier + Sync>(
     object_uri: &str,
 ) -> AppResult<Outcome> {
     let options = parser_options(context, account);
-    let object = activity.object().clone();
-    let json = activity.json().clone();
-    let parser = StatusParser::new(&json, Some(&object), &options);
+    let parser = StatusParser::new(activity.json(), Some(activity.object()), &options);
 
     let (attachments, links) =
         process_attachments(context, storage, account, parser.object()).await?;
@@ -217,7 +211,6 @@ async fn process_status<V: ActorVerifier + Sync>(
             uri: parser.uri().or_else(|| Some(object_uri.to_owned())),
             url: parser.url().or_else(|| parser.uri()),
             application_id: None,
-            poll_id: None,
             ordered_media_attachment_ids: Some(attachment_ids.clone()),
             with_quote: processed.has_quote,
             quote_approval_policy: parser.quote_policy() as i32,
@@ -399,12 +392,7 @@ fn audience(activity: &Activity, object: &Value, key: &str) -> Vec<String> {
     };
     crate::app::helpers::json_ld_helper::as_array(&source)
         .iter()
-        .filter_map(
-            |item| match crate::app::helpers::json_ld_helper::value_or_id(item) {
-                Some(Value::String(uri)) => Some(uri),
-                _ => None,
-            },
-        )
+        .filter_map(|item| crate::app::helpers::json_ld_helper::value_or_id_string(Some(item)))
         .collect()
 }
 
@@ -615,7 +603,6 @@ async fn process_emoji(
         crate::models::concerns::remotable::Fetch {
             date: context.date,
             environment: context.environment,
-            signer: None,
         },
         account.domain.as_deref(),
         tag,
@@ -1045,7 +1032,6 @@ async fn process_attachments(
             let fetch = crate::models::concerns::remotable::Fetch {
                 date: context.date,
                 environment: context.environment,
-                signer: None,
             };
             let downloaded = row
                 .download_file(context.pool, storage, fetch, context.binaries)
@@ -1065,7 +1051,6 @@ async fn process_attachments(
                 let fetch = crate::models::concerns::remotable::Fetch {
                     date: context.date,
                     environment: context.environment,
-                    signer: None,
                 };
                 row.download_thumbnail(context.pool, storage, fetch, context.binaries)
                     .await?;
@@ -1142,11 +1127,7 @@ async fn poll_vote(
             Ok::<bool, AppError>(already)
         },
     )
-    .await
-    .map_err(|error| match error {
-        crate::models::concerns::lockable::Error::Redis(error) => AppError::Redis(error),
-        other => AppError::Internal(other.to_string()),
-    })?
+    .await?
     .transpose()?
     .unwrap_or(true);
 
@@ -1175,10 +1156,9 @@ async fn replied_to_status(
     activity: &Activity,
     object: &Value,
 ) -> AppResult<Option<i64>> {
-    let uri = match crate::app::helpers::json_ld_helper::value_or_id(
-        object.get("inReplyTo").unwrap_or(&Value::Null),
-    ) {
-        Some(Value::String(uri)) if !is_blank(&uri) => uri,
+    let uri = match crate::app::helpers::json_ld_helper::value_or_id_string(object.get("inReplyTo"))
+    {
+        Some(uri) if !is_blank(&uri) => uri,
         _ => return Ok(None),
     };
 
@@ -1254,10 +1234,9 @@ async fn resolve_thread(
     if !status.reply || status.in_reply_to_id.is_some() {
         return Ok(());
     }
-    let uri = match crate::app::helpers::json_ld_helper::value_or_id(
-        object.get("inReplyTo").unwrap_or(&Value::Null),
-    ) {
-        Some(Value::String(uri)) => uri,
+    let uri = match crate::app::helpers::json_ld_helper::value_or_id_string(object.get("inReplyTo"))
+    {
+        Some(uri) => uri,
         _ => return Ok(()),
     };
     if !crate::app::lib::request::is_valid_url(&uri) {
@@ -1341,10 +1320,7 @@ async fn fetch_replies(
     let Some(collection) = object.get("replies").filter(|value| !value.is_null()) else {
         return Ok(());
     };
-    let uri = match crate::app::helpers::json_ld_helper::value_or_id(collection) {
-        Some(Value::String(uri)) => Some(uri),
-        _ => None,
-    };
+    let uri = crate::app::helpers::json_ld_helper::value_or_id_string(Some(collection));
     let Some(uri) = uri else {
         return Ok(());
     };

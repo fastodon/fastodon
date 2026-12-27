@@ -40,15 +40,7 @@ impl Error {
     }
 }
 
-pub fn normalize_acct(acct: Option<&str>) -> String {
-    let value = acct.unwrap_or_default().trim();
-    value.strip_prefix('@').unwrap_or(value).to_owned()
-}
-
-pub fn normalize_current_username(value: &str) -> String {
-    let trimmed = value.trim();
-    trimmed.strip_prefix('@').unwrap_or(trimmed).to_owned()
-}
+pub use crate::models::account_alias::normalize_acct;
 
 pub struct Messages<'a> {
     pub not_found: &'a str,

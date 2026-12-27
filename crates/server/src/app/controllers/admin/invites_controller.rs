@@ -3,19 +3,19 @@ use std::collections::HashMap;
 
 use axum::extract::{ConnectInfo, Path, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::{get, post};
 use axum::{Extension, Router};
 
 use crate::app::controllers::admin::base_controller::authorize;
 use crate::app::controllers::admin::base_controller::current_user;
 use crate::app::controllers::admin::base_controller::{
-    begin_page, finish_error, finish_page, finish_redirect, finish_response, FORBIDDEN,
+    begin_page, finish_page, finish_response, FORBIDDEN,
 };
 use crate::app::controllers::application_controller::Web;
 use crate::app::views::admin::invites::index::{self as index_view, Index};
 use crate::app::views::admin::invites::invite::{self as item_view, Invite as InviteItem, Status};
-use crate::app::views::admin_page::{self, AdminPage};
+use crate::app::views::admin_page;
 use crate::app::views::invites::form::{self as form_view, FormFields};
 use crate::app::views::invites::DOM_CLASS;
 use crate::app::views::page;
@@ -74,8 +74,7 @@ impl Fields {
         params.require("invite")?;
         let field = |name: &str| {
             params
-                .dig(&["invite", name])
-                .and_then(crate::vendor::action_controller::to_param_string)
+                .dig_string(&["invite", name])
                 .filter(|value| !is_blank(value))
         };
         Ok(Self {
@@ -92,10 +91,7 @@ pub async fn index(
     headers: HeaderMap,
     axum::extract::RawQuery(raw): axum::extract::RawQuery,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::invite::index)?;
         let query = crate::vendor::action_controller::Parameters::query_strings(raw.as_deref())?;
@@ -112,10 +108,7 @@ pub async fn create(
     axum::extract::RawQuery(raw): axum::extract::RawQuery,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::invite::create)?;
         let query = crate::vendor::action_controller::Parameters::query_strings(raw.as_deref())?;
@@ -133,13 +126,13 @@ pub async fn create(
             )
             .await
             {
-                Ok(_) => finish_redirect(&mut web, INVITES_PATH),
+                Ok(_) => web.redirect_to(INVITES_PATH),
                 Err(AppError::Validation(message)) => {
                     let errors = vec![message];
                     let rendered = render_index(&state, &mut web, &query, &fields, &errors).await;
                     finish_page(&mut web, rendered)
                 }
-                Err(error) => finish_error(&mut web, error),
+                Err(error) => web.halt(error),
             },
         )
     }
@@ -153,12 +146,9 @@ pub async fn destroy(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let record =
             match sqlx::query_as::<_, (i64, i64)>("SELECT id, user_id FROM invites WHERE id = $1")
                 .bind(id)
@@ -192,7 +182,7 @@ pub async fn destroy(
         {
             return Err(AppError::Db(error));
         }
-        Ok(finish_redirect(&mut web, INVITES_PATH))
+        Ok(web.redirect_to(INVITES_PATH))
     }
     .await;
     finish_response(&mut web, result)
@@ -203,10 +193,7 @@ pub async fn deactivate_all(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::invite::deactivate_all)?;
         if let Err(error) = sqlx::query(
@@ -219,7 +206,7 @@ pub async fn deactivate_all(
         {
             return Err(AppError::Db(error));
         }
-        Ok(finish_redirect(&mut web, INVITES_PATH))
+        Ok(web.redirect_to(INVITES_PATH))
     }
     .await;
     finish_response(&mut web, result)
@@ -251,11 +238,7 @@ async fn render_index(
         &params,
         chrono::Utc::now(),
     )
-    .await
-    .map_err(|error| match error {
-        crate::models::record_filters::FilterExecutionError::Database(error) => AppError::Db(error),
-        other => AppError::InvalidParameter(other.to_string()),
-    })?;
+    .await?;
 
     let page_number = crate::vendor::kaminari::page_number(query.get("page"));
     let total_pages = crate::vendor::kaminari::total_pages(ids.len() as i64, PER_PAGE);
@@ -416,14 +399,11 @@ async fn render_index(
     };
 
     let pagination = page::paginate(state, &locale, page_number, total_pages, &|page| {
-        let mut pairs: Vec<(&str, Option<String>)> = params
-            .iter()
-            .map(|(key, value)| (key.as_str(), Some(value.clone())))
-            .collect();
-        if page > 1 {
-            pairs.push(("page", Some(page.to_string())));
-        }
-        crate::config::routes::with_query(INVITES_PATH, &pairs)
+        crate::app::views::page::page_url(
+            INVITES_PATH,
+            crate::app::views::page::carry(&params),
+            page,
+        )
     });
 
     let deactivate_all_link = if can_deactivate_all {
@@ -466,17 +446,5 @@ async fn render_index(
     });
     let title = index_view::page_title(&locale);
 
-    admin_page::render(
-        state,
-        web,
-        &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: INVITES_PATH.to_owned(),
-        },
-    )
-    .await
+    admin_page::render_plain(state, web, &locale, &title, &body, INVITES_PATH).await
 }

@@ -44,8 +44,9 @@ pub async fn call(
     attachments: &[MediaAttachmentRow],
     direction: Direction,
     s3_permissions: &str,
-    cache_buster_enabled: bool,
 ) -> AppResult<()> {
+    let cache_buster_enabled =
+        crate::config::cache_buster::CacheBusterConfig::enabled_from_process();
     if !applies(storage.options.storage, Some(s3_permissions)) {
         return Ok(());
     }

@@ -43,15 +43,12 @@ pub async fn index(
         page.sql
     );
 
-    let mut query =
-        sqlx::query_as::<_, (i64, i64)>(sqlx::AssertSqlSafe(&*sql)).bind(user.account_id);
-    for bind in &page.binds {
-        query = query.bind(*bind);
-    }
-    let mut rows = query.fetch_all(state.reading()).await?;
-    if page.reverse_after_fetch {
-        rows.reverse();
-    }
+    let rows = page
+        .fetch_all(
+            sqlx::query_as::<_, (i64, i64)>(sqlx::AssertSqlSafe(&*sql)).bind(user.account_id),
+            state.reading(),
+        )
+        .await?;
 
     let tag_ids: Vec<i64> = rows.iter().map(|(_, tag_id)| *tag_id).collect();
     let tags = TagRow::find_many(state.reading(), &tag_ids).await?;
@@ -73,7 +70,7 @@ pub async fn index(
         documents.push(ap_serializer::render_rest(&rest_serializer::full_tag(
             &renderer.ctx,
             &rest_serializer::FullTag {
-                id: tag.id,
+                id: Some(tag.id),
                 display_name: Some(tag.display_name().to_owned()),
                 name: tag.name.clone(),
                 history,
@@ -91,9 +88,5 @@ pub async fn index(
         false,
     );
 
-    Ok((
-        pagination::headers(window.next_path.as_deref(), window.prev_path.as_deref()),
-        Json(Value::Array(documents)),
-    )
-        .into_response())
+    Ok((window.headers(), Json(Value::Array(documents))).into_response())
 }

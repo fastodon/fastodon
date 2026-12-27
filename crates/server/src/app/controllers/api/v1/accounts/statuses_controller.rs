@@ -91,14 +91,8 @@ pub async fn index(
         .collect();
     let window = pagination::window_with(&base, &carried, &ids, limit, true);
 
-    let mut response = (
-        pagination::headers(window.next_path.as_deref(), window.prev_path.as_deref()),
-        Json(Value::Array(documents)),
-    )
-        .into_response();
-    if viewer_account_id.is_none() {
-        caching_concern::cache_if_unauthenticated(&mut response);
-    }
+    let mut response = (window.headers(), Json(Value::Array(documents))).into_response();
+    caching_concern::cache_if_unauthenticated(&mut response, viewer_account_id);
     Ok(response)
 }
 
@@ -107,25 +101,11 @@ async fn render_status(
     status_id: i64,
     viewer_account_id: Option<i64>,
 ) -> AppResult<Value> {
-    match viewer_account_id {
-        Some(account_id) => {
-            crate::app::controllers::api::v1::statuses::base_controller::render_status(
-                state,
-                status_id,
-                account_id,
-                &Default::default(),
-            )
-            .await
-        }
-        None => {
-            let mut redis = state.redis.clone();
-            crate::app::lib::inline_renderer::render_status(
-                state.reading(),
-                &mut redis,
-                &state.runtime.renderer,
-                status_id,
-            )
-            .await
-        }
-    }
+    crate::app::controllers::api::v1::statuses::base_controller::render_status_for(
+        state,
+        state.reading(),
+        status_id,
+        viewer_account_id,
+    )
+    .await
 }

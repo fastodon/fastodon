@@ -1,19 +1,18 @@
 use axum::extract::{ConnectInfo, Path, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::get;
 use axum::{Extension, Router};
 use serde_json::Value;
 
 use crate::app::controllers::admin::base_controller::current_user;
 use crate::app::controllers::admin::base_controller::{
-    begin_page, finish_error, finish_html, finish_redirect, finish_response, user_for_account,
-    user_record, FORBIDDEN,
+    begin_page, finish_response, user_for_account, user_record, FORBIDDEN,
 };
 use crate::app::controllers::application_controller::Web;
 use crate::app::controllers::concerns::accountable_concern::log_action;
 use crate::app::views::admin::change_emails::show::{self as show_view, Show};
-use crate::app::views::admin_page::{self, AdminPage};
+use crate::app::views::admin_page;
 use crate::app::views::page;
 use crate::app::views::views_i18n::t;
 use crate::error::{AppError, AppResult};
@@ -77,23 +76,17 @@ pub async fn show(
     headers: HeaderMap,
     Path(account_id): Path<String>,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
-        let account_id = account_id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let account_id = crate::auth::parse_id(&account_id)?;
         let target = match load(&state, &web, account_id).await? {
             Some(target) => target,
             None => {
-                return Ok(finish_redirect(
-                    &mut web,
-                    &crate::config::Routes::admin_account_path(account_id),
-                ))
+                return Ok(web.redirect_to(&crate::config::Routes::admin_account_path(account_id)))
             }
         };
         let rendered = render_show(&state, &mut web, account_id, &target, &[]).await?;
-        Ok(finish_html(&mut web, rendered))
+        Ok(web.finish(rendered))
     }
     .await;
     finish_response(&mut web, result)
@@ -106,33 +99,25 @@ pub async fn update(
     Path(account_id): Path<String>,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
-        let account_id = account_id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let account_id = crate::auth::parse_id(&account_id)?;
         let params = Parameters::from_request(request).await?;
         let target = match load(&state, &web, account_id).await? {
             Some(target) => target,
             None => {
-                return Ok(finish_redirect(
-                    &mut web,
-                    &crate::config::Routes::admin_account_path(account_id),
-                ))
+                return Ok(web.redirect_to(&crate::config::Routes::admin_account_path(account_id)))
             }
         };
 
-        let new_email = match params
-            .dig(&["user", "unconfirmed_email"])
-            .and_then(crate::vendor::action_controller::to_param_string)
-        {
+        let new_email = match params.dig_string(&["user", "unconfirmed_email"]) {
             Some(value) => value,
             None => {
-                return Ok(finish_error(
-                    &mut web,
-                    crate::vendor::action_controller::parameter_missing("unconfirmed_email"),
-                ));
+                return Ok(
+                    web.halt(crate::vendor::action_controller::parameter_missing(
+                        "unconfirmed_email",
+                    )),
+                );
             }
         };
 
@@ -157,13 +142,7 @@ pub async fn update(
                     .map(|current| current.user.account_id)
                     .unwrap_or_default(),
                 "change_email",
-                LogTarget {
-                    target_type: Some("User".to_owned()),
-                    target_id: Some(target.user_id),
-                    human_identifier: Some(account_acct),
-                    route_param: Some(account_id.to_string()),
-                    permalink: None,
-                },
+                LogTarget::user(target.user_id, account_acct, account_id),
             )
             .await?;
 
@@ -192,10 +171,7 @@ pub async fn update(
             "notice",
             Value::String(t(&locale, "admin.accounts.change_email.changed_msg").to_owned()),
         );
-        Ok(finish_redirect(
-            &mut web,
-            &crate::config::Routes::admin_account_path(account_id),
-        ))
+        Ok(web.redirect_to(&crate::config::Routes::admin_account_path(account_id)))
     }
     .await;
     finish_response(&mut web, result)
@@ -221,17 +197,13 @@ async fn render_show(
     });
     let title = show_view::page_title(&locale, &target.username);
 
-    admin_page::render(
+    admin_page::render_plain(
         state,
         web,
         &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: crate::config::Routes::admin_account_path(account_id),
-        },
+        &title,
+        &body,
+        crate::config::Routes::admin_account_path(account_id),
     )
     .await
 }

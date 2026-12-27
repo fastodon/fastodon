@@ -461,6 +461,6 @@ pub fn message(summary: &Summary, dry_run: bool) -> String {
     format!(
         "Upgraded storage schema of {} records{}",
         summary.records,
-        if dry_run { " (DRY RUN)" } else { "" }
+        super::dry_run_suffix(dry_run)
     )
 }

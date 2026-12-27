@@ -1,8 +1,9 @@
+use crate::app::lib::validation_error_formatter::validation_if_any;
 use chrono::NaiveDateTime;
 use redis::aio::ConnectionManager;
 use sqlx::PgPool;
 
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 use crate::models::status::{StatusRow, Visibility};
 use crate::validators::status_pin::{self, Error};
 
@@ -31,10 +32,6 @@ impl crate::app::lib::validation_error_formatter::ToEntry for Error {
     }
 }
 
-pub fn validation_error(errors: &[Error]) -> Option<AppError> {
-    crate::app::lib::validation_error_formatter::validation_if_any(errors)
-}
-
 impl StatusPin {
     pub async fn find_by_pair(
         pool: &PgPool,
@@ -61,11 +58,9 @@ impl StatusPin {
 
     pub async fn create(pool: &PgPool, account_id: i64, status_id: i64) -> AppResult<Self> {
         let Some(status) = StatusRow::find_by_id(pool, status_id).await? else {
-            return Err(crate::app::lib::validation_error_formatter::validation(&[
-                crate::app::lib::validation_error_formatter::Entry::new(
-                    MODEL_NAME, "status", "required",
-                ),
-            ]));
+            return Err(crate::app::lib::validation_error_formatter::error(
+                MODEL_NAME, "status", "required",
+            ));
         };
         let account = crate::models::account::find(pool, account_id).await?;
         let pin_count = Self::count_for_account(pool, account_id).await?;
@@ -78,7 +73,7 @@ impl StatusPin {
             pin_count,
             account.is_local(),
         );
-        if let Some(error) = validation_error(&errors) {
+        if let Some(error) = validation_if_any(&errors) {
             return Err(error);
         }
 
@@ -100,35 +95,14 @@ impl StatusPin {
             .await?;
 
         let status = StatusRow::find_by_id(pool, self.status_id).await?;
-        if !self.account_matches_status_account(status.as_ref()) {
-            return Ok(());
-        }
-        let account = crate::models::account::find(pool, self.account_id).await?;
-        if !account.is_local() {
-            return Ok(());
-        }
-        let Some(status) = status else {
-            return Ok(());
-        };
-        let Some(policy) =
-            crate::models::account_statuses_cleanup_policy::CleanupPolicyRow::for_account(
-                pool,
-                self.account_id,
-            )
-            .await?
-            .into_iter()
-            .next()
-        else {
-            return Ok(());
-        };
-        policy
-            .invalidate_last_inspected_runtime(
-                redis,
-                status.id,
-                status.account_id,
-                crate::models::account_statuses_cleanup_policy::Action::Unpin,
-            )
-            .await
+        crate::models::account_statuses_cleanup_policy::CleanupPolicyRow::invalidate_cleanup_info(
+            pool,
+            redis,
+            self.account_id,
+            status.as_ref(),
+            crate::models::account_statuses_cleanup_policy::Action::Unpin,
+        )
+        .await
     }
 
     pub fn account_matches_status_account(&self, status: Option<&StatusRow>) -> bool {
@@ -155,8 +129,8 @@ mod tests {
 
     #[test]
     fn several_errors_are_joined_in_the_order_the_validator_added_them() {
-        assert!(validation_error(&[]).is_none());
-        let error = validation_error(&[Error::Reblog, Error::Direct]).unwrap();
+        assert!(validation_if_any::<Error>(&[]).is_none());
+        let error = validation_if_any(&[Error::Reblog, Error::Direct]).unwrap();
         assert_eq!(
             error.to_string(),
             "Validation failed: A boost cannot be pinned, Posts that are only visible to mentioned users cannot be pinned"

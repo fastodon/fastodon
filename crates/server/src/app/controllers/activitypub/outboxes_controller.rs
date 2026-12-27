@@ -1,10 +1,10 @@
-use axum::extract::{Path, RawQuery, State};
+use axum::extract::{RawQuery, State};
 use axum::response::Response;
 use axum::routing::get;
 use axum::Router;
 
 use crate::app::controllers::activitypub::base_controller::{self, Options, Resolved};
-use crate::app::controllers::concerns::account_owned_concern::Param;
+use crate::app::controllers::concerns::account_owned_concern::{AccountPath, Param};
 use crate::app::controllers::concerns::api::pagination;
 use crate::app::controllers::concerns::api::pagination::param_truthy;
 use crate::app::lib::account_statuses_filter::{self, Audience, Pagination, Scope};
@@ -23,39 +23,18 @@ pub const EXPIRES_IN: i64 = 3 * 60;
 
 pub fn routes() -> Router<AppState> {
     Router::new()
-        .route("/users/{account_username}/outbox", get(show_by_username))
-        .route("/ap/users/{account_id}/outbox", get(show_by_account_id))
+        .route("/users/{account_username}/outbox", get(show_account))
+        .route("/ap/users/{account_id}/outbox", get(show_account))
         .route("/actor/outbox", get(show_representative))
 }
 
-async fn show_by_username(
+async fn show_account(
     State(state): State<AppState>,
-    Path(username): Path<String>,
+    path: AccountPath,
     RawQuery(raw): RawQuery,
     env: RequestEnv,
 ) -> AppResult<Response> {
-    show(
-        &state,
-        Some(Param::Username(&username)),
-        raw.as_deref(),
-        &env,
-    )
-    .await
-}
-
-async fn show_by_account_id(
-    State(state): State<AppState>,
-    Path(account_id): Path<String>,
-    RawQuery(raw): RawQuery,
-    env: RequestEnv,
-) -> AppResult<Response> {
-    show(
-        &state,
-        Some(Param::IdString(&account_id)),
-        raw.as_deref(),
-        &env,
-    )
-    .await
+    show(&state, Some(path.account()), raw.as_deref(), &env).await
 }
 
 async fn show_representative(
@@ -76,10 +55,8 @@ async fn show(
         account_required: param.is_some(),
         ..Options::default()
     };
-    let mut resolved = match base_controller::resolve(state, env, param, &options).await? {
-        Ok(resolved) => resolved,
-        Err(response) => return Ok(response),
-    };
+    let mut resolved =
+        crate::or_respond!(base_controller::resolve(state, env, param, &options).await? => Ok);
     if resolved.account.is_none() {
         resolved.account = Some(crate::models::account::representative(state.writing()).await?);
     }
@@ -118,7 +95,7 @@ fn outbox_url(state: &AppState, account: &AccountRow, page: &[(&str, Option<Stri
         .renderer
         .ctx
         .uris
-        .outbox_uri_for(&base_controller::account_ref(account))
+        .outbox_uri_for(&crate::app::lib::inline_renderer::account_ref(account))
         .unwrap_or_default();
     crate::config::routes::with_query(&base, page)
 }
@@ -257,13 +234,5 @@ async fn load_statuses(
     )
     .await?;
 
-    let mut statuses = Vec::with_capacity(ids.len());
-    for id in ids {
-        if let Some(status) =
-            crate::models::status::StatusRow::find_by_id(state.reading(), id).await?
-        {
-            statuses.push(status);
-        }
-    }
-    Ok(statuses)
+    crate::models::status::StatusRow::find_by_ids(state.reading(), &ids).await
 }

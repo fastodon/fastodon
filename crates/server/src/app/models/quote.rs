@@ -171,12 +171,7 @@ impl Quote {
     }
 
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Option<Self>> {
-        Ok(sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM quotes WHERE id = $1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?)
+        crate::models::application_record::find_by_id(pool, "quotes", COLUMNS, id).await
     }
 
     pub async fn find_by_status(pool: &PgPool, status_id: i64) -> AppResult<Option<Self>> {
@@ -277,6 +272,21 @@ impl Quote {
         Ok(())
     }
 
+    /// `update(approval_uri: nil, state: :pending, legacy:)`, keeping the counter caches.
+    pub async fn reset_to_pending(&self, pool: &PgPool, legacy: bool) -> AppResult<Self> {
+        let row = sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
+            "UPDATE quotes SET approval_uri = NULL, state = $2, legacy = $3, \
+             updated_at = (now() AT TIME ZONE 'UTC') WHERE id = $1 RETURNING {COLUMNS}"
+        )))
+        .bind(self.id)
+        .bind(State::Pending.value())
+        .bind(legacy)
+        .fetch_one(pool)
+        .await?;
+        row.apply_counter_change(pool, self.state).await?;
+        Ok(row)
+    }
+
     pub async fn apply_counter_change(&self, pool: &PgPool, was: i32) -> AppResult<()> {
         if self.legacy || self.state == was {
             return Ok(());
@@ -306,10 +316,7 @@ impl Quote {
     }
 
     pub async fn reset_parent_cache(&self, redis: &mut ConnectionManager) -> AppResult<()> {
-        for key in parent_cache_keys(self.status_id) {
-            crate::config::cache::delete(redis, &key).await?;
-        }
-        Ok(())
+        crate::config::cache::delete_multi(redis, parent_cache_keys(self.status_id)).await
     }
 
     pub async fn ensure_quoted_access(&self, pool: &PgPool) -> AppResult<()> {

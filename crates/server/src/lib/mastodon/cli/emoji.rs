@@ -3,7 +3,6 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 use tokio::sync::mpsc;
-use tokio::task::JoinHandle;
 
 use flate2::read::GzDecoder;
 use flate2::write::GzEncoder;
@@ -207,7 +206,7 @@ pub async fn import(
             Err(error) => summary.failed.push((full_name, failure_message(&error))),
         }
     }
-    join(reader).await;
+    crate::app::lib::request::join(reader).await;
     Ok(summary)
 }
 
@@ -256,13 +255,6 @@ fn read_import_entries(
         }
     }
     Ok(())
-}
-
-async fn join<T>(task: JoinHandle<T>) -> T {
-    match task.await {
-        Ok(value) => value,
-        Err(error) => std::panic::resume_unwind(error.into_panic()),
-    }
 }
 
 async fn export_rows(
@@ -348,8 +340,7 @@ enum ExportEntry {
 }
 
 struct ExportArchive {
-    sender: mpsc::Sender<ExportEntry>,
-    writer: Option<JoinHandle<Result<(), Error>>>,
+    writer: crate::app::lib::request::BlockingWriter<ExportEntry, Error>,
 }
 
 impl ExportArchive {
@@ -365,53 +356,43 @@ impl ExportArchive {
             }
         })
         .await?;
-        let (sender, mut entries) = mpsc::channel(1);
-        let writer = tokio::task::spawn_blocking(move || {
-            let mut builder = builder;
-            while let Some(entry) = entries.blocking_recv() {
-                match entry {
-                    ExportEntry::File { name, bytes } => {
-                        let mut header = Header::new_gnu();
-                        header.set_size(bytes.len() as u64);
-                        header.set_mode(0o644);
-                        header.set_cksum();
-                        builder.append_data(&mut header, &name, bytes.as_slice())?;
-                    }
-                    ExportEntry::Finish => {
-                        builder.finish()?;
-                        let encoder = builder.into_inner()?;
-                        encoder.finish()?;
-                        temporary
-                            .persist(&destination)
-                            .map_err(|error| error.error)?;
-                        return Ok(());
+        let writer = crate::app::lib::request::BlockingWriter::spawn(
+            1,
+            writer_stopped,
+            move |mut entries| {
+                let mut builder = builder;
+                while let Some(entry) = entries.blocking_recv() {
+                    match entry {
+                        ExportEntry::File { name, bytes } => {
+                            let mut header = Header::new_gnu();
+                            header.set_size(bytes.len() as u64);
+                            header.set_mode(0o644);
+                            header.set_cksum();
+                            builder.append_data(&mut header, &name, bytes.as_slice())?;
+                        }
+                        ExportEntry::Finish => {
+                            builder.finish()?;
+                            let encoder = builder.into_inner()?;
+                            encoder.finish()?;
+                            temporary
+                                .persist(&destination)
+                                .map_err(|error| error.error)?;
+                            return Ok(());
+                        }
                     }
                 }
-            }
-            Ok(())
-        });
-        Ok(Self {
-            sender,
-            writer: Some(writer),
-        })
+                Ok(())
+            },
+        );
+        Ok(Self { writer })
     }
 
     async fn send(&mut self, entry: ExportEntry) -> Result<(), Error> {
-        if self.sender.send(entry).await.is_ok() {
-            return Ok(());
-        }
-        match self.writer.take() {
-            Some(writer) => join(writer).await.and(Err(writer_stopped())),
-            None => Err(writer_stopped()),
-        }
+        self.writer.send(entry).await
     }
 
     async fn finish(self) -> Result<(), Error> {
-        drop(self.sender);
-        match self.writer {
-            Some(writer) => join(writer).await,
-            None => Err(writer_stopped()),
-        }
+        self.writer.finish().await
     }
 }
 

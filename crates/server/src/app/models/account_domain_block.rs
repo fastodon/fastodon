@@ -27,9 +27,7 @@ pub fn exclude_domains_cache_key(account_id: i64) -> String {
 pub const MODEL_NAME: &str = "account_domain_block";
 
 fn domain_error(kind: &str) -> AppError {
-    crate::app::lib::validation_error_formatter::validation(&[
-        crate::app::lib::validation_error_formatter::Entry::new(MODEL_NAME, "domain", kind),
-    ])
+    crate::app::lib::validation_error_formatter::error(MODEL_NAME, "domain", kind)
 }
 
 impl AccountDomainBlock {
@@ -83,10 +81,9 @@ impl AccountDomainBlock {
         .bind(&normalized)
         .fetch_one(pool)
         .await
-        .map_err(|error| match &error {
-            error if crate::error::is_unique_violation(error) => domain_error("taken"),
-            _ => AppError::Db(error),
-        })?;
+        .map_err(
+            crate::app::lib::validation_error_formatter::taken_on_unique(MODEL_NAME, "domain"),
+        )?;
 
         record.run_commit_callbacks(redis).await?;
         Ok(record)

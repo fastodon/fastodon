@@ -29,8 +29,7 @@ pub async fn perform(
     let mut inboxes = interacting_inboxes(pool, &row).await?;
     let visibility = row.decision().visibility;
     if visibility != Some(Visibility::Direct) {
-        inboxes
-            .extend(super::raw_distribution_worker::follower_inboxes(pool, row.account_id).await?);
+        inboxes.extend(crate::models::account::follower_inboxes(pool, row.account_id).await?);
     }
     inboxes.sort();
     inboxes.dedup();

@@ -7,18 +7,6 @@ use sqlx::{Connection, Executor, PgConnection, PgPool};
 const GOLDEN: &str = include_str!("fixtures/schema/rails_schema.normalized.sql");
 const HISTORICAL_GOLDEN: &str = include_str!("fixtures/schema/rails_historical.normalized.sql");
 
-fn base_url() -> String {
-    std::env::var("TEST_DATABASE_URL")
-        .unwrap_or_else(|_| "postgresql://localhost/mastodon_test".to_owned())
-}
-
-fn with_db(url: &str, db: &str) -> String {
-    match url.rsplit_once('/') {
-        Some((prefix, _)) => format!("{prefix}/{db}"),
-        None => format!("{url}/{db}"),
-    }
-}
-
 fn dump_normalized(db: &str) -> Option<String> {
     let out = Command::new("pg_dump")
         .args(["--schema-only", "--no-owner", "--no-privileges", db])
@@ -76,7 +64,7 @@ fn strip_sqlx_bookkeeping(text: &str) -> String {
 }
 
 async fn provision(base: &str, scratch: &str) -> Option<()> {
-    let maintenance = with_db(base, "postgres");
+    let maintenance = crate::support::db::with_db(base, "postgres");
     let mut conn = match PgConnection::connect(&maintenance).await {
         Ok(c) => c,
         Err(_) => {
@@ -97,7 +85,9 @@ async fn provision(base: &str, scratch: &str) -> Option<()> {
 }
 
 async fn teardown(base: &str, scratch: &str) {
-    if let Ok(mut conn) = PgConnection::connect(&with_db(base, "postgres")).await {
+    if let Ok(mut conn) =
+        PgConnection::connect(&crate::support::db::with_db(base, "postgres")).await
+    {
         let _ = conn
             .execute(sqlx::AssertSqlSafe(format!(
                 "DROP DATABASE IF EXISTS {scratch} WITH (FORCE)"
@@ -118,12 +108,12 @@ async fn scratch_pool(url: &str) -> PgPool {
 
 #[tokio::test]
 async fn ported_historical_migrations_match_rails() {
-    let base = base_url();
+    let base = crate::support::db::database_url();
     let scratch = "mastodon_rs_first_historical_migrations_test";
     if provision(&base, scratch).await.is_none() {
         return;
     }
-    let scratch_url = with_db(&base, scratch);
+    let scratch_url = crate::support::db::with_db(&base, scratch);
     let pool = scratch_pool(&scratch_url).await;
     pool.execute("CREATE TABLE schema_migrations (version character varying NOT NULL PRIMARY KEY)")
         .await
@@ -151,12 +141,12 @@ async fn ported_historical_migrations_match_rails() {
 
 #[tokio::test]
 async fn schema_roundtrips_to_rails() {
-    let base = base_url();
+    let base = crate::support::db::database_url();
     let scratch = "mastodon_rs_schema_roundtrip_test";
     if provision(&base, scratch).await.is_none() {
         return;
     }
-    let scratch_url = with_db(&base, scratch);
+    let scratch_url = crate::support::db::with_db(&base, scratch);
     let pool = scratch_pool(&scratch_url).await;
     mastodon::db::MIGRATOR
         .run(&pool)
@@ -180,17 +170,17 @@ async fn schema_roundtrips_to_rails() {
 }
 
 fn scratch_url_dbname(scratch: &str, base: &str) -> String {
-    with_db(base, scratch)
+    crate::support::db::with_db(base, scratch)
 }
 
 #[tokio::test]
 async fn sqlx_migrator_applies() {
-    let base = base_url();
+    let base = crate::support::db::database_url();
     let scratch = "mastodon_rs_migrator_apply_test";
     if provision(&base, scratch).await.is_none() {
         return;
     }
-    let scratch_url = with_db(&base, scratch);
+    let scratch_url = crate::support::db::with_db(&base, scratch);
     let pool = scratch_pool(&scratch_url).await;
 
     assert!(
@@ -280,12 +270,12 @@ async fn assert_current_without_sqlx_metadata(pool: &PgPool) {
 
 #[tokio::test]
 async fn rails_schema_is_current_without_sqlx_metadata() {
-    let base = base_url();
+    let base = crate::support::db::database_url();
     let scratch = "mastodon_rs_rails_schema_status_test";
     if provision(&base, scratch).await.is_none() {
         return;
     }
-    let scratch_url = with_db(&base, scratch);
+    let scratch_url = crate::support::db::with_db(&base, scratch);
     let pool = scratch_pool(&scratch_url).await;
     pool.execute(include_str!("../src/db/migrations/0001_initial_schema.sql"))
         .await
@@ -307,12 +297,12 @@ async fn rails_schema_is_current_without_sqlx_metadata() {
 
 #[tokio::test]
 async fn pending_rails_migrations_apply_without_sqlx_metadata() {
-    let base = base_url();
+    let base = crate::support::db::database_url();
     let scratch = "mastodon_rs_rails_pending_migrations_test";
     if provision(&base, scratch).await.is_none() {
         return;
     }
-    let scratch_url = with_db(&base, scratch);
+    let scratch_url = crate::support::db::with_db(&base, scratch);
     let pool = scratch_pool(&scratch_url).await;
     let versions: Vec<i64> = mastodon::db::historical_migrations::versions().collect();
     let pending = versions[versions.len() - 1].to_string();

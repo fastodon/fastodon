@@ -38,9 +38,58 @@ pub enum Error {
 }
 
 pub async fn detached<R: Send + 'static>(work: impl FnOnce() -> R + Send + 'static) -> R {
-    match tokio::task::spawn_blocking(work).await {
+    join(tokio::task::spawn_blocking(work)).await
+}
+
+/// The task's result, re-raising its panic.
+pub async fn join<T>(task: tokio::task::JoinHandle<T>) -> T {
+    match task.await {
         Ok(value) => value,
         Err(error) => std::panic::resume_unwind(error.into_panic()),
+    }
+}
+
+/// Entries sent to a blocking task that writes them, such as one owning an archive file.
+pub struct BlockingWriter<T, E> {
+    sender: tokio::sync::mpsc::Sender<T>,
+    writer: Option<tokio::task::JoinHandle<Result<(), E>>>,
+    stopped: fn() -> E,
+}
+
+impl<T: Send + 'static, E: Send + 'static> BlockingWriter<T, E> {
+    /// Runs `write` on a blocking thread over a channel of `capacity` entries; `stopped` is
+    /// the error when the writer is gone.
+    pub fn spawn(
+        capacity: usize,
+        stopped: fn() -> E,
+        write: impl FnOnce(tokio::sync::mpsc::Receiver<T>) -> Result<(), E> + Send + 'static,
+    ) -> Self {
+        let (sender, receiver) = tokio::sync::mpsc::channel(capacity);
+        Self {
+            sender,
+            writer: Some(tokio::task::spawn_blocking(move || write(receiver))),
+            stopped,
+        }
+    }
+
+    /// Sends one entry, or the writer's own error once it has stopped.
+    pub async fn send(&mut self, entry: T) -> Result<(), E> {
+        if self.sender.send(entry).await.is_ok() {
+            return Ok(());
+        }
+        match self.writer.take() {
+            Some(writer) => join(writer).await.and(Err((self.stopped)())),
+            None => Err((self.stopped)()),
+        }
+    }
+
+    /// Closes the channel and waits for the writer.
+    pub async fn finish(self) -> Result<(), E> {
+        drop(self.sender);
+        match self.writer {
+            Some(writer) => join(writer).await,
+            None => Err((self.stopped)()),
+        }
     }
 }
 
@@ -155,16 +204,12 @@ impl opentelemetry::propagation::Injector for Headers {
 
 /// The `Digest` header of a draft-cavage signed request.
 pub fn digest_header(body: &[u8]) -> String {
-    use sha2::{Digest, Sha256};
-    let digest = Sha256::digest(body);
-    format!("SHA-256={}", base64::strict_encode64(&digest))
+    format!("SHA-256={}", crate::vendor::sha256_base64(body))
 }
 
 /// The RFC 9530 `content-digest` header of an RFC 9421 signed request.
 pub fn content_digest_header(body: &[u8]) -> String {
-    use sha2::{Digest, Sha256};
-    let digest = Sha256::digest(body);
-    format!("sha-256=:{}:", base64::strict_encode64(&digest))
+    format!("sha-256=:{}:", crate::vendor::sha256_base64(body))
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -549,10 +594,7 @@ pub struct Response {
 
 impl Response {
     fn header(&self, name: &str) -> Option<&str> {
-        self.headers
-            .iter()
-            .find(|(key, _)| key.eq_ignore_ascii_case(name))
-            .map(|(_, value)| value.as_str())
+        crate::vendor::rack::header(&self.headers, name)
     }
 
     pub fn content_length(&self) -> Option<usize> {
@@ -1423,12 +1465,7 @@ fn read_head(
         }
     }
 
-    let lookup = |name: &str| {
-        headers
-            .iter()
-            .find(|(key, _)| key.eq_ignore_ascii_case(name))
-            .map(|(_, value)| value.as_str())
-    };
+    let lookup = |name: &str| crate::vendor::rack::header(&headers, name);
     let bodyless = verb.eq_ignore_ascii_case("head")
         || code == 204
         || code == 304

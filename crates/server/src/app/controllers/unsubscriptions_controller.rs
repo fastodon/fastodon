@@ -7,7 +7,7 @@ use axum::{Extension, Router};
 use crate::app::controllers::application_controller::{begin_web, Guards, Web};
 use crate::app::controllers::concerns::localized::LocaleRequest;
 use crate::app::helpers::accounts_helper;
-use crate::app::views::page::{self, AuthPage, Request as PageRequest, UserChrome};
+use crate::app::views::page::{self, AuthPage, Request as PageRequest};
 use crate::app::views::unsubscriptions::{create as create_view, show as show_view};
 use crate::error::{AppError, AppResult};
 use crate::models::email_subscription::EmailSubscription;
@@ -45,10 +45,7 @@ pub async fn show(
     locale_request: LocaleRequest,
     RawQuery(raw): RawQuery,
 ) -> Response {
-    let mut web = match begin(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin(&state, peer, &headers).await);
     let result = async {
         let params = Parameters::from_query(raw.as_deref())?;
         let signed_token = params.string("token");
@@ -84,10 +81,7 @@ pub async fn create(
     locale_request: LocaleRequest,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin(&state, peer, &headers).await);
     let params = match Parameters::from_request(request).await {
         Ok(params) => params,
         Err(error) => return web.halt(error),
@@ -144,12 +138,7 @@ async fn begin(
         state,
         peer.map(|Extension(ConnectInfo(peer))| peer),
         headers,
-        Guards {
-            check_self_destruct: true,
-            require_functional: false,
-            update_user_sign_in: true,
-            store_referrer: false,
-        },
+        Guards::SKIP_FUNCTIONAL,
     )
     .await
 }
@@ -302,31 +291,13 @@ async fn render(
     body: &str,
     page_title: &str,
 ) -> AppResult<page::Rendered> {
-    let user = match web.current.as_ref() {
-        Some(current) => Some(UserChrome::load(state.reading(), current.user.id).await?),
-        None => None,
-    };
+    let user = crate::app::views::page::UserChrome::for_web(state, web).await?;
     let token = web.csrf_token();
     let hosts = state.hosts();
-    let flashes = crate::app::views::application::flashes::render(
-        &web.flash
-            .iter()
-            .map(|(key, value)| (key.to_owned(), value.clone()))
-            .collect(),
-    );
+    let flashes = crate::app::views::application::flashes::render(&web.flash.to_map());
     page::render_auth(
         state,
-        &PageRequest {
-            locale,
-            user: user.as_ref(),
-            csrf_token: Some(&token),
-            skip_csrf_meta_tags: false,
-            force_color_scheme: None,
-            html_classes: None,
-            host: &hosts.web_domain,
-            web_app: false,
-            admin: false,
-        },
+        &PageRequest::new(locale, user.as_ref(), &token, &hosts.web_domain),
         &AuthPage {
             page_title: Some(page_title),
             body,

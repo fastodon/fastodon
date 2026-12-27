@@ -74,20 +74,17 @@ async fn render(
         page.sql
     );
 
-    let mut query =
-        sqlx::query_as::<_, (i64, i64)>(sqlx::AssertSqlSafe(&*sql)).bind(user.account_id);
-    for bind in &page.binds {
-        query = query.bind(*bind);
-    }
-    let mut rows = query.fetch_all(state.reading()).await?;
-    if page.reverse_after_fetch {
-        rows.reverse();
-    }
+    let rows = page
+        .fetch_all(
+            sqlx::query_as::<_, (i64, i64)>(sqlx::AssertSqlSafe(&*sql)).bind(user.account_id),
+            state.reading(),
+        )
+        .await?;
 
     let renderer = crate::app::lib::inline_renderer::Renderer::shared();
     let mut redis = state.redis.clone();
     let now = chrono::Utc::now();
-    let viewer = crate::app::lib::inline_renderer::Viewer::new(user.account_id, now);
+    let viewer = crate::app::lib::inline_renderer::Viewer::new(user.account_id, now, &state.redis);
     let mut documents: Vec<Value> = Vec::with_capacity(rows.len());
 
     let status_ids: Vec<i64> = rows.iter().map(|(_, status_id)| *status_id).collect();
@@ -112,9 +109,5 @@ async fn render(
     };
     let window = pagination::window(&base, &params, &ids, limit, true);
 
-    Ok((
-        pagination::headers(window.next_path.as_deref(), window.prev_path.as_deref()),
-        Json(Value::Array(documents)),
-    )
-        .into_response())
+    Ok((window.headers(), Json(Value::Array(documents))).into_response())
 }

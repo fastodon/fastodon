@@ -11,9 +11,8 @@ pub fn escape(value: &str, extra_exclude_chars: &str) -> String {
         .first()
         .map(|last| (b'.', *last));
 
-    let mut out = String::with_capacity(value.len());
-    for byte in value.bytes() {
-        let kept = byte.is_ascii_alphanumeric()
+    crate::vendor::hex::percent_escape(value, |byte| {
+        byte.is_ascii_alphanumeric()
             || byte == b'_'
             || byte == b'.'
             || (keeps_dash && byte == b'-')
@@ -21,14 +20,8 @@ pub fn escape(value: &str, extra_exclude_chars: &str) -> String {
             || extra_exclude_chars
                 .bytes()
                 .skip(1)
-                .any(|extra| extra == byte);
-        if kept {
-            out.push(byte as char);
-        } else {
-            crate::vendor::hex::push_percent_upper(&mut out, byte);
-        }
-    }
-    out
+                .any(|extra| extra == byte)
+    })
 }
 
 #[derive(Debug, Clone)]

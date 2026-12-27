@@ -1,5 +1,3 @@
-use std::sync::OnceLock;
-
 use regex::Regex;
 
 pub const MAX_DOMAIN_LENGTH: usize = 253;
@@ -23,48 +21,39 @@ const HOST_LABEL_EXTRA: &str = "\u{00DF}\u{03C2}\u{06FD}\u{06FE}\u{0F0B}\u{3007}
 
 /// `Account::MENTION_RE` without its `(?<![=/[:word:]])` lookbehind, which
 /// `extract_mentions` checks by hand.
-fn mention_regex() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| {
-        let word = crate::vendor::posix::word_class();
-        let host = format!("[{word}{HOST_LABEL_EXTRA}]");
-        Regex::new(&format!(
-            r"@((?i:[a-z0-9_]+([.-]+[a-z0-9_]+)*)(?:@{host}+([.-]+{host}+)*)?)"
-        ))
-        .expect("mention regex is valid")
-    })
-}
+static MENTION_REGEX: std::sync::LazyLock<Regex> = std::sync::LazyLock::new(|| {
+    let word = crate::vendor::posix::word_class();
+    let host = format!("[{word}{HOST_LABEL_EXTRA}]");
+    Regex::new(&format!(
+        r"@((?i:[a-z0-9_]+([.-]+[a-z0-9_]+)*)(?:@{host}+([.-]+{host}+)*)?)"
+    ))
+    .expect("mention regex is valid")
+});
 
 fn blocks_mention(preceding: char) -> bool {
     preceding == '=' || preceding == '/' || crate::vendor::posix::is_word(preceding)
 }
 
-fn hashtag_regex() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| {
-        let word = crate::vendor::posix::word_class();
-        let alpha = crate::vendor::posix::alpha_class();
-        Regex::new(&format!(
+static HASHTAG_REGEX: std::sync::LazyLock<Regex> = std::sync::LazyLock::new(|| {
+    let word = crate::vendor::posix::word_class();
+    let alpha = crate::vendor::posix::alpha_class();
+    Regex::new(&format!(
             r"(?:^|[\p{{White_Space}}])[#＃](([{word}_][{word}{SEPARATORS}]*[{alpha}{SEPARATORS}][{word}{SEPARATORS}]*[{word}_])|([{word}_]*[{alpha}][{word}_]*))"
         ))
         .expect("hashtag regex is valid")
-    })
-}
+});
 
-fn end_mention_regex() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| {
-        Regex::new(concat!(
-            r"^(?:[@＠]|[",
-            r"\x{00c0}-\x{00d6}\x{00d8}-\x{00f6}\x{00f8}-\x{00ff}\x{0100}-\x{024f}",
-            r"\x{0253}-\x{0254}\x{0256}-\x{0257}\x{0259}\x{025b}\x{0263}\x{0268}",
-            r"\x{026f}\x{0272}\x{0289}\x{028b}\x{02bb}\x{0300}-\x{036f}",
-            r"\x{1e00}-\x{1eff}",
-            r"]+|://)"
-        ))
-        .expect("end mention regex is valid")
-    })
-}
+static END_MENTION_REGEX: std::sync::LazyLock<Regex> = std::sync::LazyLock::new(|| {
+    Regex::new(concat!(
+        r"^(?:[@＠]|[",
+        r"\x{00c0}-\x{00d6}\x{00d8}-\x{00f6}\x{00f8}-\x{00ff}\x{0100}-\x{024f}",
+        r"\x{0253}-\x{0254}\x{0256}-\x{0257}\x{0259}\x{025b}\x{0263}\x{0268}",
+        r"\x{026f}\x{0272}\x{0289}\x{028b}\x{02bb}\x{0300}-\x{036f}",
+        r"\x{1e00}-\x{1eff}",
+        r"]+|://)"
+    ))
+    .expect("end mention regex is valid")
+});
 
 fn char_offset(text: &str, byte_offset: usize) -> usize {
     text[..byte_offset].chars().count()
@@ -79,7 +68,7 @@ pub fn extract_mentions(text: &str) -> Vec<Mention> {
     let mut mentions = Vec::new();
     let mut from = 0;
 
-    while let Some(captures) = mention_regex().captures_at(text, from) {
+    while let Some(captures) = MENTION_REGEX.captures_at(text, from) {
         let whole = captures.get(0).expect("group 0");
         if text[..whole.start()]
             .chars()
@@ -94,7 +83,7 @@ pub fn extract_mentions(text: &str) -> Vec<Mention> {
         let screen_name = captures.get(1).expect("group 1 always participates");
 
         let after = &text[whole.end()..];
-        if end_mention_regex().is_match(after) {
+        if END_MENTION_REGEX.is_match(after) {
             continue;
         }
 
@@ -123,7 +112,7 @@ pub fn extract_hashtags(text: &str) -> Vec<Hashtag> {
 
     let mut hashtags = Vec::new();
 
-    for captures in hashtag_regex().captures_iter(text) {
+    for captures in HASHTAG_REGEX.captures_iter(text) {
         let tag = captures.get(1).expect("group 1 always participates");
 
         let mut hash_text = tag.as_str().to_string();
@@ -132,7 +121,7 @@ pub fn extract_hashtags(text: &str) -> Vec<Hashtag> {
 
         let after = &text[captures.get(0).expect("group 0").end()..];
         if after.starts_with("://") {
-            if let Some(captures) = url_scheme_suffix_regex().captures(&hash_text) {
+            if let Some(captures) = URL_SCHEME_SUFFIX_REGEX.captures(&hash_text) {
                 let head = captures.get(1).expect("group 1").as_str().to_string();
                 let scheme = captures.get(2).expect("group 2").as_str();
                 end -= scheme.chars().count();
@@ -149,10 +138,9 @@ pub fn extract_hashtags(text: &str) -> Vec<Hashtag> {
     hashtags
 }
 
-fn url_scheme_suffix_regex() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| Regex::new(r"(?s)(.+)(https?)$").expect("scheme suffix regex is valid"))
-}
+static URL_SCHEME_SUFFIX_REGEX: std::sync::LazyLock<Regex> = std::sync::LazyLock::new(|| {
+    Regex::new(r"(?s)(.+)(https?)$").expect("scheme suffix regex is valid")
+});
 
 #[cfg(test)]
 mod tests {

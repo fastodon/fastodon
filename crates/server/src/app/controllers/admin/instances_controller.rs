@@ -2,16 +2,14 @@ use std::collections::HashMap;
 
 use axum::extract::{ConnectInfo, Path, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::{get, post};
 use axum::{Extension, Router};
 use serde_json::{json, Value};
 
 use crate::app::controllers::admin::base_controller::authorize;
 use crate::app::controllers::admin::base_controller::current_user;
-use crate::app::controllers::admin::base_controller::{
-    begin_page, finish_page, finish_redirect, finish_response,
-};
+use crate::app::controllers::admin::base_controller::{begin_page, finish_page, finish_response};
 use crate::app::controllers::application_controller::Web;
 use crate::app::controllers::concerns::accountable_concern::log_action;
 use crate::app::views::admin::instances::show::{Availability, Delivery};
@@ -72,7 +70,7 @@ fn limited_federation_mode(state: &AppState) -> bool {
     state.runtime.config.limited_federation_mode
 }
 
-fn normalized_domain(value: &str) -> String {
+pub(crate) fn normalized_domain(value: &str) -> String {
     crate::vendor::addressable_host::normalize_domain(Some(value))
         .ok()
         .flatten()
@@ -105,10 +103,7 @@ pub async fn index(
     headers: HeaderMap,
     axum::extract::RawQuery(raw): axum::extract::RawQuery,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::instance::index)?;
         let query = crate::vendor::action_controller::Parameters::query_strings(raw.as_deref())?;
@@ -124,10 +119,7 @@ pub async fn show(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::instance::show)?;
         render_show(&state, &mut web, &normalized_domain(&id), None, &[]).await
@@ -142,10 +134,7 @@ pub async fn destroy(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         let account_id = authorize(&web, crate::policies::instance::destroy)?;
         let domain = normalized_domain(&id);
@@ -184,7 +173,7 @@ pub async fn destroy(
                 &[("domain", &domain)],
             )),
         );
-        Ok(finish_redirect(&mut web, INSTANCES_PATH))
+        Ok(web.redirect_to(INSTANCES_PATH))
     }
     .await;
     finish_response(&mut web, result)
@@ -196,10 +185,7 @@ pub async fn clear_delivery_errors(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::delivery::clear_delivery_errors)?;
         let domain = normalized_domain(&id);
@@ -209,7 +195,7 @@ pub async fn clear_delivery_errors(
         {
             return Err(AppError::Internal(error.to_string()));
         }
-        Ok(finish_redirect(&mut web, &instance_path(&domain)))
+        Ok(web.redirect_to(&instance_path(&domain)))
     }
     .await;
     finish_response(&mut web, result)
@@ -221,10 +207,7 @@ pub async fn restart_delivery(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         let account_id = authorize(&web, crate::policies::delivery::restart_delivery)?;
         let domain = normalized_domain(&id);
@@ -250,17 +233,11 @@ pub async fn restart_delivery(
                 state.writing(),
                 account_id,
                 "destroy",
-                LogTarget {
-                    target_type: Some("UnavailableDomain".to_owned()),
-                    target_id: Some(record.id),
-                    human_identifier: Some(domain.clone()),
-                    route_param: None,
-                    permalink: None,
-                },
+                LogTarget::new("UnavailableDomain", record.id, domain.clone()),
             )
             .await?;
         }
-        Ok(finish_redirect(&mut web, &instance_path(&domain)))
+        Ok(web.redirect_to(&instance_path(&domain)))
     }
     .await;
     finish_response(&mut web, result)
@@ -272,10 +249,7 @@ pub async fn stop_delivery(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         let account_id = authorize(&web, crate::policies::delivery::stop_delivery)?;
         let domain = normalized_domain(&id);
@@ -290,7 +264,9 @@ pub async fn stop_delivery(
         {
             Ok(record) => record,
             Err(error) => {
-                return Err(AppError::Validation(format!("{error:?}")));
+                return Err(crate::app::lib::validation_error_formatter::validation(&[
+                    crate::app::lib::validation_error_formatter::ToEntry::entry(error),
+                ]));
             }
         };
 
@@ -298,16 +274,10 @@ pub async fn stop_delivery(
             state.writing(),
             account_id,
             "create",
-            LogTarget {
-                target_type: Some("UnavailableDomain".to_owned()),
-                target_id: Some(record.id),
-                human_identifier: Some(domain.clone()),
-                route_param: None,
-                permalink: None,
-            },
+            LogTarget::new("UnavailableDomain", record.id, domain.clone()),
         )
         .await?;
-        Ok(finish_redirect(&mut web, &instance_path(&domain)))
+        Ok(web.redirect_to(&instance_path(&domain)))
     }
     .await;
     finish_response(&mut web, result)
@@ -336,26 +306,20 @@ async fn render_index(
     let mut redis = state.redis.clone();
     let warning_domains =
         crate::app::lib::delivery_failure_tracker::warning_domains(state.reading(), &mut redis)
-            .await
-            .map_err(|error| AppError::Internal(error.to_string()))?;
+            .await?;
     let warning_map = crate::app::lib::delivery_failure_tracker::warning_domains_map(
         state.reading(),
         &mut redis,
         None,
     )
-    .await
-    .map_err(|error| AppError::Internal(error.to_string()))?;
+    .await?;
 
     let domains = crate::models::record_filters::instance::execute(
         state.reading(),
         &effective,
         &warning_domains,
     )
-    .await
-    .map_err(|error| match error {
-        crate::models::record_filters::FilterExecutionError::Database(error) => AppError::Db(error),
-        other => AppError::InvalidParameter(other.to_string()),
-    })?;
+    .await?;
 
     let page_number = crate::vendor::kaminari::page_number(query.get("page"));
     let total = domains.len() as i64;
@@ -506,14 +470,11 @@ async fn render_index(
 
     let params_for_page = params.clone();
     let pagination = page::paginate(state, &locale, page_number, total_pages, &|page| {
-        let mut pairs: Vec<(&str, Option<String>)> = params_for_page
-            .iter()
-            .map(|(key, value)| (key.as_str(), Some(value.clone())))
-            .collect();
-        if page > 1 {
-            pairs.push(("page", Some(page.to_string())));
-        }
-        crate::config::routes::with_query(INSTANCES_PATH, &pairs)
+        crate::app::views::page::page_url(
+            INSTANCES_PATH,
+            crate::app::views::page::carry(&params_for_page),
+            page,
+        )
     });
 
     let search_url = format!("{}{INSTANCES_PATH}", web.routes.base());
@@ -705,8 +666,7 @@ pub(super) async fn render_show(
         domain,
         crate::app::lib::delivery_failure_tracker::Resolution::Days,
     )
-    .await
-    .map_err(|error| AppError::Internal(error.to_string()))?;
+    .await?;
 
     let availability_days = if persisted {
         record
@@ -797,13 +757,7 @@ pub(super) async fn render_show(
             state.reading(),
             &[("target_domain".to_owned(), domain.to_owned())],
         )
-        .await
-        .map_err(|error| match error {
-            crate::models::record_filters::FilterExecutionError::Database(error) => {
-                AppError::Db(error)
-            }
-            other => AppError::InvalidParameter(other.to_string()),
-        })?;
+        .await?;
         let ids: Vec<i64> = ids.into_iter().take(LOGS_LIMIT as usize).collect();
         let items = crate::app::controllers::admin::action_logs_controller::render_items(
             state,

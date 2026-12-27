@@ -1,7 +1,7 @@
 use crate::vendor::ruby_string::is_blank;
 use axum::extract::{ConnectInfo, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::get;
 use axum::{Extension, Router};
 
@@ -13,14 +13,14 @@ use crate::app::controllers::settings::migrations_controller::{
     acct_message, challenge_failed, resolve_target, GUARDS, MIGRATION_PATH, NEW_REDIRECT_PATH,
     REDIRECT_PATH,
 };
-use crate::app::views::admin_page::{self, AdminPage};
+use crate::app::views::admin_page;
 use crate::app::views::page;
 use crate::app::views::settings::migration::redirects::new::{self as new_view, New};
 use crate::app::views::shared::error_messages;
 use crate::app::views::views_i18n::{t, t_with};
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 use crate::models::form::redirect;
-use crate::vendor::action_controller::{self, Parameters};
+use crate::vendor::action_controller::Parameters;
 use crate::AppState;
 
 pub fn routes() -> Router<AppState> {
@@ -34,10 +34,7 @@ pub async fn new(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers, GUARDS).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers, GUARDS).await);
     let result = async {
         require_not_suspended(&state, &web).await?;
         render_new(&state, &mut web, None, 0, &[], &[]).await
@@ -56,22 +53,14 @@ pub async fn create(
         Ok(params) => params,
         Err(error) => return halt(&state, error, None),
     };
-    let mut web = match begin_page(&state, peer, &headers, GUARDS).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers, GUARDS).await);
     let result = async {
         require_not_suspended(&state, &web).await?;
         params.require("form_redirect")?;
-        let field = |name: &str| {
-            params
-                .dig(&["form_redirect", name])
-                .and_then(action_controller::to_param_string)
-        };
-        let acct = redirect::normalize_acct(field("acct").as_deref());
+        let field = |name: &str| params.dig_string(&["form_redirect", name]);
+        let acct = redirect::normalize_acct(&field("acct").unwrap_or_default());
         let password = field("current_password");
-        let username =
-            field("current_username").map(|value| redirect::normalize_current_username(&value));
+        let username = field("current_username").map(|value| redirect::normalize_acct(&value));
         Ok(
             match save(
                 &state,
@@ -119,15 +108,10 @@ pub async fn destroy(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers, GUARDS).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers, GUARDS).await);
     let result = async {
         require_not_suspended(&state, &web).await?;
-        let Some(current) = web.current.clone() else {
-            return Err(AppError::Internal("missing user".to_owned()));
-        };
+        let current = web.current_user()?.clone();
 
         let moved: Option<i64> =
             sqlx::query_scalar("SELECT moved_to_account_id FROM accounts WHERE id = $1")
@@ -144,6 +128,7 @@ pub async fn destroy(
             .execute(state.writing())
             .await?;
             let mut redis = state.redis.clone();
+            crate::models::account::updated(&mut redis, current.user.account_id, true).await?;
             crate::app::workers::perform_async(
                 &mut redis,
                 crate::app::workers::activitypub_update_distribution(),
@@ -172,19 +157,12 @@ async fn save(
     password: Option<&str>,
     username: Option<&str>,
 ) -> AppResult<Result<String, SaveErrors>> {
-    let current = web
-        .current
-        .clone()
-        .ok_or_else(|| AppError::Internal("missing user".to_owned()))?;
+    let current = web.current_user()?.clone();
     let locale = web.locale();
 
     if challenge_failed(state, web, password, username).await? {
-        let encrypted: String =
-            sqlx::query_scalar("SELECT encrypted_password FROM users WHERE id = $1")
-                .bind(current.user.id)
-                .fetch_one(state.reading())
-                .await?;
-        let error = if is_blank(&encrypted) {
+        let encrypted = &current.user.encrypted_password;
+        let error = if is_blank(encrypted) {
             redirect::Error::CurrentUsernameInvalid
         } else {
             redirect::Error::CurrentPasswordInvalid
@@ -231,6 +209,7 @@ async fn save(
     .await?;
 
     let mut redis = state.redis.clone();
+    crate::models::account::updated(&mut redis, account.id, true).await?;
     crate::app::workers::perform_async(
         &mut redis,
         crate::app::workers::activitypub_update_distribution(),
@@ -250,16 +229,9 @@ async fn render_new(
     acct_errors: &[String],
     challenge_errors: &[String],
 ) -> AppResult<page::Rendered> {
-    let current = web
-        .current
-        .clone()
-        .ok_or_else(|| AppError::Internal("missing user".to_owned()))?;
+    let current = web.current_user()?.clone();
     let locale = web.locale();
-    let encrypted: String =
-        sqlx::query_scalar("SELECT encrypted_password FROM users WHERE id = $1")
-            .bind(current.user.id)
-            .fetch_one(state.reading())
-            .await?;
+    let encrypted = &current.user.encrypted_password;
 
     let token = web.csrf_token();
     let messages = error_messages::render(&locale, error_count, &[]);
@@ -268,24 +240,12 @@ async fn render_new(
         url: REDIRECT_PATH,
         authenticity_token: Some(&token),
         error_messages: &messages,
-        with_password: !is_blank(&encrypted),
+        with_password: !is_blank(encrypted),
         acct,
         acct_errors,
         challenge_errors,
     });
     let title = new_view::page_title(&locale);
 
-    admin_page::render(
-        state,
-        web,
-        &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: NEW_REDIRECT_PATH.to_owned(),
-        },
-    )
-    .await
+    admin_page::render_plain(state, web, &locale, &title, &body, NEW_REDIRECT_PATH).await
 }

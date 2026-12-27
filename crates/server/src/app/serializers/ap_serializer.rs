@@ -168,29 +168,23 @@ pub fn render_with_fields(doc: &Doc, fields: Option<&[&str]>) -> Value {
     let mut extensions = Vec::new();
     doc.collect_contexts(&mut named, &mut extensions);
 
-    let mut body = doc.body();
-
-    if let (Some(fields), Some(map)) = (fields, body.as_object()) {
-        let mut sliced = Map::new();
-        for field in fields {
-            if let Some(value) = map.get(*field) {
-                sliced.insert((*field).to_owned(), value.clone());
-            }
-        }
-        body = Value::Object(sliced);
-    }
-
-    let transformed = activitypub::camel_lower(&body);
+    let body = match (fields, doc.body()) {
+        (Some(fields), Value::Object(mut map)) => Value::Object(
+            fields
+                .iter()
+                .filter_map(|field| map.remove(*field).map(|value| ((*field).to_owned(), value)))
+                .collect(),
+        ),
+        (_, body) => body,
+    };
 
     let mut out = Map::new();
     out.insert(
         "@context".to_owned(),
         activitypub::serialized_context(&named, &extensions),
     );
-    if let Some(map) = transformed.as_object() {
-        for (key, value) in map {
-            out.insert(key.clone(), value.clone());
-        }
+    if let Value::Object(map) = activitypub::camel_lower_with(body, activitypub::camel_lower_str) {
+        out.extend(map);
     }
 
     Value::Object(out)

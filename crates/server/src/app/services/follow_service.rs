@@ -1,6 +1,7 @@
 use redis::aio::ConnectionManager;
 use sqlx::PgPool;
 
+use crate::app::serializers::ap_serializer::{self as ap, Ctx};
 use crate::app::workers;
 use crate::config::MastodonConfig;
 use crate::error::{AppError, AppResult};
@@ -28,27 +29,10 @@ pub enum Outcome {
     Nothing,
 }
 
+/// `FollowMigrationService`: follow the new target, then unfollow the old one.
 pub struct Migration<'a> {
     pub old_target: &'a AccountRow,
     pub original_follow_id: Option<i64>,
-    pub migrated_follow_delivery: &'a (dyn Fn(&FollowRequest) -> String + Send + Sync),
-    pub undo_follow: &'a (dyn Fn(i64) -> String + Send + Sync),
-    pub reject_follow_from_unfollow: &'a (dyn Fn(i64) -> String + Send + Sync),
-}
-
-#[derive(Clone, Copy)]
-pub enum Delivery<'a> {
-    Request(&'a (dyn Fn(&FollowRequest) -> String + Send + Sync)),
-    Migration(&'a Migration<'a>),
-}
-
-impl<'a> Delivery<'a> {
-    fn migration(self) -> Option<&'a Migration<'a>> {
-        match self {
-            Self::Request(_) => None,
-            Self::Migration(migration) => Some(migration),
-        }
-    }
 }
 
 pub async fn call(
@@ -58,18 +42,9 @@ pub async fn call(
     source: &AccountRow,
     target: Option<&AccountRow>,
     options: &Options,
-    follow_request_payload: &(dyn Fn(&FollowRequest) -> String + Send + Sync),
+    ctx: &Ctx,
 ) -> AppResult<Outcome> {
-    call_with(
-        pool,
-        redis,
-        config,
-        source,
-        target,
-        options,
-        Delivery::Request(follow_request_payload),
-    )
-    .await
+    call_with(pool, redis, config, source, target, options, None, ctx).await
 }
 
 pub async fn call_with(
@@ -79,9 +54,9 @@ pub async fn call_with(
     source: &AccountRow,
     target: Option<&AccountRow>,
     options: &Options,
-    delivery: Delivery<'_>,
+    migration: Option<&Migration<'_>>,
+    ctx: &Ctx,
 ) -> AppResult<Outcome> {
-    let migration = delivery.migration();
     let root_url = options.root_url.as_deref();
     let Some(target) =
         target.filter(|target| target.id != source.id && !target.decision(false).is_unavailable())
@@ -134,7 +109,17 @@ pub async fn call_with(
         || source.silenced_at.is_some()
         || target.is_activitypub()
     {
-        return request_follow(pool, redis, source, target, &attributes, root_url, delivery).await;
+        return request_follow(
+            pool,
+            redis,
+            source,
+            target,
+            &attributes,
+            root_url,
+            migration,
+            ctx,
+        )
+        .await;
     }
 
     if target.is_local() {
@@ -146,6 +131,7 @@ pub async fn call_with(
             &attributes,
             root_url,
             migration,
+            ctx,
         )
         .await;
     }
@@ -193,6 +179,7 @@ async fn unfollow_old_target(
     redis: &mut ConnectionManager,
     source: &AccountRow,
     migration: &Migration<'_>,
+    ctx: &Ctx,
 ) -> AppResult<()> {
     crate::app::services::unfollow_service::call(
         pool,
@@ -200,8 +187,7 @@ async fn unfollow_old_target(
         source,
         migration.old_target,
         true,
-        migration.undo_follow,
-        migration.reject_follow_from_unfollow,
+        ctx,
     )
     .await?;
     Ok(())
@@ -255,9 +241,9 @@ async fn request_follow(
     target: &AccountRow,
     attributes: &FollowAttributes,
     root_url: Option<&str>,
-    delivery: Delivery<'_>,
+    migration: Option<&Migration<'_>>,
+    ctx: &Ctx,
 ) -> AppResult<Outcome> {
-    let migration = delivery.migration();
     let request = source
         .request_follow(pool, redis, target.id, attributes, root_url)
         .await?;
@@ -278,37 +264,39 @@ async fn request_follow(
         .await?;
 
         if let Some(migration) = migration {
-            unfollow_old_target(pool, redis, source, migration).await?;
+            unfollow_old_target(pool, redis, source, migration, ctx).await?;
         }
     } else if target.is_activitypub() {
-        match delivery {
-            Delivery::Migration(migration) => {
-                workers::perform_async(
-                    redis,
-                    workers::activitypub_migrated_follow_delivery(),
-                    vec![
-                        serde_json::json!((migration.migrated_follow_delivery)(&request)),
-                        serde_json::json!(source.id),
-                        serde_json::json!(target.inbox_url),
-                        serde_json::json!(migration.old_target.id),
-                    ],
-                )
-                .await?;
-            }
-            Delivery::Request(payload) => {
-                workers::perform_async(
-                    redis,
-                    workers::activitypub_delivery(),
-                    vec![
-                        serde_json::json!(payload(&request)),
-                        serde_json::json!(source.id),
-                        serde_json::json!(target.inbox_url),
-                        serde_json::json!({ "bypass_availability": true }),
-                    ],
-                )
-                .await?;
-            }
-        }
+        // `build_json(follow_request)`.
+        let payload = crate::app::serializers::ap_hydrate::relation_payload(
+            ctx,
+            source,
+            target,
+            request.id,
+            request.uri.clone(),
+            ap::follow,
+        );
+        let (worker, last) = match migration {
+            Some(migration) => (
+                workers::activitypub_migrated_follow_delivery(),
+                serde_json::json!(migration.old_target.id),
+            ),
+            None => (
+                workers::activitypub_delivery(),
+                serde_json::json!({ "bypass_availability": true }),
+            ),
+        };
+        workers::perform_async(
+            redis,
+            worker,
+            vec![
+                serde_json::json!(payload),
+                serde_json::json!(source.id),
+                serde_json::json!(target.inbox_url),
+                last,
+            ],
+        )
+        .await?;
     }
 
     Ok(Outcome::FollowRequest(Box::new(request)))
@@ -322,6 +310,7 @@ async fn direct_follow(
     attributes: &FollowAttributes,
     root_url: Option<&str>,
     migration: Option<&Migration<'_>>,
+    ctx: &Ctx,
 ) -> AppResult<Outcome> {
     let follow = source
         .follow(pool, redis, target.id, attributes, root_url)
@@ -366,7 +355,7 @@ async fn direct_follow(
     migrate_list_accounts(pool, migration, target.id).await?;
 
     if let Some(migration) = migration {
-        unfollow_old_target(pool, redis, source, migration).await?;
+        unfollow_old_target(pool, redis, source, migration, ctx).await?;
     }
 
     Ok(Outcome::Follow(Box::new(follow)))

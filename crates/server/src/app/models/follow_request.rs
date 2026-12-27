@@ -2,7 +2,7 @@ use chrono::NaiveDateTime;
 use redis::aio::ConnectionManager;
 use sqlx::PgPool;
 
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 use crate::models::concerns::relationship_cacheable;
 use crate::models::follow::{self, Follow, FollowAttributes};
 
@@ -30,12 +30,7 @@ pub const MODEL_NAME: &str = "follow_request";
 
 impl FollowRequest {
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Option<Self>> {
-        Ok(sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM follow_requests WHERE id = $1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?)
+        crate::models::application_record::find_by_id(pool, "follow_requests", COLUMNS, id).await
     }
 
     pub async fn find_by_pair(
@@ -101,13 +96,11 @@ impl FollowRequest {
         }
 
         if !follow::languages_valid(attributes.languages.as_deref()) {
-            return Err(crate::app::lib::validation_error_formatter::validation(&[
-                crate::app::lib::validation_error_formatter::Entry::new(
-                    MODEL_NAME,
-                    "languages",
-                    "invalid",
-                ),
-            ]));
+            return Err(crate::app::lib::validation_error_formatter::error(
+                MODEL_NAME,
+                "languages",
+                "invalid",
+            ));
         }
 
         let uri = match &attributes.uri {
@@ -130,31 +123,19 @@ impl FollowRequest {
         .bind(uri)
         .fetch_one(pool)
         .await
-        .map_err(|error| match &error {
-            error if crate::error::is_unique_violation(error) => {
-                crate::app::lib::validation_error_formatter::validation(&[
-                    crate::app::lib::validation_error_formatter::Entry::new(
-                        MODEL_NAME,
-                        "account_id",
-                        "taken",
-                    ),
-                ])
-            }
-            _ => AppError::Db(error),
-        })?;
+        .map_err(
+            crate::app::lib::validation_error_formatter::taken_on_unique(MODEL_NAME, "account_id"),
+        )?;
 
-        follow::record_rate_limit(
+        crate::app::lib::rate_limiter::record_rate_limit(
             redis,
+            crate::app::lib::rate_limiter::Family::Follows,
             account_id,
             requester.is_local(),
             attributes.rate_limit,
             chrono::Utc::now().timestamp(),
         )
-        .await
-        .map_err(|error| match error {
-            crate::app::lib::rate_limiter::Error::RateLimitExceeded => AppError::RateLimitExceeded,
-            crate::app::lib::rate_limiter::Error::Redis(error) => AppError::Redis(error),
-        })?;
+        .await?;
 
         record.run_commit_callbacks(redis).await?;
         Ok(record)
@@ -307,13 +288,11 @@ pub async fn request_follow(
 
     if changed {
         if !follow::languages_valid(record.languages.as_deref()) {
-            return Err(crate::app::lib::validation_error_formatter::validation(&[
-                crate::app::lib::validation_error_formatter::Entry::new(
-                    MODEL_NAME,
-                    "languages",
-                    "invalid",
-                ),
-            ]));
+            return Err(crate::app::lib::validation_error_formatter::error(
+                MODEL_NAME,
+                "languages",
+                "invalid",
+            ));
         }
         sqlx::query(
             "UPDATE follow_requests SET show_reblogs = $2, notify = $3, languages = $4, \

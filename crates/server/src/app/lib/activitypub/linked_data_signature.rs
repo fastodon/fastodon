@@ -3,7 +3,6 @@ use openssl::hash::MessageDigest;
 use openssl::pkey::{PKey, Private, Public};
 use openssl::sign::{Signer, Verifier};
 use serde_json::{Map, Value};
-use sha2::{Digest, Sha256};
 
 use crate::vendor::base64;
 use crate::vendor::json_ld::context::DocumentLoader;
@@ -80,6 +79,43 @@ pub struct SigningCreator {
     pub key_uri: String,
     pub public_key: String,
     pub private_key: Option<String>,
+}
+
+impl SigningCreator {
+    /// A job's `sign_with` option: a bare private key, signed as `#main-key`, or a stored
+    /// keypair's attributes, signed with its local fragment or URI.
+    pub fn from_sign_with(value: &serde_json::Value, account_uri: &str) -> Option<Self> {
+        match value {
+            serde_json::Value::String(private_key) => Some(Self {
+                key_uri: format!("{account_uri}#main-key"),
+                public_key: String::new(),
+                private_key: Some(private_key.clone()),
+            }),
+            serde_json::Value::Object(keypair) => {
+                let private_key = keypair.get("private_key")?.as_str()?.to_owned();
+                let key_uri = keypair
+                    .get("local_fragment")
+                    .and_then(serde_json::Value::as_str)
+                    .map(|fragment| format!("{account_uri}{fragment}"))
+                    .or_else(|| {
+                        keypair
+                            .get("uri")
+                            .and_then(serde_json::Value::as_str)
+                            .map(str::to_owned)
+                    })?;
+                Some(Self {
+                    key_uri,
+                    public_key: keypair
+                        .get("public_key")
+                        .and_then(serde_json::Value::as_str)
+                        .unwrap_or_default()
+                        .to_owned(),
+                    private_key: Some(private_key),
+                })
+            }
+            _ => None,
+        }
+    }
 }
 
 #[derive(Debug)]
@@ -358,7 +394,7 @@ fn expires_for(created: &str) -> String {
         .map(|created| created.with_timezone(&chrono::Utc))
         .unwrap_or_else(|_| chrono::Utc::now())
         .checked_add_signed(chrono::TimeDelta::seconds(EXPIRES_IN_SECONDS))
-        .map(|expires| expires.format("%Y-%m-%dT%H:%M:%SZ").to_string())
+        .map(|expires| crate::vendor::ruby_datetime::naive_time_iso8601(expires.naive_utc()))
         .unwrap_or_default()
 }
 
@@ -381,9 +417,7 @@ fn expired(options: &Map<String, Value>, now: f64) -> bool {
 
 pub fn hash(json: &Value, loader: &dyn DocumentLoader) -> Result<String, JsonLdError> {
     let canonical = crate::app::helpers::json_ld_helper::canonicalize(json, loader)?;
-    let mut hasher = Sha256::new();
-    hasher.update(canonical.as_bytes());
-    Ok(crate::vendor::hex::lower(&hasher.finalize()))
+    Ok(crate::vendor::sha256_hex(canonical))
 }
 
 fn without_signature(json: &Value) -> Value {

@@ -160,15 +160,12 @@ fn to_ascii_label(label: &str) -> Result<String, Error> {
 
 /// `DISPLAY_CHANGING`, `LABEL_SEPARATORS` and `NOT_STD3`: a decoded label that would display
 /// differently from what it encodes is shown encoded.
-fn changes_display() -> &'static regex::Regex {
-    static RE: std::sync::OnceLock<regex::Regex> = std::sync::OnceLock::new();
-    RE.get_or_init(|| {
-        regex::Regex::new(
+static CHANGES_DISPLAY: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+    regex::Regex::new(
             r"[\p{Cc}\p{Cf}\p{Default_Ignorable_Code_Point}.\x{3002}\x{FF0E}\x{FF61}\x00-\x2C\x2E\x2F\x3A-\x40\x5B-\x60\x7B-\x7F]|\A-|-\z",
         )
         .expect("the display filters are valid")
-    })
-}
+});
 
 /// `Addressable::IDNA.to_unicode` (the native backend): libidn's `toUnicode` of each segment,
 /// unless the decoded label would change how the domain displays.
@@ -186,7 +183,7 @@ pub fn to_unicode(domain: &str) -> String {
                 return segment.to_owned();
             }
             let decoded = to_unicode_label(segment);
-            if changes_display().is_match(&decoded) {
+            if CHANGES_DISPLAY.is_match(&decoded) {
                 segment.to_owned()
             } else {
                 decoded

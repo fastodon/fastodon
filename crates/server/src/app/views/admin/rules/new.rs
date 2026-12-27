@@ -16,10 +16,10 @@ pub fn page_title(locale: &str) -> String {
 
 pub fn render(view: &New<'_>) -> String {
     let body = format!(
-        "{}\n{}\n<div class=\"actions\">\n{}\n</div>\n",
+        "{}\n{}\n{}",
         view.error_messages,
         view.fields,
-        simple_form::button("button", t(view.locale, "admin.rules.add_new"), "submit")
+        simple_form::actions(view.locale, "admin.rules.add_new")
     );
 
     let form = simple_form::form_for(

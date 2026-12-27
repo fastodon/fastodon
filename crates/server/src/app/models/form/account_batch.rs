@@ -115,22 +115,7 @@ async fn follow(services: &mut Services<'_>, batch: &AccountBatch, ids: &[i64]) 
             source_ref,
             Some(target_ref),
             &crate::app::services::follow_service::Options::default(),
-            &|request| {
-                crate::app::serializers::ap_serializer::render(
-                    &crate::app::serializers::ap_serializer::follow(
-                        &renderer.ctx,
-                        &crate::app::serializers::ap_serializer::Relation {
-                            uri: request.uri.clone(),
-                            id: request.id,
-                            account: crate::app::lib::inline_renderer::account_ref(source_ref),
-                            target_account: crate::app::lib::inline_renderer::account_ref(
-                                target_ref,
-                            ),
-                        },
-                    ),
-                )
-                .to_string()
-            },
+            &renderer.ctx,
         )
         .await;
 
@@ -166,50 +151,11 @@ async fn unfollow(services: &mut Services<'_>, batch: &AccountBatch, ids: &[i64]
             source_ref,
             target_ref,
             false,
-            |follow_id| {
-                relation_payload(
-                    renderer,
-                    source_ref,
-                    target_ref,
-                    follow_id,
-                    crate::app::serializers::ap_serializer::undo_follow,
-                )
-            },
-            |request_id| {
-                relation_payload(
-                    renderer,
-                    target_ref,
-                    source_ref,
-                    request_id,
-                    crate::app::serializers::ap_serializer::reject_follow,
-                )
-            },
+            &renderer.ctx,
         )
         .await?;
     }
     Ok(())
-}
-
-fn relation_payload(
-    renderer: &crate::app::lib::inline_renderer::Renderer,
-    account: &AccountRow,
-    target_account: &AccountRow,
-    id: i64,
-    build: impl Fn(
-        &crate::app::serializers::ap_serializer::Ctx,
-        &crate::app::serializers::ap_serializer::Relation,
-    ) -> crate::app::serializers::ap_serializer::Doc,
-) -> String {
-    crate::app::serializers::ap_serializer::render(&build(
-        &renderer.ctx,
-        &crate::app::serializers::ap_serializer::Relation {
-            uri: None,
-            id,
-            account: crate::app::lib::inline_renderer::account_ref(account),
-            target_account: crate::app::lib::inline_renderer::account_ref(target_account),
-        },
-    ))
-    .to_string()
 }
 
 async fn remove_from_followers(
@@ -402,7 +348,9 @@ async fn suspend(
             }
             let report = crate::models::report::Report::find(services.pool, report_id).await?;
             log_report(services.pool, acting, report_id, &report).await?;
-            report.resolve(services.pool, acting).await?;
+            report
+                .resolve(services.pool, services.redis, acting)
+                .await?;
         }
     }
     Ok(())
@@ -421,13 +369,7 @@ async fn log(
         NewActionLog {
             account_id: acting,
             action: action.to_owned(),
-            target: LogTarget {
-                target_type: Some("User".to_owned()),
-                target_id: Some(user_id),
-                human_identifier: Some(username.to_owned()),
-                route_param: Some(account_id.to_string()),
-                permalink: None,
-            },
+            target: LogTarget::user(user_id, username.to_owned(), account_id),
         },
     )
     .await?;
@@ -445,13 +387,7 @@ async fn log_account(
         NewActionLog {
             account_id: acting,
             action: action.to_owned(),
-            target: LogTarget {
-                target_type: Some("Account".to_owned()),
-                target_id: Some(account.id),
-                human_identifier: Some(account.acct()),
-                route_param: None,
-                permalink: None,
-            },
+            target: LogTarget::new("Account", account.id, account.acct()),
         },
     )
     .await?;
@@ -469,13 +405,7 @@ async fn log_report(
         NewActionLog {
             account_id: acting,
             action: "resolve".to_owned(),
-            target: LogTarget {
-                target_type: Some("Report".to_owned()),
-                target_id: Some(report_id),
-                human_identifier: Some(report.id.to_string()),
-                route_param: None,
-                permalink: None,
-            },
+            target: LogTarget::new("Report", report_id, report.id.to_string()),
         },
     )
     .await?;

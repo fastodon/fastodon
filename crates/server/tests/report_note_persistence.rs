@@ -22,8 +22,8 @@ async fn cleanup(pool: &PgPool) {
 
 #[tokio::test]
 async fn report_note_persistence_order_validation_and_report_touch_are_wired() {
-    let Some(pool) = crate::support::db::pg().await else {
-        eprintln!("skipping: PostgreSQL unavailable");
+    let Some((pool, mut redis)) = crate::support::db::pg_and_redis("redis://127.0.0.1:6379").await
+    else {
         return;
     };
     cleanup(&pool).await;
@@ -51,10 +51,10 @@ async fn report_note_persistence_order_validation_and_report_touch_are_wired() {
     .await
     .unwrap();
 
-    let first = ReportNote::create(&pool, AUTHOR, REPORT, "first")
+    let first = ReportNote::create(&pool, &mut redis, AUTHOR, REPORT, "first")
         .await
         .unwrap();
-    let second = ReportNote::create(&pool, AUTHOR, REPORT, "second")
+    let second = ReportNote::create(&pool, &mut redis, AUTHOR, REPORT, "second")
         .await
         .unwrap();
     assert_eq!(
@@ -76,6 +76,7 @@ async fn report_note_persistence_order_validation_and_report_touch_are_wired() {
     let updated = first
         .update(
             &pool,
+            &mut redis,
             ReportNoteChanges {
                 content: Some("updated".to_owned()),
                 ..Default::default()
@@ -84,7 +85,7 @@ async fn report_note_persistence_order_validation_and_report_touch_are_wired() {
         .await
         .unwrap();
     assert_eq!(updated.content, "updated");
-    second.destroy(&pool).await.unwrap();
+    second.destroy(&pool, &mut redis).await.unwrap();
     assert_eq!(
         ReportNote::chronological(&pool, REPORT).await.unwrap(),
         [updated]

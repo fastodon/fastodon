@@ -8,7 +8,7 @@ use crate::app::helpers::json_ld_helper::blank;
 use sqlx::PgPool;
 
 use crate::app::workers;
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 use crate::models::account::{self, AccountRow, MediaKind};
 use crate::models::concerns::attachmentable::Storage;
 use crate::models::concerns::remotable;
@@ -137,7 +137,8 @@ pub async fn call(
         old_protocol: None,
         suspension_changed: false,
         uri_changed: false,
-        collections: std::collections::HashMap::new(),
+        domain_block: None,
+        signer: None,
         staged: Vec::new(),
         replaced: Vec::new(),
     };
@@ -152,11 +153,7 @@ pub async fn call(
         crate::vendor::secure_random::uuid(),
         || locked(context, storage, json, &resolved_options, &mut state),
     )
-    .await
-    .map_err(|error| match error {
-        crate::models::concerns::lockable::Error::Redis(error) => AppError::Redis(error),
-        other => AppError::Internal(other.to_string()),
-    })?;
+    .await?;
 
     let Some(mut account) = outcome.transpose()?.flatten() else {
         return Ok(None);
@@ -274,7 +271,10 @@ struct State {
     old_protocol: Option<i32>,
     suspension_changed: bool,
     uri_changed: bool,
-    collections: std::collections::HashMap<String, (Option<f64>, bool)>,
+    /// `@domain_block ||= DomainBlock.rule_for(@domain)`.
+    domain_block: Option<Option<crate::models::domain_block::DomainBlock>>,
+    /// The instance actor's request signer, built once per run.
+    signer: Option<Option<crate::app::lib::request::RequestSigner>>,
     staged: Vec<account::StagedMedia>,
     replaced: Vec<crate::support::paperclip::attachment::Attachment>,
 }
@@ -349,7 +349,7 @@ async fn locked(
     };
 
     update_account(context, storage, json, options, state, &mut account).await?;
-    process_tags(context, storage, json, &account).await?;
+    process_tags(context, storage, json, state, &account).await?;
 
     if options.verified_webfinger {
         let duplicates: bool =
@@ -415,7 +415,7 @@ async fn rename_account(
 async fn create_account(
     context: &mut Context<'_>,
     json: &Value,
-    state: &State,
+    state: &mut State,
 ) -> AppResult<AccountRow> {
     let mut row = AccountRow::blank();
     row.protocol = crate::models::account::PROTOCOL_ACTIVITYPUB;
@@ -423,11 +423,12 @@ async fn create_account(
     row.domain = state.domain.clone();
     row.private_key = None;
 
-    let block =
-        crate::models::domain_block::rule_for_db(context.pool, state.domain.as_deref()).await?;
+    let block = domain_block(context, state).await?;
     if let Some(block) = &block {
-        let created_at =
-            crate::models::domain_block::rule_created_at_db(context.pool, state.domain.as_deref())
+        let created_at: Option<chrono::NaiveDateTime> =
+            sqlx::query_scalar("SELECT created_at FROM domain_blocks WHERE domain = $1")
+                .bind(&block.domain)
+                .fetch_optional(context.pool)
                 .await?;
         if block.is_suspend() {
             row.suspended_at = created_at;
@@ -439,7 +440,7 @@ async fn create_account(
     }
 
     set_immediate_protocol_attributes(json, state, &mut row);
-    account::insert_full(context.pool, &mut row).await?;
+    account::insert_full(context.pool, context.redis, &mut row).await?;
     Ok(row)
 }
 
@@ -462,7 +463,7 @@ async fn update_account(
 
     let suspended = account.decision(false).is_suspended();
     if !(suspended && account.decision(false).suspension_origin_local()) {
-        set_fetchable_key(context, json, account).await?;
+        set_fetchable_key(context, json, state, account).await?;
     }
     if !suspended {
         set_immediate_attributes(json, account);
@@ -533,12 +534,7 @@ fn set_immediate_attributes(json: &Value, account: &mut AccountRow) {
         )
         .into_iter()
         .take(account::ALSO_KNOWN_AS_HARD_LIMIT)
-        .filter_map(
-            |item| match crate::app::helpers::json_ld_helper::value_or_id(&item) {
-                Some(Value::String(uri)) => Some(uri),
-                _ => None,
-            },
-        )
+        .filter_map(|item| crate::app::helpers::json_ld_helper::value_or_id_string(Some(&item)))
         .collect(),
     );
     account.discoverable = Some(truthy_json(json.get("discoverable")));
@@ -570,9 +566,11 @@ fn set_immediate_attributes(json: &Value, account: &mut AccountRow) {
 async fn set_fetchable_key(
     context: &mut Context<'_>,
     json: &Value,
+    state: &mut State,
     account: &mut AccountRow,
 ) -> AppResult<()> {
-    let records = public_keys(context, json, account).await?;
+    let signing = instance_signer(context, state).await?;
+    let records = public_keys(context, json, account, signing.as_ref()).await?;
     keypair::replace_for_account(context.pool, account.id, &records).await?;
     account.public_key = String::new();
     Ok(())
@@ -585,10 +583,8 @@ async fn set_fetchable_attributes(
     state: &mut State,
     account: &mut AccountRow,
 ) -> AppResult<()> {
-    let skip_download = skip_download(context, account).await?;
-    let draft = context.signer_for(None).await?;
-    let signing =
-        draft.map(crate::app::lib::http_signature_draft::HttpSignatureDraft::into_request_signer);
+    let skip_download = skip_download(context, state, account).await?;
+    let signing = instance_signer(context, state).await?;
     let signer = signing.as_ref();
 
     for (kind, key, limit, worker) in [
@@ -632,7 +628,6 @@ async fn set_fetchable_attributes(
                         remotable::Fetch {
                             date: context.date,
                             environment: context.environment,
-                            signer: None,
                         },
                     )
                     .await;
@@ -674,32 +669,20 @@ async fn set_fetchable_attributes(
         }
     }
 
-    if let Some(total) = collection_info(context, json, state, "outbox", signer)
-        .await
-        .0
-    {
-        set_count(context.pool, account.id, "statuses_count", total).await?;
-    }
-    if let Some(total) = collection_info(context, json, state, "following", signer)
-        .await
-        .0
-    {
-        set_count(context.pool, account.id, "following_count", total).await?;
-    }
-    if let Some(total) = collection_info(context, json, state, "followers", signer)
-        .await
-        .0
-    {
-        set_count(context.pool, account.id, "followers_count", total).await?;
-    }
-
-    let following_private = !collection_info(context, json, state, "following", signer)
-        .await
-        .1;
-    let followers_private = !collection_info(context, json, state, "followers", signer)
-        .await
-        .1;
-    account.hide_collections = Some(following_private || followers_private);
+    // The `*_total_items` and `*_private?` lookups: each collection is fetched once, all three
+    // at the same time.
+    let (outbox, following, followers) = tokio::join!(
+        collection_info(context, json, "outbox", signer),
+        collection_info(context, json, "following", signer),
+        collection_info(context, json, "followers", signer),
+    );
+    set_counts(
+        context.pool,
+        account.id,
+        [outbox.0, following.0, followers.0],
+    )
+    .await?;
+    account.hide_collections = Some(!following.1 || !followers.1);
 
     account.moved_to_account_id = if json.get("movedTo").is_none_or(blank) {
         None
@@ -731,23 +714,33 @@ fn queue_replaced_media(
     }
 }
 
-async fn set_count(pool: &PgPool, account_id: i64, column: &str, total: f64) -> AppResult<()> {
-    let value = total.trunc() as i64;
+/// `@account.statuses_count = outbox_total_items if outbox_total_items.present?` and the same for
+/// following and followers: `save_account_stat` saves the stat only when a count changed.
+async fn set_counts(pool: &PgPool, account_id: i64, totals: [Option<f64>; 3]) -> AppResult<()> {
+    if totals.iter().all(Option::is_none) {
+        return Ok(());
+    }
+    let [statuses, following, followers] =
+        totals.map(|total| total.map(|total| total.trunc() as i64));
     sqlx::query(
         "INSERT INTO account_stats (account_id, statuses_count, following_count, followers_count, \
          created_at, updated_at) \
-         VALUES ($1, 0, 0, 0, (now() AT TIME ZONE 'UTC'), (now() AT TIME ZONE 'UTC')) \
-         ON CONFLICT (account_id) DO NOTHING",
+         VALUES ($1, COALESCE($2, 0), COALESCE($3, 0), COALESCE($4, 0), \
+         (now() AT TIME ZONE 'UTC'), (now() AT TIME ZONE 'UTC')) \
+         ON CONFLICT (account_id) DO UPDATE SET \
+         statuses_count = COALESCE($2, account_stats.statuses_count), \
+         following_count = COALESCE($3, account_stats.following_count), \
+         followers_count = COALESCE($4, account_stats.followers_count), \
+         updated_at = EXCLUDED.updated_at \
+         WHERE (account_stats.statuses_count, account_stats.following_count, \
+         account_stats.followers_count) IS DISTINCT FROM \
+         (COALESCE($2, account_stats.statuses_count), COALESCE($3, account_stats.following_count), \
+         COALESCE($4, account_stats.followers_count))",
     )
     .bind(account_id)
-    .execute(pool)
-    .await?;
-    sqlx::query(sqlx::AssertSqlSafe(format!(
-        "UPDATE account_stats SET {column} = $2, updated_at = (now() AT TIME ZONE 'UTC') \
-         WHERE account_id = $1"
-    )))
-    .bind(account_id)
-    .bind(value)
+    .bind(statuses)
+    .bind(following)
+    .bind(followers)
     .execute(pool)
     .await?;
     Ok(())
@@ -798,15 +791,39 @@ async fn all_public_keys_changed(
         .any(|keypair| keypair.usable(now) && state.old_public_keys.contains(&keypair.public_key)))
 }
 
-async fn skip_download(context: &mut Context<'_>, account: &AccountRow) -> AppResult<bool> {
+async fn instance_signer(
+    context: &Context<'_>,
+    state: &mut State,
+) -> AppResult<Option<crate::app::lib::request::RequestSigner>> {
+    if state.signer.is_none() {
+        state.signer = Some(context.signer_for(None).await?);
+    }
+    Ok(state.signer.clone().flatten())
+}
+
+async fn domain_block(
+    context: &Context<'_>,
+    state: &mut State,
+) -> AppResult<Option<crate::models::domain_block::DomainBlock>> {
+    if state.domain_block.is_none() {
+        state.domain_block = Some(
+            crate::models::domain_block::rule_for_db(context.pool, state.domain.as_deref()).await?,
+        );
+    }
+    Ok(state.domain_block.clone().flatten())
+}
+
+async fn skip_download(
+    context: &Context<'_>,
+    state: &mut State,
+    account: &AccountRow,
+) -> AppResult<bool> {
     if account.decision(false).is_suspended() {
         return Ok(true);
     }
-    Ok(
-        crate::models::domain_block::rule_for_db(context.pool, account.domain.as_deref())
-            .await?
-            .is_some_and(|block| block.reject_media),
-    )
+    Ok(domain_block(context, state)
+        .await?
+        .is_some_and(|block| block.reject_media))
 }
 
 fn valid_collection_uri(value: Option<&Value>) -> String {
@@ -923,7 +940,6 @@ async fn image_url_and_description(
                 context.date,
                 context.environment,
                 signer,
-                crate::app::lib::request::DEFAULT_BODY_LIMIT,
             )
             .await?
             {
@@ -984,12 +1000,9 @@ async fn public_keys(
     context: &Context<'_>,
     json: &Value,
     account: &AccountRow,
+    signer: Option<crate::app::lib::request::Signer<'_>>,
 ) -> AppResult<Vec<PublicKeyRecord>> {
     let mut records = Vec::new();
-    let draft = context.signer_for(None).await?;
-    let signing =
-        draft.map(crate::app::lib::http_signature_draft::HttpSignatureDraft::into_request_signer);
-    let signer = signing.as_ref();
 
     for value in crate::app::helpers::json_ld_helper::as_array(
         json.get("assertionMethod").unwrap_or(&Value::Null),
@@ -1043,7 +1056,6 @@ async fn public_keys(
             context.date,
             context.environment,
             signer,
-            crate::app::lib::request::DEFAULT_BODY_LIMIT,
         )
         .await?;
         let Some(fetched) = fetched else {
@@ -1116,7 +1128,6 @@ async fn public_keys(
             context.date,
             context.environment,
             signer,
-            crate::app::lib::request::DEFAULT_BODY_LIMIT,
         )
         .await?;
         let Some(fetched) = fetched.filter(|value| !blank(value)) else {
@@ -1154,7 +1165,6 @@ async fn public_keys(
 async fn collection_info(
     context: &Context<'_>,
     json: &Value,
-    state: &mut State,
     kind: &str,
     signer: Option<crate::app::lib::request::Signer<'_>>,
 ) -> (Option<f64>, bool) {
@@ -1162,30 +1172,22 @@ async fn collection_info(
     if collection_uri.is_empty() {
         return (None, false);
     }
-    if let Some(cached) = state.collections.get(kind) {
-        return *cached;
-    }
-
     let collection = crate::app::helpers::json_ld_helper::fetch_resource_without_id_validation(
         &collection_uri,
         crate::app::helpers::json_ld_helper::RaiseOnError::None,
         context.date,
         context.environment,
         signer,
-        crate::app::lib::request::DEFAULT_BODY_LIMIT,
     )
     .await;
 
-    let info = match collection {
+    match collection {
         Ok(Some(collection)) if collection.is_object() => (
             collection.get("totalItems").and_then(Value::as_f64),
             !collection.get("first").is_none_or(blank),
         ),
-        Ok(_) => (None, false),
-        Err(_) => (None, false),
-    };
-    state.collections.insert(kind.to_owned(), info);
-    info
+        Ok(_) | Err(_) => (None, false),
+    }
 }
 
 async fn moved_account(
@@ -1194,10 +1196,8 @@ async fn moved_account(
     json: &Value,
     state: &State,
 ) -> AppResult<Option<i64>> {
-    let uri = match crate::app::helpers::json_ld_helper::value_or_id(
-        json.get("movedTo").unwrap_or(&Value::Null),
-    ) {
-        Some(Value::String(uri)) => uri,
+    let uri = match crate::app::helpers::json_ld_helper::value_or_id_string(json.get("movedTo")) {
+        Some(uri) => uri,
         _ => return Ok(None),
     };
 
@@ -1235,12 +1235,13 @@ async fn process_tags(
     context: &mut Context<'_>,
     storage: &Storage<'_>,
     json: &Value,
+    state: &mut State,
     account: &AccountRow,
 ) -> AppResult<()> {
     if json.get("tag").is_none_or(blank) {
         return Ok(());
     }
-    if skip_download(context, account).await? {
+    if skip_download(context, state, account).await? {
         return Ok(());
     }
 
@@ -1263,7 +1264,6 @@ async fn process_tags(
             remotable::Fetch {
                 date: context.date,
                 environment: context.environment,
-                signer: None,
             },
             account.domain.as_deref(),
             &tag,
@@ -1288,7 +1288,8 @@ fn truthy_json(value: Option<&Value>) -> bool {
     }
 }
 
-fn truncate(value: &str, limit: usize) -> String {
+/// The first `limit` characters of `value`.
+pub fn truncate(value: &str, limit: usize) -> String {
     value.chars().take(limit).collect()
 }
 
@@ -1306,7 +1307,8 @@ mod tests {
             old_protocol: None,
             suspension_changed: false,
             uri_changed: false,
-            collections: std::collections::HashMap::new(),
+            domain_block: None,
+            signer: None,
             staged: Vec::new(),
             replaced: Vec::new(),
         }

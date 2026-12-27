@@ -1,5 +1,4 @@
 use std::collections::BTreeMap;
-use std::sync::OnceLock;
 
 use regex::Regex;
 
@@ -20,22 +19,17 @@ impl std::fmt::Display for ParsingError {
 
 impl std::error::Error for ParsingError {}
 
-fn param_regex() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| {
-        const TOKEN: &str = r"[0-9a-zA-Z!#$%&'*+.^_`|~-]+";
-        const QUOTED_STRING: &str = r#""([^\\"]|(\\.))*""#;
-        Regex::new(&format!(
-            r#"^(?<key>{TOKEN})\s*=\s*((?<value>{TOKEN})|(?<quoted_value>{QUOTED_STRING}))"#
-        ))
-        .expect("param regex is valid")
-    })
-}
+static PARAM_REGEX: std::sync::LazyLock<Regex> = std::sync::LazyLock::new(|| {
+    const TOKEN: &str = r"[0-9a-zA-Z!#$%&'*+.^_`|~-]+";
+    const QUOTED_STRING: &str = r#""([^\\"]|(\\.))*""#;
+    Regex::new(&format!(
+        r#"^(?<key>{TOKEN})\s*=\s*((?<value>{TOKEN})|(?<quoted_value>{QUOTED_STRING}))"#
+    ))
+    .expect("param regex is valid")
+});
 
-fn separator_regex() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| Regex::new(r"^\s*,\s*").expect("separator regex is valid"))
-}
+static SEPARATOR_REGEX: std::sync::LazyLock<Regex> =
+    std::sync::LazyLock::new(|| Regex::new(r"^\s*,\s*").expect("separator regex is valid"));
 
 pub fn parse(raw_signature: &str) -> Result<BTreeMap<String, String>, ParsingError> {
     let mut rest = raw_signature
@@ -44,7 +38,7 @@ pub fn parse(raw_signature: &str) -> Result<BTreeMap<String, String>, ParsingErr
 
     let mut params: BTreeMap<String, String> = BTreeMap::new();
 
-    while let Some(captures) = param_regex().captures(rest) {
+    while let Some(captures) = PARAM_REGEX.captures(rest) {
         let matched = captures.get(0).expect("group 0 always matches");
         let key = captures["key"].to_string();
 
@@ -69,7 +63,7 @@ pub fn parse(raw_signature: &str) -> Result<BTreeMap<String, String>, ParsingErr
             return Ok(params);
         }
 
-        match separator_regex().find(rest) {
+        match SEPARATOR_REGEX.find(rest) {
             Some(separator) => rest = &rest[separator.end()..],
             None => return Err(ParsingError::Malformed),
         }

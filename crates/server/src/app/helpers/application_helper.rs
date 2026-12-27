@@ -295,10 +295,11 @@ pub fn cdn_host_present(env: &Env) -> bool {
     crate::config::env::presence(env, "CDN_HOST").is_some()
 }
 
-pub const DEFAULT_SCOPES: [&str; 3] = ["read", "write", "follow"];
-
 pub fn label_for_scope(scope: &str, description: &action_view::Content) -> String {
-    let danger = if DEFAULT_SCOPES.contains(&scope) {
+    let danger = if crate::models::session_activation::DEFAULT_SCOPES
+        .split(' ')
+        .any(|default| default == scope)
+    {
         "scope-danger"
     } else {
         ""
@@ -551,10 +552,12 @@ pub fn recent_tag_usage_window(today: chrono::NaiveDate) -> (chrono::NaiveDate, 
 pub fn prerender_custom_emojis(
     html: &crate::app::lib::text_formatter::SafeHtml,
     custom_emojis: &[crate::app::lib::emoji_formatter::CustomEmoji],
-    mut options: crate::app::lib::emoji_formatter::Options,
     prefers_autoplay: bool,
 ) -> crate::app::lib::text_formatter::SafeHtml {
-    options.animate = prefers_autoplay;
+    let options = crate::app::lib::emoji_formatter::Options {
+        animate: prefers_autoplay,
+        ..Default::default()
+    };
     crate::app::lib::emoji_formatter::format(html, custom_emojis, &options)
 }
 

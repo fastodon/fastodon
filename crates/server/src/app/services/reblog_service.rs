@@ -63,7 +63,6 @@ pub async fn call(
             uri: None,
             url: None,
             application_id: None,
-            poll_id: None,
             ordered_media_attachment_ids: None,
             with_quote: false,
             quote_approval_policy: 0,

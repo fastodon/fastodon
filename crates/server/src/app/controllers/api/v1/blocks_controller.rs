@@ -75,12 +75,12 @@ async fn render(
         page.sql
     );
 
-    let mut query =
-        sqlx::query_as::<_, (i64, i64)>(sqlx::AssertSqlSafe(&*sql)).bind(user.account_id);
-    for bind in &page.binds {
-        query = query.bind(*bind);
-    }
-    let rows = query.fetch_all(state.reading()).await?;
+    let rows = page
+        .fetch_all(
+            sqlx::query_as::<_, (i64, i64)>(sqlx::AssertSqlSafe(&*sql)).bind(user.account_id),
+            state.reading(),
+        )
+        .await?;
 
     let renderer = crate::app::lib::inline_renderer::Renderer::shared();
     let mut redis = state.redis.clone();
@@ -118,11 +118,7 @@ async fn render(
     };
     let window = pagination::window(&base, &params, &ids, limit, false);
 
-    Ok((
-        pagination::headers(window.next_path.as_deref(), window.prev_path.as_deref()),
-        Json(Value::Array(documents)),
-    )
-        .into_response())
+    Ok((window.headers(), Json(Value::Array(documents))).into_response())
 }
 
 async fn mute_expires_at(
@@ -140,10 +136,7 @@ async fn mute_expires_at(
 
     let now = chrono::Utc::now().naive_utc();
     Ok(match expires_at.flatten().filter(|at| *at > now) {
-        Some(at) => Value::String(
-            at.and_utc()
-                .to_rfc3339_opts(chrono::SecondsFormat::Millis, true),
-        ),
+        Some(at) => Value::String(crate::vendor::ruby_datetime::json_time(at.and_utc())),
         None => Value::Null,
     })
 }

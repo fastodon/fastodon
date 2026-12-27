@@ -33,42 +33,27 @@ pub fn accepts(env: &crate::support::action_dispatch::request::RequestEnv, forma
         .is_some()
 }
 
-fn percent_escape(value: &str, allowed: fn(char) -> bool) -> String {
-    let mut out = String::with_capacity(value.len());
-    for character in value.chars() {
-        if allowed(character) {
-            out.push(character);
-            continue;
-        }
-        let mut buffer = [0u8; 4];
-        for byte in character.encode_utf8(&mut buffer).as_bytes() {
-            crate::vendor::hex::push_percent_upper(&mut out, *byte);
-        }
-    }
-    out
-}
-
-fn traditional(character: char) -> bool {
-    matches!(character, ' ' | 'A'..='Z' | 'a'..='z' | '0'..='9')
+fn traditional(byte: u8) -> bool {
+    byte.is_ascii_alphanumeric()
         || matches!(
-            character,
-            '!' | '#' | '$' | '+' | '.' | '^' | '_' | '`' | '|' | '~' | '-'
+            byte,
+            b' ' | b'!' | b'#' | b'$' | b'+' | b'.' | b'^' | b'_' | b'`' | b'|' | b'~' | b'-'
         )
 }
 
-fn rfc_5987(character: char) -> bool {
-    matches!(character, 'A'..='Z' | 'a'..='z' | '0'..='9')
+fn rfc_5987(byte: u8) -> bool {
+    byte.is_ascii_alphanumeric()
         || matches!(
-            character,
-            '!' | '#' | '$' | '&' | '+' | '.' | '^' | '_' | '`' | '|' | '~' | '-'
+            byte,
+            b'!' | b'#' | b'$' | b'&' | b'+' | b'.' | b'^' | b'_' | b'`' | b'|' | b'~' | b'-'
         )
 }
 
 pub fn content_disposition(disposition: &str, filename: &str) -> String {
     format!(
         "{disposition}; filename=\"{}\"; filename*=UTF-8''{}",
-        percent_escape(filename, traditional),
-        percent_escape(filename, rfc_5987)
+        crate::vendor::hex::percent_escape(filename, traditional),
+        crate::vendor::hex::percent_escape(filename, rfc_5987)
     )
 }
 

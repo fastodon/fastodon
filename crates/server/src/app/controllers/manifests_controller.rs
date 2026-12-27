@@ -8,8 +8,6 @@ use crate::error::{AppError, AppResult};
 use crate::vendor::action_controller;
 use crate::AppState;
 
-pub const CONTENT_TYPE_VALUE: &str = "application/json; charset=utf-8";
-
 pub const EXPIRES_IN: i64 = 3 * 60;
 
 pub fn routes() -> Router<AppState> {
@@ -36,7 +34,10 @@ async fn show(State(state): State<AppState>) -> AppResult<Response> {
     .map_err(|error| AppError::Internal(format!("{error:?}")))?;
 
     let mut response = (
-        [(CONTENT_TYPE, CONTENT_TYPE_VALUE)],
+        [(
+            CONTENT_TYPE,
+            crate::support::action_dispatch::mime::JSON_UTF8,
+        )],
         crate::vendor::active_support_json::encode(&document),
     )
         .into_response();

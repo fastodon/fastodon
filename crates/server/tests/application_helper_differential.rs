@@ -65,7 +65,12 @@ fn label_for_scope_matches_rails() {
         .iter()
         .map(|scope| scope.as_str().unwrap())
         .collect();
-    assert_eq!(defaults, helper::DEFAULT_SCOPES);
+    assert_eq!(
+        defaults,
+        mastodon::models::session_activation::DEFAULT_SCOPES
+            .split(' ')
+            .collect::<Vec<_>>()
+    );
 
     let mut danger = 0;
     let mut plain = 0;

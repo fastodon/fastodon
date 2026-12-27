@@ -1,30 +1,12 @@
-use std::time::Duration;
-
 use mastodon::app::chewy::Index;
 use mastodon::app::workers::scheduler::indexing_scheduler;
 use mastodon::config::chewy::Elasticsearch;
 use mastodon::support::chewy::strategy::mastodon as mastodon_strategy;
 use redis::AsyncCommands;
-use sqlx::postgres::PgPoolOptions;
-
-async fn redis() -> Option<redis::aio::ConnectionManager> {
-    let url =
-        std::env::var("TEST_REDIS_URL").unwrap_or_else(|_| "redis://127.0.0.1:6379".to_owned());
-    let client = redis::Client::open(url).ok()?;
-    match tokio::time::timeout(
-        Duration::from_secs(2),
-        redis::aio::ConnectionManager::new(client),
-    )
-    .await
-    {
-        Ok(Ok(redis)) => Some(redis),
-        _ => None,
-    }
-}
 
 #[tokio::test]
 async fn mastodon_strategy_queues_compact_ids_only_when_enabled() {
-    let Some(mut redis) = redis().await else {
+    let Some(mut redis) = crate::support::db::redis("redis://127.0.0.1:6379").await else {
         eprintln!("skipping: Redis unavailable");
         return;
     };
@@ -58,18 +40,11 @@ async fn mastodon_strategy_queues_compact_ids_only_when_enabled() {
 
 #[tokio::test]
 async fn indexing_scheduler_retains_failed_members_and_removes_successful_members() {
-    let Some(mut redis) = redis().await else {
+    let Some(mut redis) = crate::support::db::redis("redis://127.0.0.1:6379").await else {
         eprintln!("skipping: Redis unavailable");
         return;
     };
-    let database_url = std::env::var("TEST_DATABASE_URL")
-        .unwrap_or_else(|_| "postgresql://localhost/mastodon_test".to_owned());
-    let Ok(pool) = PgPoolOptions::new()
-        .acquire_timeout(Duration::from_secs(2))
-        .connect(&database_url)
-        .await
-    else {
-        eprintln!("skipping: PostgreSQL unavailable");
+    let Some(pool) = crate::support::db::pg().await else {
         return;
     };
     let keys = Index::SCHEDULED

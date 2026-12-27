@@ -34,7 +34,9 @@ pub fn bind(env: &Env) -> std::io::Result<Bind> {
 }
 
 fn parse_unix_bind(value: &str) -> std::io::Result<UnixBind> {
-    validate_percent_escapes(value)?;
+    if !crate::vendor::hex::valid_percent_escapes(value) {
+        return Err(invalid_unix_bind("invalid percent escape"));
+    }
     let value = value.split_once('#').map_or(value, |(value, _)| value);
     let (path, query) = value
         .split_once('?')
@@ -130,25 +132,6 @@ fn validate_unix_uri_port(value: &str) -> std::io::Result<()> {
     } else {
         Err(invalid_unix_bind("invalid Unix socket URI port"))
     }
-}
-
-fn validate_percent_escapes(value: &str) -> std::io::Result<()> {
-    let bytes = value.as_bytes();
-    let mut index = 0;
-    while index < bytes.len() {
-        if bytes[index] == b'%'
-            && (bytes
-                .get(index + 1)
-                .is_none_or(|value| !value.is_ascii_hexdigit())
-                || bytes
-                    .get(index + 2)
-                    .is_none_or(|value| !value.is_ascii_hexdigit()))
-        {
-            return Err(invalid_unix_bind("invalid percent escape"));
-        }
-        index += if bytes[index] == b'%' { 3 } else { 1 };
-    }
-    Ok(())
 }
 
 fn decode_query_component(value: &str) -> String {

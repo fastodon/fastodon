@@ -1,4 +1,4 @@
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 use crate::models::expireable;
 use crate::vendor::ruby_string::is_blank;
 use chrono::{NaiveDateTime, Utc};
@@ -92,7 +92,7 @@ impl Poll {
         self.options = self
             .options
             .iter()
-            .map(|option| option.trim_matches(|c: char| c.is_ascii_whitespace() || c == '\0'))
+            .map(|option| crate::vendor::ruby_string::strip(option))
             .filter(|stripped| !is_blank(stripped))
             .map(str::to_owned)
             .collect();
@@ -165,11 +165,7 @@ pub const COLUMNS: &str = "id, account_id, cached_tallies, created_at, expires_a
 fn normalize_options(options: Vec<String>) -> Vec<String> {
     options
         .into_iter()
-        .map(|option| {
-            option
-                .trim_matches(|c: char| c.is_ascii_whitespace() || c == '\0')
-                .to_owned()
-        })
+        .map(|option| crate::vendor::ruby_string::strip(&option).to_owned())
         .filter(|option| !is_blank(option))
         .collect()
 }
@@ -252,6 +248,17 @@ fn validate_local(
     }
 }
 
+/// The choices `account_id` voted for in poll `poll_id`.
+pub async fn own_votes_for(pool: &PgPool, poll_id: i64, account_id: i64) -> AppResult<Vec<i32>> {
+    Ok(
+        sqlx::query_scalar("SELECT choice FROM poll_votes WHERE poll_id=$1 AND account_id=$2")
+            .bind(poll_id)
+            .bind(account_id)
+            .fetch_all(pool)
+            .await?,
+    )
+}
+
 impl PollRow {
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
         Ok(sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
@@ -292,10 +299,7 @@ impl PollRow {
     }
 
     pub async fn create(pool: &PgPool, mut new: NewPoll) -> AppResult<Self> {
-        let domain: Option<String> = sqlx::query_scalar("SELECT domain FROM accounts WHERE id=$1")
-            .bind(new.account_id)
-            .fetch_one(pool)
-            .await?;
+        let domain = crate::models::account::domain_of(pool, new.account_id).await?;
         if domain.is_none() {
             new.options = normalize_options(new.options);
             validate_local(&new.options, new.expires_at, true)?;
@@ -330,13 +334,7 @@ impl PollRow {
     }
 
     pub async fn is_local(&self, pool: &PgPool) -> AppResult<bool> {
-        Ok(
-            sqlx::query_scalar::<_, Option<String>>("SELECT domain FROM accounts WHERE id=$1")
-                .bind(self.account_id)
-                .fetch_one(pool)
-                .await?
-                .is_none(),
-        )
+        crate::models::account::is_local_id(pool, self.account_id).await
     }
 
     pub async fn is_remote(&self, pool: &PgPool) -> AppResult<bool> {
@@ -357,13 +355,7 @@ impl PollRow {
     }
 
     pub async fn own_votes(&self, pool: &PgPool, account_id: i64) -> AppResult<Vec<i32>> {
-        Ok(
-            sqlx::query_scalar("SELECT choice FROM poll_votes WHERE poll_id=$1 AND account_id=$2")
-                .bind(self.id)
-                .bind(account_id)
-                .fetch_all(pool)
-                .await?,
-        )
+        own_votes_for(pool, self.id, account_id).await
     }
 
     pub async fn voter_ids(&self, pool: &PgPool) -> AppResult<Vec<i64>> {
@@ -394,10 +386,7 @@ impl PollRow {
         pool: &PgPool,
         redis: &mut ConnectionManager,
     ) -> AppResult<Vec<crate::models::custom_emoji::CustomEmojiRow>> {
-        let domain: Option<String> = sqlx::query_scalar("SELECT domain FROM accounts WHERE id=$1")
-            .bind(self.account_id)
-            .fetch_one(pool)
-            .await?;
+        let domain = crate::models::account::domain_of(pool, self.account_id).await?;
         crate::models::custom_emoji::CustomEmojiRow::from_text(
             pool,
             redis,
@@ -412,11 +401,8 @@ impl PollRow {
         pool: &PgPool,
         redis: &mut ConnectionManager,
         changes: PollChanges,
-    ) -> AppResult<Self> {
-        let domain: Option<String> = sqlx::query_scalar("SELECT domain FROM accounts WHERE id=$1")
-            .bind(self.account_id)
-            .fetch_one(pool)
-            .await?;
+    ) -> AppResult<Result<Self, crate::models::application_record::StaleObjectError>> {
+        let domain = crate::models::account::domain_of(pool, self.account_id).await?;
         let mut options = changes.options.unwrap_or_else(|| self.options.clone());
         let mut tallies = changes
             .cached_tallies
@@ -450,10 +436,12 @@ impl PollRow {
         .bind(votes_count)
         .bind(self.lock_version)
         .fetch_optional(pool)
-        .await?
-        .ok_or_else(|| AppError::Validation("Stale poll".to_owned()))?;
+        .await?;
+        let Some(updated) = updated else {
+            return Ok(Err(crate::models::application_record::StaleObjectError));
+        };
         updated.reset_parent_cache(redis).await?;
-        Ok(updated)
+        Ok(Ok(updated))
     }
 
     pub async fn reset_votes(

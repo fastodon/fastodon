@@ -6,6 +6,7 @@ import { join } from 'node:path';
 
 import type { Page } from 'playwright';
 
+import { session } from './app.ts';
 import type { ApiJson } from './app.ts';
 import { BASE, OUT, pathOf, RUN, settle, signIn, url } from './lib.ts';
 import type { AppRoute, Credentials, Recorder } from './lib.ts';
@@ -251,12 +252,7 @@ export async function formsPass(
 
   // The signed-in account, from the web app's initial state (the API wants a token for this).
   await open(page, rec, '/home');
-  const username = await page.evaluate(() => {
-    const state: ApiJson = JSON.parse(
-      document.getElementById('initial-state')?.textContent ?? '{}',
-    );
-    return state.accounts?.[state.meta?.me]?.username as string | undefined;
-  });
+  const { username } = await session(page);
   if (!username)
     throw new Error('could not read the signed-in account from the web app');
   const me: Me = { username };

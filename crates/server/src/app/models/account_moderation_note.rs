@@ -3,7 +3,7 @@ use chrono::NaiveDateTime;
 use sqlx::PgPool;
 
 use crate::app::lib::validation_error_formatter::ToEntry;
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 
 pub const CONTENT_SIZE_LIMIT: usize = 2_000;
 
@@ -54,13 +54,7 @@ pub fn validate(content: Option<&str>) -> Vec<Error> {
 
 impl AccountModerationNote {
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM account_moderation_notes WHERE id = $1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "account_moderation_notes", COLUMNS, id).await
     }
 
     pub async fn chronological(pool: &PgPool, target_account_id: i64) -> AppResult<Vec<Self>> {
@@ -80,9 +74,9 @@ impl AccountModerationNote {
         content: &str,
     ) -> AppResult<Self> {
         if let Some(error) = validate(Some(content)).first() {
-            return Err(crate::app::lib::validation_error_formatter::validation(&[
-                error.entry(),
-            ]));
+            return Err(crate::app::lib::validation_error_formatter::record_invalid(
+                &[error.entry()],
+            ));
         }
         Ok(sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
             "INSERT INTO account_moderation_notes \

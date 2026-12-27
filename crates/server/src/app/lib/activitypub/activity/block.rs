@@ -9,7 +9,6 @@ use crate::app::lib::tag_manager::TagManager;
 use crate::app::services::{reject_follow_service, unfollow_service};
 use crate::app::workers;
 use crate::error::AppResult;
-use crate::models::account::AccountRow;
 use crate::models::block::Block;
 use crate::models::follow_request::FollowRequest;
 
@@ -37,7 +36,7 @@ pub async fn perform(
     else {
         return Ok(Outcome::MissingTarget);
     };
-    let account = crate::models::account::find(pool, activity.account().id).await?;
+    let account = activity.account();
     let target = crate::models::account::find(pool, target_id).await?;
     if !target.is_local() {
         return Ok(Outcome::NonLocalTarget);
@@ -52,26 +51,16 @@ pub async fn perform(
     }
 
     if account.is_following(pool, None, target.id).await? {
-        unfollow(pool, redis, &account, &target, ap_ctx).await?;
+        unfollow_service::call(pool, redis, account, &target, false, ap_ctx).await?;
     }
     if target.is_following(pool, None, account.id).await? {
-        unfollow(pool, redis, &target, &account, ap_ctx).await?;
+        unfollow_service::call(pool, redis, &target, account, false, ap_ctx).await?;
     }
     if FollowRequest::find_by_pair(pool, target.id, account.id)
         .await?
         .is_some()
     {
-        reject_follow_service::call(pool, redis, &target, &account, |request| {
-            relation_payload(
-                ap_ctx,
-                request.id,
-                request.uri.clone(),
-                &target,
-                &account,
-                crate::app::serializers::ap_serializer::reject_follow,
-            )
-        })
-        .await?;
+        reject_follow_service::call(pool, redis, &target, account, ap_ctx).await?;
     }
 
     if activity
@@ -100,77 +89,8 @@ pub async fn perform(
 }
 
 fn activity_id(json: &Value) -> Option<String> {
-    match crate::app::helpers::json_ld_helper::value_or_id(json.get("id").unwrap_or(&Value::Null)) {
-        Some(Value::String(uri)) if !is_blank(&uri) => Some(uri),
+    match crate::app::helpers::json_ld_helper::value_or_id_string(json.get("id")) {
+        Some(uri) if !is_blank(&uri) => Some(uri),
         _ => None,
     }
-}
-
-pub(super) async fn unfollow(
-    pool: &PgPool,
-    redis: &mut ConnectionManager,
-    follower: &AccountRow,
-    followee: &AccountRow,
-    ap_ctx: &crate::app::serializers::ap_serializer::Ctx,
-) -> AppResult<()> {
-    let relation_uri =
-        match crate::models::follow::Follow::find_by_pair(pool, follower.id, followee.id).await? {
-            Some(follow) => follow.uri,
-            None => FollowRequest::find_by_pair(pool, follower.id, followee.id)
-                .await?
-                .and_then(|request| request.uri),
-        };
-    let undo_uri = relation_uri.clone();
-    let reject_uri = relation_uri;
-    unfollow_service::call(
-        pool,
-        redis,
-        follower,
-        followee,
-        false,
-        |id| {
-            relation_payload(
-                ap_ctx,
-                id,
-                undo_uri,
-                follower,
-                followee,
-                crate::app::serializers::ap_serializer::undo_follow,
-            )
-        },
-        |id| {
-            relation_payload(
-                ap_ctx,
-                id,
-                reject_uri,
-                follower,
-                followee,
-                crate::app::serializers::ap_serializer::reject_follow,
-            )
-        },
-    )
-    .await?;
-    Ok(())
-}
-
-pub(super) fn relation_payload(
-    ctx: &crate::app::serializers::ap_serializer::Ctx,
-    id: i64,
-    uri: Option<String>,
-    account: &AccountRow,
-    target: &AccountRow,
-    serializer: fn(
-        &crate::app::serializers::ap_serializer::Ctx,
-        &crate::app::serializers::ap_serializer::Relation,
-    ) -> crate::app::serializers::ap_serializer::Doc,
-) -> String {
-    let relation = crate::app::serializers::ap_serializer::Relation {
-        uri,
-        id,
-        account: crate::app::lib::inline_renderer::account_ref(account),
-        target_account: crate::app::lib::inline_renderer::account_ref(target),
-    };
-    crate::vendor::active_support_json::encode(&crate::app::serializers::ap_serializer::render(
-        &serializer(ctx, &relation),
-    ))
 }

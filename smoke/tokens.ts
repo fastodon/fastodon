@@ -11,6 +11,7 @@ import { join } from 'node:path';
 
 import type { Page } from 'playwright';
 
+import { session as webSession } from './app.ts';
 import { OUT, settle, url } from './lib.ts';
 import type { Recorder } from './lib.ts';
 
@@ -48,12 +49,7 @@ async function tokenFor(page: Page, name: string) {
 export async function spreadTokens(page: Page, rec: Recorder) {
   await page.goto(url('/home'));
   await settle(page, 800);
-  const { me, session } = await page.evaluate(() => {
-    const { meta } = JSON.parse(
-      document.getElementById('initial-state')?.textContent ?? '{}',
-    ) as { meta: { me: string; access_token: string } };
-    return { me: meta.me, session: meta.access_token };
-  });
+  const { id: me, token: session } = await webSession(page);
   // Each account's tokens, by application name.
   const saved: Record<string, Record<string, string>> = existsSync(FILE)
     ? JSON.parse(readFileSync(FILE, 'utf8'))

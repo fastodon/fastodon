@@ -91,7 +91,8 @@ async fn creating_a_remote_account_generates_no_keys() {
 /// ActivityPub's path for an account it hasn't seen before.
 #[tokio::test]
 async fn a_remote_account_is_inserted_whole() {
-    let Some(pool) = crate::support::db::pg().await else {
+    let Some((pool, mut redis)) = crate::support::db::pg_and_redis("redis://127.0.0.1:6379").await
+    else {
         return;
     };
     cleanup(&pool, &["persist_full", "persist_full2"]).await;
@@ -101,7 +102,7 @@ async fn a_remote_account_is_inserted_whole() {
     row.domain = Some("full.example".into());
     row.uri = "https://full.example/users/persist_full".into();
     row.inbox_url = "https://full.example/users/persist_full/inbox".into();
-    account::insert_full(&pool, &mut row)
+    account::insert_full(&pool, &mut redis, &mut row)
         .await
         .expect("a new remote account is inserted");
     assert!(row.id > 0, "the id comes from timestamp_id: {}", row.id);
@@ -112,7 +113,7 @@ async fn a_remote_account_is_inserted_whole() {
     second.domain = Some("full.example".into());
     second.uri = "https://full.example/users/persist_full2".into();
     second.inbox_url = "https://full.example/users/persist_full2/inbox".into();
-    account::insert_full(&pool, &mut second)
+    account::insert_full(&pool, &mut redis, &mut second)
         .await
         .expect("a second one gets its own id");
     assert!(second.id > 0 && second.id != row.id);
@@ -263,13 +264,7 @@ async fn suspending_creates_a_deletion_request() {
     let Some(pool) = crate::support::db::pg().await else {
         return;
     };
-    let redis_url =
-        std::env::var("TEST_REDIS_URL").unwrap_or_else(|_| "redis://127.0.0.1:6379".to_owned());
-    let Ok(client) = redis::Client::open(redis_url) else {
-        return;
-    };
-    let Ok(mut redis) = redis::aio::ConnectionManager::new(client).await else {
-        eprintln!("skipping: Redis unavailable");
+    let Some(mut redis) = crate::support::db::redis("redis://127.0.0.1:6379").await else {
         return;
     };
 
@@ -390,13 +385,7 @@ async fn the_feature_approval_policy_probe_gates_the_background_refresh() {
     let Some(pool) = crate::support::db::pg().await else {
         return;
     };
-    let redis_url =
-        std::env::var("TEST_REDIS_URL").unwrap_or_else(|_| "redis://127.0.0.1:6379".to_owned());
-    let Ok(client) = redis::Client::open(redis_url) else {
-        return;
-    };
-    let Ok(mut redis) = redis::aio::ConnectionManager::new(client).await else {
-        eprintln!("skipping: Redis unavailable");
+    let Some(mut redis) = crate::support::db::redis("redis://127.0.0.1:6379").await else {
         return;
     };
 

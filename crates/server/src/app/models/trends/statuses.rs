@@ -21,20 +21,7 @@ pub const DEFAULT_OPTIONS: Options = Options {
 };
 
 pub fn used_key(at_time: DateTime<Utc>) -> String {
-    used_key_for(PREFIX, at_time)
-}
-
-pub fn used_key_for(prefix: &str, at_time: DateTime<Utc>) -> String {
-    base::used_key(prefix, at_time)
-}
-
-pub async fn record_used_id_for(
-    prefix: &str,
-    redis: &mut ConnectionManager,
-    id: i64,
-    at_time: DateTime<Utc>,
-) -> AppResult<()> {
-    base::record_used_id(prefix, redis, id, at_time).await
+    base::used_key(PREFIX, at_time)
 }
 pub struct AuthorFacts {
     pub discoverable: bool,
@@ -85,7 +72,7 @@ pub async fn record_used_id(
     id: i64,
     at_time: DateTime<Utc>,
 ) -> AppResult<()> {
-    record_used_id_for(PREFIX, redis, id, at_time).await
+    base::record_used_id(PREFIX, redis, id, at_time).await
 }
 
 pub async fn recently_used_ids(
@@ -206,8 +193,8 @@ async fn calculate_score(
 
 pub async fn request_review(
     pool: &PgPool,
+    redis: &mut redis::aio::ConnectionManager,
     at_time: DateTime<Utc>,
-    trendable_by_default: bool,
     options: Options,
 ) -> AppResult<Vec<StatusRow>> {
     let locales: Vec<Option<String>> =
@@ -248,7 +235,7 @@ pub async fn request_review(
                 .ok_or(AppError::NotFound)?;
             let trendable = status
                 .trendable
-                .unwrap_or_else(|| account.is_trendable(trendable_by_default));
+                .unwrap_or_else(|| account.is_trendable(false));
             let requires_notification = status.trendable.is_none()
                 && account.reviewed_at.is_none()
                 && account.requested_review_at.is_none();
@@ -261,6 +248,7 @@ pub async fn request_review(
                 .execute(pool)
                 .await?;
             account.requested_review_at = Some(at_time.naive_utc());
+            account.updated(redis).await?;
             statuses.push(status);
         }
     }

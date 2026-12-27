@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use axum::extract::{ConnectInfo, Path, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::{get, post};
 use axum::{Extension, Router};
 use serde_json::Value;
@@ -11,10 +11,10 @@ use crate::app::controllers::admin::account_moderation_notes_controller as accou
 use crate::app::controllers::admin::base_controller::authorize;
 use crate::app::controllers::admin::base_controller::current_user;
 use crate::app::controllers::admin::base_controller::{
-    begin_page, finish_error, finish_page, finish_redirect, finish_response, FORBIDDEN,
+    begin_page, finish_page, finish_response, FORBIDDEN,
 };
 use crate::app::views::admin::accounts::index as index_view;
-use crate::app::views::admin_page::{self, AdminPage};
+use crate::app::views::admin_page;
 use crate::app::views::page;
 use crate::app::views::views_i18n::t;
 use crate::error::{AppError, AppResult};
@@ -68,12 +68,9 @@ pub async fn show(
     Path(id): Path<String>,
     axum::extract::RawQuery(raw): axum::extract::RawQuery,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let account = crate::models::account::find(state.reading(), id).await?;
         authorize(&web, crate::policies::account::show)?;
         let query = crate::vendor::action_controller::Parameters::query_strings(raw.as_deref())?;
@@ -82,7 +79,7 @@ pub async fn show(
             &mut web,
             &account,
             &account_page::NoteForm {
-                errors: &[],
+                errors: None,
                 content: None,
                 autofocus: false,
             },
@@ -101,10 +98,7 @@ pub async fn index(
     headers: HeaderMap,
     axum::extract::RawQuery(raw): axum::extract::RawQuery,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         let current = current_user(&web)?.clone();
         if !crate::policies::account::index(&current.actor()) {
@@ -112,10 +106,8 @@ pub async fn index(
         }
         let query = crate::vendor::action_controller::Parameters::query_strings(raw.as_deref())?;
         Ok(match render_index(&state, &mut web, &query).await {
-            Ok(rendered) => {
-                crate::app::controllers::admin::base_controller::finish_html(&mut web, rendered)
-            }
-            Err(error) => finish_error(&mut web, error),
+            Ok(rendered) => web.finish(rendered),
+            Err(error) => web.halt(error),
         })
     }
     .await;
@@ -139,14 +131,8 @@ async fn render_index(
     if !filter_params.iter().any(|(key, _)| key == "order") {
         filter_params.push(("order".to_owned(), "recent".to_owned()));
     }
-    let ids = crate::models::record_filters::account::execute(state.reading(), &filter_params)
-        .await
-        .map_err(|error| match error {
-            crate::models::record_filters::FilterExecutionError::Database(error) => {
-                AppError::Db(error)
-            }
-            other => AppError::InvalidParameter(other.to_string()),
-        })?;
+    let ids =
+        crate::models::record_filters::account::execute(state.reading(), &filter_params).await?;
     let page_number = crate::vendor::kaminari::page_number(query.get("page"));
     let total_count = ids.len() as i64;
     let total_pages = crate::vendor::kaminari::total_pages(total_count, PER_PAGE);
@@ -196,16 +182,11 @@ async fn render_index(
         t(&locale, "accounts.nothing_here"),
     );
     let pagination = page::paginate(state, &locale, page_number, total_pages, &|page| {
-        let mut pairs: Vec<(&str, Option<String>)> = query
+        let params = query
             .iter()
-            .filter(|(key, _)| key.as_str() != "page")
             .map(|(key, value)| (key.as_str(), Some(value.clone())))
             .collect();
-        pairs.sort_by(|left, right| left.0.cmp(right.0));
-        if page > 1 {
-            pairs.push(("page", Some(page.to_string())));
-        }
-        crate::config::routes::with_query("/admin/accounts", &pairs)
+        crate::app::views::page::page_url("/admin/accounts", params, page)
     });
     let token = web.csrf_token();
     let body = index_view::render(&index_view::Index {
@@ -225,19 +206,7 @@ async fn render_index(
         assets: &state.web.assets,
     });
     let title = index_view::page_title(&locale);
-    admin_page::render(
-        state,
-        web,
-        &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: "/admin/accounts".to_owned(),
-        },
-    )
-    .await
+    admin_page::render_plain(state, web, &locale, &title, &body, "/admin/accounts").await
 }
 
 fn batch_redirect(params: &Parameters) -> String {
@@ -259,10 +228,7 @@ pub async fn batch(
     headers: HeaderMap,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         let current = current_user(&web)?.clone();
         let params = Parameters::from_request(request).await?;
@@ -276,17 +242,11 @@ pub async fn batch(
                 "alert",
                 Value::String(t(&locale, "admin.accounts.no_account_selected").to_owned()),
             );
-            return Ok(finish_redirect(&mut web, &redirect));
+            return Ok(web.redirect_to(&redirect));
         }
-        let account_ids = match params.dig(&["form_account_batch", "account_ids"]) {
-            Some(Value::Array(items)) => items
-                .iter()
-                .filter_map(crate::vendor::action_controller::to_param_string)
-                .filter(|value| !value.is_empty())
-                .map(|value| crate::vendor::ruby_coerce::to_i(&value))
-                .collect::<Vec<_>>(),
-            _ => Vec::new(),
-        };
+        let account_ids = params
+            .dig_ids(&["form_account_batch", "account_ids"])
+            .unwrap_or_default();
         let select_all_matching = params.string("select_all_matching");
         let mut query_params: Vec<(String, String)> = crate::models::record_filters::account::KEYS
             .iter()
@@ -296,17 +256,7 @@ pub async fn batch(
             query_params.push(("order".to_owned(), "recent".to_owned()));
         }
         let query_ids = if select_all_matching.as_deref() == Some("1") {
-            match crate::models::record_filters::account::execute(state.reading(), &query_params)
-                .await
-            {
-                Ok(ids) => ids,
-                Err(crate::models::record_filters::FilterExecutionError::Database(error)) => {
-                    return Err(AppError::Db(error));
-                }
-                Err(error) => {
-                    return Err(AppError::InvalidParameter(error.to_string()));
-                }
-            }
+            crate::models::record_filters::account::execute(state.reading(), &query_params).await?
         } else {
             Vec::new()
         };
@@ -321,7 +271,7 @@ pub async fn batch(
                 "alert",
                 Value::String(t(&locale, "admin.accounts.no_account_selected").to_owned()),
             );
-            return Ok(finish_redirect(&mut web, &redirect));
+            return Ok(web.redirect_to(&redirect));
         }
         let action = if params.get("suspend").is_some() {
             Some("suspend".to_owned())
@@ -413,7 +363,7 @@ pub async fn batch(
             },
         )
         .await?;
-        Ok(finish_redirect(&mut web, &redirect))
+        Ok(web.redirect_to(&redirect))
     }
     .await;
     finish_response(&mut web, result)
@@ -438,13 +388,7 @@ async fn log_user(
         state.writing(),
         acting_account_id,
         action,
-        LogTarget {
-            target_type: Some("User".to_owned()),
-            target_id: Some(user_id),
-            human_identifier: Some(account.username.clone()),
-            route_param: Some(account.id.to_string()),
-            permalink: None,
-        },
+        LogTarget::user(user_id, account.username.clone(), account.id),
     )
     .await?;
     Ok(())
@@ -460,13 +404,7 @@ async fn log_account(
         state.writing(),
         acting_account_id,
         action,
-        LogTarget {
-            target_type: Some("Account".to_owned()),
-            target_id: Some(account.id),
-            human_identifier: Some(account.acct()),
-            route_param: None,
-            permalink: None,
-        },
+        LogTarget::new("Account", account.id, account.acct()),
     )
     .await?;
     Ok(())
@@ -494,10 +432,7 @@ async fn reject_account(
     let runtime = state.runtime.clone();
     let mut redis = state.redis.clone();
     let store = runtime.storage_backend()?;
-    let storage = crate::models::concerns::attachmentable::Storage {
-        options: &runtime.renderer.paperclip,
-        store: &store,
-    };
+    let storage = runtime.storage(&store);
     let mut context = crate::app::services::delete_account_service::Context {
         pool: state.writing(),
         redis: &mut redis,
@@ -524,10 +459,7 @@ async fn resolve_account(
     let mut redis = state.redis.clone();
     let mut context = runtime.context(state.writing(), &mut redis, &loader, &date, now);
     let store = runtime.storage_backend()?;
-    let storage = crate::models::concerns::attachmentable::Storage {
-        options: &runtime.renderer.paperclip,
-        store: &store,
-    };
+    let storage = runtime.storage(&store);
     let _ = crate::app::services::resolve_account_service::call(
         &mut context,
         &storage,
@@ -668,12 +600,9 @@ async fn perform(
     id: String,
     action: Action,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let mut account = crate::models::account::find(state.reading(), id).await?;
         let mut user = target_user(state.reading(), account.id).await?;
         let requires_local = matches!(
@@ -681,16 +610,10 @@ async fn perform(
             Action::Enable | Action::Approve | Action::Reject | Action::Memorialize
         );
         if requires_local && (!account.is_local() || user.is_none()) {
-            return Ok(finish_redirect(
-                &mut web,
-                &crate::config::Routes::admin_account_path(id),
-            ));
+            return Ok(web.redirect_to(&crate::config::Routes::admin_account_path(id)));
         }
         if matches!(action, Action::Redownload) && account.is_local() {
-            return Ok(finish_redirect(
-                &mut web,
-                &crate::config::Routes::admin_account_path(id),
-            ));
+            return Ok(web.redirect_to(&crate::config::Routes::admin_account_path(id)));
         }
         let role_row = UserRoleRow::for_account(state.reading(), account.id).await?;
         let role = role_row.as_ref().map(UserRoleRow::as_role);
@@ -847,7 +770,7 @@ async fn perform(
         } else {
             crate::config::Routes::admin_account_path(id)
         };
-        Ok(finish_redirect(&mut web, &path))
+        Ok(web.redirect_to(&path))
     }
     .await;
     finish_response(&mut web, result)

@@ -107,3 +107,60 @@ impl AnnualReportsPresenter {
         )
     }
 }
+
+/// `REST::AnnualReportsSerializer` over `AnnualReportsPresenter.new(reports)`, with
+/// `current_user` the viewer.
+pub async fn render(
+    state: &crate::AppState,
+    reports: Vec<GeneratedAnnualReport>,
+    viewer_account_id: Option<i64>,
+) -> AppResult<serde_json::Value> {
+    use crate::app::lib::inline_renderer;
+    use crate::app::serializers::{ap_serializer, rest_serializer};
+
+    let presenter = AnnualReportsPresenter::load(state.reading(), reports).await?;
+    let renderer = inline_renderer::Renderer::shared();
+    let mut redis = state.redis.clone();
+    let annual_reports = presenter
+        .annual_reports
+        .iter()
+        .map(|report| presenter.report_doc(&renderer.ctx.routes, report))
+        .collect();
+    let mut accounts = Vec::with_capacity(presenter.accounts.len());
+    for account in &presenter.accounts {
+        accounts.push(
+            inline_renderer::account_doc(
+                state.reading(),
+                &mut redis,
+                renderer,
+                account,
+                viewer_account_id,
+            )
+            .await?,
+        );
+    }
+    let now = chrono::Utc::now();
+    let viewer = viewer_account_id.map(|id| inline_renderer::Viewer::new(id, now, &redis));
+    let mut statuses = Vec::with_capacity(presenter.statuses.len());
+    for status in &presenter.statuses {
+        statuses.push(
+            inline_renderer::status_doc_for(
+                state.reading(),
+                &mut redis,
+                renderer,
+                status,
+                false,
+                viewer.as_ref(),
+                now,
+            )
+            .await?,
+        );
+    }
+    Ok(ap_serializer::render_rest(
+        &rest_serializer::annual_reports(&rest_serializer::AnnualReports {
+            annual_reports,
+            accounts,
+            statuses,
+        }),
+    ))
+}

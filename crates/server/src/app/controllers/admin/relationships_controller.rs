@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use axum::extract::{ConnectInfo, Path, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::get;
 use axum::{Extension, Router};
 
@@ -10,10 +10,10 @@ use crate::app::controllers::admin::base_controller::authorize;
 use crate::app::controllers::admin::base_controller::{begin_page, finish_page};
 use crate::app::controllers::application_controller::Web;
 use crate::app::views::admin::relationships::index as index_view;
-use crate::app::views::admin_page::{self, AdminPage};
+use crate::app::views::admin_page;
 use crate::app::views::page;
 use crate::app::views::views_i18n::t;
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 use crate::AppState;
 
 pub const BATCH_ACCOUNTS_PATH: &str = "/admin/accounts/batch";
@@ -35,13 +35,10 @@ pub async fn index(
     Path(account_id): Path<String>,
     axum::extract::RawQuery(raw): axum::extract::RawQuery,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::account::show)?;
-        let account_id = account_id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let account_id = crate::auth::parse_id(&account_id)?;
         let query = crate::vendor::action_controller::Parameters::query_strings(raw.as_deref())?;
         render_index(&state, &mut web, account_id, &query).await
     }
@@ -73,11 +70,7 @@ async fn render_index(
         &params,
         chrono::Utc::now(),
     )
-    .await
-    .map_err(|error| match error {
-        crate::models::record_filters::FilterExecutionError::Database(error) => AppError::Db(error),
-        other => AppError::InvalidParameter(other.to_string()),
-    })?;
+    .await?;
 
     let page_number = crate::vendor::kaminari::page_number(query.get("page"));
     let total = ids.len() as i64;
@@ -179,14 +172,11 @@ async fn render_index(
     );
     let params_for_page = params.clone();
     let pagination = page::paginate(state, &locale, page_number, total_pages, &|page| {
-        let mut pairs: Vec<(&str, Option<String>)> = params_for_page
-            .iter()
-            .map(|(key, value)| (key.as_str(), Some(value.clone())))
-            .collect();
-        if page > 1 {
-            pairs.push(("page", Some(page.to_string())));
-        }
-        crate::config::routes::with_query(&path, &pairs)
+        crate::app::views::page::page_url(
+            &path,
+            crate::app::views::page::carry(&params_for_page),
+            page,
+        )
     });
 
     let token = web.csrf_token();
@@ -205,17 +195,5 @@ async fn render_index(
     });
     let title = index_view::page_title(&locale, &target.pretty_acct());
 
-    admin_page::render(
-        state,
-        web,
-        &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: "/admin/accounts".to_owned(),
-        },
-    )
-    .await
+    admin_page::render_plain(state, web, &locale, &title, &body, "/admin/accounts").await
 }

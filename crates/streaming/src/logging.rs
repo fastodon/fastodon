@@ -1,5 +1,3 @@
-use std::sync::OnceLock;
-
 use regex::Regex;
 use uuid::Uuid;
 
@@ -51,19 +49,16 @@ pub fn generate_request_id() -> String {
     Uuid::new_v4().to_string()
 }
 
-fn access_token_regex() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| {
-        Regex::new(r"(?i)(access_token)=([a-zA-Z0-9\-_]+)").expect("access token regex is valid")
-    })
-}
+static ACCESS_TOKEN_REGEX: std::sync::LazyLock<Regex> = std::sync::LazyLock::new(|| {
+    Regex::new(r"(?i)(access_token)=([a-zA-Z0-9\-_]+)").expect("access token regex is valid")
+});
 
 pub fn sanitize_request_url(url: &str) -> String {
     if !url.to_ascii_lowercase().contains("access_token") {
         return url.to_string();
     }
 
-    access_token_regex()
+    ACCESS_TOKEN_REGEX
         .replace_all(url, "$1=[Redacted]")
         .into_owned()
 }

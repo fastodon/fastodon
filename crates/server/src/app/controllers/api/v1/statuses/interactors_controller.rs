@@ -101,10 +101,7 @@ pub async fn index(
         query = query.bind(excluded);
     }
     query = query.bind(status.id);
-    for bind in &page.binds {
-        query = query.bind(*bind);
-    }
-    let rows = query.fetch_all(state.reading()).await?;
+    let rows = page.fetch_all(query, state.reading()).await?;
 
     let renderer = crate::app::lib::inline_renderer::Renderer::shared();
     let mut documents: Vec<Value> = Vec::with_capacity(rows.len());
@@ -132,13 +129,7 @@ pub async fn index(
     let ids: Vec<i64> = rows.iter().map(|(id, _)| *id).collect();
     let window = pagination::window(&base, &params, &ids, limit, false);
 
-    let mut response = (
-        pagination::headers(window.next_path.as_deref(), window.prev_path.as_deref()),
-        Json(Value::Array(documents)),
-    )
-        .into_response();
-    if viewer_account_id.is_none() {
-        caching_concern::cache_if_unauthenticated(&mut response);
-    }
+    let mut response = (window.headers(), Json(Value::Array(documents))).into_response();
+    caching_concern::cache_if_unauthenticated(&mut response, viewer_account_id);
     Ok(response)
 }

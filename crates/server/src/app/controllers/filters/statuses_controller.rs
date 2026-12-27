@@ -1,7 +1,7 @@
 use crate::vendor::ruby_string::is_blank;
 use axum::extract::{ConnectInfo, Path, RawQuery, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::{get, post};
 use axum::{Extension, Router};
 use std::collections::HashMap;
@@ -9,7 +9,7 @@ use std::collections::HashMap;
 use crate::app::controllers::application_controller::Web;
 use crate::app::controllers::disputes::base_controller::{begin, finish_page};
 use crate::app::controllers::filters_controller::edit_path;
-use crate::app::views::admin_page::{self, AdminPage};
+use crate::app::views::admin_page;
 use crate::app::views::filters::statuses::index::{self as index_view, Index};
 use crate::app::views::filters::statuses::status_filter::{self as row_view, Media, StatusFilter};
 use crate::app::views::page;
@@ -21,7 +21,7 @@ use crate::AppState;
 
 pub const PER_PAGE: i64 = 20;
 
-pub const FILTER_KEYS: [&str; 2] = ["media", "report_id"];
+pub use crate::models::record_filters::admin_status::KEYS as FILTER_KEYS;
 
 pub fn statuses_path(filter_id: i64) -> String {
     format!("/filters/{filter_id}/statuses")
@@ -44,10 +44,7 @@ pub async fn index(
     Path(filter_id): Path<String>,
     RawQuery(raw): RawQuery,
 ) -> Response {
-    let mut web = match begin(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin(&state, peer, &headers).await);
     let filter_id = match filter_id.parse::<i64>() {
         Ok(filter_id) => filter_id,
         Err(_) => return web.halt(AppError::NotFound),
@@ -67,16 +64,13 @@ pub async fn batch(
     Path(filter_id): Path<String>,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin(&state, peer, &headers).await);
     let result = async {
         let Some(current) = web.current.clone() else {
             let path = web.routes.new_user_session_path();
             return Ok(web.redirect_to(&path));
         };
-        let filter_id = filter_id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let filter_id = crate::auth::parse_id(&filter_id)?;
         let params = Parameters::from_request(request).await?;
 
         let record =
@@ -132,10 +126,7 @@ async fn render_index(
     filter_id: i64,
     query: &HashMap<String, String>,
 ) -> AppResult<page::Rendered> {
-    let current = web
-        .current
-        .clone()
-        .ok_or_else(|| AppError::Internal("missing user".to_owned()))?;
+    let current = web.current_user()?.clone();
     let locale = web.locale();
 
     let record =
@@ -270,14 +261,11 @@ async fn render_index(
         .collect();
 
     let paginator = page::paginate(state, &locale, page_number, total_pages, &|page| {
-        let mut params: Vec<(&str, Option<String>)> = extra_params
-            .iter()
-            .map(|(key, value)| (key.as_str(), Some(value.clone())))
-            .collect();
-        if page > 1 {
-            params.push(("page", Some(page.to_string())));
-        }
-        crate::config::routes::with_query(&statuses_path(filter_id), &params)
+        crate::app::views::page::page_url(
+            &statuses_path(filter_id),
+            crate::app::views::page::carry(&extra_params),
+            page,
+        )
     });
 
     let nothing = crate::app::helpers::statuses_helper::nothing_here(
@@ -298,19 +286,7 @@ async fn render_index(
     });
     let title = index_view::page_title(&locale, &record.filter.phrase);
 
-    admin_page::render(
-        state,
-        web,
-        &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: statuses_path(filter_id),
-        },
-    )
-    .await
+    admin_page::render_plain(state, web, &locale, &title, &body, statuses_path(filter_id)).await
 }
 
 struct Row {

@@ -5,7 +5,6 @@ use axum::response::{IntoResponse, Response};
 use crate::app::controllers::concerns::account_owned_concern::{self, Param};
 use crate::app::controllers::concerns::signature_verification::{self, Verification};
 use crate::app::helpers::authorized_fetch_helper;
-use crate::app::lib::activitypub::tag_manager::AccountRef;
 use crate::error::AppResult;
 use crate::models::account::AccountRow;
 use crate::support::action_dispatch::request::RequestEnv;
@@ -137,17 +136,4 @@ pub fn render_body(body: String) -> Response {
 
 pub fn expires_in(response: &mut Response, seconds: i64, public: bool) {
     action_controller::expires_in(response, seconds, public);
-}
-
-pub fn account_ref(account: &AccountRow) -> AccountRef {
-    AccountRef {
-        id: account.id,
-        username: account.username.clone(),
-        local: account.is_local(),
-        instance_actor: account.is_instance_actor(),
-        numeric_ap_id: account.is_numeric_ap_id(),
-        uri: Some(account.uri.clone()).filter(|uri| !uri.is_empty()),
-        url: account.url.clone(),
-        followers_url: Some(account.followers_url.clone()).filter(|url| !url.is_empty()),
-    }
 }

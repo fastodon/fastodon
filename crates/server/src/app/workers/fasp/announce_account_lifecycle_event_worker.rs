@@ -32,21 +32,9 @@ pub async fn perform(
             crate::models::fasp::provider::Provider::find(pool, subscription.fasp_provider_id)
                 .await?;
         let body = announcement_body(subscription.id, category, event_type, uri);
-        let outcome = super::base_worker::with_provider(pool, &provider, now, || async {
-            crate::app::lib::fasp_request::perform(
-                pool,
-                redis,
-                environment,
-                &provider,
-                "post",
-                "/data_sharing/v0/announcements",
-                Some(&body),
-                now,
-            )
-            .await
-            .map(|_| ())
-        })
-        .await?;
+        let outcome =
+            super::base_worker::announce(pool, redis, environment, &provider, &body, true, now)
+                .await?;
 
         if let super::base_worker::Outcome::Ran(Err(error)) = outcome {
             return Err(crate::error::AppError::Internal(error.to_string()));

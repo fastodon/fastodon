@@ -1,6 +1,6 @@
 use axum::extract::{ConnectInfo, Query, Request, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::get;
 use axum::{Extension, Router};
 use chrono::Utc;
@@ -8,7 +8,7 @@ use serde_json::Value;
 use std::collections::HashMap;
 
 use crate::app::controllers::admin::base_controller::{
-    authorize, begin_page, finish_page, finish_redirect, finish_response,
+    authorize, begin_page, finish_page, finish_response,
 };
 use crate::app::controllers::application_controller::Web;
 use crate::app::jobs;
@@ -22,15 +22,7 @@ use crate::vendor::number_helper::number_with_delimiter_for_locale;
 use crate::vendor::ruby_datetime::localized_datetime;
 use crate::AppState;
 
-const QUEUES: [&str; 7] = [
-    "default",
-    "push",
-    "ingress",
-    "mailers",
-    "pull",
-    "scheduler",
-    "fasp",
-];
+use crate::app::workers::native_worker::QUEUE_NAMES as QUEUES;
 
 const PAGE_SIZE: usize = 25;
 
@@ -110,10 +102,7 @@ async fn index(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize_devops(&web)?;
         let locale = web.locale();
@@ -214,10 +203,7 @@ async fn list(
     headers: HeaderMap,
     query: HashMap<String, String>,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize_devops(&web)?;
         let locale = web.locale();
@@ -343,10 +329,7 @@ async fn update(
     headers: HeaderMap,
     request: Request,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize_devops(&web)?;
         let params = Parameters::from_request(request).await?;
@@ -365,7 +348,7 @@ async fn update(
         if matches!(commit.as_deref(), Some("requeue" | "delete")) && keys.is_empty() {
             web.flash
                 .set("alert", Value::String("No jobs were selected.".to_owned()));
-            return Ok(finish_redirect(&mut web, &path));
+            return Ok(web.redirect_to(&path));
         }
         let mut redis = state.worker_redis.clone();
         let now = Utc::now();
@@ -393,7 +376,7 @@ async fn update(
             }
         };
         web.flash.set("notice", Value::String(notice));
-        Ok(finish_redirect(&mut web, &path))
+        Ok(web.redirect_to(&path))
     }
     .await;
     finish_response(&mut web, result)

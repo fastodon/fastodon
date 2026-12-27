@@ -466,7 +466,7 @@ fn class_attribute(classes: &[String]) -> Vec<(String, AttrValue)> {
     vec![("class".to_owned(), AttrValue::List(classes.to_vec()))]
 }
 
-fn merge(attributes: &mut Vec<(String, AttrValue)>, extra: &[(String, AttrValue)]) {
+pub(crate) fn merge(attributes: &mut Vec<(String, AttrValue)>, extra: &[(String, AttrValue)]) {
     for (name, value) in extra {
         match attributes.iter_mut().find(|(key, _)| key == name) {
             Some(slot) => slot.1 = value.clone(),
@@ -965,7 +965,7 @@ fn render_collection(input: &Input) -> String {
         // `sanitize_attribute_name(value)`, which drops the suffix of an empty value.
         let label_for = match input.input_html.iter().find(|(name, _)| name == "id") {
             Some((_, explicit)) => explicit.clone(),
-            None if sanitized.is_empty() => AttrValue::str(&input.field_id()),
+            None if sanitized.is_empty() => AttrValue::str(input.field_id()),
             None => AttrValue::str(&id),
         };
         let mut attributes = class_attribute(&input.additional_classes());
@@ -1231,20 +1231,25 @@ pub fn form_for(form: &Form<'_>, body: &str) -> String {
         ));
     }
     if let Some(token) = form.authenticity_token {
-        extra.push_str(&action_view::self_closing(
-            "input",
-            &[
-                ("type".to_owned(), AttrValue::str("hidden")),
-                ("name".to_owned(), AttrValue::str("authenticity_token")),
-                ("value".to_owned(), AttrValue::str(token)),
-            ],
-        ));
+        extra.push_str(&crate::vendor::action_view::authenticity_token_field(token));
     }
 
     action_view::tag(
         "form",
         Some(&action_view::Content::safe(format!("{extra}{body}"))),
         &html,
+    )
+}
+
+/// `f.actions { f.button :button, t(label_key), type: :submit }`.
+pub fn actions(locale: &str, label_key: &str) -> String {
+    format!(
+        "<div class=\"actions\">\n{}\n</div>\n",
+        button(
+            "button",
+            crate::app::views::views_i18n::t(locale, label_key),
+            "submit"
+        )
     )
 }
 

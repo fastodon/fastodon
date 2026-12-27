@@ -41,22 +41,12 @@ async fn show_by_username(
         )
         .await;
     }
-    let legacy_path = uri.path().starts_with("/users/");
-    let username = username
-        .strip_suffix(".json")
-        .or_else(|| username.strip_suffix(".rss"))
-        .or_else(|| username.strip_suffix(".html"))
-        .unwrap_or(&username);
-    show(
-        state,
-        peer,
-        headers,
-        uri,
-        Param::Username(username),
-        env,
-        legacy_path.then_some(username),
-    )
-    .await
+    if let Some(redirect) =
+        web_app_controllers::legacy_users_redirect(&env, || format!("/@{username}"))
+    {
+        return redirect;
+    }
+    show(state, peer, headers, uri, Param::Username(&username), env).await
 }
 
 async fn show_by_tag(
@@ -78,12 +68,7 @@ async fn show_by_id(
     Path(id): Path<String>,
     env: RequestEnv,
 ) -> Response {
-    let id = id
-        .strip_suffix(".json")
-        .or_else(|| id.strip_suffix(".rss"))
-        .or_else(|| id.strip_suffix(".html"))
-        .unwrap_or(&id);
-    show(state, peer, headers, uri, Param::IdString(id), env, None).await
+    show(state, peer, headers, uri, Param::IdString(&id), env).await
 }
 
 async fn show(
@@ -93,7 +78,6 @@ async fn show(
     OriginalUri(uri): OriginalUri,
     param: Param<'_>,
     env: RequestEnv,
-    legacy_username: Option<&str>,
 ) -> Response {
     let numeric_path = matches!(param, Param::IdString(_));
     let format = crate::support::action_dispatch::mime::respond_to(
@@ -106,25 +90,19 @@ async fn show(
             crate::support::action_dispatch::mime::json(),
         ],
     );
-    let limited = crate::config::MastodonConfig::resolve(&state.env, state.rails_env())
-        .limited_federation_mode;
+    let limited = state.runtime.config.limited_federation_mode;
     if format.as_ref().and_then(|format| format.symbol.as_deref()) == Some("json") {
-        let session = match crate::app::controllers::application_controller::begin_optional_json(
-            &state,
-            peer.as_ref().map(|Extension(ConnectInfo(peer))| *peer),
-            &headers,
-            crate::app::controllers::application_controller::Guards {
-                check_self_destruct: true,
-                require_functional: limited,
-                update_user_sign_in: true,
-                store_referrer: false,
-            },
-        )
-        .await
-        {
-            Ok(session) => session,
-            Err(response) => return response.into_response(),
-        };
+        let session = crate::or_respond!(
+            crate::app::controllers::application_controller::begin_optional_json(
+                &state,
+                peer.as_ref().map(|Extension(ConnectInfo(peer))| *peer),
+                &headers,
+                crate::app::controllers::application_controller::Guards::skip_functional_unless(
+                    limited
+                ),
+            )
+            .await
+        );
         let response = match render_json(&state, param, &env).await {
             Ok(response) => response,
             Err(error) => crate::app::controllers::concerns::error_responses::respond_with_error(
@@ -137,22 +115,17 @@ async fn show(
         );
     }
     if format.as_ref().and_then(|format| format.symbol.as_deref()) == Some("rss") {
-        let session = match crate::app::controllers::application_controller::begin_optional(
-            &state,
-            peer.as_ref().map(|Extension(ConnectInfo(peer))| *peer),
-            &headers,
-            crate::app::controllers::application_controller::Guards {
-                check_self_destruct: true,
-                require_functional: limited,
-                update_user_sign_in: true,
-                store_referrer: false,
-            },
-        )
-        .await
-        {
-            Ok(session) => session,
-            Err(response) => return response.into_response(),
-        };
+        let session = crate::or_respond!(
+            crate::app::controllers::application_controller::begin_optional(
+                &state,
+                peer.as_ref().map(|Extension(ConnectInfo(peer))| *peer),
+                &headers,
+                crate::app::controllers::application_controller::Guards::skip_functional_unless(
+                    limited
+                ),
+            )
+            .await
+        );
         if limited && session.current.is_none() {
             return crate::app::controllers::application_controller::redirect_to(
                 &session.routes.new_user_session_path(),
@@ -170,27 +143,18 @@ async fn show(
             session.cookie.as_deref(),
         );
     }
-    if let Some(username) = legacy_username {
-        return web_app_controllers::permanent_redirect_with_vary(&format!("/@{username}"));
-    }
-
     if numeric_path {
-        let mut web = match crate::app::controllers::application_controller::begin_web(
-            &state,
-            peer.map(|Extension(ConnectInfo(peer))| peer),
-            &headers,
-            crate::app::controllers::application_controller::Guards {
-                check_self_destruct: true,
-                require_functional: limited,
-                update_user_sign_in: true,
-                store_referrer: false,
-            },
-        )
-        .await
-        {
-            Ok(web) => web,
-            Err(response) => return response.into_response(),
-        };
+        let mut web = crate::or_respond!(
+            crate::app::controllers::application_controller::begin_web(
+                &state,
+                peer.map(|Extension(ConnectInfo(peer))| peer),
+                &headers,
+                crate::app::controllers::application_controller::Guards::skip_functional_unless(
+                    limited
+                ),
+            )
+            .await
+        );
         if limited && web.current.is_none() {
             let path = web.routes.new_user_session_path();
             return web.redirect_to(&path);
@@ -218,7 +182,7 @@ async fn show(
 }
 
 async fn render_json(state: &AppState, param: Param<'_>, env: &RequestEnv) -> AppResult<Response> {
-    let resolved = match base_controller::resolve(
+    let resolved = crate::or_respond!(base_controller::resolve(
         state,
         env,
         Some(param),
@@ -229,23 +193,30 @@ async fn render_json(state: &AppState, param: Param<'_>, env: &RequestEnv) -> Ap
             ..Options::default()
         },
     )
-    .await?
-    {
-        Ok(resolved) => resolved,
-        Err(response) => return Ok(response),
-    };
+    .await? => Ok);
     let account = resolved.account().clone();
     let mut redis = state.redis.clone();
-    let actor = ap_hydrate::actor(
-        state.reading(),
+    // `render_with_cache`: the actor is kept for 3 minutes.
+    let body = crate::app::controllers::concerns::cache_concern::render_with_cache(
         &mut redis,
-        &state.runtime.renderer,
-        &account,
-        &state.runtime.renderer.tag_manager.local_domain,
+        &format!("accounts/show:accounts/{}", account.id),
+        EXPIRES_IN,
+        || async {
+            let actor = ap_hydrate::actor(
+                state.reading(),
+                &mut state.redis.clone(),
+                &state.runtime.renderer,
+                &account,
+                &state.runtime.renderer.tag_manager.local_domain,
+            )
+            .await?;
+            Ok(crate::vendor::active_support_json::encode(
+                &ap_serializer::render(&ap_serializer::actor(&state.runtime.renderer.ctx, &actor)),
+            ))
+        },
     )
     .await?;
-    let json = ap_serializer::render(&ap_serializer::actor(&state.runtime.renderer.ctx, &actor));
-    let mut response = base_controller::render(&json);
+    let mut response = base_controller::render_body(body);
     let public =
         !(resolved.actors_require_signature && resolved.signed_request_account().is_some());
     base_controller::expires_in(&mut response, EXPIRES_IN, public);
@@ -268,14 +239,10 @@ async fn render_json(state: &AppState, param: Param<'_>, env: &RequestEnv) -> Ap
 }
 
 async fn render_rss(state: &AppState, param: Param<'_>, env: &RequestEnv) -> AppResult<Response> {
-    let account = match crate::app::controllers::concerns::account_owned_concern::require_account(
-        state, param, false,
+    let account = crate::or_respond!(crate::app::controllers::concerns::account_owned_concern::require_account(
+        state, param,
     )
-    .await?
-    {
-        Ok(account) => account,
-        Err(response) => return Ok(response),
-    };
+    .await? => Ok);
     let limit = env
         .params
         .get("limit")
@@ -328,17 +295,13 @@ async fn render_rss(state: &AppState, param: Param<'_>, env: &RequestEnv) -> App
                 status.id,
             )
             .await?;
-            let ordered_ids = crate::models::status::ordered_media_attachments(
-                &media
-                    .iter()
-                    .map(|attachment| attachment.id)
-                    .collect::<Vec<_>>(),
+            let media = crate::models::media_attachment::ordered(
+                &media,
                 status.ordered_media_attachment_ids.as_deref(),
-            );
-            let media = ordered_ids
-                .into_iter()
-                .filter_map(|id| media.iter().find(|attachment| attachment.id == id).cloned())
-                .collect::<Vec<_>>();
+            )
+            .into_iter()
+            .cloned()
+            .collect::<Vec<_>>();
             statuses.push((status, content, tags, media));
         }
     }

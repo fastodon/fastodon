@@ -2,10 +2,7 @@ use crate::vendor::ruby_string;
 
 pub fn enabled_features(experimental_features: Option<&str>) -> Vec<String> {
     let raw = experimental_features.unwrap_or("");
-    let mut parts: Vec<&str> = raw.split(',').collect();
-    while parts.last() == Some(&"") {
-        parts.pop();
-    }
+    let parts = crate::vendor::ruby_string::split(raw, ',');
     parts
         .iter()
         .map(|part| ruby_string::strip(part).to_owned())

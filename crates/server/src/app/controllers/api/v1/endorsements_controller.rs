@@ -32,11 +32,10 @@ pub async fn index(
 
     let (sql, binds) = if unlimited {
         (
-            "SELECT account_pins.id, account_pins.target_account_id FROM account_pins \
-             JOIN accounts ON accounts.id = account_pins.target_account_id \
-             WHERE account_pins.account_id = $1 AND accounts.suspended_at IS NULL AND accounts.requested_deletion_at IS NULL \
-             ORDER BY account_pins.id DESC"
-                .to_owned(),
+            format!(
+                "{} ORDER BY account_pins.id DESC",
+                crate::models::account_pin::ENDORSED_SCOPE
+            ),
             Vec::new(),
         )
     } else {
@@ -49,12 +48,7 @@ pub async fn index(
             2,
         );
         (
-            format!(
-                "SELECT account_pins.id, account_pins.target_account_id FROM account_pins \
-                 JOIN accounts ON accounts.id = account_pins.target_account_id \
-                 WHERE account_pins.account_id = $1 AND accounts.suspended_at IS NULL AND accounts.requested_deletion_at IS NULL{}",
-                page.sql
-            ),
+            format!("{}{}", crate::models::account_pin::ENDORSED_SCOPE, page.sql),
             page.binds,
         )
     };
@@ -99,9 +93,5 @@ pub async fn index(
         false,
     );
 
-    Ok((
-        pagination::headers(window.next_path.as_deref(), window.prev_path.as_deref()),
-        Json(Value::Array(documents)),
-    )
-        .into_response())
+    Ok((window.headers(), Json(Value::Array(documents))).into_response())
 }

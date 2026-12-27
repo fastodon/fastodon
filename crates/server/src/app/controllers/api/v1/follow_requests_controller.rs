@@ -9,7 +9,7 @@ use crate::app::services::{authorize_follow_service, reject_follow_service};
 use crate::auth::CurrentUser;
 use crate::error::AppResult;
 use crate::models::account;
-use crate::{app::serializers::ap_serializer, app::serializers::rest_serializer, AppState};
+use crate::{app::serializers::ap_serializer, AppState};
 
 pub fn routes() -> Router<AppState> {
     Router::new()
@@ -45,12 +45,12 @@ pub async fn index(
         page.sql
     );
 
-    let mut query =
-        sqlx::query_as::<_, (i64, i64)>(sqlx::AssertSqlSafe(&*sql)).bind(user.account_id);
-    for bind in &page.binds {
-        query = query.bind(*bind);
-    }
-    let rows = query.fetch_all(state.reading()).await?;
+    let rows = page
+        .fetch_all(
+            sqlx::query_as::<_, (i64, i64)>(sqlx::AssertSqlSafe(&*sql)).bind(user.account_id),
+            state.reading(),
+        )
+        .await?;
 
     let renderer = crate::app::lib::inline_renderer::Renderer::shared();
     let mut redis = state.redis.clone();
@@ -77,11 +77,7 @@ pub async fn index(
         false,
     );
 
-    Ok((
-        pagination::headers(window.next_path.as_deref(), window.prev_path.as_deref()),
-        Json(Value::Array(documents)),
-    )
-        .into_response())
+    Ok((window.headers(), Json(Value::Array(documents))).into_response())
 }
 
 pub async fn authorize(
@@ -139,21 +135,8 @@ pub async fn reject(
     let mut redis = state.redis.clone();
     let renderer = crate::app::lib::inline_renderer::Renderer::shared();
 
-    reject_follow_service::call(state.writing(), &mut redis, &source, &target, |request| {
-        crate::app::serializers::ap_serializer::render(
-            &crate::app::serializers::ap_serializer::reject_follow(
-                &renderer.ctx,
-                &crate::app::serializers::ap_serializer::Relation {
-                    uri: request.uri.clone(),
-                    id: request.id,
-                    account: crate::app::lib::inline_renderer::account_ref(&source),
-                    target_account: crate::app::lib::inline_renderer::account_ref(&target),
-                },
-            ),
-        )
-        .to_string()
-    })
-    .await?;
+    reject_follow_service::call(state.writing(), &mut redis, &source, &target, &renderer.ctx)
+        .await?;
 
     render_relationship(&state, &user, id).await
 }
@@ -163,29 +146,19 @@ async fn render_relationship(
     user: &CurrentUser,
     account_id: i64,
 ) -> AppResult<Json<Value>> {
-    let row: Option<(i64, Option<String>)> =
-        sqlx::query_as("SELECT id, domain FROM accounts WHERE id = $1")
-            .bind(account_id)
-            .fetch_optional(state.reading())
-            .await?;
-    let accounts: Vec<_> = row
-        .into_iter()
-        .map(|(id, domain)| {
-            crate::app::presenters::account_relationships_presenter::AccountReference { id, domain }
-        })
-        .collect();
-
-    let mut redis = state.redis.clone();
-    let relationships = crate::app::presenters::account_relationships_presenter::AccountRelationships::load(
-        state.reading(),
-        &mut redis,
-        &accounts,
-        user.account_id,
-        crate::app::presenters::account_relationships_presenter::AccountRelationshipOverrides::default(),
+    let pool = state.reading();
+    let account = crate::app::presenters::account_relationships_presenter::AccountReference::find(
+        pool, account_id,
     )
     .await?;
-
-    Ok(Json(ap_serializer::render_rest(
-        &rest_serializer::relationship(&relationships.relationship(account_id)),
-    )))
+    Ok(Json(
+        crate::app::presenters::account_relationships_presenter::relationship_json(
+            pool,
+            &mut state.redis.clone(),
+            user.account_id,
+            account_id,
+            account,
+        )
+        .await?,
+    ))
 }

@@ -35,7 +35,7 @@ async fn fail_once(
     now: DateTime<Utc>,
 ) -> Vec<mastodon::vendor::stoplight::Notification> {
     let (outcome, notifications) = light
-        .run::<(), _, _>(redis, now, || async {
+        .run::<(), mastodon::vendor::stoplight::Failure, _, _>(redis, now, || async {
             Err(failure("Mastodon::UnexpectedResponseError"))
         })
         .await
@@ -74,7 +74,9 @@ async fn the_light_opens_after_the_threshold_cools_off_and_recovers() {
     assert_eq!(light.color(&mut redis, at(2)).await.unwrap(), Color::Red);
 
     let (blocked, _) = light
-        .run::<i32, _, _>(&mut redis, at(3), || async { Ok(1) })
+        .run::<i32, mastodon::vendor::stoplight::Failure, _, _>(&mut redis, at(3), || async {
+            Ok(1)
+        })
         .await
         .unwrap();
     match blocked {
@@ -99,7 +101,9 @@ async fn the_light_opens_after_the_threshold_cools_off_and_recovers() {
     );
 
     let (outcome, notifications) = light
-        .run::<i32, _, _>(&mut redis, after, || async { Ok(7) })
+        .run::<i32, mastodon::vendor::stoplight::Failure, _, _>(&mut redis, after, || async {
+            Ok(7)
+        })
         .await
         .unwrap();
     assert_eq!(outcome, RunOutcome::Value(7));
@@ -130,7 +134,9 @@ async fn an_untracked_error_counts_as_a_success_and_a_lock_holder_blocks_rivals(
     clear(&mut redis, &light).await;
 
     let (outcome, notifications) = light
-        .run::<(), _, _>(&mut redis, at(0), || async { Err(failure("OtherError")) })
+        .run::<(), mastodon::vendor::stoplight::Failure, _, _>(&mut redis, at(0), || async {
+            Err(failure("OtherError"))
+        })
         .await
         .unwrap();
     assert!(matches!(outcome, RunOutcome::Failed(_)));
@@ -141,7 +147,9 @@ async fn an_untracked_error_counts_as_a_success_and_a_lock_holder_blocks_rivals(
     assert_eq!(light.color(&mut redis, at(0)).await.unwrap(), Color::Green);
 
     let (_, opened) = light
-        .run::<(), _, _>(&mut redis, at(1), || async { Err(failure("TrackedError")) })
+        .run::<(), mastodon::vendor::stoplight::Failure, _, _>(&mut redis, at(1), || async {
+            Err(failure("TrackedError"))
+        })
         .await
         .unwrap();
     assert_eq!(opened.len(), 1);
@@ -153,7 +161,9 @@ async fn an_untracked_error_counts_as_a_success_and_a_lock_holder_blocks_rivals(
         .await
         .unwrap();
     let (blocked, _) = light
-        .run::<i32, _, _>(&mut redis, probing, || async { Ok(1) })
+        .run::<i32, mastodon::vendor::stoplight::Failure, _, _>(&mut redis, probing, || async {
+            Ok(1)
+        })
         .await
         .unwrap();
     assert!(

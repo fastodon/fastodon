@@ -55,7 +55,7 @@ pub async fn perform(
         return Ok(Outcome::DeletedFirst);
     }
 
-    let account = account::find(pool, activity.account().id).await?;
+    let account = activity.account();
 
     if let Some(mut existing) = FollowRequest::find_by_pair(pool, account.id, target.id).await? {
         existing.update_uri(pool, activity_id.as_deref()).await?;
@@ -71,7 +71,7 @@ pub async fn perform(
         || target.moved_to_account_id.is_some()
         || target.is_instance_actor()
     {
-        reject_follow_request(redis, ap_ctx, &account, &target, activity_id.clone()).await?;
+        reject_follow_request(redis, ap_ctx, account, &target, activity_id.clone()).await?;
         return Ok(Outcome::Rejected);
     }
 
@@ -80,7 +80,7 @@ pub async fn perform(
         authorize_follow_service::call(
             pool,
             redis,
-            &account,
+            account,
             &target,
             &Options {
                 skip_follow_request: true,
@@ -121,7 +121,7 @@ pub async fn perform(
     }
 
     let authorized =
-        authorize_follow_service::call(pool, redis, &account, &target, &Options::default(), ap_ctx)
+        authorize_follow_service::call(pool, redis, account, &target, &Options::default(), ap_ctx)
             .await?;
 
     let follow_id = authorized.follow_id;
@@ -147,16 +147,16 @@ async fn reject_follow_request(
     target: &AccountRow,
     uri: Option<String>,
 ) -> AppResult<()> {
-    let relation = crate::app::serializers::ap_serializer::Relation {
+    // `FollowRequest.new(account:, target_account:, uri:)`: never saved, so no id.
+    let payload = crate::app::serializers::ap_hydrate::relation_payload(
+        ap_ctx,
+        account,
+        target,
+        0,
         uri,
-        id: 0,
-        account: crate::app::lib::inline_renderer::account_ref(account),
-        target_account: crate::app::lib::inline_renderer::account_ref(target),
-    };
-    let payload = crate::vendor::active_support_json::encode(
-        &crate::app::serializers::ap_serializer::render(
-            &crate::app::serializers::ap_serializer::reject_follow_with_id(ap_ctx, &relation, None),
-        ),
+        |ctx, relation| {
+            crate::app::serializers::ap_serializer::reject_follow_with_id(ctx, relation, None)
+        },
     );
     workers::perform_async(
         redis,

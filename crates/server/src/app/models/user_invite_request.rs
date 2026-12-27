@@ -84,13 +84,7 @@ async fn validate(pool: &PgPool, user_id: i64, text: Option<&str>) -> AppResult<
 
 impl UserInviteRequest {
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM user_invite_requests WHERE id=$1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "user_invite_requests", COLUMNS, id).await
     }
 
     pub async fn find_by_user(pool: &PgPool, user_id: i64) -> AppResult<Option<Self>> {

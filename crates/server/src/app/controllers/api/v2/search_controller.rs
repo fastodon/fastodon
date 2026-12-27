@@ -9,10 +9,8 @@ use serde_json::Value;
 use crate::app::controllers::concerns::api::pagination::{query_pairs, Params};
 use crate::app::controllers::concerns::async_refreshes_concern;
 use crate::app::services::activitypub_context;
-use crate::app::services::activitypub_process_activity_service::DatabaseActorVerifier;
 use crate::auth::OptionalCurrentUser;
 use crate::error::{AppError, AppResult};
-use crate::models::concerns::attachmentable::Storage;
 use crate::{app::serializers::ap_serializer, app::serializers::rest_serializer, AppState};
 
 pub const RESULTS_LIMIT: i64 = 20;
@@ -107,25 +105,13 @@ pub async fn index(
     let loader = runtime.loader(&date);
     let mut context_redis = state.redis.clone();
     let mut context = runtime.context(state.writing(), &mut context_redis, &loader, &date, now);
-    let verifier = DatabaseActorVerifier {
-        pool: state.writing(),
-        uris: &runtime.renderer.ctx.uris,
-        tag_manager: &runtime.renderer.tag_manager,
-        ostatus: &runtime.renderer.ctx.ostatus,
-        loader: &loader,
-        now,
-    };
+    let verifier = runtime.verifier(state.writing(), &loader, now);
     let store = runtime.storage_backend()?;
-    let storage = Storage {
-        options: &runtime.renderer.paperclip,
-        store: &store,
-    };
-    let draft = match &account {
-        Some(account) => context.account_key_signer(account.id).await?,
+    let storage = runtime.storage(&store);
+    let signing = match &account {
+        Some(account) => context.signer_for(Some(account.id)).await?,
         None => None,
     };
-    let signing =
-        draft.map(crate::app::lib::http_signature_draft::HttpSignatureDraft::into_request_signer);
     let signer = signing.as_ref();
 
     let results = crate::app::services::search_service::call(
@@ -181,7 +167,8 @@ async fn render(
 
     // `REST::SearchSerializer` renders its statuses for the signed-in user: their
     // `favourited`, `filtered` and `quote_approval.current_user` among the rest.
-    let viewer = viewer_account_id.map(|id| crate::app::lib::inline_renderer::Viewer::new(id, now));
+    let viewer = viewer_account_id
+        .map(|id| crate::app::lib::inline_renderer::Viewer::new(id, now, &state.redis));
     let mut statuses = Vec::new();
     for row in crate::models::status::StatusRow::find_by_ids(pool, &results.statuses).await? {
         statuses.push(

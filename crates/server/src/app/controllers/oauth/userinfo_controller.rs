@@ -5,7 +5,7 @@ use serde_json::Value;
 
 use crate::app::serializers::oauth_userinfo_serializer::OAuthUserinfo;
 use crate::auth::OptionalCurrentUser;
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 use crate::AppState;
 
 pub fn routes() -> Router<AppState> {
@@ -18,9 +18,7 @@ pub async fn show(
     State(state): State<AppState>,
     user: OptionalCurrentUser,
 ) -> AppResult<Json<Value>> {
-    let user = user
-        .0
-        .ok_or_else(|| AppError::Unauthorized("The access token is invalid".to_owned()))?;
+    let user = user.require_token()?;
     user.require_scope(&["profile"])?;
     user.require_user()?;
 

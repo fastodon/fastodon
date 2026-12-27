@@ -1,5 +1,5 @@
 use crate::app::views::settings::applications::form::{self, Form as FormFields, DOM_CLASS};
-use crate::app::views::views_i18n::{t, t_with};
+use crate::app::views::views_i18n::t;
 use crate::vendor::action_view::escape_once_html;
 use crate::vendor::simple_form::{self, Form, Record};
 
@@ -16,14 +16,7 @@ pub struct Show<'a> {
 }
 
 pub fn page_title(locale: &str, name: &str) -> String {
-    format!(
-        "{}\n",
-        escape_once_html(&t_with(
-            locale,
-            "doorkeeper.applications.show.title",
-            &[("name", name)],
-        ))
-    )
+    crate::app::views::views_i18n::name_title(locale, "doorkeeper.applications.show.title", name)
 }
 
 fn row(label: &str, value: &str) -> String {
@@ -36,9 +29,9 @@ fn row(label: &str, value: &str) -> String {
 
 pub fn render(view: &Show<'_>) -> String {
     let body = format!(
-        "{}\n<div class=\"actions\">\n{}\n</div>\n",
+        "{}\n{}",
         form::render(view.fields),
-        simple_form::button("button", t(view.locale, "generic.save_changes"), "submit"),
+        simple_form::actions(view.locale, "generic.save_changes")
     );
 
     let form = simple_form::form_for(

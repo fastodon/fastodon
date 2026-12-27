@@ -18,7 +18,7 @@ pub fn redis_key(query: &str) -> String {
 }
 
 pub fn search_path(query: &str) -> String {
-    let encode = crate::app::lib::translation_service::form_component;
+    let encode = crate::vendor::hex::www_form_component;
     format!("/account_search/v0/search?limit=10&term={}", encode(query))
 }
 

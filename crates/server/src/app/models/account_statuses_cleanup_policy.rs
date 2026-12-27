@@ -59,6 +59,40 @@ pub enum Error {
 }
 
 impl CleanupPolicy {
+    /// Assigns the attributes `changes` sets.
+    pub fn apply(&mut self, changes: &CleanupPolicyChanges) {
+        if let Some(value) = changes.enabled {
+            self.enabled = value;
+        }
+        if let Some(value) = changes.keep_direct {
+            self.keep_direct = value;
+        }
+        if let Some(value) = changes.keep_media {
+            self.keep_media = value;
+        }
+        if let Some(value) = changes.keep_pinned {
+            self.keep_pinned = value;
+        }
+        if let Some(value) = changes.keep_polls {
+            self.keep_polls = value;
+        }
+        if let Some(value) = changes.keep_self_bookmark {
+            self.keep_self_bookmark = value;
+        }
+        if let Some(value) = changes.keep_self_fav {
+            self.keep_self_fav = value;
+        }
+        if let Some(value) = changes.min_favs {
+            self.min_favs = value;
+        }
+        if let Some(value) = changes.min_reblogs {
+            self.min_reblogs = value;
+        }
+        if let Some(value) = changes.min_status_age {
+            self.min_status_age = i64::from(value);
+        }
+    }
+
     pub fn cutoff_max_id(&self, now: i64, max_id: Option<i64>) -> i64 {
         let snowflake_id = snowflake::id_at_seconds(now - self.min_status_age);
 
@@ -153,7 +187,7 @@ use redis::AsyncCommands;
 use sqlx::PgPool;
 
 use crate::app::lib::validation_error_formatter::ToEntry;
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 
 pub const LAST_INSPECTED_TTL_SECS: i64 = 2 * 7 * 24 * 60 * 60;
 
@@ -215,13 +249,13 @@ impl CleanupPolicyRow {
     }
 
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM account_statuses_cleanup_policies WHERE id = $1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(
+            pool,
+            "account_statuses_cleanup_policies",
+            COLUMNS,
+            id,
+        )
+        .await
     }
 
     pub async fn for_account(pool: &PgPool, account_id: i64) -> AppResult<Vec<Self>> {
@@ -290,36 +324,7 @@ impl CleanupPolicyRow {
     ) -> AppResult<Self> {
         let old = self.decision();
         let mut next = old.clone();
-        if let Some(value) = changes.enabled {
-            next.enabled = value;
-        }
-        if let Some(value) = changes.keep_direct {
-            next.keep_direct = value;
-        }
-        if let Some(value) = changes.keep_media {
-            next.keep_media = value;
-        }
-        if let Some(value) = changes.keep_pinned {
-            next.keep_pinned = value;
-        }
-        if let Some(value) = changes.keep_polls {
-            next.keep_polls = value;
-        }
-        if let Some(value) = changes.keep_self_bookmark {
-            next.keep_self_bookmark = value;
-        }
-        if let Some(value) = changes.keep_self_fav {
-            next.keep_self_fav = value;
-        }
-        if let Some(value) = changes.min_favs {
-            next.min_favs = value;
-        }
-        if let Some(value) = changes.min_reblogs {
-            next.min_reblogs = value;
-        }
-        if let Some(value) = changes.min_status_age {
-            next.min_status_age = i64::from(value);
-        }
+        next.apply(&changes);
 
         let account_is_local: bool = sqlx::query_scalar(
             "SELECT EXISTS(SELECT 1 FROM accounts WHERE id = $1 AND domain IS NULL)",
@@ -389,6 +394,37 @@ impl CleanupPolicyRow {
             self.record_last_inspected(redis, value).await?;
         }
         Ok(())
+    }
+
+    /// `invalidate_cleanup_info` of `Bookmark`, `Favourite` and `StatusPin`:
+    /// `return unless status&.account_id == account_id && account.local?`, then
+    /// `account.statuses_cleanup_policy&.invalidate_last_inspected(status, action)`.
+    pub async fn invalidate_cleanup_info(
+        pool: &sqlx::PgPool,
+        redis: &mut ConnectionManager,
+        account_id: i64,
+        status: Option<&crate::models::status::StatusRow>,
+        action: Action,
+    ) -> AppResult<()> {
+        let Some(status) = status.filter(|status| status.account_id == account_id) else {
+            return Ok(());
+        };
+        if !crate::models::account::find(pool, account_id)
+            .await?
+            .is_local()
+        {
+            return Ok(());
+        }
+        let Some(policy) = Self::for_account(pool, account_id)
+            .await?
+            .into_iter()
+            .next()
+        else {
+            return Ok(());
+        };
+        policy
+            .invalidate_last_inspected_runtime(redis, status.id, status.account_id, action)
+            .await
     }
 
     pub async fn compute_cutoff_id(
@@ -521,7 +557,7 @@ fn validate_persisted(policy: &CleanupPolicy, account_is_local: bool) -> AppResu
     if errors.is_empty() {
         Ok(())
     } else {
-        Err(crate::app::lib::validation_error_formatter::validation(
+        Err(crate::app::lib::validation_error_formatter::record_invalid(
             &errors,
         ))
     }

@@ -365,7 +365,7 @@ async fn increment(
         "rack::attack:{epoch}:{}:{}",
         throttle.name, throttle.discriminator
     ));
-    redis::Script::new(COUNTER_SCRIPT)
+    crate::vendor::redis_script!(COUNTER_SCRIPT)
         .key(key)
         .arg(expires)
         .invoke_async(redis)
@@ -380,11 +380,10 @@ fn reset_at(period: i64, now: chrono::DateTime<Utc>) -> String {
 
 fn throttled(throttle: &Throttle, now: chrono::DateTime<Utc>) -> Response {
     let reset = reset_at(throttle.period, now);
-    let mut response = (
+    let mut response = crate::app::controllers::concerns::api::error_handling::json_error(
         StatusCode::TOO_MANY_REQUESTS,
-        axum::Json(serde_json::json!({ "error": "Too many requests" })),
-    )
-        .into_response();
+        "Too many requests",
+    );
     for (name, value) in [
         (CONTENT_TYPE.as_str(), "application/json".to_owned()),
         ("x-ratelimit-limit", throttle.limit.to_string()),
@@ -441,20 +440,24 @@ pub fn wrap(router: Router, state: AppState) -> Router {
 }
 
 async fn apply(State(state): State<AppState>, mut request: Request, next: Next) -> Response {
-    let form = if crate::vendor::rack::is_multipart(
-        crate::vendor::rack::media_type(request.headers()).as_deref(),
-    ) {
+    let media_type = crate::vendor::rack::media_type(request.headers());
+    let form = if crate::vendor::rack::is_multipart(media_type.as_deref()) {
         Some(crate::vendor::rack::multipart_form(&mut request).await)
     } else {
         None
     };
     let (parts, body) = request.into_parts();
-    let bytes = match form {
-        Some(_) => axum::body::Bytes::new(),
-        None => match to_bytes(body, crate::vendor::rack::MAX_BUFFERED_BODY).await {
-            Ok(bytes) => bytes,
+    // `req.params` is Rack's, which reads form bodies only: JSON and ActivityPub bodies pass
+    // through unread.
+    let (bytes, body) = if form.is_some() {
+        (axum::body::Bytes::new(), Body::empty())
+    } else if crate::vendor::rack::parses_body(media_type.as_deref()) {
+        match to_bytes(body, crate::vendor::rack::MAX_BUFFERED_BODY).await {
+            Ok(bytes) => (bytes.clone(), Body::from(bytes)),
             Err(error) => return AppError::InvalidParameter(error.to_string()).into_response(),
-        },
+        }
+    } else {
+        (axum::body::Bytes::new(), body)
     };
     let peer = parts
         .extensions
@@ -468,7 +471,13 @@ async fn apply(State(state): State<AppState>, mut request: Request, next: Next) 
         Ok(remote_ip) => remote_ip,
         Err(error) => return error.into_response(),
     };
-    match crate::models::ip_block::IpBlock::is_blocked(state.reading(), remote_ip).await {
+    match crate::models::ip_block::IpBlock::is_blocked(
+        state.reading(),
+        &mut state.redis.clone(),
+        remote_ip,
+    )
+    .await
+    {
         Ok(true) => {
             tracing::info!(ip = %remote_ip, method = %parts.method, path = %parts.uri, "Rate limit hit (blocklist)");
             let mut response = (StatusCode::FORBIDDEN, "Forbidden\n").into_response();
@@ -521,9 +530,7 @@ async fn apply(State(state): State<AppState>, mut request: Request, next: Next) 
     }
     // Api::BaseController's routes; the rest of the app does not include Api::RateLimitHeaders.
     let api = parts.uri.path().starts_with("/api/");
-    let mut response = next
-        .run(Request::from_parts(parts, Body::from(bytes)))
-        .await;
+    let mut response = next.run(Request::from_parts(parts, body)).await;
     if api {
         apply_rate_limit_headers(&mut response, &counted, now);
     }

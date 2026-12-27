@@ -20,7 +20,6 @@ pub struct Context<'a> {
     pub environment: &'a crate::app::lib::request::Environment,
     pub loader: &'a dyn DocumentLoader,
     pub s3_permissions: &'a str,
-    pub cache_buster_enabled: bool,
     pub ffprobe_binary: &'a std::path::Path,
     pub binaries: &'a crate::models::media_attachment::Binaries,
     pub date: &'a str,
@@ -28,21 +27,12 @@ pub struct Context<'a> {
 }
 
 impl Context<'_> {
-    /// The draft-signature signer for a local account's own requests (polls, quote checks,
-    /// searches), from its keypair.
-    pub async fn account_key_signer(
-        &self,
-        account_id: i64,
-    ) -> crate::error::AppResult<Option<crate::app::lib::http_signature_draft::HttpSignatureDraft>>
-    {
-        self.signer_for(Some(account_id)).await
-    }
-
+    /// The draft-signature signer for an account's requests (the instance actor's when `None`),
+    /// from its keypair.
     pub async fn signer_for(
         &self,
         account_id: Option<i64>,
-    ) -> crate::error::AppResult<Option<crate::app::lib::http_signature_draft::HttpSignatureDraft>>
-    {
+    ) -> crate::error::AppResult<Option<crate::app::lib::request::RequestSigner>> {
         let account = match account_id {
             Some(account_id) => crate::models::account::find(self.pool, account_id).await?,
             None => crate::models::account::representative(self.pool).await?,
@@ -79,7 +69,8 @@ impl Context<'_> {
                 private_key.as_bytes(),
                 key_id,
             )
-            .ok(),
+            .ok()
+            .map(crate::app::lib::http_signature_draft::HttpSignatureDraft::into_request_signer),
         )
     }
 }
@@ -90,7 +81,6 @@ pub struct Runtime {
     pub environment: crate::app::lib::request::Environment,
     pub context_cache: std::sync::Arc<crate::config::context_cache::RedisContextCache>,
     pub s3_permissions: String,
-    pub cache_buster_enabled: bool,
     pub ffprobe_binary: std::path::PathBuf,
     pub binaries: crate::models::media_attachment::Binaries,
     pub paperclip_client: crate::config::paperclip::Client,
@@ -160,6 +150,23 @@ impl Settings {
 }
 
 impl Runtime {
+    /// The actor verifier that the ActivityPub services resolve signed objects with.
+    pub fn verifier<'a>(
+        &'a self,
+        pool: &'a PgPool,
+        loader: &'a dyn DocumentLoader,
+        now: DateTime<Utc>,
+    ) -> crate::app::services::activitypub_process_activity_service::DatabaseActorVerifier<'a> {
+        crate::app::services::activitypub_process_activity_service::DatabaseActorVerifier {
+            pool,
+            uris: &self.renderer.ctx.uris,
+            tag_manager: &self.renderer.tag_manager,
+            ostatus: &self.renderer.ctx.ostatus,
+            loader,
+            now,
+        }
+    }
+
     pub fn resolve(
         env: &crate::config::Env,
         rails_env: crate::config::RailsEnv,
@@ -182,8 +189,6 @@ impl Runtime {
             ),
             s3_permissions: crate::config::env::fetch(env, "S3_PERMISSION", "public-read")
                 .to_owned(),
-            cache_buster_enabled: crate::config::cache_buster::CacheBusterConfig::from_env(env)
-                .enabled,
             ffprobe_binary: crate::config::ffmpeg::FfmpegConfig::resolve(env)
                 .ffprobe_binary
                 .into(),
@@ -248,6 +253,17 @@ impl Runtime {
         crate::support::paperclip::storage::Backend::new(&self.paperclip_client)
     }
 
+    /// The attachment storage over `store`, with this runtime's Paperclip options.
+    pub fn storage<'a>(
+        &'a self,
+        store: &'a crate::support::paperclip::storage::Backend,
+    ) -> crate::models::concerns::attachmentable::Storage<'a> {
+        crate::models::concerns::attachmentable::Storage {
+            options: &self.renderer.paperclip,
+            store,
+        }
+    }
+
     pub fn loader(&self, date: &str) -> crate::app::helpers::json_ld_helper::RemoteContextLoader {
         crate::app::helpers::json_ld_helper::RemoteContextLoader {
             date: date.to_owned(),
@@ -277,7 +293,6 @@ impl Runtime {
             environment: &self.environment,
             loader,
             s3_permissions: &self.s3_permissions,
-            cache_buster_enabled: self.cache_buster_enabled,
             ffprobe_binary: &self.ffprobe_binary,
             binaries: &self.binaries,
             date,

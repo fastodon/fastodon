@@ -16,10 +16,7 @@ pub async fn index(
     headers: HeaderMap,
     uri: OriginalUri,
 ) -> Response {
-    let fullpath = uri
-        .path_and_query()
-        .map(|value| value.as_str().to_owned())
-        .unwrap_or_else(|| uri.path().to_owned());
+    let fullpath = crate::vendor::rack::fullpath(&uri);
     let mut response = web_app_controllers::home(State(state.clone()), peer, headers, uri).await;
     // The inherited before actions (permalink redirects, the functional and terms checks) run
     // first; `require_resource_exists!` only changes the status of the page they let through.

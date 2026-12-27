@@ -40,7 +40,6 @@ pub async fn create(
         account.id,
         &email,
         &locale,
-        crate::config::env::is_true(&state.env, "EMAIL_DOMAIN_LISTS_APPLY_AFTER_CONFIRMATION"),
         &crate::config::email_domains_lists::allowlist(&state.env),
     )
     .await

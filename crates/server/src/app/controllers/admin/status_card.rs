@@ -40,13 +40,8 @@ fn emojify(
     emojis: &[crate::app::lib::emoji_formatter::CustomEmoji],
     autoplay: bool,
 ) -> String {
-    crate::app::helpers::application_helper::prerender_custom_emojis(
-        &html,
-        emojis,
-        crate::app::lib::emoji_formatter::Options::default(),
-        autoplay,
-    )
-    .into_string()
+    crate::app::helpers::application_helper::prerender_custom_emojis(&html, emojis, autoplay)
+        .into_string()
 }
 
 #[derive(Default, sqlx::FromRow)]
@@ -65,21 +60,18 @@ async fn media_facts(state: &AppState, status: &StatusRow) -> AppResult<Vec<Medi
     let rows =
         crate::models::media_attachment::MediaAttachmentRow::for_status(state.reading(), status.id)
             .await?;
-    let ordered = crate::models::status::ordered_media_attachments(
-        &rows.iter().map(|row| row.id).collect::<Vec<_>>(),
-        status.ordered_media_attachment_ids.as_deref(),
-    );
-
     let routes = crate::config::Routes::from_hosts(&state.hosts());
-    Ok(ordered
-        .iter()
-        .filter_map(|id| rows.iter().find(|row| row.id == *id))
-        .map(|row| MediaFacts {
-            kind: row.kind,
-            url: attachment_url(&routes, row),
-            description: row.description.clone(),
-        })
-        .collect())
+    Ok(crate::models::media_attachment::ordered(
+        &rows,
+        status.ordered_media_attachment_ids.as_deref(),
+    )
+    .into_iter()
+    .map(|row| MediaFacts {
+        kind: row.kind,
+        url: attachment_url(&routes, row),
+        description: row.description.clone(),
+    })
+    .collect())
 }
 
 /// `statuses/_attachment_list`: `media.remote_url.presence || media_proxy_url(media.id, :original)`.
@@ -368,15 +360,9 @@ async fn render_status_inner(
         attachments: &attachments,
     });
 
-    let application_name = match record.application_id {
-        Some(id) => {
-            sqlx::query_scalar::<_, String>("SELECT name FROM oauth_applications WHERE id = $1")
-                .bind(id)
-                .fetch_optional(state.reading())
-                .await?
-        }
-        None => None,
-    };
+    let application_name =
+        crate::vendor::doorkeeper::application::name_of(state.reading(), record.application_id)
+            .await?;
 
     let public_url = if visibility == Visibility::Direct {
         None

@@ -1,4 +1,4 @@
-use chrono::{DateTime, SecondsFormat, Utc};
+use chrono::{DateTime, Utc};
 use openssl::hash::MessageDigest;
 use openssl::pkey::PKey;
 use openssl::sign::Signer;
@@ -40,7 +40,7 @@ impl Metadata {
             (None, Some(seconds)) => Some(now + chrono::Duration::seconds(seconds)),
             (None, None) => None,
         };
-        expiry.map(|expiry| expiry.to_rfc3339_opts(SecondsFormat::Millis, true))
+        expiry.map(crate::vendor::ruby_datetime::json_time)
     }
 }
 
@@ -175,17 +175,11 @@ impl MessageVerifier {
         if encoded.is_empty() || digest.is_empty() {
             return None;
         }
-        if !constant_time_eq(&digest, &self.generate_digest(&encoded)) {
+        if !crate::vendor::secure_compare(&digest, self.generate_digest(&encoded)) {
             return None;
         }
         Some(encoded)
     }
-}
-
-fn constant_time_eq(left: &str, right: &str) -> bool {
-    let left = openssl::sha::sha256(left.as_bytes());
-    let right = openssl::sha::sha256(right.as_bytes());
-    openssl::memcmp::eq(&left, &right)
 }
 
 fn decode(encoded: &str) -> Option<Vec<u8>> {

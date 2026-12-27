@@ -20,7 +20,7 @@ pub async fn index(State(state): State<AppState>, user: CurrentUser) -> AppResul
     let renderer = crate::app::lib::inline_renderer::Renderer::shared();
     let mut redis = state.redis.clone();
     let now = chrono::Utc::now();
-    let viewer = crate::app::lib::inline_renderer::Viewer::new(user.account_id, now);
+    let viewer = crate::app::lib::inline_renderer::Viewer::new(user.account_id, now, &state.redis);
 
     let mut documents = Vec::new();
     for record in Announcement::published_chronological(state.reading()).await? {

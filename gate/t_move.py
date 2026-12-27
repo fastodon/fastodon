@@ -25,15 +25,6 @@ def session(base, name, password):
     return c
 
 
-def rel(client, account_id):
-    return client.get("/api/v1/accounts/relationships?id[]=%s" % account_id).json[0]
-
-
-def resolve(client, acct):
-    found = [a for a in client.get("/api/v2/search?type=accounts&resolve=true&q=" + acct).json["accounts"] if a["acct"] in (acct, acct.split("@")[0])]
-    return found[0] if found else None
-
-
 FED1 = Client(A_BASE, token("fed1"))
 FEDLOCK = Client(A_BASE, token("fedlock"))
 ALICE = Client(B_BASE, token("alice"))
@@ -48,14 +39,14 @@ r = FED1.post("/api/v1/accounts/%s/follow" % old_id, json_body={"reblogs": False
 check("fed1 follows the old account", r.status == 200 and r.json["following"], r)
 FED1.post("/api/v1/accounts/%s/note" % old_id, json_body={"comment": "met at the meetup"})
 FEDLOCK.post("/api/v1/accounts/%s/mute" % old_id, json_body={"notifications": False})
-old_on_b = resolve(ALICE, "%s@%s" % (OLD, A_HOST))
+old_on_b = resolve_account(ALICE, "%s@%s" % (OLD, A_HOST))
 check("B resolves the old account", old_on_b)
 ALICE.post("/api/v1/accounts/%s/follow" % old_on_b["id"])
-check("alice follows the old account", wait_for(lambda: rel(ALICE, old_on_b["id"])["following"], 60))
+check("alice follows the old account", wait_for(lambda: ALICE.relationship(old_on_b["id"])["following"], 60))
 # Following alice keeps B in the old account's reach (AccountReachFinder) after its followers leave.
-alice_on_a = resolve(old, "alice@" + B_HOST)
+alice_on_a = resolve_account(old, "alice@" + B_HOST)
 old.post("/api/v1/accounts/%s/follow" % alice_on_a["id"])
-check("old account follows alice", wait_for(lambda: rel(old, alice_on_a["id"])["following"], 60))
+check("old account follows alice", wait_for(lambda: old.relationship(alice_on_a["id"])["following"], 60))
 
 # The alias on B, then the move on A.
 r = new.submit("/settings/aliases", "/settings/aliases", {"account_alias[acct]": "%s@%s" % (OLD, A_HOST)}, follow=False)
@@ -68,22 +59,22 @@ me = old.get("/api/v1/accounts/verify_credentials").json
 check("old account shows moved to the new one", (me.get("moved") or {}).get("acct") == "%s@%s" % (NEW, B_HOST), me.get("moved"))
 
 # On A: fed1's follow moves, with its options; the note and the mute carry over.
-new_on_a = resolve(FED1, "%s@%s" % (NEW, B_HOST))
+new_on_a = resolve_account(FED1, "%s@%s" % (NEW, B_HOST))
 check("A resolves the new account", new_on_a)
-check("fed1 follows the new account", wait_for(lambda: rel(FED1, new_on_a["id"])["following"], 90), rel(FED1, new_on_a["id"]))
-moved = rel(FED1, new_on_a["id"])
+check("fed1 follows the new account", wait_for(lambda: FED1.relationship(new_on_a["id"])["following"], 90), FED1.relationship(new_on_a["id"]))
+moved = FED1.relationship(new_on_a["id"])
 check("follow options kept (no boosts, notify, en)", (moved["showing_reblogs"], moved["notifying"], moved.get("languages")) == (False, True, ["en"]), moved)
-check("fed1 no longer follows the old account", not rel(FED1, old_id)["following"])
-note = rel(FED1, new_on_a["id"])["note"]
+check("fed1 no longer follows the old account", not FED1.relationship(old_id)["following"])
+note = FED1.relationship(new_on_a["id"])["note"]
 check("note copied with the move text", "This user moved from %s" % OLD in note and "met at the meetup" in note, note)
-check("fedlock's mute carried over", wait_for(lambda: rel(FEDLOCK, new_on_a["id"])["muting"], 60))
-check("mute keeps notifications", rel(FEDLOCK, new_on_a["id"])["muting_notifications"] is False)
+check("fedlock's mute carried over", wait_for(lambda: FEDLOCK.relationship(new_on_a["id"])["muting"], 60))
+check("mute keeps notifications", FEDLOCK.relationship(new_on_a["id"])["muting_notifications"] is False)
 
 # On B: the Move arrives; alice now follows the new local account.
 new_id = new.get("/api/v1/accounts/verify_credentials").json["id"]
 check("B marks the old account moved", wait_for(lambda: (ALICE.get("/api/v1/accounts/%s" % old_on_b["id"]).json.get("moved") or {}).get("id") == new_id, 90))
-check("alice follows the new account", wait_for(lambda: rel(ALICE, new_id)["following"], 90), rel(ALICE, new_id))
-check("alice no longer follows the old account", wait_for(lambda: not rel(ALICE, old_on_b["id"])["following"], 60))
+check("alice follows the new account", wait_for(lambda: ALICE.relationship(new_id)["following"], 90), ALICE.relationship(new_id))
+check("alice no longer follows the old account", wait_for(lambda: not ALICE.relationship(old_on_b["id"])["following"], 60))
 counts = new.get("/api/v1/accounts/verify_credentials").json
 check("new account counts both followers", wait_for(lambda: new.get("/api/v1/accounts/verify_credentials").json["followers_count"] == 2, 60), counts["followers_count"])
 

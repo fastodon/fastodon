@@ -3,7 +3,6 @@
 use serde_json::{json, Value};
 
 use super::interaction_counter;
-use crate::vendor::ruby_string::is_blank;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Person {
@@ -53,12 +52,10 @@ impl Person {
 }
 
 pub fn serializable_hash(person: &Person) -> Value {
-    // `display_name.presence || username`
-    let name = if is_blank(&person.display_name) {
-        &person.username
-    } else {
-        &person.display_name
-    };
+    let name = crate::app::helpers::accounts_helper::name_or_username(
+        &person.display_name,
+        &person.username,
+    );
     json!({
         "type": "Person",
         "name": name,

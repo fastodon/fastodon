@@ -1,3 +1,4 @@
+use crate::app::lib::validation_error_formatter::validation_if_any;
 use chrono::NaiveDateTime;
 use sqlx::PgPool;
 
@@ -84,10 +85,6 @@ pub fn validate_on_create(
     errors
 }
 
-pub fn validation_error(errors: &[Error]) -> Option<AppError> {
-    crate::app::lib::validation_error_formatter::validation_if_any(errors)
-}
-
 impl FeaturedTag {
     pub fn sign(&self) -> bool {
         true
@@ -101,13 +98,7 @@ impl FeaturedTag {
     }
 
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM featured_tags WHERE id = $1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "featured_tags", COLUMNS, id).await
     }
 
     pub async fn for_account(pool: &PgPool, account_id: i64) -> AppResult<Vec<Self>> {
@@ -235,7 +226,7 @@ impl FeaturedTag {
             featured_count,
             account.is_local(),
         );
-        if let Some(error) = validation_error(&errors) {
+        if let Some(error) = validation_if_any(&errors) {
             return Err(error);
         }
         let Some(tag) = tag else {

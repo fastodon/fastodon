@@ -2,7 +2,7 @@ use crate::vendor::ruby_string::is_blank;
 use chrono::{Duration, NaiveDate, NaiveDateTime, Utc};
 use sqlx::PgPool;
 
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 
 pub const NOTIFICATION_ACTIVITY_CUTOFF_DAYS: i64 = 365;
 pub const COLUMNS: &str = "id, changelog, effective_date, notification_sent_at, published_at, \
@@ -115,13 +115,7 @@ impl TermsOfService {
     }
 
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM terms_of_services WHERE id=$1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "terms_of_services", COLUMNS, id).await
     }
 
     pub async fn published(pool: &PgPool) -> AppResult<Vec<Self>> {
@@ -266,13 +260,7 @@ impl TermsOfService {
 
     pub async fn scope_for_interstitial(&self, pool: &PgPool) -> AppResult<Vec<i64>> {
         let published_at = self.published_at.ok_or_else(|| {
-            crate::app::lib::validation_error_formatter::validation(&[
-                crate::app::lib::validation_error_formatter::Entry::new(
-                    MODEL_NAME,
-                    "published_at",
-                    "blank",
-                ),
-            ])
+            crate::app::lib::validation_error_formatter::error(MODEL_NAME, "published_at", "blank")
         })?;
         let cutoff = published_at - Duration::days(NOTIFICATION_ACTIVITY_CUTOFF_DAYS);
         Ok(sqlx::query_scalar(
@@ -289,13 +277,7 @@ impl TermsOfService {
 
     pub async fn scope_for_notification(&self, pool: &PgPool) -> AppResult<Vec<i64>> {
         let published_at = self.published_at.ok_or_else(|| {
-            crate::app::lib::validation_error_formatter::validation(&[
-                crate::app::lib::validation_error_formatter::Entry::new(
-                    MODEL_NAME,
-                    "published_at",
-                    "blank",
-                ),
-            ])
+            crate::app::lib::validation_error_formatter::error(MODEL_NAME, "published_at", "blank")
         })?;
         let cutoff = published_at - Duration::days(NOTIFICATION_ACTIVITY_CUTOFF_DAYS);
         Ok(sqlx::query_scalar(

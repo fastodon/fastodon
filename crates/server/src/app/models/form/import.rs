@@ -125,11 +125,7 @@ fn converter(header: Option<&str>, field: Option<&str>) -> Option<Value> {
             // fields, so an empty column is no languages, not one blank language.
             let values: Vec<Value> = field
                 .map(|value| {
-                    let mut parts: Vec<&str> = value.split(',').collect();
-                    while parts.last() == Some(&"") {
-                        parts.pop();
-                    }
-                    parts
+                    crate::vendor::ruby_string::split(value, ',')
                         .into_iter()
                         .map(|part| {
                             Value::String(crate::vendor::ruby_string::strip(part).to_owned())

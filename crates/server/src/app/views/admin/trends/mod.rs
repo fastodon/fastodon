@@ -25,7 +25,7 @@ pub fn review_filters(locale: &str, links: &[String]) -> String {
     )
 }
 
-pub fn pending_label(locale: &str, count: i64) -> String {
+pub fn pending_label(locale: &str, count: impl std::fmt::Display) -> String {
     format!(
         "{} ({count})",
         escape_once_html(t(locale, "admin.accounts.moderation.pending"))
@@ -157,14 +157,7 @@ pub fn batch_form(
         pagination,
     } = *form;
     let token = match authenticity_token {
-        Some(token) => action_view::self_closing(
-            "input",
-            &[
-                ("type".to_owned(), AttrValue::str("hidden")),
-                ("name".to_owned(), AttrValue::str("authenticity_token")),
-                ("value".to_owned(), AttrValue::str(token)),
-            ],
-        ),
+        Some(token) => crate::vendor::action_view::authenticity_token_field(token),
         None => String::new(),
     };
 

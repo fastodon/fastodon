@@ -34,15 +34,6 @@ pub fn routes() -> Router<AppState> {
         .route("/api/v2/notifications/{group_key}/dismiss", post(dismiss))
 }
 
-fn list_param(raw: Option<&str>, name: &str) -> Vec<String> {
-    let bracket = format!("{name}[]");
-    query_pairs(raw)
-        .into_iter()
-        .filter(|(key, _)| key == name || *key == bracket)
-        .map(|(_, value)| value)
-        .collect()
-}
-
 fn expand_accounts_param(raw: Option<&str>) -> AppResult<Option<String>> {
     let value =
         crate::app::controllers::concerns::api::pagination::query_param(raw, "expand_accounts");
@@ -56,13 +47,20 @@ fn expand_accounts_param(raw: Option<&str>) -> AppResult<Option<String>> {
 }
 
 fn supported_types(raw: Option<&str>) -> Option<Vec<String>> {
-    let values = list_param(raw, "supported_types");
+    let values = crate::app::controllers::concerns::api::pagination::list_param(
+        &query_pairs(raw),
+        "supported_types",
+    );
     (!values.is_empty()).then_some(values)
 }
 
 fn browserable_of(raw: Option<&str>) -> (Vec<String>, Vec<String>, bool) {
-    let types = list_param(raw, "types");
-    let exclude_types = list_param(raw, "exclude_types");
+    let types =
+        crate::app::controllers::concerns::api::pagination::list_param(&query_pairs(raw), "types");
+    let exclude_types = crate::app::controllers::concerns::api::pagination::list_param(
+        &query_pairs(raw),
+        "exclude_types",
+    );
     let include_filtered = crate::vendor::active_model::truthy(
         crate::app::controllers::concerns::api::pagination::query_param(raw, "include_filtered")
             .as_deref(),
@@ -87,7 +85,10 @@ pub async fn index(
     let (types, exclude_types, include_filtered) = browserable_of(raw.as_deref());
     let type_refs: Vec<&str> = types.iter().map(String::as_str).collect();
     let exclude_refs: Vec<&str> = exclude_types.iter().map(String::as_str).collect();
-    let grouped = list_param(raw.as_deref(), "grouped_types");
+    let grouped = crate::app::controllers::concerns::api::pagination::list_param(
+        &query_pairs(raw.as_deref()),
+        "grouped_types",
+    );
     let grouped_refs: Vec<&str> = grouped.iter().map(String::as_str).collect();
     let grouped_types = (!grouped_refs.is_empty()).then_some(grouped_refs.as_slice());
 
@@ -150,7 +151,7 @@ pub async fn index(
     let window = pagination::window_with(&base, &carried, &ids, i64::MAX, true);
 
     Ok((
-        pagination::headers(window.next_path.as_deref(), window.prev_path.as_deref()),
+        window.headers(),
         Json(crate::app::serializers::ap_serializer::render_rest(&doc)),
     )
         .into_response())
@@ -212,11 +213,14 @@ pub async fn unread_count(
     let (types, exclude_types, include_filtered) = browserable_of(raw.as_deref());
     let type_refs: Vec<&str> = types.iter().map(String::as_str).collect();
     let exclude_refs: Vec<&str> = exclude_types.iter().map(String::as_str).collect();
-    let grouped = list_param(raw.as_deref(), "grouped_types");
+    let grouped = crate::app::controllers::concerns::api::pagination::list_param(
+        &query_pairs(raw.as_deref()),
+        "grouped_types",
+    );
     let grouped_refs: Vec<&str> = grouped.iter().map(String::as_str).collect();
     let grouped_types = (!grouped_refs.is_empty()).then_some(grouped_refs.as_slice());
 
-    let rows = crate::models::notification::paginate_groups_browserable(
+    let count = crate::models::notification::count_groups_browserable(
         state.reading(),
         user.account_id,
         GroupPage {
@@ -234,7 +238,7 @@ pub async fn unread_count(
     )
     .await?;
 
-    Ok(Json(json!({ "count": rows.len() })).into_response())
+    Ok(Json(json!({ "count": count })).into_response())
 }
 
 pub async fn show(
@@ -249,12 +253,14 @@ pub async fn show(
     let row: Option<NotificationRow> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "SELECT {} FROM notifications \
          JOIN accounts ON accounts.id = notifications.from_account_id \
-         WHERE notifications.account_id = $1 AND notifications.group_key = $2 \
+         WHERE notifications.account_id = $1 AND {} \
            AND accounts.suspended_at IS NULL AND accounts.requested_deletion_at IS NULL LIMIT 1",
-        crate::models::notification::ROW_COLUMNS
+        crate::models::notification::QUALIFIED_ROW_COLUMNS,
+        crate::models::notification::BY_GROUP_KEY,
     )))
     .bind(user.account_id)
     .bind(&group_key)
+    .bind(crate::models::notification::ungrouped_id(&group_key))
     .fetch_optional(state.reading())
     .await?;
     let row = row.ok_or(AppError::NotFound)?;
@@ -296,11 +302,20 @@ pub async fn dismiss(
     user.require_scope(&["write", "write:notifications"])?;
     user.require_user()?;
 
-    sqlx::query("DELETE FROM notifications WHERE account_id = $1 AND group_key = $2")
-        .bind(user.account_id)
-        .bind(&group_key)
-        .execute(state.writing())
-        .await?;
+    // `by_group_key(...).destroy_all`
+    let rows: Vec<NotificationRow> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
+        "SELECT {} FROM notifications WHERE notifications.account_id = $1 AND {}",
+        crate::models::notification::ROW_COLUMNS,
+        crate::models::notification::BY_GROUP_KEY,
+    )))
+    .bind(user.account_id)
+    .bind(&group_key)
+    .bind(crate::models::notification::ungrouped_id(&group_key))
+    .fetch_all(state.writing())
+    .await?;
+    for row in rows {
+        row.destroy(state.writing()).await?;
+    }
 
     Ok(Json(json!({})).into_response())
 }

@@ -69,20 +69,6 @@ fn permitted(params: &Params) -> Params {
         .collect()
 }
 
-fn escape_query(value: &str) -> String {
-    let mut out = String::with_capacity(value.len());
-    for byte in value.bytes() {
-        if byte.is_ascii_alphanumeric() || b"-._~".contains(&byte) {
-            out.push(byte as char);
-        } else if byte == b' ' {
-            out.push('+');
-        } else {
-            crate::vendor::hex::push_percent_upper(&mut out, byte);
-        }
-    }
-    out
-}
-
 pub fn filtered_url_for(path: &str, current: &Params, more: &Params) -> String {
     let mut params = permitted(current);
     for (key, value) in more {
@@ -92,11 +78,21 @@ pub fn filtered_url_for(path: &str, current: &Params, more: &Params) -> String {
         .iter()
         .flat_map(|(key, value)| match value {
             Some(ParamValue::One(value)) => {
-                vec![format!("{}={}", escape_query(key), escape_query(value))]
+                vec![format!(
+                    "{}={}",
+                    crate::vendor::hex::cgi_escape(key),
+                    crate::vendor::hex::cgi_escape(value)
+                )]
             }
             Some(ParamValue::Many(values)) => values
                 .iter()
-                .map(|value| format!("{}%5B%5D={}", escape_query(key), escape_query(value)))
+                .map(|value| {
+                    format!(
+                        "{}%5B%5D={}",
+                        crate::vendor::hex::cgi_escape(key),
+                        crate::vendor::hex::cgi_escape(value)
+                    )
+                })
                 .collect(),
             None => Vec::new(),
         })

@@ -1,6 +1,3 @@
-use openssl::hash::{hash, MessageDigest};
-
-use crate::vendor::base64;
 use crate::vendor::linzer::{self, OutboundRequest};
 
 pub const COVERED_COMPONENTS: [&str; 3] = ["@method", "@target-uri", "content-digest"];
@@ -25,10 +22,7 @@ impl std::fmt::Display for Error {
 
 impl std::error::Error for Error {}
 
-pub fn content_digest(body: &[u8]) -> String {
-    let digest = hash(MessageDigest::sha256(), body).expect("SHA-256 is available");
-    format!("sha-256=:{}:", base64::strict_encode64(&digest))
-}
+pub use crate::app::lib::request::content_digest_header as content_digest;
 
 pub fn request_headers(body: &[u8]) -> Vec<(String, String)> {
     vec![
@@ -265,12 +259,7 @@ pub fn validate(
         return Err(Error::UnexpectedResponse(code));
     }
 
-    let header = |name: &str| {
-        response_headers
-            .iter()
-            .find(|(key, _)| key.eq_ignore_ascii_case(name))
-            .map(|(_, value)| value.as_str())
-    };
+    let header = |name: &str| crate::vendor::rack::header(response_headers, name);
 
     let digest = header("content-digest").filter(|value| !value.trim().is_empty());
     let Some(digest) = digest else {

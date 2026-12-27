@@ -65,12 +65,7 @@ async fn poll_state(
     let Some(poll_id) = status.poll_id else {
         return Ok((false, Vec::new()));
     };
-    let own_votes: Vec<i32> =
-        sqlx::query_scalar("SELECT choice FROM poll_votes WHERE poll_id=$1 AND account_id=$2")
-            .bind(poll_id)
-            .bind(account_id)
-            .fetch_all(pool)
-            .await?;
+    let own_votes = crate::models::poll::own_votes_for(pool, poll_id, account_id).await?;
     Ok((!own_votes.is_empty(), own_votes))
 }
 
@@ -291,26 +286,12 @@ pub(crate) async fn filter_state_for_quote(
     let policy =
         crate::policies::status_policy::StatusPolicyFacts::load(pool, quoted.id, Some(account_id))
             .await?;
-    let viewer_domain_blocks_author = match &author.domain {
-        Some(domain) => {
-            sqlx::query_scalar::<_, bool>(
-                "SELECT EXISTS(SELECT 1 FROM account_domain_blocks \
-             WHERE account_id = $1 AND domain = $2)",
-            )
-            .bind(account_id)
-            .bind(domain)
-            .fetch_one(pool)
-            .await?
-        }
-        None => false,
-    };
-    let viewer_mutes_author = sqlx::query_scalar::<_, bool>(
-        "SELECT EXISTS(SELECT 1 FROM mutes WHERE account_id = $1 AND target_account_id = $2)",
-    )
-    .bind(account_id)
-    .bind(quoted.account_id)
-    .fetch_one(pool)
-    .await?;
+    let viewer_domain_blocks_author =
+        crate::models::account::domain_blocking_exists(pool, account_id, author.domain.as_deref())
+            .await?;
+    let viewer_mutes_author =
+        crate::models::account::relationship_exists(pool, "mutes", account_id, quoted.account_id)
+            .await?;
 
     let facts = crate::policies::status_policy::StatusFilterFacts {
         policy: &policy,
@@ -353,7 +334,7 @@ pub async fn hydrate(
 ) -> AppResult<Value> {
     let row = StatusRow::find(pool, status_id).await?;
     let hit = crate::config::cache::read(redis, &fan_out_key(row.id)).await?;
-    let viewer = Viewer::new(account_id, now);
+    let viewer = Viewer::new(account_id, now, redis);
     let scope = Scope {
         pool,
         renderer,
@@ -379,7 +360,7 @@ pub async fn render(
     let base =
         crate::app::lib::inline_renderer::render_status_at(pool, redis, renderer, row.id, now)
             .await?;
-    let viewer = Viewer::new(account_id, now);
+    let viewer = Viewer::new(account_id, now, redis);
     let scope = Scope {
         pool,
         renderer,
@@ -399,7 +380,7 @@ pub async fn render_many(
     now: chrono::DateTime<chrono::Utc>,
 ) -> AppResult<Vec<Value>> {
     let rows = StatusRow::find_many(pool, status_ids).await?;
-    let viewer = Viewer::new(account_id, now);
+    let viewer = Viewer::new(account_id, now, redis);
     let scope = Scope {
         pool,
         renderer,
@@ -683,24 +664,11 @@ pub async fn payload_application(
     pool: &PgPool,
     application_id: Option<i64>,
 ) -> AppResult<Option<Value>> {
-    let Some(application_id) = application_id else {
-        return Ok(None);
-    };
-
-    let row = sqlx::query_as::<_, (Option<String>, Option<String>)>(
-        "SELECT name, website FROM oauth_applications WHERE id = $1",
+    Ok(
+        crate::app::lib::inline_renderer::load_application(pool, application_id)
+            .await?
+            .map(|doc| crate::app::serializers::ap_serializer::render_rest(&doc)),
     )
-    .bind(application_id)
-    .fetch_optional(pool)
-    .await?;
-
-    Ok(row.map(|(name, website)| {
-        crate::app::serializers::ap_serializer::render_rest(
-            &crate::app::serializers::rest_serializer::application(
-                &crate::app::serializers::rest_serializer::Application { name, website },
-            ),
-        )
-    }))
 }
 
 #[cfg(test)]

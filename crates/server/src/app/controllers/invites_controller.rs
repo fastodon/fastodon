@@ -1,14 +1,14 @@
 use axum::extract::{ConnectInfo, Path, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::get;
 use axum::{Extension, Router};
 
 use crate::app::controllers::admin::base_controller::{
-    begin_page, finish_error, finish_page, finish_redirect, finish_response, FORBIDDEN,
+    begin_page, finish_page, finish_response, FORBIDDEN,
 };
 use crate::app::controllers::application_controller::{halt, Web};
-use crate::app::views::admin_page::{self, AdminPage};
+use crate::app::views::admin_page;
 use crate::app::views::invites::form::{self as form_view, FormFields};
 use crate::app::views::invites::index::{self as index_view, Index};
 use crate::app::views::invites::invite::{self as item_view, Invite as InviteItem};
@@ -55,11 +55,7 @@ impl Fields {
         if !params.require("invite")?.is_object() {
             return Err(parameter_missing("invite"));
         }
-        let field = |name: &str| {
-            params
-                .dig(&["invite", name])
-                .and_then(crate::vendor::action_controller::to_param_string)
-        };
+        let field = |name: &str| params.dig_string(&["invite", name]);
         let present = |name: &str| field(name).filter(|value| !value.is_empty());
         Ok(Self {
             max_uses: present("max_uses").map(|value| crate::vendor::ruby_coerce::to_i(&value)),
@@ -71,10 +67,7 @@ impl Fields {
 }
 
 fn authorize_create(web: &Web) -> AppResult<()> {
-    let current = web
-        .current
-        .as_ref()
-        .ok_or_else(|| AppError::Internal("missing user".to_owned()))?;
+    let current = web.current_user()?;
     if crate::policies::invite::create(&current.actor()) {
         Ok(())
     } else {
@@ -87,10 +80,7 @@ pub async fn index(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize_create(&web)?;
         render_index(&state, &mut web, &Fields::blank(), &[]).await
@@ -109,16 +99,11 @@ pub async fn create(
         Ok(params) => params,
         Err(error) => return halt(&state, error, None),
     };
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize_create(&web)?;
         let fields = Fields::from_params(&params)?;
-        let Some(current) = web.current.clone() else {
-            return Err(AppError::Internal("missing user".to_owned()));
-        };
+        let current = web.current_user()?.clone();
         Ok(
             match Invite::create(
                 state.writing(),
@@ -130,13 +115,13 @@ pub async fn create(
             )
             .await
             {
-                Ok(_) => finish_redirect(&mut web, INVITES_PATH),
+                Ok(_) => web.redirect_to(INVITES_PATH),
                 Err(AppError::Validation(message)) => {
                     let errors = vec![message];
                     let rendered = render_index(&state, &mut web, &fields, &errors).await;
                     finish_page(&mut web, rendered)
                 }
-                Err(error) => finish_error(&mut web, error),
+                Err(error) => web.halt(error),
             },
         )
     }
@@ -150,19 +135,14 @@ pub async fn destroy(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
-        let Some(current) = web.current.clone() else {
-            return Err(AppError::Internal("missing user".to_owned()));
-        };
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let current = web.current_user()?.clone();
+        let id = crate::auth::parse_id(&id)?;
         Ok(
             match Invite::expire_for_user(state.writing(), id, current.user.id).await? {
-                true => finish_redirect(&mut web, INVITES_PATH),
-                false => finish_error(&mut web, AppError::NotFound),
+                true => web.redirect_to(INVITES_PATH),
+                false => web.halt(AppError::NotFound),
             },
         )
     }
@@ -177,10 +157,7 @@ async fn render_index(
     errors: &[String],
 ) -> AppResult<page::Rendered> {
     let locale = web.locale();
-    let current = web
-        .current
-        .clone()
-        .ok_or_else(|| AppError::Internal("missing user".to_owned()))?;
+    let current = web.current_user()?.clone();
     let invites = Invite::for_user(state.reading(), current.user.id).await?;
     let now = chrono::Utc::now().naive_utc();
     let hosts = state.hosts();
@@ -260,19 +237,7 @@ async fn render_index(
     });
     let title = index_view::page_title(&locale);
 
-    admin_page::render(
-        state,
-        web,
-        &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: INVITES_PATH.to_owned(),
-        },
-    )
-    .await
+    admin_page::render_plain(state, web, &locale, &title, &body, INVITES_PATH).await
 }
 
 #[cfg(test)]

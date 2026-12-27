@@ -1,7 +1,7 @@
 //! `admin/moderation_subscriptions/new`.
 
 use crate::app::views::admin::moderation_subscriptions::DOM_CLASS;
-use crate::app::views::views_i18n::{t, title};
+use crate::app::views::views_i18n::title;
 use crate::vendor::simple_form::{self, Form, Record};
 
 pub struct New<'a> {
@@ -19,14 +19,10 @@ pub fn page_title(locale: &str) -> String {
 
 pub fn render(view: &New<'_>) -> String {
     let body = format!(
-        "{}\n{}\n<div class=\"actions\">\n{}\n</div>\n",
+        "{}\n{}\n{}",
         view.error_messages,
         view.fields,
-        simple_form::button(
-            "button",
-            t(view.locale, "admin.moderation_subscriptions.new.create"),
-            "submit"
-        )
+        simple_form::actions(view.locale, "admin.moderation_subscriptions.new.create")
     );
 
     simple_form::form_for(

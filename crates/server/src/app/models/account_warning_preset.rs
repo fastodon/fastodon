@@ -90,13 +90,7 @@ pub fn validate(text: Option<&str>, action_category: &str) -> Vec<Error> {
 
 impl AccountWarningPreset {
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM account_warning_presets WHERE id = $1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "account_warning_presets", COLUMNS, id).await
     }
 
     /// `AccountWarningPreset.all`: no order, as upstream asks for none.

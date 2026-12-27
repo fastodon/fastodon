@@ -48,13 +48,15 @@ impl StatusBatch {
                     .bind(Utc::now().naive_utc())
                     .execute(pool)
                     .await?;
-                crate::support::chewy::strategy::mastodon::update(
-                    redis,
-                    crate::config::chewy::enabled_from_process(),
-                    crate::app::chewy::Index::Accounts,
-                    &account_ids,
-                )
-                .await?;
+                // `account.update`: each account's `after_update_commit` hooks.
+                let accounts: Vec<(i64, bool)> =
+                    sqlx::query_as("SELECT id, domain IS NULL FROM accounts WHERE id = ANY($1)")
+                        .bind(&account_ids)
+                        .fetch_all(pool)
+                        .await?;
+                for (id, local) in accounts {
+                    crate::models::account::updated(redis, id, local).await?;
+                }
                 sqlx::query("UPDATE statuses SET trendable=NULL WHERE id=ANY($1)")
                     .bind(&self.status_ids)
                     .execute(pool)

@@ -31,7 +31,8 @@ async fn apply(request: Request, next: Next) -> Response {
         return redirect(&rack_request, &method);
     }
     let mut response = next.run(request).await;
-    apply_default_headers(response.headers_mut());
+    let frameable = response.extensions().get::<Frameable>().is_some();
+    apply_default_headers(response.headers_mut(), frameable);
     if ssl {
         response
             .headers_mut()
@@ -77,7 +78,11 @@ fn redirect(request: &crate::vendor::linzer::RackRequest, method: &Method) -> Re
     response
 }
 
-fn apply_default_headers(headers: &mut HeaderMap) {
+/// Marks a response that deletes X-Frame-Options from the defaults, as Rails' embeds do.
+#[derive(Clone, Copy)]
+pub struct Frameable;
+
+fn apply_default_headers(headers: &mut HeaderMap, frameable: bool) {
     for (name, value) in [
         ("server", "Mastodon"),
         ("x-frame-options", "DENY"),
@@ -85,6 +90,9 @@ fn apply_default_headers(headers: &mut HeaderMap) {
         ("x-xss-protection", "0"),
         ("referrer-policy", "same-origin"),
     ] {
+        if frameable && name == "x-frame-options" {
+            continue;
+        }
         headers
             .entry(HeaderName::from_static(name))
             .or_insert(HeaderValue::from_static(value));

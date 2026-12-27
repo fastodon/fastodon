@@ -15,7 +15,6 @@ pub struct Index<'a> {
     pub carried: &'a [(String, String)],
     pub locales: &'a [(String, String)],
     pub selected_locale: Option<&'a str>,
-    pub locales_disabled: bool,
     pub trending_links: &'a [String],
     pub assets: &'a Assets,
     pub items: &'a [String],
@@ -42,7 +41,7 @@ pub fn render(view: &Index<'_>) -> String {
         ));
     }
     let mut select_attributes = Vec::new();
-    if view.locales_disabled {
+    if view.locales.is_empty() {
         select_attributes.push(("disabled".to_owned(), AttrValue::Boolean(true)));
     }
     select_attributes.push(("name".to_owned(), AttrValue::str("locale")));

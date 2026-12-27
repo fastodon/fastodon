@@ -31,7 +31,7 @@ impl TermsEffectiveDate {
 }
 
 fn raw_time(value: &RestTime) -> String {
-    value.to_rfc3339_opts(SecondsFormat::Millis, true)
+    crate::vendor::ruby_datetime::json_time(*value)
 }
 
 fn iso_time(value: &RestTime) -> String {
@@ -1166,9 +1166,35 @@ pub struct TagViewer {
     pub featuring: bool,
 }
 
+impl TagViewer {
+    /// `current_user`'s `following` and `featuring` of tag `tag_id`, when signed in.
+    pub async fn load(
+        pool: &sqlx::PgPool,
+        tag_id: i64,
+        account_id: Option<i64>,
+    ) -> crate::error::AppResult<Option<Self>> {
+        let Some(account_id) = account_id else {
+            return Ok(None);
+        };
+        let exists = |table: &'static str| {
+            sqlx::query_scalar::<_, bool>(sqlx::AssertSqlSafe(format!(
+                "SELECT EXISTS(SELECT 1 FROM {table} WHERE tag_id=$1 AND account_id=$2)"
+            )))
+            .bind(tag_id)
+            .bind(account_id)
+            .fetch_one(pool)
+        };
+        Ok(Some(Self {
+            following: exists("tag_follows").await?,
+            featuring: exists("featured_tags").await?,
+        }))
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct FullTag {
-    pub id: i64,
+    /// `None` for a `Tag.new` never saved, whose `id.to_s` is empty.
+    pub id: Option<i64>,
     pub display_name: Option<String>,
     pub name: String,
     pub history: Value,
@@ -1177,7 +1203,7 @@ pub struct FullTag {
 
 pub fn full_tag(ctx: &Ctx, record: &FullTag) -> Doc {
     let mut doc = Doc::new()
-        .attr("id", record.id.to_string())
+        .attr("id", record.id.map(|id| id.to_string()).unwrap_or_default())
         .attr("name", opt(&record.display_name))
         .attr("url", ctx.routes.tag_url(&record.name))
         .attr("history", record.history.clone());
@@ -1729,7 +1755,8 @@ pub fn preferences(record: &Preferences) -> Doc {
 
 #[derive(Debug, Clone)]
 pub struct ScheduledStatus {
-    pub id: i64,
+    /// `None` for a scheduled status dropped before it was saved.
+    pub id: Option<i64>,
     pub scheduled_at: Option<RestTime>,
     pub params: Value,
     pub media_attachments: Vec<Doc>,
@@ -1774,7 +1801,7 @@ fn merged_params(params: &Value) -> Value {
 
 pub fn scheduled_status(record: &ScheduledStatus) -> Doc {
     Doc::new()
-        .attr("id", record.id.to_string())
+        .attr("id", record.id.map(|id| id.to_string()).unwrap_or_default())
         .attr("scheduled_at", opt_raw_time(&record.scheduled_at))
         .attr("params", merged_params(&record.params))
         .many(
@@ -1912,27 +1939,11 @@ pub struct Notification {
     pub collection: Option<Doc>,
 }
 
-fn notification_needs_fallback(
-    kind: &str,
-    supported: Option<&Vec<String>>,
-    event_present: bool,
-    report_present: bool,
-    collection_present: bool,
-) -> bool {
-    crate::app::serializers::notification_fallback::needs_fallback(
-        kind,
-        supported.map(Vec::as_slice),
-        event_present,
-        report_present,
-        collection_present,
-    )
-}
-
 impl Notification {
     fn needs_fallback(&self) -> bool {
-        notification_needs_fallback(
+        crate::app::serializers::notification_fallback::needs_fallback(
             &self.kind,
-            self.supported_notification_types.as_ref(),
+            self.supported_notification_types.as_deref(),
             self.event_present,
             self.report_present,
             self.collection_present,
@@ -2001,9 +2012,9 @@ pub struct Pagination {
 }
 
 pub fn notification_group(record: &NotificationGroup) -> Doc {
-    let needs_fallback = notification_needs_fallback(
+    let needs_fallback = crate::app::serializers::notification_fallback::needs_fallback(
         &record.kind,
-        record.supported_notification_types.as_ref(),
+        record.supported_notification_types.as_deref(),
         record.event_present,
         record.report_present,
         record.collection_present,

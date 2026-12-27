@@ -225,7 +225,7 @@ pub fn is_valid_iri(value: &str) -> bool {
     {
         return false;
     }
-    if !valid_escapes(authority) {
+    if !crate::vendor::hex::valid_percent_escapes(authority) {
         return false;
     }
 
@@ -233,7 +233,7 @@ pub fn is_valid_iri(value: &str) -> bool {
         .into_iter()
         .flatten()
     {
-        if !part.chars().all(is_iri_char) || !valid_escapes(part) {
+        if !part.chars().all(is_iri_char) || !crate::vendor::hex::valid_percent_escapes(part) {
             return false;
         }
     }
@@ -245,25 +245,6 @@ fn is_iri_char(ch: char) -> bool {
         ch as u32,
         0x00..=0x20 | 0x7F | 0x22 | 0x3c | 0x3e | 0x5c | 0x5e | 0x60 | 0x7b | 0x7c | 0x7d
     )
-}
-
-fn valid_escapes(value: &str) -> bool {
-    let bytes = value.as_bytes();
-    let mut index = 0;
-    while index < bytes.len() {
-        if bytes[index] == b'%' {
-            if index + 2 >= bytes.len()
-                || !bytes[index + 1].is_ascii_hexdigit()
-                || !bytes[index + 2].is_ascii_hexdigit()
-            {
-                return false;
-            }
-            index += 3;
-        } else {
-            index += 1;
-        }
-    }
-    true
 }
 
 fn is_valid_language(value: &str) -> bool {

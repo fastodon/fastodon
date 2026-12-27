@@ -405,13 +405,7 @@ impl CollectionItem {
         Ok(())
     }
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM collection_items WHERE id = $1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "collection_items", COLUMNS, id).await
     }
 
     pub async fn find_by_collection_and_uri(

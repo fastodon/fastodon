@@ -7,6 +7,7 @@ use crate::app::lib::activitypub::tag_manager::{self as ap_tag_manager, Resource
 use crate::app::lib::ostatus::tag_manager::OStatusTagManager;
 use crate::app::lib::tag_manager::TagManager;
 use crate::error::AppResult;
+use crate::models::account::AccountRow;
 
 pub mod accept;
 pub mod add;
@@ -161,23 +162,14 @@ pub fn uri_from_bearcap(value: Option<&str>) -> Option<String> {
 }
 
 pub fn object_uri(object: &Value) -> Option<String> {
-    let resolved = crate::app::helpers::json_ld_helper::value_or_id(object)?;
-
-    match resolved {
-        Value::String(text) => uri_from_bearcap(Some(&text)),
-        _ => None,
+    match crate::app::helpers::json_ld_helper::value_or_id_string(Some(object)) {
+        Some(text) => uri_from_bearcap(Some(&text)),
+        None => None,
     }
 }
 
 pub fn should_fetch(delivery: bool) -> bool {
     !delivery
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ActivityAccount {
-    pub id: i64,
-
-    pub uri: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -209,8 +201,9 @@ pub struct ActivityOptions {
 pub struct Activity {
     json: Value,
 
-    object: Value,
-    account: ActivityAccount,
+    /// The dereferenced object, once `dereference_object` fetched it; else `json["object"]`.
+    fetched_object: Option<Value>,
+    account: AccountRow,
     options: ActivityOptions,
 }
 
@@ -231,11 +224,10 @@ pub enum StatusSource {
 }
 
 impl Activity {
-    pub fn new(json: Value, account: ActivityAccount, options: ActivityOptions) -> Self {
-        let object = json.get("object").cloned().unwrap_or(Value::Null);
+    pub fn new(json: Value, account: AccountRow, options: ActivityOptions) -> Self {
         Self {
             json,
-            object,
+            fetched_object: None,
             account,
             options,
         }
@@ -246,10 +238,14 @@ impl Activity {
     }
 
     pub fn object(&self) -> &Value {
-        &self.object
+        self.fetched_object
+            .as_ref()
+            .or_else(|| self.json.get("object"))
+            .unwrap_or(&Value::Null)
     }
 
-    pub fn account(&self) -> &ActivityAccount {
+    /// `@account`, the actor the activity came from.
+    pub fn account(&self) -> &AccountRow {
         &self.account
     }
 
@@ -259,7 +255,7 @@ impl Activity {
 
     pub fn factory(
         json: Value,
-        account: ActivityAccount,
+        account: AccountRow,
         options: ActivityOptions,
     ) -> Option<(ActivityType, Self)> {
         let kind = klass_for(&json)?;
@@ -267,19 +263,19 @@ impl Activity {
     }
 
     pub fn object_uri(&self) -> Option<String> {
-        object_uri(&self.object)
+        object_uri(self.object())
     }
 
     pub fn unsupported_object_type(&self) -> bool {
-        unsupported_object_type(&self.object)
+        unsupported_object_type(self.object())
     }
 
     pub fn supported_object_type(&self) -> bool {
-        supported_object_type(&self.object)
+        supported_object_type(self.object())
     }
 
     pub fn converted_object_type(&self) -> bool {
-        converted_object_type(&self.object)
+        converted_object_type(self.object())
     }
 
     pub fn should_fetch(&self) -> bool {
@@ -387,7 +383,7 @@ impl Activity {
         .chain(crate::app::helpers::json_ld_helper::as_array(
             self.json.get("cc").unwrap_or(&Value::Null),
         )) {
-            let Some(Value::String(uri)) = crate::app::helpers::json_ld_helper::value_or_id(&entry)
+            let Some(uri) = crate::app::helpers::json_ld_helper::value_or_id_string(Some(&entry))
             else {
                 continue;
             };
@@ -457,10 +453,8 @@ impl Activity {
     }
 
     pub async fn feature_request_from_object(&self, pool: &PgPool) -> AppResult<Option<i64>> {
-        let activity_uri = match crate::app::helpers::json_ld_helper::value_or_id(&self.object) {
-            Some(Value::String(uri)) => Some(uri),
-            _ => None,
-        };
+        let activity_uri =
+            crate::app::helpers::json_ld_helper::value_or_id_string(Some(self.object()));
 
         Ok(sqlx::query_scalar::<_, i64>(
             "SELECT collection_items.id FROM collection_items \
@@ -501,30 +495,22 @@ impl Activity {
             return Ok(false);
         };
 
-        let state = sqlx::query_scalar::<_, i32>(
-            "SELECT state FROM relays WHERE account_id = $1 AND direction = 0",
-        )
-        .bind(actor.id)
-        .fetch_optional(pool)
-        .await?;
-
-        Ok(state == Some(RELAY_STATE_ACCEPTED))
+        crate::models::relay::Relay::accepted_for_account(pool, actor.id).await
     }
 
     pub async fn dereference_object(
         &mut self,
         context: &mut crate::app::services::activitypub_context::Context<'_>,
     ) -> AppResult<()> {
-        let Value::String(uri) = self.object.clone() else {
+        let Value::String(uri) = self.object() else {
             return Ok(());
         };
+        let uri = uri.clone();
 
         let signature_actor = self
             .signed_fetch_actor(context.pool, context.tag_manager)
             .await?;
-        let draft = context.signer_for(signature_actor).await?;
-        let signing = draft
-            .map(crate::app::lib::http_signature_draft::HttpSignatureDraft::into_request_signer);
+        let signing = context.signer_for(signature_actor).await?;
         let signer = signing.as_ref();
 
         let dereferencer =
@@ -544,9 +530,78 @@ impl Activity {
         };
 
         if let Some(object) = fetched {
-            self.object = object;
+            self.fetched_object = Some(object);
         }
         Ok(())
+    }
+
+    /// `status_from_object`, then the dereference it implies: a self-boost's embedded object is
+    /// processed as an activity, and an unknown URI is fetched.
+    pub async fn resolve_status_from_object<
+        V: crate::app::services::activitypub_process_activity_service::ActorVerifier + Sync,
+    >(
+        &self,
+        verifier: &V,
+        context: &mut crate::app::services::activitypub_context::Context<'_>,
+        storage: &crate::models::concerns::attachmentable::Storage<'_>,
+    ) -> AppResult<Option<i64>> {
+        let activity = self;
+        let source = activity
+            .status_from_object(context.pool, context.tag_manager, context.ostatus)
+            .await?;
+
+        match source {
+            StatusSource::Known(id) => Ok(Some(id)),
+            StatusSource::SelfBoost(json) => {
+                let account = activity.account();
+                Box::pin(
+                    crate::app::services::activitypub_process_activity_service::perform_activity(
+                        verifier,
+                        context,
+                        storage,
+                        json,
+                        account,
+                        activity.options().clone(),
+                    ),
+                )
+                .await?;
+                let uri = activity.object_uri();
+                Ok(activity
+                    .status_from_uri(
+                        context.pool,
+                        uri.as_deref(),
+                        context.tag_manager,
+                        context.ostatus,
+                    )
+                    .await?)
+            }
+            StatusSource::FetchActivityPub { uri, on_behalf_of } => {
+                Box::pin(
+                    crate::app::services::activitypub_fetch_remote_status_service::call(
+                        verifier,
+                        context,
+                        storage,
+                        &uri,
+                        &crate::app::services::activitypub_fetch_remote_status_service::Options {
+                            on_behalf_of,
+                            request_id: activity.options().request_id.clone(),
+                            depth: Some(activity.options().depth),
+                            ..Default::default()
+                        },
+                    ),
+                )
+                .await?;
+                activity
+                    .status_from_uri(
+                        context.pool,
+                        Some(&uri),
+                        context.tag_manager,
+                        context.ostatus,
+                    )
+                    .await
+            }
+            StatusSource::FetchByUrl(_) | StatusSource::None => Ok(None),
+        }
     }
 
     pub async fn status_from_object(
@@ -566,18 +621,16 @@ impl Activity {
 
         if !self.unsupported_object_type() {
             let attributed_to = crate::app::helpers::json_ld_helper::first_of_value(
-                self.object.get("attributedTo").unwrap_or(&Value::Null),
+                self.object().get("attributedTo").unwrap_or(&Value::Null),
             );
-            let actor_id = match crate::app::helpers::json_ld_helper::value_or_id(&attributed_to) {
-                Some(Value::String(id)) => Some(id),
-                _ => None,
-            };
+            let actor_id =
+                crate::app::helpers::json_ld_helper::value_or_id_string(Some(&attributed_to));
 
             if actor_id.as_deref() == Some(self.account.uri.as_str()) {
                 return Ok(StatusSource::SelfBoost(serde_json::json!({
                     "type": "Create",
                     "actor": actor_id,
-                    "object": self.object,
+                    "object": self.object(),
                 })));
             }
         }
@@ -606,7 +659,7 @@ impl Activity {
             });
         }
 
-        match self.object.get("url") {
+        match self.object().get("url") {
             Some(Value::String(url)) if !url.trim().is_empty() => {
                 Ok(StatusSource::FetchByUrl(url.clone()))
             }
@@ -643,8 +696,6 @@ impl Activity {
 }
 
 pub const DELETE_UPON_ARRIVAL_TTL: u64 = 6 * 60 * 60;
-
-const RELAY_STATE_ACCEPTED: i32 = 2;
 
 #[cfg(test)]
 mod tests {

@@ -185,16 +185,14 @@ impl Provider {
     }
 
     pub async fn is_available(&self, pool: &PgPool, now: DateTime<Utc>) -> AppResult<bool> {
-        let available = delivery_failure_tracker::available(pool, &self.delivery_failure_host())
-            .await
-            .map_err(|error| AppError::Internal(error.to_string()))?;
+        let available =
+            delivery_failure_tracker::available(pool, &self.delivery_failure_host()).await?;
         Ok(available || self.is_retry_worthwhile(now))
     }
 
     pub async fn update_availability(&self, pool: &PgPool, now: DateTime<Utc>) -> AppResult<Self> {
-        let available = delivery_failure_tracker::available(pool, &self.delivery_failure_host())
-            .await
-            .map_err(|error| AppError::Internal(error.to_string()))?;
+        let available =
+            delivery_failure_tracker::available(pool, &self.delivery_failure_host()).await?;
         let stamp = (!available).then(|| now.naive_utc());
         Ok(sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
             "UPDATE fasp_providers SET delivery_last_failed_at = $2, \
@@ -207,13 +205,7 @@ impl Provider {
     }
 
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM fasp_providers WHERE id = $1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "fasp_providers", COLUMNS, id).await
     }
 
     pub async fn find_confirmed(pool: &PgPool, id: i64) -> AppResult<Self> {

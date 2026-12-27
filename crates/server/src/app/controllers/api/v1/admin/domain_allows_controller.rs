@@ -4,12 +4,10 @@ use axum::routing::get;
 use axum::{Json, Router};
 use serde_json::{json, Value};
 
-use crate::app::controllers::api::v1::admin::trends::base_controller::pundit;
 use crate::app::controllers::concerns::accountable_concern::log_action;
 use crate::app::controllers::concerns::api::pagination::{self, Params};
 use crate::auth::OptionalCurrentUser;
-use crate::error::{AppError, AppResult};
-use crate::models::admin_action_log::LogTarget;
+use crate::error::AppResult;
 use crate::models::domain_allow::{self, DomainAllow};
 use crate::policies;
 use crate::vendor::action_controller::Parameters;
@@ -58,9 +56,7 @@ pub async fn index(
 
     let records = domain_allow::paginated_by_id(state.reading(), limit, params.cursor()).await?;
 
-    pundit(&state, &user)
-        .await?
-        .authorize(policies::domain_allow::index)?;
+    user.admin()?.authorize(policies::domain_allow::index)?;
 
     let ids: Vec<i64> = records.iter().map(|record| record.id).collect();
     let base = state
@@ -72,11 +68,7 @@ pub async fn index(
     let window = pagination::window(&base, &params, &ids, limit, true);
 
     let body: Vec<Value> = records.iter().map(serialize).collect();
-    Ok((
-        pagination::headers(window.next_path.as_deref(), window.prev_path.as_deref()),
-        Json(Value::Array(body)),
-    )
-        .into_response())
+    Ok((window.headers(), Json(Value::Array(body))).into_response())
 }
 
 pub async fn show(
@@ -87,9 +79,7 @@ pub async fn show(
     authorize_read(&user)?;
     let id = crate::auth::parse_id(&id)?;
     let record = domain_allow::find(state.reading(), id).await?;
-    pundit(&state, &user)
-        .await?
-        .authorize(policies::domain_allow::show)?;
+    user.admin()?.authorize(policies::domain_allow::show)?;
     Ok(Json(serialize(&record)).into_response())
 }
 
@@ -99,9 +89,7 @@ pub async fn create(
     request: axum::extract::Request,
 ) -> AppResult<Response> {
     authorize_write(&user)?;
-    pundit(&state, &user)
-        .await?
-        .authorize(policies::domain_allow::create)?;
+    user.admin()?.authorize(policies::domain_allow::create)?;
 
     let params = Parameters::from_request(request).await?;
     let domain = params.string("domain").unwrap_or_default();
@@ -113,21 +101,19 @@ pub async fn create(
             let mut redis = state.redis.clone();
             let created = domain_allow::create(state.writing(), &mut redis, &domain)
                 .await?
-                .map_err(|error| AppError::Internal(format!("Validation failed: {error:?}")))?;
-            if let Some(current) = user.resource_owner() {
-                log_action(
-                    state.writing(),
-                    current.account_id,
-                    "create",
-                    LogTarget {
-                        target_type: Some("DomainAllow".to_owned()),
-                        target_id: Some(created.id),
-                        human_identifier: Some(created.to_log_human_identifier().to_owned()),
-                        ..LogTarget::default()
-                    },
-                )
-                .await?;
-            }
+                .map_err(|error| {
+                    crate::app::lib::validation_error_formatter::validation(&[
+                        crate::app::lib::validation_error_formatter::ToEntry::entry(error),
+                    ])
+                })?;
+            let account_id = user.admin_account_id()?;
+            log_action(
+                state.writing(),
+                account_id,
+                "create",
+                crate::models::admin_action_log::LogTarget::from(&created),
+            )
+            .await?;
             created
         }
     };
@@ -143,9 +129,7 @@ pub async fn destroy(
     authorize_write(&user)?;
     let id = crate::auth::parse_id(&id)?;
     let record = domain_allow::find(state.reading(), id).await?;
-    pundit(&state, &user)
-        .await?
-        .authorize(policies::domain_allow::destroy)?;
+    user.admin()?.authorize(policies::domain_allow::destroy)?;
 
     let mut redis = state.redis.clone();
     crate::app::services::unallow_domain_service::call(
@@ -156,20 +140,14 @@ pub async fn destroy(
     )
     .await?;
 
-    if let Some(current) = user.resource_owner() {
-        log_action(
-            state.writing(),
-            current.account_id,
-            "destroy",
-            LogTarget {
-                target_type: Some("DomainAllow".to_owned()),
-                target_id: Some(record.id),
-                human_identifier: Some(record.to_log_human_identifier().to_owned()),
-                ..LogTarget::default()
-            },
-        )
-        .await?;
-    }
+    let account_id = user.admin_account_id()?;
+    log_action(
+        state.writing(),
+        account_id,
+        "destroy",
+        crate::models::admin_action_log::LogTarget::from(&record),
+    )
+    .await?;
 
     Ok(Json(json!({})).into_response())
 }

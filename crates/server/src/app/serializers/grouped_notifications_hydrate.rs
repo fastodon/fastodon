@@ -32,11 +32,13 @@ pub fn groups_for_presenter(groups: &[NotificationGroup]) -> Vec<presenter::Grou
         .collect()
 }
 
+/// The group's document, with its target status id (when its kind has one) already resolved.
 pub async fn group_doc(
     pool: &PgPool,
     redis: &mut ConnectionManager,
     renderer: &Renderer,
     group: &NotificationGroup,
+    status_id: Option<i64>,
     supported_notification_types: Option<Vec<String>>,
 ) -> AppResult<Doc> {
     let kind = kind_of(group)?;
@@ -50,19 +52,10 @@ pub async fn group_doc(
             .unwrap_or(most_recent_notification_id)
             .to_string(),
         latest_notification_at: match data.latest_notification_at {
-            Some(at) => Value::String(
-                at.and_utc()
-                    .to_rfc3339_opts(chrono::SecondsFormat::Millis, true),
-            ),
+            Some(at) => Value::String(crate::vendor::ruby_datetime::json_time(at.and_utc())),
             None => Value::Null,
         },
     });
-
-    let status_id = if rest::notification_status_type(&kind) {
-        group.notification.target_status_id(pool).await?
-    } else {
-        None
-    };
 
     let extras = crate::app::serializers::notification_extras::load(
         pool,
@@ -83,8 +76,8 @@ pub async fn group_doc(
         pagination,
         supported_notification_types,
         fallback: extras.fallback,
-        event_present: extras.event_present,
-        report_present: extras.report_present,
+        event_present: extras.event.is_some(),
+        report_present: extras.report.is_some(),
         collection_present: extras.collection_present,
         sample_account_ids: group
             .sample_accounts
@@ -133,27 +126,29 @@ pub async fn dedup_notification_group(
     let mut status_ids = Vec::new();
     let mut notification_groups = Vec::with_capacity(groups.len());
     for group in groups {
-        let doc = group_doc(
-            pool,
-            redis,
-            renderer,
-            group,
-            supported_notification_types.clone(),
-        )
-        .await?;
-        let kind = kind_of(group)?;
-        if rest::notification_status_type(&kind) {
-            if let Some(id) = group.notification.target_status_id(pool).await? {
-                if !status_ids.contains(&id) {
-                    status_ids.push(id);
-                }
-            }
+        let status_id = if rest::notification_status_type(&kind_of(group)?) {
+            group.notification.target_status_id(pool).await?
+        } else {
+            None
+        };
+        if let Some(id) = status_id.filter(|id| !status_ids.contains(id)) {
+            status_ids.push(id);
         }
-        notification_groups.push(doc);
+        notification_groups.push(
+            group_doc(
+                pool,
+                redis,
+                renderer,
+                group,
+                status_id,
+                supported_notification_types.clone(),
+            )
+            .await?,
+        );
     }
 
     let now = chrono::Utc::now();
-    let viewer = inline_renderer::Viewer::new(viewer_account_id, now);
+    let viewer = inline_renderer::Viewer::new(viewer_account_id, now, redis);
     let mut statuses = Vec::with_capacity(status_ids.len());
     for row in StatusRow::find_by_ids(pool, &status_ids).await? {
         statuses.push(

@@ -118,18 +118,9 @@ impl OwnedAccountUris {
         account: &crate::models::account::AccountRow,
         routes: &crate::config::Routes,
     ) -> Self {
-        use crate::app::lib::activitypub_tag_manager::{AccountRef, Target, Uris};
+        use crate::app::lib::activitypub_tag_manager::{Target, Uris};
 
-        let account_ref = AccountRef {
-            id: account.id,
-            username: account.username.clone(),
-            local: account.is_local(),
-            instance_actor: account.is_instance_actor(),
-            numeric_ap_id: account.is_numeric_ap_id(),
-            uri: Some(account.uri.clone()),
-            url: account.url.clone(),
-            followers_url: Some(account.followers_url.clone()),
-        };
+        let account_ref = crate::app::lib::inline_renderer::account_ref(account);
         let actor_uri = Uris::new(routes.clone())
             .uri_for(&Target::Account(account_ref))
             .unwrap_or_default();

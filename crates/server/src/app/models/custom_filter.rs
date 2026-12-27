@@ -29,13 +29,7 @@ impl CustomFilter {
     }
 
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {FILTER_COLUMNS} FROM custom_filters WHERE id = $1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "custom_filters", FILTER_COLUMNS, id).await
     }
 
     pub async fn destroy(&self, pool: &PgPool, redis: &mut ConnectionManager) -> AppResult<()> {
@@ -186,7 +180,7 @@ impl FilterRecord {
         .await?
         .ok_or(AppError::NotFound)?;
 
-        let keywords = fetch_keywords(pool, filter.id).await?;
+        let keywords = FilterKeyword::for_filter(pool, filter.id).await?;
         let statuses = fetch_statuses(pool, filter.id).await?;
 
         Ok(FilterRecord {
@@ -328,17 +322,6 @@ impl FilterRecord {
     pub async fn destroy(&self, pool: &PgPool, redis: &mut ConnectionManager) -> AppResult<()> {
         self.filter.destroy(pool, redis).await
     }
-}
-
-async fn fetch_keywords(pool: &PgPool, filter_id: i64) -> AppResult<Vec<FilterKeyword>> {
-    let rows = sqlx::query_as::<_, FilterKeyword>(
-        "SELECT id, custom_filter_id, keyword, whole_word FROM custom_filter_keywords \
-         WHERE custom_filter_id = $1 ORDER BY id ASC",
-    )
-    .bind(filter_id)
-    .fetch_all(pool)
-    .await?;
-    Ok(rows)
 }
 
 async fn fetch_statuses(pool: &PgPool, filter_id: i64) -> AppResult<Vec<FilterStatus>> {
@@ -662,6 +645,7 @@ pub(crate) async fn invalidate_cache(
     redis: &mut ConnectionManager,
     account_id: i64,
 ) -> AppResult<()> {
+    crate::config::cache::delete(redis, &filters_cache_key(account_id)).await?;
     let payload = serde_json::json!({ "event": "filters_changed" }).to_string();
 
     for channel in [
@@ -851,50 +835,90 @@ impl CachedFilter {
     }
 }
 
+/// One filter as `cached_filters_for` keeps it in the cache: its keywords as text, made into
+/// matchers on each read.
+#[derive(serde::Serialize, serde::Deserialize)]
+struct StoredFilter {
+    id: i64,
+    title: String,
+    action: i32,
+    context: Vec<String>,
+    expires_at: Option<i64>,
+    keywords: Vec<(String, bool)>,
+    status_ids: Vec<i64>,
+}
+
+/// `Rails.cache`'s default `expires_in`.
+const FILTERS_CACHE_EXPIRES_IN: i64 = 10 * 60;
+
+fn filters_cache_key(account_id: i64) -> String {
+    format!("filters:v3:{account_id}")
+}
+
+/// `CustomFilter.cached_filters_for`: the account's active filters, read through
+/// `filters:v3:{account_id}`, then the expired ones left out.
 pub async fn cached_filters_for(
     pool: &PgPool,
+    redis: &mut ConnectionManager,
     account_id: i64,
     now: i64,
 ) -> AppResult<Vec<CachedFilter>> {
-    #[derive(sqlx::FromRow)]
-    struct KeywordRow {
-        filter_id: i64,
-        phrase: String,
-        action: i32,
-        context: Vec<String>,
-        expires_at: Option<NaiveDateTime>,
-        keyword: String,
-        whole_word: bool,
-    }
+    let stored = crate::config::cache::fetch_with_expiry(
+        redis,
+        &filters_cache_key(account_id),
+        FILTERS_CACHE_EXPIRES_IN,
+        || async {
+            Ok(serde_json::to_value(
+                stored_filters(pool, account_id, now).await?,
+            )?)
+        },
+    )
+    .await?;
+    let stored: Vec<StoredFilter> = serde_json::from_value(stored).unwrap_or_default();
+    let mut filters: Vec<CachedFilter> = stored
+        .into_iter()
+        .map(|filter| CachedFilter {
+            id: filter.id,
+            title: filter.title,
+            action: Action::from_i32(filter.action).unwrap_or(Action::Warn),
+            context: filter.context,
+            expires_at: filter.expires_at,
+            keywords: filter
+                .keywords
+                .into_iter()
+                .map(|(keyword, whole_word)| Keyword::new(keyword, whole_word))
+                .collect(),
+            status_ids: filter.status_ids,
+        })
+        .collect();
+    filters.retain(|filter| !filter.is_expired(now));
+    Ok(filters)
+}
 
+async fn stored_filters(pool: &PgPool, account_id: i64, now: i64) -> AppResult<Vec<StoredFilter>> {
     #[derive(sqlx::FromRow)]
-    struct StatusRow {
+    struct FilterRow {
         filter_id: i64,
         phrase: String,
         action: i32,
         context: Vec<String>,
         expires_at: Option<NaiveDateTime>,
-        status_id: i64,
+        keyword: Option<String>,
+        whole_word: Option<bool>,
+        status_id: Option<i64>,
     }
 
     let now_time = chrono::DateTime::from_timestamp(now, 0)
         .unwrap_or(chrono::DateTime::UNIX_EPOCH)
         .naive_utc();
-    let keyword_rows = sqlx::query_as::<_, KeywordRow>(
+    let rows = sqlx::query_as::<_, FilterRow>(
         "SELECT f.id AS filter_id, f.phrase, f.action, f.context, f.expires_at, \
-                k.keyword, k.whole_word \
+                k.keyword, k.whole_word, NULL::bigint AS status_id \
          FROM custom_filter_keywords k \
          LEFT OUTER JOIN custom_filters f ON f.id = k.custom_filter_id \
-         WHERE f.account_id = $1 AND (f.expires_at IS NULL OR f.expires_at > $2)",
-    )
-    .bind(account_id)
-    .bind(now_time)
-    .fetch_all(pool)
-    .await?;
-
-    let status_rows = sqlx::query_as::<_, StatusRow>(
-        "SELECT f.id AS filter_id, f.phrase, f.action, f.context, f.expires_at, \
-                s.status_id \
+         WHERE f.account_id = $1 AND (f.expires_at IS NULL OR f.expires_at > $2) \
+         UNION ALL \
+         SELECT f.id, f.phrase, f.action, f.context, f.expires_at, NULL, NULL, s.status_id \
          FROM custom_filter_statuses s \
          LEFT OUTER JOIN custom_filters f ON f.id = s.custom_filter_id \
          WHERE f.account_id = $1 AND (f.expires_at IS NULL OR f.expires_at > $2)",
@@ -904,16 +928,15 @@ pub async fn cached_filters_for(
     .fetch_all(pool)
     .await?;
 
-    let mut filters: Vec<CachedFilter> = Vec::new();
-    for row in keyword_rows {
-        let position = filters.iter().position(|filter| filter.id == row.filter_id);
-        let index = match position {
+    let mut filters: Vec<StoredFilter> = Vec::new();
+    for row in rows {
+        let index = match filters.iter().position(|filter| filter.id == row.filter_id) {
             Some(index) => index,
             None => {
-                filters.push(CachedFilter {
+                filters.push(StoredFilter {
                     id: row.filter_id,
                     title: row.phrase,
-                    action: Action::from_i32(row.action).unwrap_or(Action::Warn),
+                    action: row.action,
                     context: row.context,
                     expires_at: row
                         .expires_at
@@ -924,34 +947,15 @@ pub async fn cached_filters_for(
                 filters.len() - 1
             }
         };
-        filters[index]
-            .keywords
-            .push(Keyword::new(row.keyword, row.whole_word));
+        if let Some(keyword) = row.keyword {
+            filters[index]
+                .keywords
+                .push((keyword, row.whole_word.unwrap_or(false)));
+        }
+        if let Some(status_id) = row.status_id {
+            filters[index].status_ids.push(status_id);
+        }
     }
-
-    for row in status_rows {
-        let position = filters.iter().position(|filter| filter.id == row.filter_id);
-        let index = match position {
-            Some(index) => index,
-            None => {
-                filters.push(CachedFilter {
-                    id: row.filter_id,
-                    title: row.phrase,
-                    action: Action::from_i32(row.action).unwrap_or(Action::Warn),
-                    context: row.context,
-                    expires_at: row
-                        .expires_at
-                        .map(|expires_at| expires_at.and_utc().timestamp()),
-                    keywords: Vec::new(),
-                    status_ids: Vec::new(),
-                });
-                filters.len() - 1
-            }
-        };
-        filters[index].status_ids.push(row.status_id);
-    }
-
-    filters.retain(|filter| !filter.is_expired(now));
     Ok(filters)
 }
 
@@ -1015,9 +1019,7 @@ pub fn normalize_context<S: AsRef<str>>(context: &[S]) -> Vec<String> {
     context
         .iter()
         .filter_map(|entry| {
-            let stripped = entry
-                .as_ref()
-                .trim_matches(|c: char| c.is_ascii_whitespace() || c == '\0');
+            let stripped = crate::vendor::ruby_string::strip(entry.as_ref());
 
             if is_blank(stripped) {
                 None
@@ -1179,7 +1181,13 @@ impl FilterKeyword {
     }
 
     pub async fn for_filter(pool: &PgPool, filter_id: i64) -> AppResult<Vec<Self>> {
-        fetch_keywords(pool, filter_id).await
+        Ok(sqlx::query_as::<_, Self>(
+            "SELECT id, custom_filter_id, keyword, whole_word FROM custom_filter_keywords \
+             WHERE custom_filter_id = $1 ORDER BY id ASC",
+        )
+        .bind(filter_id)
+        .fetch_all(pool)
+        .await?)
     }
 
     pub async fn create(
@@ -1191,13 +1199,11 @@ impl FilterKeyword {
         whole_word: bool,
     ) -> AppResult<Self> {
         if is_blank(keyword) {
-            return Err(crate::app::lib::validation_error_formatter::validation(&[
-                crate::app::lib::validation_error_formatter::Entry::new(
-                    KEYWORD_MODEL_NAME,
-                    "keyword",
-                    "blank",
-                ),
-            ]));
+            return Err(crate::app::lib::validation_error_formatter::error(
+                KEYWORD_MODEL_NAME,
+                "keyword",
+                "blank",
+            ));
         }
 
         let record = sqlx::query_as::<_, Self>(
@@ -1226,13 +1232,11 @@ impl FilterKeyword {
     ) -> AppResult<Self> {
         let keyword = keyword.unwrap_or(&self.keyword);
         if is_blank(keyword) {
-            return Err(crate::app::lib::validation_error_formatter::validation(&[
-                crate::app::lib::validation_error_formatter::Entry::new(
-                    KEYWORD_MODEL_NAME,
-                    "keyword",
-                    "blank",
-                ),
-            ]));
+            return Err(crate::app::lib::validation_error_formatter::error(
+                KEYWORD_MODEL_NAME,
+                "keyword",
+                "blank",
+            ));
         }
 
         let record = sqlx::query_as::<_, Self>(

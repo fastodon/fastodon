@@ -190,13 +190,7 @@ async fn validate(
 
 impl WebauthnCredential {
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM webauthn_credentials WHERE id=$1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "webauthn_credentials", COLUMNS, id).await
     }
 
     pub async fn for_user(pool: &PgPool, user_id: i64) -> AppResult<Vec<Self>> {

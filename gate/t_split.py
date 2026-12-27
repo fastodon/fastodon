@@ -1,5 +1,5 @@
 # B run as separate web, streaming and worker processes, then each piece restarted.
-import json, os, subprocess, sys, time, urllib.parse
+import json, os, sys, time
 from fx import *
 
 B = Client(B, token("alice"))
@@ -9,10 +9,7 @@ TAG = "split" + os.urandom(3).hex()
 
 def stream(seconds, name):
     out = state("stream_%s.json" % name)
-    proc = subprocess.Popen(["bun", GATE + "/stream.ts", B.base, B.token, str(seconds), out, "hashtag=" + TAG, "user"],
-                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    time.sleep(4)
-    return proc, out
+    return B.stream(seconds, out, ["hashtag=" + TAG, "user"]), out
 
 
 def streamed(out, uri):
@@ -35,14 +32,10 @@ def systemctl(*args):
     return ssh("systemctl %s; systemctl is-active %s" % (" ".join(args), args[-1])).strip().splitlines()[-1]
 
 
-def b_up():
-    return wait_for(lambda: "OK" in ssh("curl -s 127.0.0.1:3001/health"), 60)
-
-
 # B runs as one unit: split for this test, joined again at the end, even if the test dies.
 ssh("systemctl stop mastodon2 && systemctl start mastodon2-web mastodon2-streaming mastodon2-worker")
 try:
-    b_up()
+    healthy(3001)
     units = ssh("systemctl is-active mastodon2 mastodon2-web mastodon2-streaming mastodon2-worker").split()
     check("split units running, server stopped", units == ["inactive", "active", "active", "active"], units)
 
@@ -50,8 +43,8 @@ try:
     proc, out = stream(45, "split1")
     uri = post("split check")
     check("A got it: worker delivered", on_a(uri))
-    search = A1.get("/api/v2/search?type=statuses&resolve=true&q=" + urllib.parse.quote(uri)).json["statuses"]
-    reply = A1.post("/api/v1/statuses", json_body={"status": "@alice@%s reply %s" % (B_HOST, TAG), "in_reply_to_id": search[0]["id"] if search else None})
+    found = find_status(A1, uri)
+    reply = A1.post("/api/v1/statuses", json_body={"status": "@alice@%s reply %s" % (B_HOST, TAG), "in_reply_to_id": found["id"] if found else None})
     check("B got the reply: web inbox, worker processed", wait_for(lambda: any((n["status"] or {}).get("uri") == reply.json["uri"] for n in B.get("/api/v1/notifications?types[]=mention&limit=15").json), 60))
     proc.wait()
     vias, notes = streamed(out, uri)
@@ -77,8 +70,7 @@ try:
 
     # A killed worker: its in-flight jobs come back, nothing is lost.
     ssh("systemctl kill -s KILL mastodon2-worker")
-    time.sleep(3)
-    check("killed worker restarted by systemd", ssh("systemctl is-active mastodon2-worker").strip() == "active")
+    check("killed worker restarted by systemd", wait_for(lambda: ssh("systemctl is-active mastodon2-worker").strip() == "active", 30))
     uri = post("after kill")
     check("delivered after kill", on_a(uri, 90))
 
@@ -122,5 +114,5 @@ try:
     print(errors)
 finally:
     ssh("systemctl stop mastodon2-web mastodon2-streaming mastodon2-worker && systemctl start mastodon2")
-check("B runs as one unit again", b_up())
+check("B runs as one unit again", healthy(3001))
 summary()

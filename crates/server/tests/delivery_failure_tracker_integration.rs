@@ -1,12 +1,9 @@
-use std::time::Duration;
-
 use chrono::{TimeZone, Utc};
 use mastodon::app::lib::delivery_failure_tracker::{
     available, clear_failures, days, exhausted_deliveries_days, failures, track_failure,
     track_success, warning_domains, warning_domains_map, without_unavailable_from_db, Resolution,
 };
 use redis::AsyncCommands;
-use sqlx::postgres::PgPoolOptions;
 
 const DAY_HOST: &str = "delivery-tracker-days.integration.example";
 const MINUTE_HOST: &str = "delivery-tracker-minutes.integration.example";
@@ -14,28 +11,11 @@ const ZERO_HOST: &str = "delivery-tracker-zero.integration.example";
 
 #[tokio::test]
 async fn stateful_tracker_matches_redis_and_unavailable_domain_behavior() {
-    let database_url = std::env::var("TEST_DATABASE_URL")
-        .unwrap_or_else(|_| "postgresql://localhost/mastodon_test".to_owned());
-    let pool = match PgPoolOptions::new()
-        .acquire_timeout(Duration::from_secs(2))
-        .connect(&database_url)
-        .await
-    {
-        Ok(pool) => pool,
-        Err(_) => {
-            eprintln!("skipping: PostgreSQL unavailable");
-            return;
-        }
+    let Some(pool) = crate::support::db::pg().await else {
+        return;
     };
-    let redis_url =
-        std::env::var("TEST_REDIS_URL").unwrap_or_else(|_| "redis://127.0.0.1:6379".to_owned());
-    let client = redis::Client::open(redis_url).unwrap();
-    let mut redis = match redis::aio::ConnectionManager::new(client).await {
-        Ok(redis) => redis,
-        Err(_) => {
-            eprintln!("skipping: Redis unavailable");
-            return;
-        }
+    let Some(mut redis) = crate::support::db::redis("redis://127.0.0.1:6379").await else {
+        return;
     };
 
     for host in [DAY_HOST, MINUTE_HOST, ZERO_HOST] {

@@ -114,13 +114,11 @@ impl List {
         let replies_policy = replies_policy
             .or_else(|| self.replies_policy())
             .ok_or_else(|| {
-                crate::app::lib::validation_error_formatter::validation(&[
-                    crate::app::lib::validation_error_formatter::Entry::new(
-                        MODEL_NAME,
-                        "replies_policy",
-                        "inclusion",
-                    ),
-                ])
+                crate::app::lib::validation_error_formatter::error(
+                    MODEL_NAME,
+                    "replies_policy",
+                    "inclusion",
+                )
             })?;
         let exclusive = exclusive.unwrap_or(self.exclusive);
 
@@ -141,10 +139,8 @@ impl List {
     }
 
     pub async fn destroy(&self, pool: &PgPool, redis: &mut ConnectionManager) -> AppResult<()> {
-        let _: () = redis::cmd("DEL")
-            .arg(format!("feed:list:{}", self.id))
-            .query_async(redis)
-            .await?;
+        // `before_destroy :clean_feed_manager`
+        crate::app::lib::feed_manager::clean_feeds(redis, "list", &[self.id]).await?;
 
         sqlx::query("DELETE FROM lists WHERE id = $1")
             .bind(self.id)

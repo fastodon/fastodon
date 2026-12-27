@@ -1,7 +1,7 @@
 use crate::vendor::ruby_string::is_blank;
 use axum::extract::{ConnectInfo, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::get;
 use axum::{Extension, Router};
 
@@ -9,23 +9,18 @@ use crate::app::controllers::application_controller::{halt, Guards, Web};
 use crate::app::controllers::settings::base_controller::{
     begin_page, finish_page, finish_redirect, require_not_suspended,
 };
-use crate::app::views::admin_page::{self, AdminPage};
+use crate::app::views::admin_page;
 use crate::app::views::page;
 use crate::app::views::settings::deletes::show::{self as show_view, Show};
 use crate::app::views::views_i18n::t;
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 use crate::models::form::delete_confirmation::DeleteConfirmation;
-use crate::vendor::action_controller::{self, Parameters};
+use crate::vendor::action_controller::Parameters;
 use crate::AppState;
 
 pub const DELETE_PATH: &str = "/settings/delete";
 
-const GUARDS: Guards = Guards {
-    check_self_destruct: true,
-    require_functional: false,
-    update_user_sign_in: true,
-    store_referrer: false,
-};
+const GUARDS: Guards = Guards::SKIP_FUNCTIONAL;
 
 pub fn routes() -> Router<AppState> {
     Router::new().route(DELETE_PATH, get(show).delete(destroy))
@@ -36,10 +31,7 @@ pub async fn show(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers, GUARDS).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers, GUARDS).await);
     let result = async {
         require_not_suspended(&state, &web).await?;
         render_show(&state, &mut web).await
@@ -58,18 +50,11 @@ pub async fn destroy(
         Ok(params) => params,
         Err(error) => return halt(&state, error, None),
     };
-    let mut web = match begin_page(&state, peer, &headers, GUARDS).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers, GUARDS).await);
     let result = async {
         require_not_suspended(&state, &web).await?;
         params.require("form_delete_confirmation")?;
-        let field = |name: &str| {
-            params
-                .dig(&["form_delete_confirmation", name])
-                .and_then(action_controller::to_param_string)
-        };
+        let field = |name: &str| params.dig_string(&["form_delete_confirmation", name]);
         let confirmation = DeleteConfirmation {
             password: field("password"),
             username: field("username"),
@@ -103,10 +88,7 @@ async fn challenge_passed(
     web: &Web,
     confirmation: &DeleteConfirmation,
 ) -> AppResult<bool> {
-    let current = web
-        .current
-        .as_ref()
-        .ok_or_else(|| AppError::Internal("missing user".to_owned()))?;
+    let current = web.current_user()?;
     let Some(username) = confirmation.username.as_deref() else {
         return Ok(false);
     };
@@ -130,7 +112,7 @@ async fn challenge_passed(
     let Some(password) = confirmation.password.as_deref() else {
         return Ok(false);
     };
-    Ok(crate::vendor::devise::compare_detached(&encrypted, password, None).await)
+    Ok(crate::vendor::devise::compare_detached(&encrypted, password).await)
 }
 
 fn local_username_and_domain(state: &AppState, username: &str) -> String {
@@ -139,10 +121,7 @@ fn local_username_and_domain(state: &AppState, username: &str) -> String {
 }
 
 async fn destroy_account(state: &AppState, web: &mut Web) -> AppResult<()> {
-    let current = web
-        .current
-        .clone()
-        .ok_or_else(|| AppError::Internal("missing user".to_owned()))?;
+    let current = web.current_user()?.clone();
     let mut redis = state.redis.clone();
     let mut account =
         crate::models::account::find(state.writing(), current.user.account_id).await?;
@@ -160,10 +139,7 @@ async fn destroy_account(state: &AppState, web: &mut Web) -> AppResult<()> {
 }
 
 async fn render_show(state: &AppState, web: &mut Web) -> AppResult<page::Rendered> {
-    let current = web
-        .current
-        .clone()
-        .ok_or_else(|| AppError::Internal("missing user".to_owned()))?;
+    let current = web.current_user()?.clone();
     let locale = web.locale();
     let token = web.csrf_token();
 
@@ -195,17 +171,5 @@ async fn render_show(state: &AppState, web: &mut Web) -> AppResult<page::Rendere
     });
     let title = show_view::page_title(&locale, &local_username_and_domain(state, &username));
 
-    admin_page::render(
-        state,
-        web,
-        &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: DELETE_PATH.to_owned(),
-        },
-    )
-    .await
+    admin_page::render_plain(state, web, &locale, &title, &body, DELETE_PATH).await
 }

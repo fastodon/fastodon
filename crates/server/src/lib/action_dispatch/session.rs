@@ -154,17 +154,7 @@ pub fn cookie_value<'a>(header: &'a str, name: &str) -> Option<&'a str> {
     })
 }
 
-pub fn escape(value: &str) -> String {
-    let mut output = String::with_capacity(value.len());
-    for byte in value.bytes() {
-        if byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.' | b'~') {
-            output.push(byte as char);
-        } else {
-            crate::vendor::hex::push_percent_upper(&mut output, byte);
-        }
-    }
-    output
-}
+pub use crate::vendor::hex::url_encode as escape;
 
 #[cfg(test)]
 mod tests {

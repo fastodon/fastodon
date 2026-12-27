@@ -4,7 +4,6 @@ use futures_util::StreamExt;
 use mastodon::app::lib::application_extension::{
     close_streaming_sessions, created_user_ids, destroy,
 };
-use sqlx::postgres::PgPoolOptions;
 
 const APPLICATION_ID: i64 = 9_600_001;
 const TOKEN_ONE: i64 = 9_600_011;
@@ -14,24 +13,12 @@ const USER_ID: i64 = 9_600_022;
 
 #[tokio::test]
 async fn destroy_publishes_kill_for_every_token_before_deleting() {
-    let database_url = std::env::var("TEST_DATABASE_URL")
-        .unwrap_or_else(|_| "postgresql://localhost/mastodon_test".to_owned());
-    let pool = match PgPoolOptions::new()
-        .acquire_timeout(Duration::from_secs(2))
-        .connect(&database_url)
-        .await
-    {
-        Ok(pool) => pool,
-        Err(_) => {
-            eprintln!("skipping: PostgreSQL unavailable");
-            return;
-        }
+    let Some(pool) = crate::support::db::pg().await else {
+        return;
     };
-    let redis_url =
-        std::env::var("TEST_REDIS_URL").unwrap_or_else(|_| "redis://127.0.0.1:6379".to_owned());
-    let client = match redis::Client::open(redis_url) {
-        Ok(client) => client,
-        Err(_) => return,
+    let Some(client) = crate::support::db::redis_client("TEST_REDIS_URL", "redis://127.0.0.1:6379")
+    else {
+        return;
     };
     let mut manager = match redis::aio::ConnectionManager::new(client.clone()).await {
         Ok(manager) => manager,

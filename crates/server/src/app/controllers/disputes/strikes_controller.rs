@@ -1,7 +1,7 @@
 use crate::vendor::ruby_string::is_blank;
 use axum::extract::{ConnectInfo, Path, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::get;
 use axum::{Extension, Router};
 
@@ -28,10 +28,7 @@ pub async fn index(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin(&state, peer, &headers).await);
     let rendered = render_index(&state, &mut web, DISPUTES_STRIKES_PATH).await;
     finish_page(&mut web, rendered)
 }
@@ -42,10 +39,7 @@ pub async fn show(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let mut web = match begin(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin(&state, peer, &headers).await);
     let id = match id.parse::<i64>() {
         Ok(id) => id,
         Err(_) => return web.halt(AppError::NotFound),
@@ -59,10 +53,7 @@ pub async fn admin_index(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin(&state, peer, &headers).await);
     let rendered = render_index(&state, &mut web, "/admin/disputes/strikes").await;
     finish_page(&mut web, rendered)
 }
@@ -73,10 +64,7 @@ pub async fn admin_show(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let mut web = match begin(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin(&state, peer, &headers).await);
     let id = match id.parse::<i64>() {
         Ok(id) => id,
         Err(_) => return web.halt(AppError::NotFound),
@@ -107,10 +95,7 @@ async fn render_index(
     web: &mut Web,
     current_path: &str,
 ) -> AppResult<page::Rendered> {
-    let current = web
-        .current
-        .clone()
-        .ok_or_else(|| AppError::Internal("missing user".to_owned()))?;
+    let current = web.current_user()?.clone();
     let locale = web.locale();
     let hosts = state.hosts();
 
@@ -134,19 +119,7 @@ async fn render_index(
     });
     let title = index_view::page_title(&locale);
 
-    admin_page::render(
-        state,
-        web,
-        &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: current_path.to_owned(),
-        },
-    )
-    .await
+    admin_page::render_plain(state, web, &locale, &title, &body, current_path.to_owned()).await
 }
 
 pub const DISPUTES_STRIKES_PATH: &str = "/disputes/strikes";
@@ -159,10 +132,7 @@ async fn render_show(
     appeal_errors: &[String],
     current_path: &str,
 ) -> AppResult<page::Rendered> {
-    let current = web
-        .current
-        .clone()
-        .ok_or_else(|| AppError::Internal("missing user".to_owned()))?;
+    let current = web.current_user()?.clone();
     let locale = web.locale();
     let hosts = state.hosts();
 
@@ -478,15 +448,11 @@ pub async fn strike_card(
                         crate::app::lib::inline_renderer::status_ref(&status, &author, None),
                     ))
                     .unwrap_or_default();
-                let application = match status.application_id {
-                    Some(app_id) => {
-                        sqlx::query_scalar("SELECT name FROM oauth_applications WHERE id = $1")
-                            .bind(app_id)
-                            .fetch_optional(state.reading())
-                            .await?
-                    }
-                    None => None,
-                };
+                let application = crate::vendor::doorkeeper::application::name_of(
+                    state.reading(),
+                    status.application_id,
+                )
+                .await?;
                 entries.push(RawEntry {
                     id: id.clone(),
                     present: true,

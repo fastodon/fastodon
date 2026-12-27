@@ -10,19 +10,6 @@ fn fixture() -> Value {
     serde_json::from_str(include_str!("fixtures/domain_allow.json")).expect("valid JSON")
 }
 
-async fn connect_redis() -> Option<redis::aio::ConnectionManager> {
-    let url =
-        std::env::var("TEST_REDIS_URL").unwrap_or_else(|_| "redis://127.0.0.1:6379".to_owned());
-    let client = redis::Client::open(url).ok()?;
-    match redis::aio::ConnectionManager::new(client).await {
-        Ok(redis) => Some(redis),
-        Err(_) => {
-            eprintln!("skipping: Redis unavailable");
-            None
-        }
-    }
-}
-
 fn error_symbol(error: Error) -> &'static str {
     match error {
         Error::DomainBlank => "blank",
@@ -43,7 +30,7 @@ async fn matches_rails_over_the_real_table() {
     let Some(pool) = crate::support::db::pg().await else {
         return;
     };
-    let Some(mut redis) = connect_redis().await else {
+    let Some(mut redis) = crate::support::db::redis("redis://127.0.0.1:6379").await else {
         return;
     };
     let fixture = fixture();

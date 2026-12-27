@@ -25,11 +25,11 @@ pub enum Error {
     MoveToSelf(String),
 }
 
+/// `normalizes :acct, with: ->(acct) { acct.strip.delete_prefix('@') }`, shared by
+/// `AccountMigration`, `Form::Redirect` and `Relay`.
 pub fn normalize_acct(acct: &str) -> String {
-    acct.trim()
-        .strip_prefix('@')
-        .unwrap_or(acct.trim())
-        .to_owned()
+    let stripped = crate::vendor::ruby_string::strip(acct);
+    stripped.strip_prefix('@').unwrap_or(stripped).to_owned()
 }
 
 pub fn pretty_acct(acct: &str) -> String {
@@ -111,7 +111,13 @@ impl AccountAlias {
         pretty_acct(&self.acct)
     }
 
-    pub async fn create(pool: &PgPool, account_id: i64, acct: &str, uri: &str) -> AppResult<Self> {
+    pub async fn create(
+        pool: &PgPool,
+        redis: &mut redis::aio::ConnectionManager,
+        account_id: i64,
+        acct: &str,
+        uri: &str,
+    ) -> AppResult<Self> {
         let mut transaction = pool.begin().await?;
         let record = sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
             "INSERT INTO account_aliases (account_id, acct, uri, created_at, updated_at) \
@@ -134,10 +140,15 @@ impl AccountAlias {
         .await?;
 
         transaction.commit().await?;
+        crate::models::account::updated(redis, account_id, true).await?;
         Ok(record)
     }
 
-    pub async fn destroy(self, pool: &PgPool) -> AppResult<()> {
+    pub async fn destroy(
+        self,
+        pool: &PgPool,
+        redis: &mut redis::aio::ConnectionManager,
+    ) -> AppResult<()> {
         let mut transaction = pool.begin().await?;
         sqlx::query("DELETE FROM account_aliases WHERE id = $1")
             .bind(self.id)
@@ -152,7 +163,7 @@ impl AccountAlias {
         .execute(&mut *transaction)
         .await?;
         transaction.commit().await?;
-        Ok(())
+        crate::models::account::updated(redis, self.account_id, true).await
     }
 
     pub async fn uri_taken(pool: &PgPool, account_id: i64, uri: &str) -> AppResult<bool> {

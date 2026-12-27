@@ -5,12 +5,10 @@ use axum::{Json, Router};
 use indexmap::IndexMap;
 use serde_json::Value;
 
-use crate::app::controllers::api::v1::admin::trends::base_controller as admin_base;
 use crate::app::controllers::concerns::accountable_concern::log_action;
 use crate::app::controllers::concerns::api::pagination::{self, query_pairs, Params};
 use crate::auth::OptionalCurrentUser;
 use crate::error::{AppError, AppResult};
-use crate::models::admin_action_log::LogTarget;
 use crate::models::report::Report;
 use crate::models::report_filter::ReportFilter;
 use crate::policies;
@@ -92,9 +90,7 @@ pub async fn index(
             other => AppError::InvalidParameter(other.to_string()),
         })?;
 
-    admin_base::pundit(&state, &user)
-        .await?
-        .authorize(policies::report::index)?;
+    user.admin()?.authorize(policies::report::index)?;
 
     let ids: Vec<i64> = reports.iter().map(|report| report.id).collect();
     let base = state.runtime.renderer.ctx.routes.api_v1_admin_reports_url();
@@ -108,11 +104,7 @@ pub async fn index(
     for report in &reports {
         body.push(serialize(&state, report).await?);
     }
-    Ok((
-        pagination::headers(window.next_path.as_deref(), window.prev_path.as_deref()),
-        Json(Value::Array(body)),
-    )
-        .into_response())
+    Ok((window.headers(), Json(Value::Array(body))).into_response())
 }
 
 pub async fn show(
@@ -123,9 +115,7 @@ pub async fn show(
     authorize_read(&user)?;
     let id = crate::auth::parse_id(&id)?;
     let report = Report::find(state.reading(), id).await?;
-    admin_base::pundit(&state, &user)
-        .await?
-        .authorize(policies::report::show)?;
+    user.admin()?.authorize(policies::report::show)?;
     Ok(Json(serialize(&state, &report).await?).into_response())
 }
 
@@ -146,6 +136,7 @@ pub async fn update(
     let report = report
         .update_category(
             state.writing(),
+            &mut state.redis.clone(),
             params.string("category").as_deref(),
             params.get("rule_ids").map(|_| rule_ids),
         )
@@ -161,9 +152,13 @@ pub async fn assign_to_self(
     Path(id): Path<String>,
 ) -> AppResult<Response> {
     let (state, user, report) = authorize_update(state, user, id).await?;
-    let current_account_id = current_account(&user)?;
+    let current_account_id = user.admin_account_id()?;
     let report = report
-        .assign_to_self(state.writing(), current_account_id)
+        .assign_to_self(
+            state.writing(),
+            &mut state.redis.clone(),
+            current_account_id,
+        )
         .await?;
     log(&state, &user, "assigned_to_self", &report).await?;
     Ok(Json(serialize(&state, &report).await?).into_response())
@@ -175,7 +170,9 @@ pub async fn unassign(
     Path(id): Path<String>,
 ) -> AppResult<Response> {
     let (state, user, report) = authorize_update(state, user, id).await?;
-    let report = report.unassign(state.writing()).await?;
+    let report = report
+        .unassign(state.writing(), &mut state.redis.clone())
+        .await?;
     log(&state, &user, "unassigned", &report).await?;
     Ok(Json(serialize(&state, &report).await?).into_response())
 }
@@ -186,7 +183,9 @@ pub async fn reopen(
     Path(id): Path<String>,
 ) -> AppResult<Response> {
     let (state, user, report) = authorize_update(state, user, id).await?;
-    let report = report.unresolve(state.writing()).await?;
+    let report = report
+        .unresolve(state.writing(), &mut state.redis.clone())
+        .await?;
     log(&state, &user, "reopen", &report).await?;
     Ok(Json(serialize(&state, &report).await?).into_response())
 }
@@ -197,8 +196,14 @@ pub async fn resolve(
     Path(id): Path<String>,
 ) -> AppResult<Response> {
     let (state, user, report) = authorize_update(state, user, id).await?;
-    let current_account_id = current_account(&user)?;
-    let report = report.resolve(state.writing(), current_account_id).await?;
+    let current_account_id = user.admin_account_id()?;
+    let report = report
+        .resolve(
+            state.writing(),
+            &mut state.redis.clone(),
+            current_account_id,
+        )
+        .await?;
     log(&state, &user, "resolve", &report).await?;
     Ok(Json(serialize(&state, &report).await?).into_response())
 }
@@ -211,16 +216,8 @@ async fn authorize_update(
     authorize_write(&user)?;
     let id = crate::auth::parse_id(&id)?;
     let report = Report::find(state.reading(), id).await?;
-    admin_base::pundit(&state, &user)
-        .await?
-        .authorize(policies::report::update)?;
+    user.admin()?.authorize(policies::report::update)?;
     Ok((state, user, report))
-}
-
-fn current_account(user: &OptionalCurrentUser) -> AppResult<i64> {
-    user.resource_owner()
-        .map(|current| current.account_id)
-        .ok_or(AppError::NotPermitted)
 }
 
 async fn log(
@@ -229,19 +226,12 @@ async fn log(
     action: &str,
     report: &Report,
 ) -> AppResult<()> {
-    let Some(current) = user.resource_owner() else {
-        return Ok(());
-    };
+    let account_id = user.admin_account_id()?;
     log_action(
         state.writing(),
-        current.account_id,
+        account_id,
         action,
-        LogTarget {
-            target_type: Some("Report".to_owned()),
-            target_id: Some(report.id),
-            human_identifier: Some(report.to_log_human_identifier().to_string()),
-            ..LogTarget::default()
-        },
+        crate::models::admin_action_log::LogTarget::from(report),
     )
     .await?;
     Ok(())

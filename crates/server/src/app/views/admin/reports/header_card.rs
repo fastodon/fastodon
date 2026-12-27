@@ -1,3 +1,4 @@
+use super::header_details::detail;
 use crate::app::helpers::application_helper::material_symbol;
 use crate::app::views::views_i18n::{t, t_count};
 use crate::config::propshaft::Assets;
@@ -31,15 +32,6 @@ fn counter(value: &str, label: &str) -> String {
     format!(
         "<div class=\"account-card__counters__item\">\n{}\n<small>{}</small>\n</div>\n",
         escape_once_html(value),
-        escape_once_html(label)
-    )
-}
-
-fn detail(label: &str, content: &str) -> String {
-    format!(
-        "<div class=\"report-header__details__item\">\n\
-         <div class=\"report-header__details__item__header\">\n<strong>{}</strong>\n</div>\n\
-         <div class=\"report-header__details__item__content\">\n{content}</div>\n</div>\n",
         escape_once_html(label)
     )
 }

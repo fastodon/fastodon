@@ -51,6 +51,16 @@ impl Mention {
         .await?)
     }
 
+    /// `status.active_mentions.pluck(:account_id)`.
+    pub async fn active_account_ids(pool: &PgPool, status_id: i64) -> AppResult<Vec<i64>> {
+        Ok(sqlx::query_scalar::<_, i64>(
+            "SELECT account_id FROM mentions WHERE status_id = $1 AND silent = FALSE ORDER BY id",
+        )
+        .bind(status_id)
+        .fetch_all(pool)
+        .await?)
+    }
+
     pub async fn silent_for_status(pool: &PgPool, status_id: i64) -> AppResult<Vec<Self>> {
         Ok(sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
             "SELECT {COLUMNS} FROM mentions WHERE status_id = $1 AND silent = TRUE \
@@ -71,13 +81,11 @@ impl Mention {
             .await?
             .is_some()
         {
-            return Err(crate::app::lib::validation_error_formatter::validation(&[
-                crate::app::lib::validation_error_formatter::Entry::new(
-                    MODEL_NAME,
-                    "account_id",
-                    "taken",
-                ),
-            ]));
+            return Err(crate::app::lib::validation_error_formatter::error(
+                MODEL_NAME,
+                "account_id",
+                "taken",
+            ));
         }
 
         Ok(sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(

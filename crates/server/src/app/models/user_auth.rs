@@ -14,7 +14,6 @@ pub struct ExternalEmailPolicy {
     pub allowlist: String,
     pub denylist: String,
     pub lists_apply_after_confirmation: bool,
-    pub skip_mx_check: bool,
 }
 
 impl ExternalEmailPolicy {
@@ -26,7 +25,6 @@ impl ExternalEmailPolicy {
                 env,
                 "EMAIL_DOMAIN_LISTS_APPLY_AFTER_CONFIRMATION",
             ),
-            skip_mx_check: crate::config::RailsEnv::from_env(env).is_local(),
         }
     }
 }
@@ -401,7 +399,7 @@ async fn create_external_user(
     } = user;
     let email = validate_external_email(pool, email, confirmed, email_policy).await?;
     let username_requires_approval = super::username_block::matches(pool, username, true).await?;
-    let mut domains = if email_policy.skip_mx_check {
+    let mut domains = if super::user::skip_mx_check() {
         Vec::new()
     } else {
         crate::app::lib::domain_resource::resolve_mx(
@@ -632,14 +630,10 @@ async fn assign_omniauth_avatar(
         remotable::Outcome::Rescued(_) => Ok(AvatarAssignment::Done),
         remotable::Outcome::Raised(_) => Ok(AvatarAssignment::UnexpectedResponse),
         remotable::Outcome::Downloaded(staged) => {
-            let staging =
-                tempfile::tempdir().map_err(|error| AppError::Internal(error.to_string()))?;
-            let path = staging.path().join(&staged.original_filename);
-            tokio::fs::write(&path, &staged.bytes)
+            let (_staging, path, detected) = staged
+                .write_to_tempdir()
                 .await
                 .map_err(|error| AppError::Internal(error.to_string()))?;
-            let detected =
-                crate::support::paperclip::content_type_detector::detect_detached(&path).await;
             if !super::account::AVATAR_IMAGE_MIME_TYPES.contains(&detected.as_str())
                 || staged.size >= super::account::AVATAR_LIMIT as usize
             {
@@ -649,7 +643,6 @@ async fn assign_omniauth_avatar(
                 &path,
                 &staged.original_filename,
                 &detected,
-                false,
             )
             .await
             else {
@@ -818,13 +811,11 @@ pub async fn find_for_omniauth(
         .normalized_uid()
         .filter(|value| !value.is_empty())
         .ok_or_else(|| {
-            crate::app::lib::validation_error_formatter::validation(&[
-                crate::app::lib::validation_error_formatter::Entry::new(
-                    crate::models::identity::MODEL_NAME,
-                    "uid",
-                    "blank",
-                ),
-            ])
+            crate::app::lib::validation_error_formatter::error(
+                crate::models::identity::MODEL_NAME,
+                "uid",
+                "blank",
+            )
         })?;
     let identity: Option<(i64, Option<i64>)> =
         sqlx::query_as("SELECT id,user_id FROM identities WHERE uid=$1 AND provider=$2")

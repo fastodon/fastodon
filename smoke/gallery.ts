@@ -374,12 +374,10 @@ async function upload(
   description: string,
 ): Promise<string> {
   const name = file.split('/').at(-1) ?? file;
+  const { token } = await session(page);
   return page.evaluate(
-    async ({ data, type, name, description }) => {
-      const state = JSON.parse(
-        document.getElementById('initial-state')?.textContent ?? '{}',
-      );
-      const headers = { Authorization: `Bearer ${state.meta?.access_token}` };
+    async ({ data, type, name, description, token }) => {
+      const headers = { Authorization: `Bearer ${token}` };
       const bytes = Uint8Array.from(atob(data), (ch) => ch.charCodeAt(0));
       const form = new FormData();
       form.append('file', new Blob([bytes], { type }), name);
@@ -407,6 +405,7 @@ async function upload(
       type: TYPES[name.split('.').at(-1) ?? ''] ?? '',
       name,
       description,
+      token,
     },
   );
 }
@@ -564,11 +563,9 @@ async function ensureProfile(other: Page) {
       [240, 200, 120],
     ]),
   ).toString('base64');
+  const { token } = await session(other);
   const result = await other.evaluate(
-    async ({ avatar, header }) => {
-      const state = JSON.parse(
-        document.getElementById('initial-state')?.textContent ?? '{}',
-      );
+    async ({ avatar, header, token }) => {
       const toBlob = (data: string) =>
         new Blob([Uint8Array.from(atob(data), (ch) => ch.charCodeAt(0))], {
           type: 'image/png',
@@ -594,7 +591,7 @@ async function ensureProfile(other: Page) {
       form.append('header', toBlob(header), 'header.png');
       const response = await fetch('/api/v1/accounts/update_credentials', {
         method: 'PATCH',
-        headers: { Authorization: `Bearer ${state.meta?.access_token}` },
+        headers: { Authorization: `Bearer ${token}` },
         body: form,
       });
       return {
@@ -602,7 +599,7 @@ async function ensureProfile(other: Page) {
         json: await response.json().catch(() => null),
       };
     },
-    { avatar, header },
+    { avatar, header, token },
   );
   return must(result, 'profile');
 }

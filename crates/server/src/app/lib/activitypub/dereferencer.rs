@@ -46,7 +46,10 @@ impl Dereferencer {
                 Some((key, raw)) => (key, Some(raw)),
                 None => (pair, None),
             };
-            pairs.push((query_decode(key), raw.map(query_decode)));
+            pairs.push((
+                crate::vendor::rack::unescape_path(key),
+                raw.map(crate::vendor::rack::unescape_path),
+            ));
         }
         Some(pairs)
     }
@@ -131,32 +134,6 @@ impl Dereferencer {
         })
         .await
     }
-}
-
-fn query_decode(value: &str) -> String {
-    let bytes = value.as_bytes();
-    let mut out = Vec::with_capacity(bytes.len());
-    let mut index = 0;
-
-    while index < bytes.len() {
-        let hex = |offset: usize| -> Option<u8> {
-            let byte = *bytes.get(index + offset)?;
-            (byte as char).to_digit(16).map(|digit| digit as u8)
-        };
-
-        match (bytes[index], hex(1), hex(2)) {
-            (b'%', Some(high), Some(low)) => {
-                out.push(high << 4 | low);
-                index += 3;
-            }
-            (byte, _, _) => {
-                out.push(byte);
-                index += 1;
-            }
-        }
-    }
-
-    String::from_utf8_lossy(&out).into_owned()
 }
 
 #[cfg(test)]

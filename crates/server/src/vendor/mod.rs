@@ -17,6 +17,43 @@ pub mod distance_in_words;
 pub mod doorkeeper;
 pub mod fast_image;
 pub use mastodon_core::hex;
+
+/// `Xorcist.xor!(digest, Digest::SHA256.digest(value))`.
+/// A `redis::Script` from a constant source, built (and its SHA1 computed) once per call site.
+macro_rules! redis_script {
+    ($source:expr) => {{
+        static SCRIPT: std::sync::LazyLock<::redis::Script> =
+            std::sync::LazyLock::new(|| ::redis::Script::new($source));
+        &*SCRIPT
+    }};
+}
+pub(crate) use redis_script;
+
+/// `ActiveSupport::SecurityUtils.secure_compare`: equal bytes, compared in constant time.
+pub fn secure_compare(left: impl AsRef<[u8]>, right: impl AsRef<[u8]>) -> bool {
+    let (left, right) = (left.as_ref(), right.as_ref());
+    left.len() == right.len() && openssl::memcmp::eq(left, right)
+}
+
+pub fn xor_sha256(digest: &mut [u8], value: &str) {
+    for (slot, byte) in digest
+        .iter_mut()
+        .zip(openssl::sha::sha256(value.as_bytes()))
+    {
+        *slot ^= byte;
+    }
+}
+
+/// `Digest::SHA256.hexdigest`.
+pub fn sha256_hex(bytes: impl AsRef<[u8]>) -> String {
+    hex::lower(&openssl::sha::sha256(bytes.as_ref()))
+}
+
+/// `Digest::SHA256.base64digest`.
+pub fn sha256_base64(bytes: impl AsRef<[u8]>) -> String {
+    base64::strict_encode64(&openssl::sha::sha256(bytes.as_ref()))
+}
+
 pub mod html5_serialize;
 pub mod html_entities;
 pub(crate) mod html_entities_data;

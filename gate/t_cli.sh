@@ -8,6 +8,8 @@ ok() { if [ "$1" = 0 ]; then echo "  ok   $2"; else echo "  FAIL $2  -- $3"; FAI
 t() { name=$1; shift; out=$("$@" 2>&1); code=$?; ok $code "$name" "$(echo "$out" | tail -3 | tr '\n' ' ' | cut -c1-300)"; }
 has() { echo "$out" | grep -qiE "$1"; ok $? "$2" "$(echo "$out" | tail -3 | tr '\n' ' ' | cut -c1-300)"; }
 eq() { [ "$1" = "$2" ]; ok $? "$3" "got '$1' want '$2'"; }
+# eq on a query's answer, once it gives `want` or after `seconds` (default 60).
+wait_eq() { local got; for _ in $(seq "${4:-60}"); do got=$(q "$1"); [ "$got" = "$2" ] && break; sleep 1; done; eq "$got" "$2" "$3"; }
 
 echo "— accounts"
 t "create" $M accounts create $U --email "$(addr $U)" --confirmed --role Moderator
@@ -30,16 +32,11 @@ KEY2=$(q "$KEYQ")
 [ -n "$KEY2" ] && [ "$KEY1" != "$KEY2" ]; ok $? "keys rotated" "$KEY1 -> $KEY2"
 eq "$(q "select public_key from accounts where username='$U' and domain is null")" "" "public_key column emptied, as upstream"
 t "backup" $M accounts backup $U
-sleep 20
-eq "$(q "select count(*)>0 from backups b join users u on u.id=b.user_id join accounts a on a.id=u.account_id where a.username='$U' and b.processed")" "t" "backup processed"
-LOCAL=$(q "select count(*) from accounts a join users u on u.account_id=a.id where a.domain is null and a.username<>'$U' and a.suspended_at is null and u.approved and u.confirmed_at is not null and not u.disabled and a.moved_to_account_id is null")
+wait_eq "select count(*)>0 from backups b join users u on u.id=b.user_id join accounts a on a.id=u.account_id where a.username='$U' and b.processed" "t" "backup processed"
 t "follow" $M accounts follow $U
-sleep 5
-F=$(q "select count(*) from follows f join accounts a on a.id=f.target_account_id where a.username='$U' and a.domain is null")
-[ "$F" -ge 1 ]; ok $? "all local accounts follow ($F of $LOCAL)"
+wait_eq "select count(*)>0 from follows f join accounts a on a.id=f.target_account_id where a.username='$U' and a.domain is null" "t" "local accounts follow"
 t "unfollow" $M accounts unfollow $U
-sleep 5
-eq "$(q "select count(*) from follows f join accounts a on a.id=f.target_account_id where a.username='$U' and a.domain is null")" "0" "unfollowed"
+wait_eq "select count(*) from follows f join accounts a on a.id=f.target_account_id where a.username='$U' and a.domain is null" "0" "unfollowed"
 t "cull dry run" $M accounts cull --dry-run
 t "prune dry run" $M accounts prune --dry-run
 t "refresh dry run" $M accounts refresh --all --dry-run
@@ -47,8 +44,7 @@ t "approve all pending" $M accounts approve --all
 t "delete dry run" $M accounts delete $U --dry-run
 eq "$(q "select count(*) from accounts where username='$U' and domain is null and suspended_at is null")" "1" "dry run kept the account"
 t "delete" $M accounts delete $U
-sleep 10
-eq "$(q "select count(*) from users u join accounts a on a.id=u.account_id where a.username='$U'")" "0" "user deleted"
+wait_eq "select count(*) from users u join accounts a on a.id=u.account_id where a.username='$U'" "0" "user deleted"
 
 echo "— blocks"
 t "email domain block add" $M email_domain_blocks add spam-$R.example

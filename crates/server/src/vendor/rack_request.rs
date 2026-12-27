@@ -2,8 +2,6 @@
 //! `Rack::Request.forwarded_priority = [:x_forwarded, :forwarded]`
 //! (`config/initializers/trusted_proxies.rb`): an `X-Forwarded-*` header wins over `Forwarded`.
 
-use std::sync::OnceLock;
-
 use indexmap::IndexMap;
 use regex::Regex;
 
@@ -76,30 +74,27 @@ pub fn default_port(scheme: Option<&str>) -> Option<i64> {
 
 /// `AUTHORITY`: a bracketed IPv6 address or RFC 3986 reg-name characters, then an optional
 /// port.
-fn authority_pattern() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| {
-        let h16 = "[0-9A-Fa-f]{1,4}";
-        let ipv4 = "[0-9]+\\.[0-9]+\\.[0-9]+\\.[0-9]+";
-        let ipv6 = [
-            format!("(?:{h16}:){{7}}{h16}"),
-            format!("(?:{h16}(?::{h16})*)?::(?:{h16}(?::{h16})*)?"),
-            format!("(?:{h16}:){{6,6}}{ipv4}"),
-            format!("(?:{h16}(?::{h16})*)?::(?:{h16}:)*{ipv4}"),
-            format!("[Ff][Ee]80(?::{h16}){{7}}%[-0-9A-Za-z._~]+"),
-            format!(
-                "[Ff][Ee]80:(?:(?:{h16}(?::{h16})*)?::(?:{h16}(?::{h16})*)?|:(?:{h16}(?::{h16})*)?)?\
+static AUTHORITY_PATTERN: std::sync::LazyLock<Regex> = std::sync::LazyLock::new(|| {
+    let h16 = "[0-9A-Fa-f]{1,4}";
+    let ipv4 = "[0-9]+\\.[0-9]+\\.[0-9]+\\.[0-9]+";
+    let ipv6 = [
+        format!("(?:{h16}:){{7}}{h16}"),
+        format!("(?:{h16}(?::{h16})*)?::(?:{h16}(?::{h16})*)?"),
+        format!("(?:{h16}:){{6,6}}{ipv4}"),
+        format!("(?:{h16}(?::{h16})*)?::(?:{h16}:)*{ipv4}"),
+        format!("[Ff][Ee]80(?::{h16}){{7}}%[-0-9A-Za-z._~]+"),
+        format!(
+            "[Ff][Ee]80:(?:(?:{h16}(?::{h16})*)?::(?:{h16}(?::{h16})*)?|:(?:{h16}(?::{h16})*)?)?\
                  :{h16}%[-0-9A-Za-z._~]+"
-            ),
-        ]
-        .join("|");
-        Regex::new(&format!(
-            "\\A(?<host>\\[(?<address6>{ipv6})\\]|(?<address>[-a-zA-Z0-9._~%!$&'()*+,;=]*?))\
+        ),
+    ]
+    .join("|");
+    Regex::new(&format!(
+        "\\A(?<host>\\[(?<address6>{ipv6})\\]|(?<address>[-a-zA-Z0-9._~%!$&'()*+,;=]*?))\
              (?::(?<port>[0-9]+))?\\z"
-        ))
-        .expect("AUTHORITY is valid")
-    })
-}
+    ))
+    .expect("AUTHORITY is valid")
+});
 
 /// The parts `split_authority` returns: the host (brackets kept), the address and the port.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -111,7 +106,7 @@ pub struct Authority {
 
 /// `split_authority`: `None` for an authority `AUTHORITY` does not match.
 pub fn split_authority(authority: &str) -> Option<Authority> {
-    let captures = authority_pattern().captures(authority)?;
+    let captures = AUTHORITY_PATTERN.captures(authority)?;
     Some(Authority {
         host: captures["host"].to_owned(),
         address: captures

@@ -3,14 +3,12 @@
 
 use axum::extract::{ConnectInfo, Path, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::post;
 use axum::{Extension, Router};
 use serde_json::Value;
 
-use crate::app::controllers::admin::base_controller::{
-    authorize, begin_page, finish_redirect, finish_response,
-};
+use crate::app::controllers::admin::base_controller::{authorize, begin_page, finish_response};
 use crate::app::controllers::admin::fasp::providers_controller::edit_provider_path;
 use crate::app::views::views_i18n::t;
 use crate::error::{AppError, AppResult};
@@ -55,10 +53,7 @@ async fn toggle(
     Path(capability_id): Path<String>,
     enabled: bool,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         // `before_action :set_capability_and_provider` runs before `authorize`.
         let (capability, provider) = set_capability_and_provider(&state, &capability_id).await?;
@@ -82,7 +77,7 @@ async fn toggle(
         };
         let notice = t(&web.locale(), key).to_owned();
         web.flash.set("notice", Value::String(notice));
-        Ok(finish_redirect(&mut web, &edit_provider_path(provider.id)))
+        Ok(web.redirect_to(&edit_provider_path(provider.id)))
     }
     .await;
     finish_response(&mut web, result)

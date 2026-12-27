@@ -104,10 +104,15 @@ async fn unfavouriting_destroys_the_row_and_undoes_only_toward_remote_authors() 
 
     let before = deliveries(&mut redis).await.len();
 
-    let removed =
-        unfavourite_service::call(&pool, &mut redis, &fan, &local_status, |_| "{}".to_owned())
-            .await
-            .unwrap();
+    let removed = unfavourite_service::call(
+        &pool,
+        &mut redis,
+        &fan,
+        &local_status,
+        &mastodon::app::lib::inline_renderer::Renderer::shared().ctx,
+    )
+    .await
+    .unwrap();
     assert_eq!(removed.status_id, LOCAL_STATUS);
     assert!(Favourite::find_by_pair(&pool, FAN, LOCAL_STATUS)
         .await
@@ -120,9 +125,15 @@ async fn unfavouriting_destroys_the_row_and_undoes_only_toward_remote_authors() 
     );
 
     assert!(
-        unfavourite_service::call(&pool, &mut redis, &fan, &local_status, |_| "{}".to_owned())
-            .await
-            .is_err(),
+        unfavourite_service::call(
+            &pool,
+            &mut redis,
+            &fan,
+            &local_status,
+            &mastodon::app::lib::inline_renderer::Renderer::shared().ctx
+        )
+        .await
+        .is_err(),
         "unfavouriting what was never favourited is a not-found error"
     );
 

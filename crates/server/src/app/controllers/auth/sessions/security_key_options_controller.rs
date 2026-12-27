@@ -19,22 +19,20 @@ pub async fn show(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin_web(
-        &state,
-        peer.map(|Extension(ConnectInfo(peer))| peer),
-        &headers,
-        Guards {
-            check_self_destruct: false,
-            require_functional: false,
-            update_user_sign_in: false,
-            store_referrer: false,
-        },
-    )
-    .await
-    {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(
+        begin_web(
+            &state,
+            peer.map(|Extension(ConnectInfo(peer))| peer),
+            &headers,
+            Guards {
+                check_self_destruct: false,
+                require_functional: false,
+                update_user_sign_in: false,
+                store_referrer: false,
+            },
+        )
+        .await
+    );
 
     match perform(&state, &mut web).await {
         Ok(response) => web.finish(response),

@@ -137,34 +137,13 @@ async fn import_follows(
             for followee in account::find_many(context.pool, batch).await? {
                 match rows.remove(&followee.acct()) {
                     None => {
-                        let undo = |id| {
-                            crate::app::serializers::ap_hydrate::relation_payload(
-                                &context.renderer.ctx,
-                                account,
-                                &followee,
-                                id,
-                                None,
-                                crate::app::serializers::ap_serializer::undo_follow,
-                            )
-                        };
-                        let reject = |id| {
-                            crate::app::serializers::ap_hydrate::relation_payload(
-                                &context.renderer.ctx,
-                                account,
-                                &followee,
-                                id,
-                                None,
-                                crate::app::serializers::ap_serializer::reject_follow,
-                            )
-                        };
                         unfollow_service::call(
                             context.pool,
                             context.redis,
                             account,
                             &followee,
                             false,
-                            undo,
-                            reject,
+                            &context.renderer.ctx,
                         )
                         .await?;
                     }
@@ -193,16 +172,7 @@ async fn import_follows(
                                 }),
                                 ..follow_service::Options::default()
                             },
-                            &|request| {
-                                crate::app::serializers::ap_hydrate::relation_payload(
-                                    &context.renderer.ctx,
-                                    account,
-                                    &followee,
-                                    request.id,
-                                    request.uri.clone(),
-                                    crate::app::serializers::ap_serializer::follow,
-                                )
-                            },
+                            &context.renderer.ctx,
                         )
                         .await?;
                     }
@@ -237,30 +207,12 @@ async fn import_blocks(
             for blocked in account::find_many(context.pool, batch).await? {
                 match rows.remove(&blocked.acct()) {
                     None => {
-                        let block = crate::models::block::Block::find_by_pair(
-                            context.pool,
-                            account.id,
-                            blocked.id,
-                        )
-                        .await?;
-                        let payload = block
-                            .map(|block| {
-                                crate::app::serializers::ap_hydrate::relation_payload(
-                                    &context.renderer.ctx,
-                                    account,
-                                    &blocked,
-                                    block.id,
-                                    block.uri,
-                                    crate::app::serializers::ap_serializer::undo_block,
-                                )
-                            })
-                            .unwrap_or_default();
                         unblock_service::call(
                             context.pool,
                             context.redis,
                             account,
                             &blocked,
-                            |_| payload,
+                            &context.renderer.ctx,
                         )
                         .await?;
                     }
@@ -367,13 +319,9 @@ async fn import_domain_blocks(
                     domains.remove(index);
                 }
                 None => {
-                    sqlx::query(
-                        "DELETE FROM account_domain_blocks WHERE account_id = $1 AND domain = $2",
-                    )
-                    .bind(account.id)
-                    .bind(&blocked_domain)
-                    .execute(context.pool)
-                    .await?;
+                    account
+                        .unblock_domain(context.pool, context.redis, &blocked_domain)
+                        .await?;
                 }
             }
         }
@@ -427,8 +375,9 @@ async fn import_bookmarks(
     }
 
     if import.overwrite {
-        let bookmarks: Vec<(i64, Option<String>)> = sqlx::query_as(
-            "SELECT bookmarks.id, statuses.uri FROM bookmarks \
+        let bookmarks = sqlx::query(
+            "SELECT bookmarks.id, bookmarks.account_id, bookmarks.status_id, \
+             bookmarks.created_at, bookmarks.updated_at, statuses.uri FROM bookmarks \
              INNER JOIN statuses ON statuses.id = bookmarks.status_id \
              WHERE bookmarks.account_id = $1 ORDER BY bookmarks.id ASC",
         )
@@ -436,12 +385,13 @@ async fn import_bookmarks(
         .fetch_all(context.pool)
         .await?;
 
-        for (bookmark_id, uri) in bookmarks {
+        for found in bookmarks {
+            use sqlx::{FromRow, Row};
+            let uri: Option<String> = found.try_get("uri")?;
             match uri.and_then(|uri| rows.remove(&uri)) {
                 None => {
-                    sqlx::query("DELETE FROM bookmarks WHERE id = $1")
-                        .bind(bookmark_id)
-                        .execute(context.pool)
+                    crate::models::bookmark::Bookmark::from_row(&found)?
+                        .destroy(context.pool, context.redis)
                         .await?;
                 }
                 Some(row) => {

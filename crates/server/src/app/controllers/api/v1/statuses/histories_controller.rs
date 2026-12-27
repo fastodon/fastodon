@@ -30,8 +30,9 @@ pub async fn show(
     let edits = StatusEdit::ordered(state.reading(), status.id).await?;
     let quote = crate::app::lib::inline_renderer::find_quote(state.reading(), status.id).await?;
     let now = chrono::Utc::now();
-    let viewer = viewer_account_id
-        .map(|account_id| crate::app::lib::inline_renderer::Viewer::new(account_id, now));
+    let viewer = viewer_account_id.map(|account_id| {
+        crate::app::lib::inline_renderer::Viewer::new(account_id, now, &state.redis)
+    });
     let context = Context {
         quote: quote.as_ref(),
         viewer: viewer.as_ref(),
@@ -49,9 +50,7 @@ pub async fn show(
     };
 
     let mut response = Json(Value::Array(documents)).into_response();
-    if viewer_account_id.is_none() {
-        caching_concern::cache_if_unauthenticated(&mut response);
-    }
+    caching_concern::cache_if_unauthenticated(&mut response, viewer_account_id);
     Ok(response)
 }
 

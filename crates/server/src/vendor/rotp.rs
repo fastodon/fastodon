@@ -74,22 +74,11 @@ pub fn totp_verify(
 
     for step in start..=end {
         let candidate = hotp(&key, step as u64, DIGITS)?;
-        if constant_time_eq(candidate.as_bytes(), code.as_bytes()) {
+        if crate::vendor::secure_compare(candidate.as_bytes(), code.as_bytes()) {
             return Some(step * INTERVAL);
         }
     }
     None
-}
-
-fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {
-    if a.len() != b.len() {
-        return false;
-    }
-    let mut diff = 0_u8;
-    for (left, right) in a.iter().zip(b.iter()) {
-        diff |= left ^ right;
-    }
-    diff == 0
 }
 
 pub fn base32_random(length: usize) -> String {

@@ -1,6 +1,6 @@
 use serde_json::Value;
 
-use super::{Activity, StatusSource};
+use super::Activity;
 use crate::app::services::activitypub_context::Context;
 use crate::app::services::activitypub_process_activity_service::ActorVerifier;
 use crate::app::workers;
@@ -40,10 +40,9 @@ pub async fn perform<V: ActorVerifier + Sync>(
         return Ok(reject(activity));
     }
 
-    let object_uri = match crate::app::helpers::json_ld_helper::value_or_id(activity.object()) {
-        Some(Value::String(uri)) => uri,
-        _ => String::new(),
-    };
+    let object_uri =
+        crate::app::helpers::json_ld_helper::value_or_id_string(Some(activity.object()))
+            .unwrap_or_default();
 
     let mut locked_redis = context.redis.clone();
     let outcome = crate::models::concerns::lockable::with_redis_lock(
@@ -54,13 +53,7 @@ pub async fn perform<V: ActorVerifier + Sync>(
         crate::vendor::secure_random::uuid(),
         || locked(verifier, context, storage, activity, through_relay),
     )
-    .await
-    .map_err(|error| match error {
-        crate::models::concerns::lockable::Error::Redis(error) => {
-            crate::error::AppError::Redis(error)
-        }
-        other => crate::error::AppError::Internal(other.to_string()),
-    })?;
+    .await?;
 
     outcome
         .transpose()?
@@ -74,14 +67,17 @@ async fn locked<V: ActorVerifier + Sync>(
     activity: &Activity,
     through_relay: bool,
 ) -> AppResult<Outcome> {
-    let account = crate::models::account::find(context.pool, activity.account().id).await?;
+    let account = activity.account();
 
-    let Some(original_id) = resolve_original(verifier, context, storage, activity).await? else {
+    let Some(original_id) = activity
+        .resolve_status_from_object(verifier, context, storage)
+        .await?
+    else {
         return Ok(reject(activity));
     };
     let original = StatusRow::find(context.pool, original_id).await?;
 
-    if !announceable(&original, &account) {
+    if !announceable(&original, account) {
         return Ok(reject(activity));
     }
     if through_relay {
@@ -107,7 +103,7 @@ async fn locked<V: ActorVerifier + Sync>(
             account_id: account.id,
             text: String::new(),
             spoiler_text: String::new(),
-            visibility: visibility_from_audience(activity, &account).as_i32(),
+            visibility: visibility_from_audience(activity, account).as_i32(),
             sensitive: false,
             language: None,
             in_reply_to_id: None,
@@ -119,7 +115,6 @@ async fn locked<V: ActorVerifier + Sync>(
                 .map(str::to_owned),
             url: None,
             application_id: None,
-            poll_id: None,
             ordered_media_attachment_ids: None,
             with_quote: false,
             quote_approval_policy: 0,
@@ -136,7 +131,7 @@ async fn locked<V: ActorVerifier + Sync>(
 
     crate::models::trends::register(context.pool, context.redis, &status, context.now).await?;
 
-    distribute(context, activity, &status, &original, &account).await?;
+    distribute(context, activity, &status, &original, account).await?;
 
     Ok(Outcome::Created(status.id))
 }
@@ -184,70 +179,6 @@ async fn distribute(
     Ok(())
 }
 
-async fn resolve_original<V: ActorVerifier + Sync>(
-    verifier: &V,
-    context: &mut Context<'_>,
-    storage: &Storage<'_>,
-    activity: &Activity,
-) -> AppResult<Option<i64>> {
-    let source = activity
-        .status_from_object(context.pool, context.tag_manager, context.ostatus)
-        .await?;
-
-    match source {
-        StatusSource::Known(id) => Ok(Some(id)),
-        StatusSource::SelfBoost(json) => {
-            let account = crate::models::account::find(context.pool, activity.account().id).await?;
-            Box::pin(
-                crate::app::services::activitypub_process_activity_service::perform_activity(
-                    verifier,
-                    context,
-                    storage,
-                    json,
-                    &account,
-                    activity.options().clone(),
-                ),
-            )
-            .await?;
-            let uri = activity.object_uri();
-            Ok(activity
-                .status_from_uri(
-                    context.pool,
-                    uri.as_deref(),
-                    context.tag_manager,
-                    context.ostatus,
-                )
-                .await?)
-        }
-        StatusSource::FetchActivityPub { uri, on_behalf_of } => {
-            Box::pin(
-                crate::app::services::activitypub_fetch_remote_status_service::call(
-                    verifier,
-                    context,
-                    storage,
-                    &uri,
-                    &crate::app::services::activitypub_fetch_remote_status_service::Options {
-                        on_behalf_of,
-                        request_id: activity.options().request_id.clone(),
-                        depth: Some(activity.options().depth),
-                        ..Default::default()
-                    },
-                ),
-            )
-            .await?;
-            activity
-                .status_from_uri(
-                    context.pool,
-                    Some(&uri),
-                    context.tag_manager,
-                    context.ostatus,
-                )
-                .await
-        }
-        StatusSource::FetchByUrl(_) | StatusSource::None => Ok(None),
-    }
-}
-
 fn reject(activity: &Activity) -> Outcome {
     tracing::info!("{}", activity.rejection_message());
     Outcome::Rejected
@@ -290,14 +221,7 @@ async fn requested_through_relay(
     if activity.requested_through_relay(context.pool).await? {
         return Ok(true);
     }
-    let account = crate::models::account::find(context.pool, activity.account().id).await?;
-    let state = sqlx::query_scalar::<_, i32>(
-        "SELECT state FROM relays WHERE account_id = $1 AND direction = 0",
-    )
-    .bind(account.id)
-    .fetch_optional(context.pool)
-    .await?;
-    Ok(state == Some(crate::models::relay::State::Accepted.value()))
+    crate::models::relay::Relay::accepted_for_account(context.pool, activity.account().id).await
 }
 
 fn visibility_from_audience(activity: &Activity, account: &AccountRow) -> Visibility {
@@ -306,12 +230,7 @@ fn visibility_from_audience(activity: &Activity, account: &AccountRow) -> Visibi
             activity.json().get(key).unwrap_or(&Value::Null),
         )
         .iter()
-        .filter_map(
-            |item| match crate::app::helpers::json_ld_helper::value_or_id(item) {
-                Some(Value::String(uri)) => Some(uri),
-                _ => None,
-            },
-        )
+        .filter_map(|item| crate::app::helpers::json_ld_helper::value_or_id_string(Some(item)))
         .collect()
     };
 

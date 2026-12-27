@@ -1,5 +1,3 @@
-use std::sync::OnceLock;
-
 use regex::Regex;
 use serde_json::Value;
 
@@ -22,13 +20,12 @@ pub enum Resolved {
     Collection(i64),
 }
 
-fn username_status_regex() -> &'static Regex {
-    static REGEX: OnceLock<Regex> = OnceLock::new();
-    REGEX.get_or_init(|| {
-        Regex::new(r"(?i)/@(?<username>[a-z0-9_]+([.-]+[a-z0-9_]+)*)/(statuses/)?(?<status_id>[0-9a-zA-Z]+)\z")
-            .expect("USERNAME_STATUS_RE compiles")
-    })
-}
+static USERNAME_STATUS_REGEX: std::sync::LazyLock<Regex> = std::sync::LazyLock::new(|| {
+    Regex::new(
+        r"(?i)/@(?<username>[a-z0-9_]+([.-]+[a-z0-9_]+)*)/(statuses/)?(?<status_id>[0-9a-zA-Z]+)\z",
+    )
+    .expect("USERNAME_STATUS_RE compiles")
+});
 
 pub async fn call<V: ActorVerifier + Sync>(
     verifier: &V,
@@ -225,7 +222,7 @@ async fn process_url_from_db(
 
 pub fn guessed_uri(url: &str) -> Option<String> {
     let mut parsed = crate::vendor::addressable_uri::Uri::parse_str(url).ok()?;
-    let captures = username_status_regex().captures(parsed.path())?;
+    let captures = USERNAME_STATUS_REGEX.captures(parsed.path())?;
     let username = captures.name("username")?.as_str();
     let status_id = captures.name("status_id")?.as_str();
     parsed.set_path(&format!("/users/{username}/statuses/{status_id}"));

@@ -1,8 +1,9 @@
+use crate::app::lib::validation_error_formatter::validation_if_any;
 use crate::vendor::ruby_string::is_blank;
 use chrono::NaiveDateTime;
 use sqlx::PgPool;
 
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 
 pub const CONTENT_SIZE_LIMIT: usize = 2_000;
 pub const COLUMNS: &str = "id, account_id, content, created_at, report_id, updated_at";
@@ -75,10 +76,6 @@ pub fn validation_errors(
     errors
 }
 
-fn validation_error(errors: &[ValidationError]) -> Option<AppError> {
-    crate::app::lib::validation_error_formatter::validation_if_any(errors)
-}
-
 async fn validate(pool: &PgPool, account_id: i64, report_id: i64, content: &str) -> AppResult<()> {
     let (account_exists, report_exists): (bool, bool) = sqlx::query_as(
         "SELECT EXISTS(SELECT 1 FROM accounts WHERE id=$1),\
@@ -88,7 +85,7 @@ async fn validate(pool: &PgPool, account_id: i64, report_id: i64, content: &str)
     .bind(report_id)
     .fetch_one(pool)
     .await?;
-    if let Some(error) = validation_error(&validation_errors(
+    if let Some(error) = validation_if_any(&validation_errors(
         account_exists,
         report_exists,
         Some(content),
@@ -101,13 +98,7 @@ async fn validate(pool: &PgPool, account_id: i64, report_id: i64, content: &str)
 
 impl ReportNote {
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM report_notes WHERE id=$1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "report_notes", COLUMNS, id).await
     }
 
     pub async fn chronological(pool: &PgPool, report_id: i64) -> AppResult<Vec<Self>> {
@@ -121,6 +112,7 @@ impl ReportNote {
 
     pub async fn create(
         pool: &PgPool,
+        redis: &mut redis::aio::ConnectionManager,
         account_id: i64,
         report_id: i64,
         content: &str,
@@ -143,10 +135,16 @@ impl ReportNote {
             .execute(&mut *transaction)
             .await?;
         transaction.commit().await?;
+        crate::models::report::Report::updated(redis, &[report_id]).await?;
         Ok(note)
     }
 
-    pub async fn update(&self, pool: &PgPool, changes: ReportNoteChanges) -> AppResult<Self> {
+    pub async fn update(
+        &self,
+        pool: &PgPool,
+        redis: &mut redis::aio::ConnectionManager,
+        changes: ReportNoteChanges,
+    ) -> AppResult<Self> {
         let account_id = changes.account_id.unwrap_or(self.account_id);
         let report_id = changes.report_id.unwrap_or(self.report_id);
         let content = changes.content.unwrap_or_else(|| self.content.clone());
@@ -168,14 +166,19 @@ impl ReportNote {
             vec![self.report_id, report_id]
         };
         sqlx::query("UPDATE reports SET updated_at=(now() AT TIME ZONE 'UTC') WHERE id=ANY($1)")
-            .bind(report_ids)
+            .bind(&report_ids)
             .execute(&mut *transaction)
             .await?;
         transaction.commit().await?;
+        crate::models::report::Report::updated(redis, &report_ids).await?;
         Ok(note)
     }
 
-    pub async fn destroy(self, pool: &PgPool) -> AppResult<()> {
+    pub async fn destroy(
+        self,
+        pool: &PgPool,
+        redis: &mut redis::aio::ConnectionManager,
+    ) -> AppResult<()> {
         let mut transaction = pool.begin().await?;
         sqlx::query("DELETE FROM report_notes WHERE id=$1")
             .bind(self.id)
@@ -186,7 +189,7 @@ impl ReportNote {
             .execute(&mut *transaction)
             .await?;
         transaction.commit().await?;
-        Ok(())
+        crate::models::report::Report::updated(redis, &[self.report_id]).await
     }
 }
 

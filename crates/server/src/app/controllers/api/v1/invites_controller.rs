@@ -26,9 +26,11 @@ pub async fn dispatch(
     segment: Path<String>,
     uri: axum::extract::OriginalUri,
     query: RawQuery,
+    format: Option<Extension<crate::config::route_recognition::RouteFormat>>,
 ) -> Response {
     let HeadersEnv(request_env) = &env;
-    match json_request_code(&segment.0, request_env.header("accept")) {
+    let format = format.as_ref().map(|Extension(format)| format.0.as_str());
+    match json_request_code(&segment.0, format, request_env.header("accept")) {
         Some(invite_code) => show(state, env, invite_code).await.into_response(),
         None => {
             let mut response =
@@ -103,12 +105,10 @@ pub async fn show(
     })))
 }
 
-pub fn json_request_code(segment: &str, accept: Option<&str>) -> Option<String> {
-    if let Some(code) = segment.strip_suffix(".json") {
-        return Some(code.to_owned());
-    }
-    if segment.contains('.') {
-        return None;
+/// `req.format == :json`: the path's format, or else a deliberate JSON `Accept`.
+pub fn json_request_code(code: &str, format: Option<&str>, accept: Option<&str>) -> Option<String> {
+    if let Some(format) = format {
+        return (format == "json").then(|| code.to_owned());
     }
     let accept = accept?;
     if is_blank(accept) {
@@ -121,7 +121,7 @@ pub fn json_request_code(segment: &str, accept: Option<&str>) -> Option<String> 
         return None;
     }
     let first = accept.split(',').next()?.split(';').next()?.trim();
-    (first == "application/json").then(|| segment.to_owned())
+    (first == "application/json").then(|| code.to_owned())
 }
 
 #[cfg(test)]
@@ -130,21 +130,24 @@ mod tests {
 
     #[test]
     fn only_a_json_extension_or_a_deliberate_json_accept_reaches_the_api() {
-        assert_eq!(json_request_code("abc.json", None).as_deref(), Some("abc"));
         assert_eq!(
-            json_request_code("abc", Some("application/json")).as_deref(),
+            json_request_code("abc", Some("json"), None).as_deref(),
             Some("abc")
         );
         assert_eq!(
-            json_request_code("abc", Some("application/json;q=0.9")).as_deref(),
+            json_request_code("abc", None, Some("application/json")).as_deref(),
             Some("abc")
         );
-        assert_eq!(json_request_code("abc", None), None);
-        assert_eq!(json_request_code("abc", Some("text/html")), None);
         assert_eq!(
-            json_request_code("abc", Some("text/html,application/xhtml+xml,*/*")),
+            json_request_code("abc", None, Some("application/json;q=0.9")).as_deref(),
+            Some("abc")
+        );
+        assert_eq!(json_request_code("abc", None, None), None);
+        assert_eq!(json_request_code("abc", None, Some("text/html")), None);
+        assert_eq!(
+            json_request_code("abc", None, Some("text/html,application/xhtml+xml,*/*")),
             None
         );
-        assert_eq!(json_request_code("abc.html", None), None);
+        assert_eq!(json_request_code("abc", Some("html"), None), None);
     }
 }

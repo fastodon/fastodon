@@ -56,16 +56,7 @@ async fn autofollow_inviter(
             root_url: root_url.map(str::to_owned),
             ..follow_service::Options::default()
         },
-        &|request| {
-            crate::app::serializers::ap_hydrate::relation_payload(
-                ap_ctx,
-                source,
-                &target,
-                request.id,
-                request.uri.clone(),
-                crate::app::serializers::ap_serializer::follow,
-            )
-        },
+        ap_ctx,
     )
     .await?;
 
@@ -77,15 +68,12 @@ async fn notify_staff(
     redis: &mut ConnectionManager,
     source: &AccountRow,
 ) -> AppResult<()> {
-    let user_ids =
-        crate::models::user::PersistedUser::those_who_can(pool, &[Privilege::ManageUsers]).await?;
-
-    for user_id in user_ids {
-        let (account_id,): (i64,) = sqlx::query_as("SELECT account_id FROM users WHERE id = $1")
-            .bind(user_id)
-            .fetch_one(pool)
-            .await?;
-
+    let staff = crate::models::user::PersistedUser::those_who_can_with_accounts(
+        pool,
+        &[Privilege::ManageUsers],
+    )
+    .await?;
+    for (_, account_id) in staff {
         workers::perform_async(
             redis,
             workers::local_notification(),

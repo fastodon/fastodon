@@ -54,39 +54,11 @@ async fn signing_creator(
             reference.clone(),
         ))
         .unwrap_or_else(|| signer_account.uri.clone());
-    let explicit = sign_with.and_then(|value| match value {
-        serde_json::Value::String(private_key) => Some(
-            crate::app::lib::activitypub::linked_data_signature::SigningCreator {
-                key_uri: format!("{account_uri}#main-key"),
-                public_key: String::new(),
-                private_key: Some(private_key.clone()),
-            },
-        ),
-        serde_json::Value::Object(keypair) => {
-            let private_key = keypair.get("private_key")?.as_str()?.to_owned();
-            let key_uri = keypair
-                .get("local_fragment")
-                .and_then(serde_json::Value::as_str)
-                .map(|fragment| format!("{account_uri}{fragment}"))
-                .or_else(|| {
-                    keypair
-                        .get("uri")
-                        .and_then(serde_json::Value::as_str)
-                        .map(str::to_owned)
-                })?;
-            Some(
-                crate::app::lib::activitypub::linked_data_signature::SigningCreator {
-                    key_uri,
-                    public_key: keypair
-                        .get("public_key")
-                        .and_then(serde_json::Value::as_str)
-                        .unwrap_or_default()
-                        .to_owned(),
-                    private_key: Some(private_key),
-                },
-            )
-        }
-        _ => None,
+    let explicit = sign_with.and_then(|value| {
+        crate::app::lib::activitypub::linked_data_signature::SigningCreator::from_sign_with(
+            value,
+            &account_uri,
+        )
     });
     let creator = if let Some(explicit) = explicit {
         explicit
@@ -143,7 +115,7 @@ async fn serialize_signed(
     )
     .await
     .map_err(|error| AppError::Internal(format!("{error:?}")))?;
-    Ok(serde_json::to_string(&value)?)
+    Ok(crate::vendor::active_support_json::encode(&value))
 }
 
 pub fn relation_payload(
@@ -152,7 +124,7 @@ pub fn relation_payload(
     target: &AccountRow,
     id: i64,
     uri: Option<String>,
-    serializer: fn(&ap::Ctx, &ap::Relation) -> ap::Doc,
+    serializer: impl Fn(&ap::Ctx, &ap::Relation) -> ap::Doc,
 ) -> String {
     let relation = ap::Relation {
         uri,
@@ -163,6 +135,29 @@ pub fn relation_payload(
     crate::vendor::active_support_json::encode(&ap::render(&serializer(context, &relation)))
 }
 
+/// What a status's note and the activity around it both render, loaded once.
+struct Shared {
+    author: AccountRow,
+    conversation: Option<(ConversationRef, chrono::NaiveDateTime)>,
+    audience: ap::Audience,
+}
+
+impl Shared {
+    async fn load(pool: &PgPool, row: &StatusRow) -> AppResult<Self> {
+        Ok(Self {
+            author: account::find(pool, row.account_id).await?,
+            conversation: conversation_with_created_at(pool, row.conversation_id).await?,
+            audience: audience(pool, row.id).await?,
+        })
+    }
+
+    fn conversation_ref(&self) -> Option<ConversationRef> {
+        self.conversation
+            .as_ref()
+            .map(|(reference, _)| reference.clone())
+    }
+}
+
 pub async fn note(
     pool: &PgPool,
     redis: &mut ConnectionManager,
@@ -170,8 +165,19 @@ pub async fn note(
     row: &StatusRow,
     now: chrono::DateTime<chrono::Utc>,
 ) -> AppResult<ap::Note> {
-    let author = account::find(pool, row.account_id).await?;
-    let conversation = conversation_ref(pool, row.conversation_id).await?;
+    let shared = Shared::load(pool, row).await?;
+    note_with(pool, redis, renderer, row, now, &shared).await
+}
+
+async fn note_with(
+    pool: &PgPool,
+    redis: &mut ConnectionManager,
+    renderer: &Renderer,
+    row: &StatusRow,
+    now: chrono::DateTime<chrono::Utc>,
+    shared: &Shared,
+) -> AppResult<ap::Note> {
+    let author = &shared.author;
     let decision = row.decision();
 
     let thread = match row.in_reply_to_id {
@@ -202,17 +208,23 @@ pub async fn note(
     let (favourites_count, reblogs_count) = stats.unwrap_or((0, 0));
 
     Ok(ap::Note {
-        status: status_ref(row, &author, conversation.clone()),
+        status: status_ref(row, author, shared.conversation_ref()),
         created_at: row.created_at.and_utc().timestamp(),
         created_at_date: date_of(row.created_at),
         poll,
         spoiler_text: Some(row.spoiler_text.clone()),
         is_reply: decision.is_reply(),
         thread,
-        audience: audience(pool, row.id).await?,
+        audience: shared.audience.clone(),
         account_sensitized: author.sensitized_at.is_some(),
         sensitive: row.sensitive,
-        conversation: conversation_facts(pool, row.conversation_id, conversation).await?,
+        conversation: row.conversation_id.zip(shared.conversation.clone()).map(
+            |(id, (reference, created_at))| ap::Conversation {
+                id,
+                created_at_date: date_of(created_at),
+                reference,
+            },
+        ),
         content: crate::app::lib::inline_renderer::format_status_content(
             pool, redis, renderer, row,
         )
@@ -222,7 +234,7 @@ pub async fn note(
         edited_at: row.edited_at.map(|at| at.and_utc().timestamp()),
         media_attachments: media_attachments(pool, renderer, row).await?,
         preview_links: preview_links(pool, row.id).await?,
-        tags: tags(pool, redis, renderer, row, &author).await?,
+        tags: tags(pool, redis, renderer, row, author).await?,
         self_replies: self_replies(pool, row).await?,
         favourites_count,
         reblogs_count,
@@ -239,22 +251,20 @@ pub async fn status_activity(
     inline_note: bool,
     now: chrono::DateTime<chrono::Utc>,
 ) -> AppResult<ap::StatusActivity> {
-    let author = account::find(pool, row.account_id).await?;
-    let conversation = conversation_ref(pool, row.conversation_id).await?;
-
+    let shared = Shared::load(pool, row).await?;
     let note_doc = if inline_note {
         Some(ap::note(
             &renderer.ctx,
-            &note(pool, redis, renderer, row, now).await?,
+            &note_with(pool, redis, renderer, row, now, &shared).await?,
         ))
     } else {
         None
     };
 
     Ok(ap::StatusActivity {
-        status: status_ref(row, &author, conversation),
+        status: status_ref(row, &shared.author, shared.conversation_ref()),
         created_at: row.created_at.and_utc().timestamp(),
-        audience: audience(pool, row.id).await?,
+        audience: shared.audience,
         note: note_doc,
     })
 }
@@ -345,9 +355,11 @@ pub async fn update_poll(
     row: &StatusRow,
     now: chrono::DateTime<chrono::Utc>,
 ) -> AppResult<ap::Doc> {
-    let author = account::find(pool, row.account_id).await?;
-    let conversation = conversation_ref(pool, row.conversation_id).await?;
-    let note_doc = ap::note(&renderer.ctx, &note(pool, redis, renderer, row, now).await?);
+    let shared = Shared::load(pool, row).await?;
+    let note_doc = ap::note(
+        &renderer.ctx,
+        &note_with(pool, redis, renderer, row, now, &shared).await?,
+    );
 
     let poll_updated_at: Option<chrono::NaiveDateTime> = match row.poll_id {
         Some(poll_id) => {
@@ -362,12 +374,12 @@ pub async fn update_poll(
     Ok(ap::update_poll(
         &renderer.ctx,
         &ap::UpdatePoll {
-            status: status_ref(row, &author, conversation),
+            status: status_ref(row, &shared.author, shared.conversation_ref()),
             poll_updated_at: poll_updated_at
                 .unwrap_or(row.updated_at)
                 .and_utc()
                 .timestamp(),
-            audience: audience(pool, row.id).await?,
+            audience: shared.audience,
             object: note_doc,
         },
     ))
@@ -404,44 +416,42 @@ async fn conversation_ref(
     pool: &PgPool,
     conversation_id: Option<i64>,
 ) -> AppResult<Option<ConversationRef>> {
+    Ok(conversation_with_created_at(pool, conversation_id)
+        .await?
+        .map(|(reference, _)| reference))
+}
+
+async fn conversation_with_created_at(
+    pool: &PgPool,
+    conversation_id: Option<i64>,
+) -> AppResult<Option<(ConversationRef, chrono::NaiveDateTime)>> {
     let Some(conversation_id) = conversation_id else {
         return Ok(None);
     };
-    let row: Option<(Option<i64>, Option<i64>, Option<String>)> = sqlx::query_as(
-        "SELECT parent_account_id, parent_status_id, uri FROM conversations WHERE id = $1",
+    #[derive(sqlx::FromRow)]
+    struct Row {
+        parent_account_id: Option<i64>,
+        parent_status_id: Option<i64>,
+        uri: Option<String>,
+        created_at: chrono::NaiveDateTime,
+    }
+
+    let row: Option<Row> = sqlx::query_as(
+        "SELECT parent_account_id, parent_status_id, uri, created_at \
+         FROM conversations WHERE id = $1",
     )
     .bind(conversation_id)
     .fetch_optional(pool)
     .await?;
-    Ok(row.map(
-        |(parent_account_id, parent_status_id, uri)| ConversationRef {
-            parent_account_id,
-            parent_status_id,
-            uri,
-        },
-    ))
-}
-
-async fn conversation_facts(
-    pool: &PgPool,
-    conversation_id: Option<i64>,
-    reference: Option<ConversationRef>,
-) -> AppResult<Option<ap::Conversation>> {
-    let (Some(conversation_id), Some(reference)) = (conversation_id, reference) else {
-        return Ok(None);
-    };
-    let created_at: Option<chrono::NaiveDateTime> =
-        sqlx::query_scalar("SELECT created_at FROM conversations WHERE id = $1")
-            .bind(conversation_id)
-            .fetch_optional(pool)
-            .await?;
-    let Some(created_at) = created_at else {
-        return Ok(None);
-    };
-    Ok(Some(ap::Conversation {
-        id: conversation_id,
-        created_at_date: date_of(created_at),
-        reference,
+    Ok(row.map(|row| {
+        (
+            ConversationRef {
+                parent_account_id: row.parent_account_id,
+                parent_status_id: row.parent_status_id,
+                uri: row.uri,
+            },
+            row.created_at,
+        )
     }))
 }
 
@@ -478,18 +488,7 @@ async fn media_attachments(
     renderer: &Renderer,
     row: &StatusRow,
 ) -> AppResult<Vec<ap::MediaAttachment>> {
-    let mut ordered = MediaAttachmentRow::for_status(pool, row.id).await?;
-    if let Some(order) = &row.ordered_media_attachment_ids {
-        ordered = order
-            .iter()
-            .filter_map(|wanted| {
-                ordered
-                    .iter()
-                    .find(|attachment| attachment.id == *wanted)
-                    .cloned()
-            })
-            .collect();
-    }
+    let ordered = MediaAttachmentRow::ordered_for_status(pool, row).await?;
 
     Ok(ordered
         .iter()
@@ -539,13 +538,7 @@ async fn tags(
 ) -> AppResult<Vec<ap::Doc>> {
     let mut docs = Vec::new();
 
-    let mentioned_ids: Vec<i64> = sqlx::query_scalar(
-        "SELECT account_id FROM mentions WHERE status_id = $1 AND silent = FALSE \
-         ORDER BY id ASC",
-    )
-    .bind(row.id)
-    .fetch_all(pool)
-    .await?;
+    let mentioned_ids = crate::models::mention::Mention::active_account_ids(pool, row.id).await?;
     for mentioned in account::find_by_ids(pool, &mentioned_ids).await? {
         docs.push(ap::mention(
             &renderer.ctx,
@@ -824,10 +817,7 @@ pub async fn delete_quote_authorization(
         return Ok(None);
     };
     // A discarded quoted post has its deletion federated already: upstream skips the stamp.
-    let Some(quoted) = StatusRow::find_by_id(pool, quoted_status_id)
-        .await?
-        .filter(|quoted| quoted.deleted_at.is_none())
-    else {
+    let Some(quoted) = StatusRow::find_kept(pool, quoted_status_id).await? else {
         return Ok(None);
     };
     let Some(status) = StatusRow::find_by_id(pool, record.status_id).await? else {
@@ -1009,10 +999,11 @@ pub async fn actor(
         is_bot: row.actor_type.as_deref() == Some("Service"),
         is_group: row.actor_type.as_deref() == Some("Group"),
         unavailable,
-        display_name: Some(if unavailable || is_blank(&row.display_name) {
+        display_name: Some(if unavailable {
             row.username.clone()
         } else {
-            row.display_name.clone()
+            crate::app::helpers::accounts_helper::name_or_username(&row.display_name, &row.username)
+                .to_owned()
         }),
         locked: !unavailable && row.locked,
         discoverable: Some(!unavailable && row.discoverable.unwrap_or(false)),

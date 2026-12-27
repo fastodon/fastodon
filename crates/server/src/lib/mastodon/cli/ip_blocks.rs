@@ -57,6 +57,7 @@ fn duration(value: Option<f64>) -> Result<Option<i64>, Error> {
 
 pub async fn add(
     pool: &PgPool,
+    redis: &mut redis::aio::ConnectionManager,
     addresses: &[String],
     options: &AddOptions,
 ) -> Result<AddSummary, Error> {
@@ -86,6 +87,7 @@ pub async fn add(
                 block
                     .update(
                         pool,
+                        redis,
                         None,
                         Some(options.severity.value()),
                         comment,
@@ -96,6 +98,7 @@ pub async fn add(
             None => {
                 IpBlock::create(
                     pool,
+                    redis,
                     Some(ip),
                     Some(options.severity.value()),
                     comment.unwrap_or(""),
@@ -106,7 +109,8 @@ pub async fn add(
         };
         match result {
             Ok(_) => summary.processed += 1,
-            Err(AppError::Validation(_)) => {
+            // `save` returns false on a validation error.
+            Err(AppError::Validation(_) | AppError::RecordInvalid(_)) => {
                 summary
                     .messages
                     .push(format!("{address} could not be saved"));
@@ -121,6 +125,7 @@ pub async fn add(
 
 pub async fn remove(
     pool: &PgPool,
+    redis: &mut redis::aio::ConnectionManager,
     addresses: &[String],
     force: bool,
 ) -> Result<RemoveSummary, Error> {
@@ -148,7 +153,7 @@ pub async fn remove(
             continue;
         }
         for block in blocks {
-            block.destroy(pool).await?;
+            block.destroy(pool, redis).await?;
         }
         summary.processed += 1;
     }

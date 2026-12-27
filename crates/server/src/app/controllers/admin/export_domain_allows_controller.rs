@@ -1,25 +1,22 @@
 use axum::extract::{ConnectInfo, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::{get, post};
 use axum::{Extension, Router};
 use serde_json::Value;
 
 use crate::app::controllers::admin::base_controller::authorize;
-use crate::app::controllers::admin::base_controller::{
-    begin_page, finish_error, finish_page, finish_redirect, finish_response,
-};
+use crate::app::controllers::admin::base_controller::{begin_page, finish_page, finish_response};
 use crate::app::controllers::application_controller::Web;
 use crate::app::controllers::concerns::accountable_concern::log_action;
 use crate::app::controllers::concerns::admin::export_controller_concern::{
     accepts_csv, import_params, send_export_file,
 };
 use crate::app::views::admin::export_domain_allows::new::{self as new_view, New};
-use crate::app::views::admin_page::{self, AdminPage};
+use crate::app::views::admin_page;
 use crate::app::views::page;
 use crate::app::views::views_i18n::t;
 use crate::error::{AppError, AppResult};
-use crate::models::admin_action_log::LogTarget;
 use crate::models::admin_import::{self as import, Field};
 use crate::models::domain_allow;
 use crate::vendor::action_controller::Parameters;
@@ -48,10 +45,7 @@ pub async fn new(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::domain_allow::create)?;
         render_new(&state, &mut web).await
@@ -66,10 +60,7 @@ pub async fn export(
     headers: HeaderMap,
     env: crate::support::action_dispatch::request::RequestEnv,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::instance::index)?;
         if !accepts_csv(&env) {
@@ -94,17 +85,14 @@ pub async fn import(
     headers: HeaderMap,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let account_id = match authorize(&web, crate::policies::domain_allow::create) {
         Ok(account_id) => account_id,
-        Err(error) => return finish_error(&mut web, error),
+        Err(error) => return web.halt(error),
     };
     let params = match Parameters::from_request(request).await {
         Ok(params) => params,
-        Err(error) => return finish_error(&mut web, error),
+        Err(error) => return web.halt(error),
     };
     let locale = web.locale();
 
@@ -115,14 +103,14 @@ pub async fn import(
                 "error",
                 Value::String(t(&locale, "admin.export_domain_allows.no_file").to_owned()),
             );
-            return finish_redirect(&mut web, INSTANCES_PATH);
+            return web.redirect_to(INSTANCES_PATH);
         }
     };
 
     let source = match file {
         Some(file) => match file.read().await {
             Ok(bytes) => String::from_utf8_lossy(&bytes).into_owned(),
-            Err(error) => return finish_error(&mut web, AppError::Internal(error.to_string())),
+            Err(error) => return web.halt(AppError::Internal(error.to_string())),
         },
         None => String::new(),
     };
@@ -158,23 +146,18 @@ pub async fn import(
         match domain_allow::allowed_db(state.writing(), Some(domain)).await {
             Ok(true) => continue,
             Ok(false) => {}
-            Err(error) => return finish_error(&mut web, error),
+            Err(error) => return web.halt(error),
         }
         match domain_allow::create(state.writing(), &mut redis, domain).await {
             Ok(Ok(record)) => {
-                let target = LogTarget {
-                    target_type: Some("DomainAllow".to_owned()),
-                    target_id: Some(record.id),
-                    human_identifier: Some(record.to_log_human_identifier().to_owned()),
-                    ..LogTarget::default()
-                };
+                let target = crate::models::admin_action_log::LogTarget::from(&record);
                 if let Err(error) = log_action(state.writing(), account_id, "create", target).await
                 {
-                    return finish_error(&mut web, error);
+                    return web.halt(error);
                 }
             }
             Ok(Err(_)) => {}
-            Err(error) => return finish_error(&mut web, error),
+            Err(error) => return web.halt(error),
         }
     }
 
@@ -182,7 +165,7 @@ pub async fn import(
         "notice",
         Value::String(t(&locale, "admin.domain_allows.created_msg").to_owned()),
     );
-    finish_redirect(&mut web, INSTANCES_PATH)
+    web.redirect_to(INSTANCES_PATH)
 }
 
 async fn render_new(state: &AppState, web: &mut Web) -> AppResult<page::Rendered> {
@@ -195,17 +178,5 @@ async fn render_new(state: &AppState, web: &mut Web) -> AppResult<page::Rendered
     });
     let title = new_view::page_title(&locale, new_view::TITLE_KEY);
 
-    admin_page::render(
-        state,
-        web,
-        &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: INSTANCES_PATH.to_owned(),
-        },
-    )
-    .await
+    admin_page::render_plain(state, web, &locale, &title, &body, INSTANCES_PATH).await
 }

@@ -84,11 +84,11 @@ pub fn render(view: &Edit<'_>) -> String {
 
         format!(
             "{}\n<div class=\"fields-group\">\n{}\n</div>\n<div class=\"fields-group\">\n{}\n</div>\n\
-             <div class=\"actions\">\n{}\n</div>\n",
+             {}",
             simple_form::render(&token),
             simple_form::render(&password),
             simple_form::render(&confirmation),
-            simple_form::button("button", t(view.locale, "auth.set_new_password"), "submit")
+            simple_form::actions(view.locale, "auth.set_new_password")
         )
     } else {
         format!(

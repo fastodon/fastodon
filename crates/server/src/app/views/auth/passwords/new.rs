@@ -1,4 +1,4 @@
-use crate::app::views::views_i18n::{t, t_with, title};
+use crate::app::views::views_i18n::{t_with, title};
 use crate::vendor::action_view::{escape_once_html, AttrValue};
 use crate::vendor::simple_form::{self, Form, Input, Kind, Record};
 
@@ -41,11 +41,11 @@ pub fn render(view: &New<'_>) -> String {
 
     let body = format!(
         "<h1 class=\"title\">{}</h1>\n{}\n<div class=\"fields-group\">\n{}\n</div>\n\
-         <div class=\"actions\">\n{}\n</div>\n",
+         {}",
         escape_once_html(&title),
         view.error_messages,
         simple_form::render(&email),
-        simple_form::button("button", t(view.locale, "auth.reset_password"), "submit")
+        simple_form::actions(view.locale, "auth.reset_password")
     );
 
     let form = simple_form::form_for(

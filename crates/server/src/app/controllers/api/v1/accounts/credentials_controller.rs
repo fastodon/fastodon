@@ -8,7 +8,6 @@ use crate::auth::CurrentUser;
 use crate::error::AppError;
 use crate::error::AppResult;
 use crate::models::account::{self, AccountAttributes, AccountRow, MediaKind, StagedMedia};
-use crate::models::concerns::attachmentable::Storage;
 use crate::models::concerns::user::has_settings::HasSettings;
 use crate::models::user_role::UserRoleRow;
 use crate::vendor::action_controller::Parameters;
@@ -161,10 +160,7 @@ pub async fn apply(
     allow_profile_only: bool,
 ) -> Result<(), AppError> {
     let backend = state.runtime.storage_backend()?;
-    let storage = Storage {
-        options: &state.runtime.renderer.paperclip,
-        store: &backend,
-    };
+    let storage = state.runtime.storage(&backend);
 
     let mut staged: Vec<StagedMedia> = Vec::new();
     for (key, kind) in [("avatar", MediaKind::Avatar), ("header", MediaKind::Header)] {

@@ -62,12 +62,12 @@ pub fn render(view: &Other<'_>) -> String {
 
     let body = format!(
         "{}\n<div class=\"fields-group\">\n{}\n</div>\n<h2>{}</h2>\n\
-         <div class=\"fields-group\">\n{}\n</div>\n<div class=\"actions\">\n{}\n</div>\n",
+         <div class=\"fields-group\">\n{}\n</div>\n{}",
         view.error_messages,
         simple_form::render(&aggregate),
         escape_once_html(t(view.locale, "preferences.public_timelines")),
         simple_form::render(&chosen),
-        simple_form::button("button", t(view.locale, "generic.save_changes"), "submit"),
+        simple_form::actions(view.locale, "generic.save_changes")
     );
 
     form(view.url, FORM_ID, view.authenticity_token, &body)

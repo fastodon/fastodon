@@ -27,7 +27,7 @@ pub async fn perform<V: ActorVerifier + Sync>(
     storage: &Storage<'_>,
     activity: &mut Activity,
 ) -> AppResult<Outcome> {
-    let account = crate::models::account::find(context.pool, activity.account().id).await?;
+    let account = activity.account().clone();
     account
         .schedule_refresh_if_stale(context.pool, context.redis, context.now.timestamp())
         .await?;
@@ -109,7 +109,9 @@ async fn update_status<V: ActorVerifier + Sync>(
         return Ok(Outcome::Rejected);
     };
 
-    let mut status_id = find_status(context, account.id, &object_uri).await?;
+    let mut status_id = StatusRow::find_kept_by_uri(context.pool, &object_uri, account.id)
+        .await?
+        .map(|status| status.id);
 
     if status_id.is_none()
         && (account.decision(false).is_suspended() || object_too_old(context, activity))
@@ -188,15 +190,4 @@ fn object_too_old(context: &Context<'_>, activity: &Activity) -> bool {
         return false;
     };
     parsed.and_utc().timestamp() < context.now.timestamp() - OBJECT_AGE_THRESHOLD
-}
-
-async fn find_status(context: &Context<'_>, account_id: i64, uri: &str) -> AppResult<Option<i64>> {
-    Ok(sqlx::query_scalar::<_, i64>(
-        "SELECT id FROM statuses WHERE deleted_at IS NULL AND uri = $1 AND account_id = $2 \
-         ORDER BY id DESC LIMIT 1",
-    )
-    .bind(uri)
-    .bind(account_id)
-    .fetch_optional(context.pool)
-    .await?)
 }

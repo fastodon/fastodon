@@ -100,13 +100,10 @@ pub struct PermalinkRedirector<'a, R: Records> {
 }
 
 fn ruby_split(value: &str, separator: char) -> Vec<String> {
-    let mut parts: Vec<String> = value.split(separator).map(str::to_owned).collect();
-
-    while parts.last().is_some_and(String::is_empty) {
-        parts.pop();
-    }
-
-    parts
+    crate::vendor::ruby_string::split(value, separator)
+        .into_iter()
+        .map(str::to_owned)
+        .collect()
 }
 
 impl<'a, R: Records> PermalinkRedirector<'a, R> {

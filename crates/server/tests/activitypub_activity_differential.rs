@@ -269,9 +269,8 @@ fn the_dereferencer_plan_matches_ruby_where_upstream_survives() {
 
 #[test]
 fn the_rejection_log_line_matches_rails() {
-    use mastodon::app::lib::activitypub::activity::{
-        Activity, ActivityAccount, ActivityOptions, RelayedActor,
-    };
+    use mastodon::app::lib::activitypub::activity::{Activity, ActivityOptions, RelayedActor};
+    use mastodon::models::account::AccountRow;
 
     let corpus = rows("ap_activity_reject_payload.tsv");
     assert_eq!(corpus.len(), 3);
@@ -290,9 +289,10 @@ fn the_rejection_log_line_matches_rails() {
 
         let activity = Activity::new(
             json(&row[0]),
-            ActivityAccount {
+            AccountRow {
                 id: 4242,
                 uri: "https://remote.example/users/alice".into(),
+                ..AccountRow::blank()
             },
             ActivityOptions {
                 relayed_through_actor: relay,

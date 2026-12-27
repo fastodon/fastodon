@@ -33,6 +33,19 @@ pub struct Buttons<'a> {
     pub can_memorialize: bool,
 }
 
+/// `button` followed by the newline the template puts after it.
+fn push_button(
+    out: &mut String,
+    label: &str,
+    path: &str,
+    method: Option<&str>,
+    destructive: bool,
+    confirm: Option<&str>,
+) {
+    out.push_str(&button(label, path, method, destructive, confirm));
+    out.push('\n');
+}
+
 fn button(
     label: &str,
     path: &str,
@@ -95,36 +108,36 @@ pub fn render(view: &Buttons<'_>) -> String {
         };
         let mut out = format!("<hr class=\"spacer\">\n<p class=\"muted-hint\">{hint}</p>\n");
         if view.can_unsuspend {
-            out.push_str(&button(
+            push_button(
+                &mut out,
                 t(view.locale, "admin.accounts.undo_suspension"),
                 &format!("/admin/accounts/{id}/unsuspend"),
                 Some("post"),
                 false,
                 None,
-            ));
-            out.push('\n');
+            );
         }
         if view.can_redownload && view.suspension_origin_remote {
-            out.push_str(&button(
+            push_button(
+                &mut out,
                 t(view.locale, "admin.accounts.redownload"),
                 &format!("/admin/accounts/{id}/redownload"),
                 Some("post"),
                 false,
                 None,
-            ));
-            out.push('\n');
+            );
         } else {
             out.push('\n');
         }
         if view.deletion_date.is_some() && view.can_destroy {
-            out.push_str(&button(
+            push_button(
+                &mut out,
                 t(view.locale, "admin.accounts.delete"),
                 &crate::config::Routes::admin_account_path(id),
                 Some("delete"),
                 true,
                 Some(sure),
-            ));
-            out.push('\n');
+            );
         }
         return out;
     }
@@ -152,14 +165,14 @@ pub fn render(view: &Buttons<'_>) -> String {
     let mut primary = String::new();
     if view.local && view.user_approved {
         if view.can_warn {
-            primary.push_str(&button(
+            push_button(
+                &mut primary,
                 t(view.locale, "admin.accounts.warn"),
                 &action_path(id, "none"),
                 None,
                 false,
                 None,
-            ));
-            primary.push('\n');
+            );
         }
         if view.user_disabled && view.can_enable {
             let label = if view.user_confirmed {
@@ -167,131 +180,131 @@ pub fn render(view: &Buttons<'_>) -> String {
             } else {
                 "admin.accounts.enable_unconfirmed"
             };
-            primary.push_str(&button(
+            push_button(
+                &mut primary,
                 t(view.locale, label),
                 &format!("/admin/accounts/{id}/enable"),
                 Some("post"),
                 false,
                 None,
-            ));
-            primary.push('\n');
+            );
         } else if !view.user_disabled && view.can_disable {
-            primary.push_str(&button(
+            push_button(
+                &mut primary,
                 t(view.locale, "admin.accounts.disable"),
                 &action_path(id, "disable"),
                 None,
                 false,
                 None,
-            ));
-            primary.push('\n');
+            );
         }
     }
     if view.sensitized {
         if view.can_unsensitive {
-            primary.push_str(&button(
+            push_button(
+                &mut primary,
                 t(view.locale, "admin.accounts.undo_sensitized"),
                 &format!("/admin/accounts/{id}/unsensitive"),
                 Some("post"),
                 false,
                 None,
-            ));
-            primary.push('\n');
+            );
         }
     } else if (!view.local || view.user_approved) && view.can_sensitive {
-        primary.push_str(&button(
+        push_button(
+            &mut primary,
             t(view.locale, "admin.accounts.sensitive"),
             &action_path(id, "sensitive"),
             None,
             false,
             None,
-        ));
-        primary.push('\n');
+        );
     }
     if view.silenced {
         if view.can_unsilence {
-            primary.push_str(&button(
+            push_button(
+                &mut primary,
                 t(view.locale, "admin.accounts.undo_silenced"),
                 &format!("/admin/accounts/{id}/unsilence"),
                 Some("post"),
                 false,
                 None,
-            ));
-            primary.push('\n');
+            );
         }
     } else if (!view.local || view.user_approved) && view.can_silence {
-        primary.push_str(&button(
+        push_button(
+            &mut primary,
             t(view.locale, "admin.accounts.silence"),
             &action_path(id, "silence"),
             None,
             false,
             None,
-        ));
-        primary.push('\n');
+        );
     }
     if view.local && view.user_pending {
         if view.can_approve {
-            primary.push_str(&button(
+            push_button(
+                &mut primary,
                 t(view.locale, "admin.accounts.approve"),
                 &format!("/admin/accounts/{id}/approve"),
                 Some("post"),
                 false,
                 Some(sure),
-            ));
-            primary.push('\n');
+            );
         }
         if view.can_reject {
-            primary.push_str(&button(
+            push_button(
+                &mut primary,
                 t(view.locale, "admin.accounts.reject"),
                 &format!("/admin/accounts/{id}/reject"),
                 Some("post"),
                 true,
                 Some(sure),
-            ));
-            primary.push('\n');
+            );
         }
     }
     if view.local && !view.user_confirmed && view.can_confirm {
-        primary.push_str(&button(
+        push_button(
+            &mut primary,
             t(view.locale, "admin.accounts.confirm"),
             &format!("/admin/accounts/{id}/confirmation"),
             Some("post"),
             false,
             None,
-        ));
-        primary.push('\n');
+        );
     }
     if (!view.local || view.user_approved) && view.can_suspend {
-        primary.push_str(&button(
+        push_button(
+            &mut primary,
             t(view.locale, "admin.accounts.perform_full_suspension"),
             &action_path(id, "suspend"),
             None,
             false,
             None,
-        ));
-        primary.push('\n');
+        );
     }
 
     let mut secondary = String::new();
     if view.local {
         if !view.memorial && view.user_approved && view.can_memorialize {
-            secondary.push_str(&button(
+            push_button(
+                &mut secondary,
                 t(view.locale, "admin.accounts.memorialize"),
                 &format!("/admin/accounts/{id}/memorialize"),
                 Some("post"),
                 true,
                 Some(sure),
-            ));
-            secondary.push('\n');
+            );
         }
     } else if view.can_redownload {
-        secondary.push_str(&button(
+        push_button(
+            &mut secondary,
             t(view.locale, "admin.accounts.redownload"),
             &format!("/admin/accounts/{id}/redownload"),
             Some("post"),
             false,
             None,
-        ));
-        secondary.push('\n');
+        );
     }
 
     format!(

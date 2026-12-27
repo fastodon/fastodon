@@ -3,13 +3,11 @@
 
 use axum::extract::{ConnectInfo, Path, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::post;
 use axum::{Extension, Router};
 
-use crate::app::controllers::admin::base_controller::{
-    authorize, begin_page, finish_redirect, finish_response,
-};
+use crate::app::controllers::admin::base_controller::{authorize, begin_page, finish_response};
 use crate::error::AppError;
 use crate::models::report::Report;
 use crate::AppState;
@@ -28,10 +26,7 @@ pub async fn redirect(
     headers: HeaderMap,
     Path(report_id): Path<String>,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         let report_id =
             crate::vendor::active_model::id_lookup_value(&report_id).ok_or(AppError::NotFound)?;
@@ -39,10 +34,10 @@ pub async fn redirect(
         let account =
             crate::models::account::find(state.reading(), report.target_account_id).await?;
         authorize(&web, crate::policies::account::show)?;
-        Ok(finish_redirect(
-            &mut web,
-            &format!("/admin/accounts/{}/moderation_action/new", account.id),
-        ))
+        Ok(web.redirect_to(&format!(
+            "/admin/accounts/{}/moderation_action/new",
+            account.id
+        )))
     }
     .await;
     finish_response(&mut web, result)

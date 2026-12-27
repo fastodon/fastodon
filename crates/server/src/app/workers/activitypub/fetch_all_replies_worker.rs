@@ -51,12 +51,10 @@ async fn run(
         return Ok(Vec::new());
     };
 
-    let draft = match signer {
+    let signing = match signer {
         None => context.signer_for(None).await?,
         Some(_) => None,
     };
-    let signing =
-        draft.map(crate::app::lib::http_signature_draft::HttpSignatureDraft::into_request_signer);
     let signer = signer.or(signing.as_ref());
 
     sqlx::query("UPDATE statuses SET fetched_replies_at = $2, updated_at = $2 WHERE id = $1")
@@ -125,7 +123,6 @@ async fn fetch(
         context.date,
         context.environment,
         signer,
-        crate::app::lib::request::DEFAULT_BODY_LIMIT,
     )
     .await
 }

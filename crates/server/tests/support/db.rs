@@ -4,9 +4,21 @@ use redis::aio::ConnectionManager;
 use sqlx::postgres::PgPoolOptions;
 use sqlx::PgPool;
 
+pub fn database_url() -> String {
+    std::env::var("TEST_DATABASE_URL")
+        .unwrap_or_else(|_| "postgresql://localhost/mastodon_test".to_owned())
+}
+
+/// `url` with its database name replaced by `db`.
+pub fn with_db(url: &str, db: &str) -> String {
+    match url.rsplit_once('/') {
+        Some((prefix, _)) => format!("{prefix}/{db}"),
+        None => format!("{url}/{db}"),
+    }
+}
+
 pub async fn pg() -> Option<PgPool> {
-    let url = std::env::var("TEST_DATABASE_URL")
-        .unwrap_or_else(|_| "postgresql://localhost/mastodon_test".to_owned());
+    let url = database_url();
     match PgPoolOptions::new()
         .acquire_timeout(Duration::from_secs(2))
         .connect(&url)

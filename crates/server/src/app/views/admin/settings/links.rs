@@ -1,7 +1,8 @@
 use crate::app::helpers::application_helper::material_symbol;
 use crate::app::views::views_i18n::t;
 use crate::config::propshaft::Assets;
-use crate::vendor::action_view::{self, AttrValue, Content};
+use crate::vendor::action_view;
+use crate::vendor::simple_navigation::{render_links, Item, Request};
 
 pub const ITEMS: [(&str, &str, &str); 8] = [
     ("branding", "edit", "admin.settings.branding.title"),
@@ -33,25 +34,20 @@ pub struct Links<'a> {
 }
 
 pub fn render(view: &Links<'_>) -> String {
-    let body: String = ITEMS
+    let items: Vec<Item> = ITEMS
         .iter()
         .map(|(key, icon, label)| {
-            let href = path(key);
-            let mut attributes = vec![("id".to_owned(), AttrValue::str(*key))];
-            if href == view.current_path {
-                attributes.push((
-                    "class".to_owned(),
-                    AttrValue::str("selected simple-navigation-active-leaf"),
-                ));
-            }
             let name = format!(
                 "{}{}",
                 material_symbol(view.assets, icon),
                 action_view::escape_once_html(t(view.locale, label))
             );
-            action_view::link_to(Some(&Content::safe(name)), &href, &attributes)
+            Item::new(key, name, Some(path(key)))
         })
         .collect();
 
-    format!("<div class=\"content__heading__tabs\">\n<div>{body}</div></div>\n")
+    format!(
+        "<div class=\"content__heading__tabs\">\n{}</div>\n",
+        render_links(&items, &Request::new(view.current_path.to_owned()))
+    )
 }

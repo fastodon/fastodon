@@ -72,11 +72,11 @@ pub fn render(view: &New<'_>) -> String {
         let body = format!(
             "<h1 class=\"title\">{}</h1>\n<p class=\"lead\">{preamble}</p>\n\
              <div class=\"fields-group\">\n{}\n</div>\n<div class=\"fields-group\">\n{}\n</div>\n\
-             <div class=\"actions\">\n{}\n</div>\n",
+             {}",
             escape_once_html(&title),
             simple_form::render(&email),
             simple_form::render(&password),
-            simple_form::button("button", t(view.locale, "auth.login"), "submit")
+            simple_form::actions(view.locale, "auth.login")
         );
 
         out.push_str(&simple_form::form_for(

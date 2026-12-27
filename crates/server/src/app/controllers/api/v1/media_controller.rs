@@ -7,9 +7,8 @@ use serde_json::json;
 
 use crate::auth::CurrentUser;
 use crate::error::{AppError, AppResult};
-use crate::models::concerns::attachmentable::Storage;
 use crate::models::media_attachment::{
-    Binaries, LocalMediaChanges, MediaAttachmentRow, NewLocalMediaAttachment,
+    LocalMediaChanges, MediaAttachmentRow, NewLocalMediaAttachment,
 };
 use crate::vendor::action_controller::Parameters;
 use crate::AppState;
@@ -65,11 +64,10 @@ async fn unattached(
 
 fn check_processing(row: &MediaAttachmentRow) -> Option<Response> {
     (row.processing == Some(3)).then(|| {
-        (
+        crate::app::controllers::concerns::api::error_handling::json_error(
             StatusCode::UNPROCESSABLE_ENTITY,
-            Json(json!({ "error": PROCESSING_ERROR })),
+            PROCESSING_ERROR,
         )
-            .into_response()
     })
 }
 
@@ -112,12 +110,8 @@ async fn upload(
     user.require_scope(&["write", "write:media"])?;
 
     let params = Parameters::from_request(request).await?;
-    let binaries = Binaries::resolve(&state.env);
     let backend = state.runtime.storage_backend()?;
-    let storage = Storage {
-        options: &state.runtime.renderer.paperclip,
-        store: &backend,
-    };
+    let storage = state.runtime.storage(&backend);
 
     let file = params.file("file");
     let thumbnail = params.file("thumbnail");
@@ -131,20 +125,27 @@ async fn upload(
         delay_processing,
     };
 
-    let row =
-        match MediaAttachmentRow::create_local(state.writing(), &storage, &binaries, &new).await {
-            Ok(row) => row,
-            Err(AppError::Internal(message)) => {
-                // `rescue Paperclip::Error => e; Rails.logger.error "#{e.class}: #{e.message}"`
-                tracing::error!(error = %message, "media processing failed");
-                return Ok((
+    let row = match MediaAttachmentRow::create_local(
+        state.writing(),
+        &storage,
+        &state.runtime.binaries,
+        &new,
+    )
+    .await
+    {
+        Ok(row) => row,
+        Err(AppError::Internal(message)) => {
+            // `rescue Paperclip::Error => e; Rails.logger.error "#{e.class}: #{e.message}"`
+            tracing::error!(error = %message, "media processing failed");
+            return Ok(
+                crate::app::controllers::concerns::api::error_handling::json_error(
                     StatusCode::INTERNAL_SERVER_ERROR,
-                    Json(json!({ "error": PROCESSING_ERROR })),
-                )
-                    .into_response());
-            }
-            Err(other) => return Err(other),
-        };
+                    PROCESSING_ERROR,
+                ),
+            );
+        }
+        Err(other) => return Err(other),
+    };
 
     let mut redis = state.redis.clone();
     row.enqueue_processing(&mut redis).await?;
@@ -176,12 +177,8 @@ pub async fn update(
     }
 
     let params = Parameters::from_request(request).await?;
-    let binaries = Binaries::resolve(&state.env);
     let backend = state.runtime.storage_backend()?;
-    let storage = Storage {
-        options: &state.runtime.renderer.paperclip,
-        store: &backend,
-    };
+    let storage = state.runtime.storage(&backend);
 
     let thumbnail = params.file("thumbnail");
     let changes = LocalMediaChanges {
@@ -189,7 +186,7 @@ pub async fn update(
         focus: params.string("focus"),
         thumbnail: thumbnail.map(|file| (file.path(), file.original_filename.as_str())),
     };
-    row.update_local(state.writing(), &storage, &binaries, &changes)
+    row.update_local(state.writing(), &storage, &state.runtime.binaries, &changes)
         .await?;
 
     Ok(render(&state, &row, status_code_for(&row)))
@@ -209,26 +206,18 @@ pub async fn destroy(
         .ok_or(AppError::NotFound)?;
 
     if row.status_id.is_some() {
-        return Ok((
-            StatusCode::UNPROCESSABLE_ENTITY,
-            Json(json!({ "error": IN_USAGE_ERROR })),
-        )
-            .into_response());
+        return Ok(
+            crate::app::controllers::concerns::api::error_handling::json_error(
+                StatusCode::UNPROCESSABLE_ENTITY,
+                IN_USAGE_ERROR,
+            ),
+        );
     }
 
     let backend = state.runtime.storage_backend()?;
-    let storage = Storage {
-        options: &state.runtime.renderer.paperclip,
-        store: &backend,
-    };
+    let storage = state.runtime.storage(&backend);
     let mut redis = state.redis.clone();
-    row.destroy(
-        state.writing(),
-        &mut redis,
-        &storage,
-        state.runtime.cache_buster_enabled,
-    )
-    .await?;
+    row.destroy(state.writing(), &mut redis, &storage).await?;
 
     Ok(Json(json!({})).into_response())
 }

@@ -1,8 +1,5 @@
-use std::time::Duration;
-
 use mastodon::app::lib::activitypub::forwarder::{forwardable, plan};
 use serde_json::json;
-use sqlx::postgres::PgPoolOptions;
 use sqlx::PgPool;
 
 const SENDER: i64 = 9_686_000_001;
@@ -76,13 +73,7 @@ async fn cleanup(pool: &PgPool) {
 
 #[tokio::test]
 async fn signature_and_follower_inboxes_resolve_from_the_live_graph() {
-    let url = std::env::var("TEST_DATABASE_URL")
-        .unwrap_or_else(|_| "postgresql://localhost/mastodon_test".to_owned());
-    let Ok(pool) = PgPoolOptions::new()
-        .acquire_timeout(Duration::from_secs(2))
-        .connect(&url)
-        .await
-    else {
+    let Some(pool) = crate::support::db::pg().await else {
         return;
     };
     cleanup(&pool).await;

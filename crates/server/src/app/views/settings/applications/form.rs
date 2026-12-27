@@ -6,8 +6,6 @@ pub const OBJECT_NAME: &str = "doorkeeper_application";
 
 pub const DOM_CLASS: &str = "doorkeeper_application";
 
-pub const DANGEROUS_SCOPES: [&str; 3] = ["read", "write", "follow"];
-
 pub struct Form<'a> {
     pub locale: &'a str,
     pub name: Option<&'a str>,
@@ -37,7 +35,10 @@ pub fn scope_description(locale: &str, scope: &str) -> String {
 }
 
 pub fn scope_label(locale: &str, scope: &str) -> String {
-    let classes = if DANGEROUS_SCOPES.contains(&scope) {
+    let classes = if crate::models::session_activation::DEFAULT_SCOPES
+        .split(' ')
+        .any(|default| default == scope)
+    {
         "scope-danger"
     } else {
         ""

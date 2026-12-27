@@ -35,8 +35,8 @@ pub async fn perform(
     if blank(target) {
         return Ok(Outcome::MissingTarget);
     }
-    let target_uri = value_or_id(target);
-    let account = crate::models::account::find(pool, activity.account().id).await?;
+    let target_uri = crate::app::helpers::json_ld_helper::value_or_id_string(Some(target));
+    let account = activity.account();
 
     if target_uri.as_deref() == account.featured_collection_url.as_deref() {
         if activity.object().get("type").and_then(Value::as_str) == Some("Hashtag") {
@@ -48,13 +48,6 @@ pub async fn perform(
         return remove_collection(activity, pool).await;
     }
     remove_collection_item(activity, pool, target).await
-}
-
-fn value_or_id(value: &Value) -> Option<String> {
-    match crate::app::helpers::json_ld_helper::value_or_id(value) {
-        Some(Value::String(value)) => Some(value),
-        _ => None,
-    }
 }
 
 async fn remove_pin(
@@ -97,7 +90,9 @@ async fn remove_featured_tag(activity: &Activity, pool: &PgPool) -> AppResult<Ou
 }
 
 async fn remove_collection(activity: &Activity, pool: &PgPool) -> AppResult<Outcome> {
-    let Some(uri) = value_or_id(activity.object()) else {
+    let Some(uri) =
+        crate::app::helpers::json_ld_helper::value_or_id_string(Some(activity.object()))
+    else {
         return Ok(Outcome::MissingRecord);
     };
     let Some(collection) =
@@ -122,7 +117,9 @@ async fn remove_collection_item(
     else {
         return Ok(Outcome::MissingRecord);
     };
-    let Some(uri) = value_or_id(activity.object()) else {
+    let Some(uri) =
+        crate::app::helpers::json_ld_helper::value_or_id_string(Some(activity.object()))
+    else {
         return Ok(Outcome::MissingRecord);
     };
     let Some(item) = CollectionItem::find_by_collection_and_uri(pool, collection.id, &uri).await?

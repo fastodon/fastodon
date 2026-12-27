@@ -5,7 +5,6 @@ use axum::routing::{get, post};
 use axum::{Json, Router};
 use serde_json::{json, Value};
 
-use crate::app::controllers::api::v1::admin::trends::base_controller as admin_base;
 use crate::app::controllers::concerns::accountable_concern::log_action;
 use crate::app::controllers::concerns::api::pagination::{self, query_pairs, Params};
 use crate::auth::OptionalCurrentUser;
@@ -143,17 +142,9 @@ pub async fn render_index(
 
     let ids =
         account_filter::execute_paginated(state.reading(), &filter_params, limit, params.cursor())
-            .await
-            .map_err(|error| match error {
-                crate::models::record_filters::FilterExecutionError::Database(error) => {
-                    AppError::Db(error)
-                }
-                other => AppError::InvalidParameter(other.to_string()),
-            })?;
+            .await?;
 
-    admin_base::pundit(&state, &user)
-        .await?
-        .authorize(policies::account::index)?;
+    user.admin()?.authorize(policies::account::index)?;
 
     let carried: Vec<(String, String)> = query_pairs(raw.as_deref())
         .into_iter()
@@ -165,11 +156,7 @@ pub async fn render_index(
     for row in crate::models::account::find_many(state.reading(), &ids).await? {
         body.push(serialize(&state, &row).await?);
     }
-    Ok((
-        pagination::headers(window.next_path.as_deref(), window.prev_path.as_deref()),
-        Json(Value::Array(body)),
-    )
-        .into_response())
+    Ok((window.headers(), Json(Value::Array(body))).into_response())
 }
 
 pub async fn index(
@@ -198,9 +185,7 @@ pub async fn show(
     authorize_read(&user)?;
     let id = crate::auth::parse_id(&id)?;
     let row = crate::models::account::find(state.reading(), id).await?;
-    admin_base::pundit(&state, &user)
-        .await?
-        .authorize(policies::account::show)?;
+    user.admin()?.authorize(policies::account::show)?;
     Ok(Json(serialize(&state, &row).await?).into_response())
 }
 
@@ -243,7 +228,7 @@ pub async fn enable(
     let row = crate::models::account::find(state.reading(), id).await?;
     let mut target_user = local_user(&state, &row).await?;
 
-    let pundit = admin_base::pundit(&state, &user).await?;
+    let pundit = user.admin()?;
     if !policies::user::enable(&pundit.actor()) {
         return Err(AppError::NotPermitted);
     }
@@ -275,7 +260,7 @@ pub async fn approve(
         approved: target_user.approved,
         ..Record::default()
     };
-    let pundit = admin_base::pundit(&state, &user).await?;
+    let pundit = user.admin()?;
     if !policies::user::approve(&pundit.actor(), &record) {
         return Err(AppError::NotPermitted);
     }
@@ -305,17 +290,14 @@ pub async fn reject(
         approved: target_user.approved,
         ..Record::default()
     };
-    let pundit = admin_base::pundit(&state, &user).await?;
+    let pundit = user.admin()?;
     if !policies::user::reject(&pundit.actor(), &record) {
         return Err(AppError::NotPermitted);
     }
 
     let mut redis = state.redis.clone();
     let backend = state.runtime.storage_backend()?;
-    let storage = crate::models::concerns::attachmentable::Storage {
-        options: &state.runtime.renderer.paperclip,
-        store: &backend,
-    };
+    let storage = state.runtime.storage(&backend);
     let mut context = crate::app::services::delete_account_service::Context {
         pool: state.writing(),
         redis: &mut redis,
@@ -353,7 +335,7 @@ pub async fn destroy(
         instance_actor: row.is_instance_actor(),
         ..Record::default()
     };
-    let pundit = admin_base::pundit(&state, &user).await?;
+    let pundit = user.admin()?;
     if !policies::account::destroy(&pundit.actor(), &record) {
         return Err(AppError::NotPermitted);
     }
@@ -425,7 +407,7 @@ async fn moderate(
         suspension_origin_local: row.decision(false).suspension_origin_local(),
         ..Record::default()
     };
-    let pundit = admin_base::pundit(&state, &user).await?;
+    let pundit = user.admin()?;
     let permitted = match moderation {
         Moderation::Unsensitive => policies::account::unsensitive(&pundit.actor()),
         Moderation::Unsilence => policies::account::unsilence(&pundit.actor()),
@@ -460,19 +442,12 @@ async fn log_account(
     action: &str,
     row: &AccountRow,
 ) -> AppResult<()> {
-    let Some(current) = user.resource_owner() else {
-        return Ok(());
-    };
+    let account_id = user.admin_account_id()?;
     log_action(
         state.writing(),
-        current.account_id,
+        account_id,
         action,
-        LogTarget {
-            target_type: Some("Account".to_owned()),
-            target_id: Some(row.id),
-            human_identifier: Some(row.to_log_human_identifier()),
-            ..LogTarget::default()
-        },
+        LogTarget::new("Account", row.id, row.to_log_human_identifier()),
     )
     .await?;
     Ok(())
@@ -485,20 +460,12 @@ async fn log_user(
     row: &AccountRow,
     target_user: &PersistedUser,
 ) -> AppResult<()> {
-    let Some(current) = user.resource_owner() else {
-        return Ok(());
-    };
+    let account_id = user.admin_account_id()?;
     log_action(
         state.writing(),
-        current.account_id,
+        account_id,
         action,
-        LogTarget {
-            target_type: Some("User".to_owned()),
-            target_id: Some(target_user.id),
-            human_identifier: Some(row.to_log_human_identifier()),
-            route_param: Some(row.id.to_string()),
-            ..LogTarget::default()
-        },
+        LogTarget::user(target_user.id, row.to_log_human_identifier(), row.id),
     )
     .await?;
     Ok(())

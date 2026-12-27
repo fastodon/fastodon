@@ -4,9 +4,9 @@ use crate::vendor::simple_form::{self, Input, Kind};
 
 pub const OBJECT_NAME: &str = "custom_filter";
 
-pub const VALID_CONTEXTS: [&str; 5] = ["home", "notifications", "public", "thread", "account"];
+pub use crate::models::custom_filter::VALID_CONTEXTS;
 
-pub const EXPIRATION_DURATIONS: [i64; 6] = [1_800, 3_600, 21_600, 43_200, 86_400, 604_800];
+pub use crate::models::custom_filter::EXPIRATION_DURATIONS;
 
 pub const ACTIONS: [&str; 3] = ["warn", "blur", "hide"];
 

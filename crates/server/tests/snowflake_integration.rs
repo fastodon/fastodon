@@ -4,20 +4,8 @@ use mastodon::support::snowflake;
 use sqlx::postgres::PgPoolOptions;
 use sqlx::{Connection, Executor, PgConnection, PgPool, Row};
 
-fn base_url() -> String {
-    std::env::var("TEST_DATABASE_URL")
-        .unwrap_or_else(|_| "postgresql://localhost/mastodon_test".to_owned())
-}
-
-fn with_db(url: &str, db: &str) -> String {
-    match url.rsplit_once('/') {
-        Some((prefix, _)) => format!("{prefix}/{db}"),
-        None => format!("{url}/{db}"),
-    }
-}
-
 async fn provision(base: &str, scratch: &str) -> Option<PgPool> {
-    let maintenance = with_db(base, "postgres");
+    let maintenance = crate::support::db::with_db(base, "postgres");
     let mut conn = match PgConnection::connect(&maintenance).await {
         Ok(c) => c,
         Err(_) => {
@@ -38,7 +26,7 @@ async fn provision(base: &str, scratch: &str) -> Option<PgPool> {
     let pool = PgPoolOptions::new()
         .acquire_timeout(Duration::from_secs(5))
         .max_connections(2)
-        .connect(&with_db(base, scratch))
+        .connect(&crate::support::db::with_db(base, scratch))
         .await
         .expect("connect to scratch database");
     mastodon::db::migrate(&pool).await.expect("run migrations");
@@ -47,7 +35,9 @@ async fn provision(base: &str, scratch: &str) -> Option<PgPool> {
 
 async fn teardown(base: &str, scratch: &str, pool: PgPool) {
     pool.close().await;
-    if let Ok(mut conn) = PgConnection::connect(&with_db(base, "postgres")).await {
+    if let Ok(mut conn) =
+        PgConnection::connect(&crate::support::db::with_db(base, "postgres")).await
+    {
         let _ = conn
             .execute(sqlx::AssertSqlSafe(format!(
                 "DROP DATABASE IF EXISTS {scratch} WITH (FORCE)"
@@ -68,7 +58,7 @@ fn assert_recent(id: i64) {
 
 #[tokio::test]
 async fn timestamp_id_function_and_sequences_and_retry() {
-    let base = base_url();
+    let base = crate::support::db::database_url();
     let scratch = "mastodon_rs_snowflake_test";
     let Some(pool) = provision(&base, scratch).await else {
         return;

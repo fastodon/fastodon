@@ -77,7 +77,9 @@ async fn distribute(
         &mut redis,
         crate::app::workers::activitypub_raw_distribution(),
         vec![
-            Value::from(crate::app::serializers::ap_serializer::render(&doc).to_string()),
+            Value::from(crate::vendor::active_support_json::encode(
+                &crate::app::serializers::ap_serializer::render(&doc),
+            )),
             Value::from(account_id),
         ],
     )

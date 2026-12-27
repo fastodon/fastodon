@@ -11,16 +11,9 @@ pub async fn perform(
     at_time: DateTime<Utc>,
     enabled: bool,
     skip_review: bool,
-    trendable_by_default: bool,
 ) -> AppResult<ReviewBatch> {
-    let batch = crate::models::trends::request_review(
-        pool,
-        at_time,
-        enabled,
-        skip_review,
-        trendable_by_default,
-    )
-    .await?;
+    let batch =
+        crate::models::trends::request_review(pool, redis, at_time, enabled, skip_review).await?;
     crate::models::trends::notify_reviewers(pool, redis, &batch).await?;
     Ok(batch)
 }

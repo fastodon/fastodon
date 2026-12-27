@@ -93,34 +93,13 @@ pub async fn load(
         .map(|(_, domain)| domain.to_owned());
     let invite_request_text = user.and_then(|user| user.text);
 
-    let emojis =
-        crate::app::helpers::accounts_helper::account_custom_emojis(state, &account).await?;
-    let display_name = crate::app::helpers::accounts_helper::custom_emojified_display_name(
+    let account_link = crate::app::helpers::home_helper::minimal_account_link(
+        state,
         &account,
-        &emojis,
-        autoplay.preferred,
-    );
-    let activitypub_url = routes.account_url(&account.username);
-    let web_url = routes.web_url(&format!("@{}", account.pretty_acct()));
-    let avatar_original = account.avatar_original_url(&state.runtime.renderer.paperclip);
-    let avatar_static = account.avatar_static_url(&state.runtime.renderer.paperclip);
-    let account_link = crate::app::helpers::home_helper::account_link_to(
-        Some(&crate::app::helpers::home_helper::MinimalAccount {
-            acct: &account.pretty_acct(),
-            display_name_html: &display_name,
-            avatar_original_url: &avatar_original,
-            avatar_static_url: &avatar_static,
-            suspended: unavailable,
-            activitypub_url: &activitypub_url,
-            web_url: &web_url,
-        }),
-        "",
+        autoplay,
         Some(&crate::config::Routes::admin_account_path(account_id)),
-        autoplay.setting,
-        "",
-        "",
-        "",
-    );
+    )
+    .await?;
 
     let email_link = email_domain.as_ref().map(|domain| {
         crate::vendor::action_view::link_to(

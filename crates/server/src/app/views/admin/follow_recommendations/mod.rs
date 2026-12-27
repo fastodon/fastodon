@@ -3,11 +3,4 @@ pub mod show;
 
 pub const BATCH_OBJECT_NAME: &str = "form_account_batch";
 
-pub const RELATIONSHIP_FILTER_KEYS: [&str; 6] = [
-    "relationship",
-    "status",
-    "by_domain",
-    "activity",
-    "order",
-    "location",
-];
+pub use crate::models::record_filters::relationship::KEYS as RELATIONSHIP_FILTER_KEYS;

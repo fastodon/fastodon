@@ -136,9 +136,9 @@ pub async fn perform(
 
     let pool = db.reading();
     let filter_result = feed_manager::filter(pool, timeline_for(&target), &status).await?;
-    let aggregate = aggregates_reblogs_for_account(pool, target.follower_id).await?;
 
     if filter_result == HomeFilter::Keep {
+        let aggregate = aggregates_reblogs_for_account(pool, target.follower_id).await?;
         feed_manager::push_to_feed(
             pool,
             redis,
@@ -153,6 +153,7 @@ pub async fn perform(
         )
         .await?;
     } else if update {
+        let aggregate = aggregates_reblogs_for_account(pool, target.follower_id).await?;
         feed_manager::unpush_from_feed(
             redis,
             kind.timeline_type(),

@@ -4,12 +4,10 @@ use axum::routing::get;
 use axum::{Json, Router};
 use serde_json::{json, Value};
 
-use crate::app::controllers::api::v1::admin::trends::base_controller::pundit;
 use crate::app::controllers::concerns::accountable_concern::log_action;
 use crate::app::controllers::concerns::api::pagination::{self, Params};
 use crate::auth::OptionalCurrentUser;
 use crate::error::AppResult;
-use crate::models::admin_action_log::LogTarget;
 use crate::models::email_domain_block::EmailDomainBlockRow;
 use crate::models::trends::history::History;
 use crate::policies;
@@ -65,8 +63,7 @@ pub async fn index(
     let records =
         EmailDomainBlockRow::paginated_by_id(state.reading(), limit, params.cursor()).await?;
 
-    pundit(&state, &user)
-        .await?
+    user.admin()?
         .authorize(policies::email_domain_block::index)?;
 
     let ids: Vec<i64> = records.iter().map(|record| record.id).collect();
@@ -82,11 +79,7 @@ pub async fn index(
     for record in &records {
         body.push(serialize(&state, record).await?);
     }
-    Ok((
-        pagination::headers(window.next_path.as_deref(), window.prev_path.as_deref()),
-        Json(Value::Array(body)),
-    )
-        .into_response())
+    Ok((window.headers(), Json(Value::Array(body))).into_response())
 }
 
 pub async fn show(
@@ -97,8 +90,7 @@ pub async fn show(
     authorize_read(&user)?;
     let id = crate::auth::parse_id(&id)?;
     let record = EmailDomainBlockRow::find(state.reading(), id).await?;
-    pundit(&state, &user)
-        .await?
+    user.admin()?
         .authorize(policies::email_domain_block::show)?;
     Ok(Json(serialize(&state, &record).await?).into_response())
 }
@@ -109,8 +101,7 @@ pub async fn create(
     request: axum::extract::Request,
 ) -> AppResult<Response> {
     authorize_write(&user)?;
-    pundit(&state, &user)
-        .await?
+    user.admin()?
         .authorize(policies::email_domain_block::create)?;
 
     let params = Parameters::from_request(request).await?;
@@ -122,20 +113,14 @@ pub async fn create(
     )
     .await?;
 
-    if let Some(current) = user.resource_owner() {
-        log_action(
-            state.writing(),
-            current.account_id,
-            "create",
-            LogTarget {
-                target_type: Some("EmailDomainBlock".to_owned()),
-                target_id: Some(record.id),
-                human_identifier: Some(record.to_log_human_identifier().to_owned()),
-                ..LogTarget::default()
-            },
-        )
-        .await?;
-    }
+    let account_id = user.admin_account_id()?;
+    log_action(
+        state.writing(),
+        account_id,
+        "create",
+        crate::models::admin_action_log::LogTarget::from(&record),
+    )
+    .await?;
 
     Ok(Json(serialize(&state, &record).await?).into_response())
 }
@@ -148,26 +133,19 @@ pub async fn destroy(
     authorize_write(&user)?;
     let id = crate::auth::parse_id(&id)?;
     let record = EmailDomainBlockRow::find(state.reading(), id).await?;
-    pundit(&state, &user)
-        .await?
+    user.admin()?
         .authorize(policies::email_domain_block::destroy)?;
 
     record.destroy(state.writing()).await?;
 
-    if let Some(current) = user.resource_owner() {
-        log_action(
-            state.writing(),
-            current.account_id,
-            "destroy",
-            LogTarget {
-                target_type: Some("EmailDomainBlock".to_owned()),
-                target_id: Some(record.id),
-                human_identifier: Some(record.to_log_human_identifier().to_owned()),
-                ..LogTarget::default()
-            },
-        )
-        .await?;
-    }
+    let account_id = user.admin_account_id()?;
+    log_action(
+        state.writing(),
+        account_id,
+        "destroy",
+        crate::models::admin_action_log::LogTarget::from(&record),
+    )
+    .await?;
 
     Ok(Json(json!({})).into_response())
 }

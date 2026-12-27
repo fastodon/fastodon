@@ -193,7 +193,7 @@ async fn trends_registry_registers_refreshes_queries_and_requests_review() {
     .await
     .unwrap());
 
-    let review = trends::request_review(&pool, at_time, true, false, false)
+    let review = trends::request_review(&pool, &mut redis, at_time, true, false)
         .await
         .unwrap();
     assert!(review.links.iter().any(|row| row.id == CARD));
@@ -249,10 +249,12 @@ async fn trends_registry_registers_refreshes_queries_and_requests_review() {
         .iter()
         .any(|row| row.id == STATUS));
     assert!(trends::available_locales().contains(&"en".to_owned()));
-    assert!(trends::request_review(&pool, at_time, false, false, false)
-        .await
-        .unwrap()
-        .is_empty());
+    assert!(
+        trends::request_review(&pool, &mut redis, at_time, false, false)
+            .await
+            .unwrap()
+            .is_empty()
+    );
     cleanup(&pool, &mut redis, at_time).await;
 }
 

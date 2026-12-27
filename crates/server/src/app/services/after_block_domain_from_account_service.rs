@@ -107,37 +107,8 @@ async fn remove_follows(
             .map(|follow| follow.target_account_id)
             .collect();
         let targets = account::find_many(pool, &target_ids).await?;
-        for (follow, target) in follows.iter().zip(targets) {
-            let undo_follow = |id| {
-                crate::app::serializers::ap_hydrate::relation_payload(
-                    ap_ctx,
-                    account,
-                    &target,
-                    id,
-                    follow.uri.clone(),
-                    crate::app::serializers::ap_serializer::undo_follow,
-                )
-            };
-            let reject_follow = |id| {
-                crate::app::serializers::ap_hydrate::relation_payload(
-                    ap_ctx,
-                    account,
-                    &target,
-                    id,
-                    follow.uri.clone(),
-                    crate::app::serializers::ap_serializer::reject_follow,
-                )
-            };
-            unfollow_service::call(
-                pool,
-                redis,
-                account,
-                &target,
-                false,
-                undo_follow,
-                reject_follow,
-            )
-            .await?;
+        for target in targets {
+            unfollow_service::call(pool, redis, account, &target, false, ap_ctx).await?;
         }
     }
 }

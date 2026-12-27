@@ -35,12 +35,7 @@ fn translated(view: &Preview<'_>, key: &str) -> String {
 pub fn render(view: &Preview<'_>) -> String {
     let token = view
         .authenticity_token
-        .map(|token| {
-            format!(
-                "<input type=\"hidden\" name=\"authenticity_token\" value=\"{}\" />",
-                escape_once_html(token)
-            )
-        })
+        .map(crate::vendor::action_view::authenticity_token_field)
         .unwrap_or_default();
     let mut list = format!(
         "<li class=\"warning-hint\">{}</li>\n",

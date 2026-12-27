@@ -1,8 +1,5 @@
-use std::time::Duration;
-
 use chrono::NaiveDateTime;
 use mastodon::app::lib::access_grant_extension::{expired_ids_at, revoked_ids};
-use sqlx::postgres::PgPoolOptions;
 use sqlx::PgPool;
 
 const ACCOUNT: i64 = 9_687_000_001;
@@ -31,13 +28,7 @@ async fn cleanup(pool: &PgPool) {
 
 #[tokio::test]
 async fn expired_and_revoked_scopes_match_strict_rails_boundaries() {
-    let url = std::env::var("TEST_DATABASE_URL")
-        .unwrap_or_else(|_| "postgresql://localhost/mastodon_test".to_owned());
-    let Ok(pool) = PgPoolOptions::new()
-        .acquire_timeout(Duration::from_secs(2))
-        .connect(&url)
-        .await
-    else {
+    let Some(pool) = crate::support::db::pg().await else {
         return;
     };
     cleanup(&pool).await;

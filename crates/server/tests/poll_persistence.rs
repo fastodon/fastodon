@@ -117,6 +117,7 @@ async fn poll_persistence_votes_validation_order_and_cache_callback_are_wired() 
             },
         )
         .await
+        .unwrap()
         .unwrap();
     assert_eq!(updated.votes_count, 5);
     assert_eq!(
@@ -233,7 +234,7 @@ async fn a_poll_closing_soon_still_takes_votes() {
         &voter,
         &poll,
         &["1".to_owned()],
-        &|_| String::new(),
+        &mastodon::app::lib::inline_renderer::Renderer::shared().ctx,
     )
     .await;
     let tallies: Vec<i64> = sqlx::query_scalar("SELECT cached_tallies FROM polls WHERE id=$1")

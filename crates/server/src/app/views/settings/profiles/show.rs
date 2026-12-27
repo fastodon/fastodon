@@ -4,9 +4,7 @@ pub fn page_title(locale: &str) -> String {
     title(locale, "settings.edit_profile")
 }
 
-pub fn heading(locale: &str, navigation: &str) -> String {
-    crate::app::views::settings::featured_tags::index::heading(locale, navigation)
-}
+pub use crate::app::views::settings::featured_tags::index::heading;
 
 pub fn render(notice: &str) -> String {
     format!("{notice}\n")

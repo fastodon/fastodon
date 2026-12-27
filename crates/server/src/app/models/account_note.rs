@@ -3,7 +3,7 @@ use redis::aio::ConnectionManager;
 use sqlx::PgPool;
 
 use crate::app::lib::validation_error_formatter::ToEntry;
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 
 pub const COMMENT_SIZE_LIMIT: usize = 2_000;
 
@@ -56,13 +56,7 @@ pub fn validate(comment: Option<&str>, account_taken: bool) -> Vec<Error> {
 
 impl AccountNote {
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM account_notes WHERE id = $1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "account_notes", COLUMNS, id).await
     }
 
     pub async fn find_by_pair(

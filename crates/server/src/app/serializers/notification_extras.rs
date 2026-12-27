@@ -17,8 +17,6 @@ pub struct Extras {
     pub moderation_warning: Option<Doc>,
     pub annual_report: Option<Doc>,
     pub collection: Option<Doc>,
-    pub report_present: bool,
-    pub event_present: bool,
     pub collection_present: bool,
     pub fallback: Value,
 }
@@ -52,7 +50,6 @@ pub async fn load(
     match kind {
         "admin.report" => match crate::models::report::Report::find(pool, row.activity_id).await {
             Ok(report) => {
-                extras.report_present = true;
                 let target = account::find(pool, report.target_account_id).await?;
                 target_account_mention = mention_of(renderer, &target);
                 extras.report = Some(
@@ -76,7 +73,6 @@ pub async fn load(
             .fetch_optional(pool)
             .await?;
             if let Some(event) = row_event {
-                extras.event_present = true;
                 event_target_name = event.target_name.clone().unwrap_or_default();
                 extras.event = Some(rest::severance_event(&rest::SeveranceEvent {
                     id: event.id,
@@ -122,6 +118,16 @@ pub async fn load(
         }
     }
 
+    if !crate::app::serializers::notification_fallback::needs_fallback(
+        kind,
+        supported_notification_types.as_deref(),
+        extras.event.is_some(),
+        extras.report.is_some(),
+        extras.collection_present,
+    ) {
+        return Ok(extras);
+    }
+
     let from_account = account::find(pool, row.from_account_id).await?;
     let account_mention = mention_of(renderer, &from_account);
     let account_remote_domain = from_account.domain.clone();
@@ -129,8 +135,8 @@ pub async fn load(
     let fallback = NotificationFallback {
         kind: kind.to_owned(),
         supported_notification_types,
-        event_present: extras.event_present,
-        report_present: extras.report_present,
+        event_present: extras.event.is_some(),
+        report_present: extras.report.is_some(),
         collection_present: extras.collection_present,
         account_mention,
         account_remote_domain,
@@ -140,15 +146,13 @@ pub async fn load(
         account_warning_id,
     };
 
-    if fallback.needs_fallback() {
-        let locale = crate::app::controllers::concerns::localized::current_locale_from_process();
-        let translations = Translations::load_detached(&renderer.rails_root, &locale).await?;
-        extras.fallback = fallback.as_json(
-            &translations,
-            &renderer.ctx.routes,
-            &renderer.tag_manager.local_domain,
-        )?;
-    }
+    let locale = crate::app::controllers::concerns::localized::current_locale_from_process();
+    let translations = Translations::load_detached(&renderer.rails_root, &locale).await?;
+    extras.fallback = fallback.as_json(
+        &translations,
+        &renderer.ctx.routes,
+        &renderer.tag_manager.local_domain,
+    )?;
 
     Ok(extras)
 }

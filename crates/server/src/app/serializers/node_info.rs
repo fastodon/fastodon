@@ -1,4 +1,4 @@
-use serde_json::{json, Map, Value};
+use serde_json::{json, Value};
 
 pub const SCHEMA_REL: &str = "http://nodeinfo.diaspora.software/ns/schema/2.0";
 pub const VERSION: &str = "2.0";
@@ -9,18 +9,8 @@ pub fn camel_lower_str(value: &str) -> String {
     crate::app::lib::activitypub::camelize_lower(&crate::app::lib::activitypub::underscore(value))
 }
 
-pub fn camel_lower(value: &Value) -> Value {
-    match value {
-        Value::Array(items) => Value::Array(items.iter().map(camel_lower).collect()),
-        Value::Object(map) => {
-            let mut out = Map::new();
-            for (key, item) in map {
-                out.insert(camel_lower_str(key), camel_lower(item));
-            }
-            Value::Object(out)
-        }
-        other => other.clone(),
-    }
+pub fn camel_lower(value: Value) -> Value {
+    crate::app::lib::activitypub::deep_transform_keys(value, camel_lower_str)
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -43,7 +33,7 @@ pub struct NodeInfo {
 }
 
 pub fn document(record: &NodeInfo) -> Value {
-    camel_lower(&json!({
+    camel_lower(json!({
         "version": VERSION,
         "software": { "name": SOFTWARE_NAME, "version": record.software_version },
         "protocols": PROTOCOLS,
@@ -67,7 +57,7 @@ pub fn document(record: &NodeInfo) -> Value {
 }
 
 pub fn discovery(nodeinfo_schema_url: &str) -> Value {
-    camel_lower(&json!({
+    camel_lower(json!({
         "links": [{ "rel": SCHEMA_REL, "href": nodeinfo_schema_url }],
     }))
 }

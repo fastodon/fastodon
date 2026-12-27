@@ -17,15 +17,6 @@ pub fn routes() -> Router<AppState> {
     )
 }
 
-fn guards(limited_federation_mode: bool) -> Guards {
-    Guards {
-        check_self_destruct: true,
-        require_functional: limited_federation_mode,
-        update_user_sign_in: true,
-        store_referrer: false,
-    }
-}
-
 fn apply_public_headers(response: &mut Response, anonymous: bool) {
     crate::app::controllers::concerns::web_app_controller_concern::vary_by(response);
     if anonymous {
@@ -44,17 +35,15 @@ async fn show_action(
         return crate::app::controllers::web_app_controllers::home(state, peer, headers, uri).await;
     }
     let State(state) = state;
-    let mut web = match begin_web(
-        &state,
-        peer.map(|Extension(ConnectInfo(peer))| peer),
-        &headers,
-        guards(state.runtime.config.limited_federation_mode),
-    )
-    .await
-    {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(
+        begin_web(
+            &state,
+            peer.map(|Extension(ConnectInfo(peer))| peer),
+            &headers,
+            Guards::skip_functional_unless(state.runtime.config.limited_federation_mode),
+        )
+        .await
+    );
     let result = async {
         if let Some(response) = crate::app::controllers::web_app_controllers::prepare_web_app(
             &state, &mut web, &headers, &uri, false,
@@ -62,12 +51,8 @@ async fn show_action(
         .await? { return Ok(response) }
         let year = year.parse::<i32>().map_err(|_| AppError::NotFound)?;
         let account =
-            match account_owned_concern::require_account(&state, Param::Username(&username), false)
-                .await? {
-                Ok(account) => account,
-                Err(response) => return Ok(response),
-
-            };
+            crate::or_respond!(account_owned_concern::require_account(&state, Param::Username(&username))
+                .await? => Ok);
         let report = match crate::models::generated_annual_report::GeneratedAnnualReport::find_by_account_year_and_share_key(state.reading(), account.id, year, &share_key).await? {
             Some(report) => report,
             None => return Err(AppError::NotFound),
@@ -100,8 +85,8 @@ mod tests {
 
     #[test]
     fn source_callback_and_cache_policies_are_preserved() {
-        assert!(!guards(false).require_functional);
-        assert!(guards(true).require_functional);
+        assert!(!Guards::skip_functional_unless(false).require_functional);
+        assert!(Guards::skip_functional_unless(true).require_functional);
 
         let mut anonymous = Response::new(axum::body::Body::empty());
         apply_public_headers(&mut anonymous, true);

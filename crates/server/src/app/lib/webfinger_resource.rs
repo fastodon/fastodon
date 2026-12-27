@@ -61,11 +61,7 @@ pub fn account(resource: &str, config: &Config) -> Resolution {
 
 fn split_acct(resource: &str) -> Vec<&str> {
     let without_acct = resource.strip_prefix("acct:").unwrap_or(resource);
-    let mut parts: Vec<&str> = without_acct.split('@').collect();
-    while parts.last() == Some(&"") {
-        parts.pop();
-    }
-    parts
+    crate::vendor::ruby_string::split(without_acct, '@')
 }
 
 fn account_from_url(resource: &str) -> Resolution {

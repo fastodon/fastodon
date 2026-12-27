@@ -13,18 +13,6 @@ AL.token, _ = AL.oauth("read write follow push")
 B.token = token("alice")
 
 
-def resolve(client, acct):
-    r = client.get("/api/v2/search?" + urllib.parse.urlencode({"q": acct, "resolve": "true", "type": "accounts"}))
-    hits = (r.json or {}).get("accounts", [])
-    return hits[0] if hits else None
-
-
-def find_status(client, url):
-    r = client.get("/api/v2/search?" + urllib.parse.urlencode({"q": url, "resolve": "true", "type": "statuses"}))
-    hits = (r.json or {}).get("statuses", [])
-    return hits[0] if hits else None
-
-
 def notifications(client, kind):
     return client.get("/api/v1/notifications?types[]=" + kind).json or []
 
@@ -34,23 +22,23 @@ wf = Client("https://" + B_HOST).get("/.well-known/webfinger?resource=acct:alice
 check("B webfinger", wf.status == 200 and "self" in wf.text, wf)
 AL.patch("/api/v1/accounts/update_credentials", {"locked": "true", "display_name": "Locked Fed"})
 check("AL locked", AL.get("/api/v1/accounts/verify_credentials").json["locked"] is True)
-alice_on_a = resolve(A1, "@alice@" + B_HOST)
+alice_on_a = resolve_account(A1, "@alice@" + B_HOST)
 check("A resolves alice@B", alice_on_a and alice_on_a["acct"] == "alice@" + B_HOST, alice_on_a)
-fed1_on_b = resolve(B, "@fed1@" + A_HOST)
+fed1_on_b = resolve_account(B, "@fed1@" + A_HOST)
 check("B resolves fed1@A", fed1_on_b and fed1_on_b["acct"] == "fed1@" + A_HOST, fed1_on_b)
-lock_on_b = resolve(B, "@fedlock@" + A_HOST)
+lock_on_b = resolve_account(B, "@fedlock@" + A_HOST)
 check("B sees fedlock@A as locked", lock_on_b and lock_on_b["locked"] is True, lock_on_b)
 
 print("— follows")
 r = A1.post("/api/v1/accounts/%s/follow" % alice_on_a["id"])
 check("A1 follows alice", r.status == 200, r)
-rel = wait_for(lambda: (lambda j: j and j[0]["following"] and j[0])(A1.get("/api/v1/accounts/relationships?id[]=" + alice_on_a["id"]).json), 60)
+rel = wait_for(lambda: (lambda rel: rel.get("following") and rel)(A1.relationship(alice_on_a["id"])), 60)
 check("alice@B accepts A1's follow", rel and rel["following"], rel)
 me_b = B.get("/api/v1/accounts/verify_credentials").json
 check("B lists fed1 as follower", wait_for(lambda: any(a["acct"] == "fed1@" + A_HOST for a in B.get("/api/v1/accounts/%s/followers" % me_b["id"]).json), 30))
 check("B notified of follow", wait_for(lambda: any(n["account"]["acct"] == "fed1@" + A_HOST for n in notifications(B, "follow")), 30))
 r = B.post("/api/v1/accounts/%s/follow" % fed1_on_b["id"])
-check("alice follows fed1", wait_for(lambda: B.get("/api/v1/accounts/relationships?id[]=" + fed1_on_b["id"]).json[0]["following"], 60))
+check("alice follows fed1", wait_for(lambda: B.relationship(fed1_on_b["id"]).get("following"), 60))
 # An interrupted earlier run may have left alice following fedlock.
 B.post("/api/v1/accounts/%s/unfollow" % lock_on_b["id"])
 me_al = AL.get("/api/v1/accounts/verify_credentials").json
@@ -62,7 +50,7 @@ check("fedlock sees alice's follow request", req and req[0]["acct"] == "alice@" 
 if req:
     r = AL.post("/api/v1/follow_requests/%s/authorize" % req[0]["id"])
     check("fedlock authorizes", r.status == 200, r)
-check("alice now follows fedlock", wait_for(lambda: B.get("/api/v1/accounts/relationships?id[]=" + lock_on_b["id"]).json[0]["following"], 60))
+check("alice now follows fedlock", wait_for(lambda: B.relationship(lock_on_b["id"]).get("following"), 60))
 
 print("— posts from B")
 img = B.post("/api/v2/media", {"description": "a gradient"}, files={"file": ("plain.jpg", open(M + "/plain.jpg", "rb").read(), "image/jpeg")})
@@ -157,10 +145,10 @@ if qa.status == 200:
 print("— blocks")
 # Before the profile update: its pins sync, fetching as a blocked fed1, drops the pins, as upstream.
 B.post("/api/v1/accounts/%s/block" % fed1_on_b["id"])
-check("block removes A1's follow", wait_for(lambda: not A1.get("/api/v1/accounts/relationships?id[]=" + alice_on_a["id"]).json[0]["following"], 60))
+check("block removes A1's follow", wait_for(lambda: not A1.relationship(alice_on_a["id"]).get("following"), 60))
 B.post("/api/v1/accounts/%s/unblock" % fed1_on_b["id"])
 A1.post("/api/v1/accounts/%s/follow" % alice_on_a["id"])
-check("A1 follows again after unblock", wait_for(lambda: A1.get("/api/v1/accounts/relationships?id[]=" + alice_on_a["id"]).json[0]["following"], 60))
+check("A1 follows again after unblock", wait_for(lambda: A1.relationship(alice_on_a["id"]).get("following"), 60))
 
 print("— profile updates")
 r = B.patch("/api/v1/accounts/update_credentials", {"display_name": "Alice of B", "note": "Bio from B", "fields_attributes[0][name]": "Site", "fields_attributes[0][value]": "https://example.org"}, files={"avatar": ("a.png", open(M + "/base.png", "rb").read(), "image/png")})

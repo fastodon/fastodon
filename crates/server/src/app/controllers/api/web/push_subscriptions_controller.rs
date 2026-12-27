@@ -10,7 +10,7 @@ use crate::error::{AppError, AppResult};
 use crate::models::web::push_subscription::{NewWebPushSubscription, WebPushSubscription};
 use crate::support::action_dispatch::request::RequestEnv;
 use crate::vendor::action_controller::Parameters;
-use crate::{app::serializers::ap_serializer, app::serializers::rest_serializer, AppState};
+use crate::AppState;
 
 pub fn routes() -> Router<AppState> {
     Router::new()
@@ -29,23 +29,9 @@ pub fn destroy_route() -> Router<AppState> {
 }
 
 fn serialize(state: &AppState, record: &WebPushSubscription) -> Value {
-    let data = record.data_value();
-    ap_serializer::render_rest(&rest_serializer::web_push_subscription(
-        &rest_serializer::WebPushSubscription {
-            id: record.id,
-            endpoint: Some(record.endpoint.clone()),
-            standard: record.standard,
-            alerts: data
-                .and_then(|data| data.get("alerts").cloned())
-                .unwrap_or(Value::Null),
-            server_key: crate::config::env::get(&state.env, "VAPID_PUBLIC_KEY")
-                .unwrap_or_default()
-                .to_owned(),
-            policy: data
-                .and_then(|data| data.get("policy"))
-                .and_then(crate::vendor::action_controller::to_param_string),
-        },
-    ))
+    crate::app::serializers::ap_serializer::render_rest(
+        &crate::app::views::initial_state::push_subscription_doc(state, record),
+    )
 }
 
 fn subscription_params(params: &Parameters) -> AppResult<Map<String, Value>> {

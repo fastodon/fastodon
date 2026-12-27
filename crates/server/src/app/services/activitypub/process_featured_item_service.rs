@@ -28,9 +28,7 @@ pub async fn call(
     let item_json = match uri_or_object {
         Value::String(uri) => {
             let draft = context.signer_for(None).await?;
-            let signing = draft.map(
-                crate::app::lib::http_signature_draft::HttpSignatureDraft::into_request_signer,
-            );
+            let signing = draft;
             let signer = signing.as_ref();
             crate::app::helpers::json_ld_helper::fetch_resource(
                 uri,
@@ -39,7 +37,6 @@ pub async fn call(
                 context.date,
                 context.environment,
                 signer,
-                crate::app::lib::request::DEFAULT_BODY_LIMIT,
             )
             .await?
         }
@@ -50,8 +47,11 @@ pub async fn call(
         return Ok(Outcome::Skipped);
     };
 
-    let actor_uri = uri_of(item_json.get("featuredObject"));
-    let approval_uri = uri_of(item_json.get("featureAuthorization"));
+    let actor_uri =
+        crate::app::helpers::json_ld_helper::value_or_id_string(item_json.get("featuredObject"));
+    let approval_uri = crate::app::helpers::json_ld_helper::value_or_id_string(
+        item_json.get("featureAuthorization"),
+    );
     let item_id = item_json.get("id").and_then(Value::as_str);
 
     if crate::app::helpers::json_ld_helper::non_matching_uri_hosts(
@@ -101,11 +101,7 @@ pub async fn call(
         crate::vendor::secure_random::uuid(),
         || locked(context, storage, collection, &item, position, request_id),
     )
-    .await
-    .map_err(|error| match error {
-        crate::models::concerns::lockable::Error::Redis(error) => AppError::Redis(error),
-        other => AppError::Internal(other.to_string()),
-    })?;
+    .await?;
 
     outcome
         .transpose()?
@@ -285,8 +281,7 @@ async fn non_supported_object_type(
     }
 
     let draft = context.signer_for(None).await?;
-    let signing =
-        draft.map(crate::app::lib::http_signature_draft::HttpSignatureDraft::into_request_signer);
+    let signing = draft;
     let signer = signing.as_ref();
     let object_json = crate::app::helpers::json_ld_helper::fetch_resource(
         actor_uri,
@@ -295,7 +290,6 @@ async fn non_supported_object_type(
         context.date,
         context.environment,
         signer,
-        crate::app::lib::request::DEFAULT_BODY_LIMIT,
     )
     .await?;
 
@@ -313,11 +307,4 @@ async fn non_supported_object_type(
         });
 
     Ok(!supported)
-}
-
-fn uri_of(value: Option<&Value>) -> Option<String> {
-    match crate::app::helpers::json_ld_helper::value_or_id(value.unwrap_or(&Value::Null)) {
-        Some(Value::String(uri)) => Some(uri),
-        _ => None,
-    }
 }

@@ -7,7 +7,7 @@ use axum::{Extension, Router};
 use crate::app::controllers::admin::base_controller::current_user;
 use crate::app::controllers::admin::base_controller::{actor, authorize};
 use crate::app::controllers::admin::base_controller::{
-    begin_page, finish_error, finish_html, finish_page, finish_redirect, finish_response, FORBIDDEN,
+    begin_page, finish_page, finish_response, FORBIDDEN,
 };
 use crate::app::controllers::application_controller::Web;
 use crate::app::controllers::concerns::accountable_concern::log_action;
@@ -123,11 +123,7 @@ impl Submitted {
     /// `params.expect(user_role: [...])` assigned over `self`.
     fn assign(mut self, params: &Parameters) -> AppResult<Self> {
         params.require("user_role")?;
-        let field = |name: &str| {
-            params
-                .dig(&["user_role", name])
-                .and_then(crate::vendor::action_controller::to_param_string)
-        };
+        let field = |name: &str| params.dig_string(&["user_role", name]);
         if let Some(value) = field("name") {
             self.name = value;
             self.assigned.push("name");
@@ -236,7 +232,7 @@ async fn load(
 ) -> Result<UserRoleRow, crate::app::controllers::application_controller::Halted> {
     match UserRoleRow::find(state.reading(), id).await {
         Ok(record) => Ok(record),
-        Err(error) => Err(finish_error(web, error).into()),
+        Err(error) => Err(web.halt(error).into()),
     }
 }
 
@@ -245,10 +241,7 @@ pub async fn index(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::user_role::index)?;
         render_index(&state, &mut web).await
@@ -262,10 +255,7 @@ pub async fn new(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::user_role::create)?;
         render_new(&state, &mut web, &Submitted::blank(), &[]).await
@@ -280,12 +270,9 @@ pub async fn edit(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let record = match load(&state, &mut web, id).await {
             Ok(record) => record,
             Err(response) => return Ok(response.into_response()),
@@ -293,7 +280,7 @@ pub async fn edit(
         authorize_record(&web, &record.as_role(), crate::policies::user_role::update)?;
         let submitted = Submitted::from_record(&record);
         let rendered = render_edit(&state, &mut web, &record, &submitted, &[]).await?;
-        Ok(finish_html(&mut web, rendered))
+        Ok(web.finish(rendered))
     }
     .await;
     finish_response(&mut web, result)
@@ -305,10 +292,7 @@ pub async fn create(
     headers: HeaderMap,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::user_role::create)?;
         let params = Parameters::from_request(request).await?;
@@ -325,17 +309,11 @@ pub async fn create(
         Ok(
             match UserRoleRow::create(state.writing(), submitted.as_new(), Some(&acting)).await {
                 Ok(record) => {
-                    let target = LogTarget {
-                        target_type: Some("UserRole".to_owned()),
-                        target_id: Some(record.id),
-                        human_identifier: Some(record.name.clone()),
-                        route_param: None,
-                        permalink: None,
-                    };
+                    let target = LogTarget::new("UserRole", record.id, record.name.clone());
                     log_action(state.writing(), account_id, "create", target).await?;
-                    finish_redirect(&mut web, ROLES_PATH)
+                    web.redirect_to(ROLES_PATH)
                 }
-                Err(error) => finish_error(&mut web, error),
+                Err(error) => web.halt(error),
             },
         )
     }
@@ -350,12 +328,9 @@ pub async fn update(
     Path(id): Path<String>,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let params = Parameters::from_request(request).await?;
         let record = match load(&state, &mut web, id).await {
             Ok(record) => record,
@@ -379,17 +354,11 @@ pub async fn update(
                 .await
             {
                 Ok(updated) => {
-                    let target = LogTarget {
-                        target_type: Some("UserRole".to_owned()),
-                        target_id: Some(updated.id),
-                        human_identifier: Some(updated.name.clone()),
-                        route_param: None,
-                        permalink: None,
-                    };
+                    let target = LogTarget::new("UserRole", updated.id, updated.name.clone());
                     log_action(state.writing(), account_id, "update", target).await?;
-                    finish_redirect(&mut web, ROLES_PATH)
+                    web.redirect_to(ROLES_PATH)
                 }
-                Err(error) => finish_error(&mut web, error),
+                Err(error) => web.halt(error),
             },
         )
     }
@@ -403,12 +372,9 @@ pub async fn destroy(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let record = match load(&state, &mut web, id).await {
             Ok(record) => record,
             Err(response) => return Ok(response.into_response()),
@@ -416,15 +382,9 @@ pub async fn destroy(
         authorize_record(&web, &record.as_role(), crate::policies::user_role::destroy)?;
         let account_id = current_account_id(&web)?;
         record.destroy(state.writing()).await?;
-        let target = LogTarget {
-            target_type: Some("UserRole".to_owned()),
-            target_id: Some(record.id),
-            human_identifier: Some(record.name.clone()),
-            route_param: None,
-            permalink: None,
-        };
+        let target = LogTarget::new("UserRole", record.id, record.name.clone());
         log_action(state.writing(), account_id, "destroy", target).await?;
-        Ok(finish_redirect(&mut web, ROLES_PATH))
+        Ok(web.redirect_to(ROLES_PATH))
     }
     .await;
     finish_response(&mut web, result)
@@ -553,19 +513,7 @@ async fn render_new(
     });
     let title = new_view::page_title(&locale);
 
-    admin_page::render(
-        state,
-        web,
-        &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: ROLES_PATH.to_owned(),
-        },
-    )
-    .await
+    admin_page::render_plain(state, web, &locale, &title, &body, ROLES_PATH).await
 }
 
 async fn render_edit(

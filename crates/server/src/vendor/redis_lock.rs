@@ -104,7 +104,7 @@ impl RedisLock {
             return Ok(Release::NotAcquired);
         };
 
-        let deleted: Option<i64> = redis::Script::new(RELEASE_SCRIPT)
+        let deleted: Option<i64> = crate::vendor::redis_script!(RELEASE_SCRIPT)
             .key(&self.options.key)
             .arg(token)
             .invoke_async(redis)

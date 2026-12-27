@@ -100,10 +100,7 @@ async fn resolve(
     let json = match &options.prefetched_body {
         Some(body) => crate::app::helpers::json_ld_helper::body_to_json(body, Some(uri)),
         None => {
-            let draft = context.signer_for(None).await?;
-            let signing = draft.map(
-                crate::app::lib::http_signature_draft::HttpSignatureDraft::into_request_signer,
-            );
+            let signing = context.signer_for(None).await?;
             let signer = signing.as_ref();
             match crate::app::helpers::json_ld_helper::fetch_resource(
                 uri,
@@ -112,7 +109,6 @@ async fn resolve(
                 context.date,
                 context.environment,
                 signer,
-                crate::app::lib::request::DEFAULT_BODY_LIMIT,
             )
             .await
             {

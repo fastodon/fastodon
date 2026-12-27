@@ -44,29 +44,19 @@ pub fn compare(hashed_password: &str, password: &str, pepper: Option<&str>) -> b
     bcrypt::verify(peppered, hashed_password).unwrap_or(false)
 }
 
-pub async fn digest_detached(
-    password: &str,
-    pepper: Option<&str>,
-    stretches: u32,
-) -> Result<String, Error> {
-    let (password, pepper) = (password.to_owned(), pepper.map(str::to_owned));
-    crate::app::lib::request::detached(move || digest(&password, pepper.as_deref(), stretches))
-        .await
+/// `digest` off the async runtime, with Mastodon's pepper (`config.pepper` is unset).
+pub async fn digest_detached(password: &str, stretches: u32) -> Result<String, Error> {
+    let password = password.to_owned();
+    crate::app::lib::request::detached(move || digest(&password, None, stretches)).await
 }
 
-pub async fn compare_detached(hashed_password: &str, password: &str, pepper: Option<&str>) -> bool {
+/// `compare` off the async runtime, with Mastodon's pepper (`config.pepper` is unset).
+pub async fn compare_detached(hashed_password: &str, password: &str) -> bool {
     if hashed_password.trim().is_empty() {
         return false;
     }
-    let (hashed_password, password, pepper) = (
-        hashed_password.to_owned(),
-        password.to_owned(),
-        pepper.map(str::to_owned),
-    );
-    crate::app::lib::request::detached(move || {
-        compare(&hashed_password, &password, pepper.as_deref())
-    })
-    .await
+    let (hashed_password, password) = (hashed_password.to_owned(), password.to_owned());
+    crate::app::lib::request::detached(move || compare(&hashed_password, &password, None)).await
 }
 
 pub fn friendly_token(length: usize) -> String {

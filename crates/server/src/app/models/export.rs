@@ -23,12 +23,9 @@ impl Export {
     }
 
     async fn status_uri(pool: &PgPool, uris: &Uris, status_id: i64) -> AppResult<Option<String>> {
-        let Some(status) = StatusRow::find_by_id(pool, status_id).await? else {
+        let Some(status) = StatusRow::find_kept(pool, status_id).await? else {
             return Ok(None);
         };
-        if status.deleted_at.is_some() {
-            return Ok(None);
-        }
         let author = account::find(pool, status.account_id).await?;
         Ok(uris.uri_for(&Target::Status(
             crate::app::lib::inline_renderer::status_ref(&status, &author, None),
@@ -175,7 +172,7 @@ impl Export {
             let expires_at = record
                 .filter
                 .expires_at
-                .map(|time| time.format("%Y-%m-%dT%H:%M:%S%.3fZ").to_string());
+                .map(|time| crate::vendor::ruby_datetime::json_time(time.and_utc()));
             output.push(json!({
                 "title": record.filter.phrase,
                 "expires_at": expires_at,

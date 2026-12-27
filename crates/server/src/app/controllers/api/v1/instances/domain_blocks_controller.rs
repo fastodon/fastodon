@@ -65,7 +65,7 @@ pub async fn index(State(state): State<AppState>, headers: HeaderMap) -> AppResu
         base_controller::vary_by_nothing(&mut response);
         caching_concern::cache_even_if_authenticated(&mut response);
     } else {
-        caching_concern::cache_if_unauthenticated(&mut response);
+        caching_concern::cache_if_unauthenticated(&mut response, None::<()>);
     }
     Ok(response)
 }

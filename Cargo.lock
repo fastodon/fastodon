@@ -3049,7 +3049,6 @@ dependencies = [
  "serde_json",
  "serde_json_canonicalizer",
  "serde_norway",
- "sha2 0.11.3",
  "socket2",
  "sqlx",
  "stringprep",

@@ -85,6 +85,7 @@ fn the_admin_ip_blocks_views_match_the_haml_oracle() {
             severity: Some("no_access"),
             comment: None,
             ip_errors: &[],
+            severity_errors: &[],
             error_messages: "",
         }),
         new_case.body

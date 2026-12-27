@@ -1,6 +1,6 @@
 use axum::extract::{ConnectInfo, Path, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::get;
 use axum::{Extension, Router};
 
@@ -62,24 +62,17 @@ async fn show(
     segment: String,
     env: &RequestEnv,
 ) -> Response {
-    let mut web = match crate::app::controllers::application_controller::begin_web_json(
-        state,
-        peer.map(|Extension(ConnectInfo(peer))| peer),
-        headers,
-        Guards {
-            check_self_destruct: true,
-            require_functional: state.runtime.config.limited_federation_mode,
-            update_user_sign_in: true,
-            store_referrer: false,
-        },
-    )
-    .await
-    {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(
+        crate::app::controllers::application_controller::begin_web_json(
+            state,
+            peer.map(|Extension(ConnectInfo(peer))| peer),
+            headers,
+            Guards::skip_functional_unless(state.runtime.config.limited_federation_mode),
+        )
+        .await
+    );
     let result = async {
-        let account_id = account_id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let account_id = crate::auth::parse_id(&account_id)?;
         let resolved = match base_controller::resolve(
             state,
             env,

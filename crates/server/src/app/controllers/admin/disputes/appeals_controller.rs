@@ -2,13 +2,13 @@ use std::collections::HashMap;
 
 use axum::extract::{ConnectInfo, Path, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::{get, post};
 use axum::{Extension, Router};
 
 use crate::app::controllers::admin::base_controller::current_user;
 use crate::app::controllers::admin::base_controller::{
-    begin_page, finish_page, finish_redirect, finish_response, FORBIDDEN,
+    begin_page, finish_page, finish_response, FORBIDDEN,
 };
 use crate::app::controllers::application_controller::Web;
 use crate::app::controllers::concerns::accountable_concern::log_action;
@@ -16,7 +16,7 @@ use crate::app::views::admin::disputes::appeals::appeal::{
     self as item_view, Appeal as AppealItem, Status,
 };
 use crate::app::views::admin::disputes::appeals::index::{self as index_view, Index};
-use crate::app::views::admin_page::{self, AdminPage};
+use crate::app::views::admin_page;
 use crate::app::views::page;
 use crate::app::views::views_i18n::t;
 use crate::error::{AppError, AppResult};
@@ -66,10 +66,7 @@ pub async fn index(
     headers: HeaderMap,
     axum::extract::RawQuery(raw): axum::extract::RawQuery,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         let allowed = web
             .current
@@ -91,12 +88,9 @@ pub async fn approve(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let mut appeal = match Appeal::find(state.writing(), id).await? {
             Some(appeal) => appeal,
             None => return Err(AppError::NotFound),
@@ -130,23 +124,12 @@ pub async fn approve(
         let loader = runtime.loader(&date);
         let mut redis = state.redis.clone();
         let mut context = runtime.context(state.writing(), &mut redis, &loader, &date, now);
-        let verifier =
-            crate::app::services::activitypub_process_activity_service::DatabaseActorVerifier {
-                pool: state.writing(),
-                uris: &runtime.renderer.ctx.uris,
-                tag_manager: &runtime.renderer.tag_manager,
-                ostatus: &runtime.renderer.ctx.ostatus,
-                loader: &loader,
-                now,
-            };
+        let verifier = runtime.verifier(state.writing(), &loader, now);
         let store = match runtime.storage_backend() {
             Ok(store) => store,
             Err(error) => return Err(AppError::Internal(error.to_string())),
         };
-        let storage = crate::models::concerns::attachmentable::Storage {
-            options: &runtime.renderer.paperclip,
-            store: &store,
-        };
+        let storage = runtime.storage(&store);
 
         let outcome = crate::app::services::approve_appeal_service::call(
             &verifier,
@@ -162,7 +145,7 @@ pub async fn approve(
         let path = web
             .routes
             .admin_disputes_strike_path(appeal.account_warning_id);
-        Ok(finish_redirect(&mut web, &path))
+        Ok(web.redirect_to(&path))
     }
     .await;
     finish_response(&mut web, result)
@@ -174,12 +157,9 @@ pub async fn reject(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let mut appeal = match Appeal::find(state.writing(), id).await? {
             Some(appeal) => appeal,
             None => return Err(AppError::NotFound),
@@ -221,7 +201,7 @@ pub async fn reject(
         let path = web
             .routes
             .admin_disputes_strike_path(appeal.account_warning_id);
-        Ok(finish_redirect(&mut web, &path))
+        Ok(web.redirect_to(&path))
     }
     .await;
     finish_response(&mut web, result)
@@ -257,14 +237,8 @@ async fn render_index(
         params.push(("status".to_owned(), "pending".to_owned()));
     }
 
-    let ids = crate::models::record_filters::admin_appeal::execute(state.reading(), &params)
-        .await
-        .map_err(|error| match error {
-            crate::models::record_filters::FilterExecutionError::Database(error) => {
-                AppError::Db(error)
-            }
-            other => AppError::InvalidParameter(other.to_string()),
-        })?;
+    let ids =
+        crate::models::record_filters::admin_appeal::execute(state.reading(), &params).await?;
 
     let page_number = crate::vendor::kaminari::page_number(query.get("page"));
     let total_pages = crate::vendor::kaminari::total_pages(ids.len() as i64, PER_PAGE);
@@ -355,7 +329,7 @@ async fn render_index(
     };
     let filter_links = vec![
         status_link(
-            &index_view::pending_label(&locale, &pending_display),
+            &crate::app::views::admin::trends::pending_label(&locale, &pending_display),
             "pending",
         ),
         status_link(t(&locale, "admin.trends.approved"), "approved"),
@@ -363,14 +337,11 @@ async fn render_index(
     ];
 
     let pagination = page::paginate(state, &locale, page_number, total_pages, &|page| {
-        let mut pairs: Vec<(&str, Option<String>)> = params
-            .iter()
-            .map(|(key, value)| (key.as_str(), Some(value.clone())))
-            .collect();
-        if page > 1 {
-            pairs.push(("page", Some(page.to_string())));
-        }
-        crate::config::routes::with_query(APPEALS_PATH, &pairs)
+        crate::app::views::page::page_url(
+            APPEALS_PATH,
+            crate::app::views::page::carry(&params),
+            page,
+        )
     });
 
     let body = index_view::render(&Index {
@@ -381,17 +352,5 @@ async fn render_index(
     });
     let title = index_view::page_title(&locale);
 
-    admin_page::render(
-        state,
-        web,
-        &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: APPEALS_PATH.to_owned(),
-        },
-    )
-    .await
+    admin_page::render_plain(state, web, &locale, &title, &body, APPEALS_PATH).await
 }

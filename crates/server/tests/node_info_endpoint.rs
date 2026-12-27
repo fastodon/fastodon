@@ -1,58 +1,20 @@
-use std::time::Duration;
-
 use mastodon::support::paperclip::storage::http::{perform, Endpoint, Timeouts};
-use mastodon::{AppState, AppStateData};
-use redis::aio::ConnectionManager;
+use mastodon::AppState;
 use serde_json::Value;
-use sqlx::postgres::PgPoolOptions;
 
 async fn state() -> Option<AppState> {
-    let url = std::env::var("TEST_DATABASE_URL")
-        .unwrap_or_else(|_| "postgresql://localhost/mastodon_test".to_owned());
-    let db = PgPoolOptions::new()
-        .acquire_timeout(Duration::from_secs(2))
-        .connect(&url)
-        .await
-        .ok()?;
-    let redis_url =
-        std::env::var("TEST_REDIS_URL").unwrap_or_else(|_| "redis://127.0.0.1:6379/5".to_owned());
-    let client = redis::Client::open(redis_url).ok()?;
-    let redis = ConnectionManager::new(client).await.ok()?;
-    Some(AppState::new(AppStateData {
-        database: mastodon::app::helpers::database_helper::Database::new(db, None),
-        worker_redis: redis.clone(),
+    let db = crate::support::db::pg().await?;
+    let redis = crate::support::db::redis("redis://127.0.0.1:6379/5").await?;
+    Some(crate::support::app::state(
+        db,
+        redis.clone(),
         redis,
-        env: [("RAILS_ENV".to_owned(), "test".to_owned())]
+        [("RAILS_ENV".to_owned(), "test".to_owned())]
             .into_iter()
             .collect(),
-        request: mastodon::app::lib::request::Environment::resolve(
-            &mastodon::config::Env::new(),
-            mastodon::config::RailsEnv::Test,
-        )
-        .unwrap(),
-        runtime: std::sync::Arc::new(
-            mastodon::app::services::activitypub_context::Runtime::resolve(
-                &mastodon::config::Env::new(),
-                mastodon::config::RailsEnv::Test,
-                mastodon::app::lib::request::Environment::resolve(
-                    &mastodon::config::Env::new(),
-                    mastodon::config::RailsEnv::Test,
-                )
-                .unwrap(),
-            ),
-        ),
-        vite: mastodon::ViteRuntime {
-            config: mastodon::vendor::vite_ruby::Config::resolve(
-                &mastodon::config::Env::new(),
-                mastodon::config::RailsEnv::Test,
-                env!("CARGO_MANIFEST_DIR"),
-            ),
-            manifest: Default::default(),
-        },
-        web: mastodon::app::views::page::WebRuntime::resolve(std::path::Path::new(env!(
-            "MASTODON_WORKSPACE_ROOT"
-        ))),
-    }))
+        mastodon::config::RailsEnv::Test,
+        "{}",
+    ))
 }
 
 fn get(base: &str, path: &str) -> (u16, String, String, String) {

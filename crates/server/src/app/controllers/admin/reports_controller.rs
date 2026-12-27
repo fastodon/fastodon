@@ -3,16 +3,14 @@ use std::collections::HashMap;
 
 use axum::extract::{ConnectInfo, Path, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::get;
 use axum::{Extension, Router};
 use indexmap::IndexMap;
 
 use crate::app::controllers::admin::base_controller::authorize;
 use crate::app::controllers::admin::base_controller::current_user;
-use crate::app::controllers::admin::base_controller::{
-    begin_page, finish_error, finish_page, finish_redirect,
-};
+use crate::app::controllers::admin::base_controller::{begin_page, finish_page};
 use crate::app::controllers::application_controller::Web;
 use crate::app::views::admin::reports::index::{self as index_view, Card, Index, Limit, Summary};
 use crate::app::views::admin::reports::{header_details, FILTER_KEYS};
@@ -54,10 +52,7 @@ pub async fn index(
     headers: HeaderMap,
     axum::extract::RawQuery(raw): axum::extract::RawQuery,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::report::index)?;
         let query = crate::vendor::action_controller::Parameters::query_strings(raw.as_deref())?;
@@ -73,24 +68,25 @@ pub async fn assign_to_self(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let (mut web, report) = match prepare(&state, peer, &headers, id).await {
-        Ok(pair) => pair,
-        Err(response) => return response.into_response(),
-    };
+    let (mut web, report) = crate::or_respond!(prepare(&state, peer, &headers, id).await);
     let current = match current_user(&web) {
         Ok(current) => current.clone(),
-        Err(error) => return finish_error(&mut web, error),
+        Err(error) => return web.halt(error),
     };
     if let Err(error) = report
-        .assign_to_self(state.writing(), current.user.account_id)
+        .assign_to_self(
+            state.writing(),
+            &mut state.redis.clone(),
+            current.user.account_id,
+        )
         .await
     {
-        return finish_error(&mut web, error);
+        return web.halt(error);
     }
     if let Err(error) = log(&state, &web, "assigned_to_self", &report).await {
-        return finish_error(&mut web, error);
+        return web.halt(error);
     }
-    finish_redirect(&mut web, &report_path(report.id))
+    web.redirect_to(&report_path(report.id))
 }
 
 pub async fn unassign(
@@ -99,17 +95,17 @@ pub async fn unassign(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let (mut web, report) = match prepare(&state, peer, &headers, id).await {
-        Ok(pair) => pair,
-        Err(response) => return response.into_response(),
-    };
-    if let Err(error) = report.unassign(state.writing()).await {
-        return finish_error(&mut web, error);
+    let (mut web, report) = crate::or_respond!(prepare(&state, peer, &headers, id).await);
+    if let Err(error) = report
+        .unassign(state.writing(), &mut state.redis.clone())
+        .await
+    {
+        return web.halt(error);
     }
     if let Err(error) = log(&state, &web, "unassigned", &report).await {
-        return finish_error(&mut web, error);
+        return web.halt(error);
     }
-    finish_redirect(&mut web, &report_path(report.id))
+    web.redirect_to(&report_path(report.id))
 }
 
 pub async fn reopen(
@@ -118,17 +114,17 @@ pub async fn reopen(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let (mut web, report) = match prepare(&state, peer, &headers, id).await {
-        Ok(pair) => pair,
-        Err(response) => return response.into_response(),
-    };
-    if let Err(error) = report.unresolve(state.writing()).await {
-        return finish_error(&mut web, error);
+    let (mut web, report) = crate::or_respond!(prepare(&state, peer, &headers, id).await);
+    if let Err(error) = report
+        .unresolve(state.writing(), &mut state.redis.clone())
+        .await
+    {
+        return web.halt(error);
     }
     if let Err(error) = log(&state, &web, "reopen", &report).await {
-        return finish_error(&mut web, error);
+        return web.halt(error);
     }
-    finish_redirect(&mut web, &report_path(report.id))
+    web.redirect_to(&report_path(report.id))
 }
 
 pub async fn resolve(
@@ -137,29 +133,30 @@ pub async fn resolve(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let (mut web, report) = match prepare(&state, peer, &headers, id).await {
-        Ok(pair) => pair,
-        Err(response) => return response.into_response(),
-    };
+    let (mut web, report) = crate::or_respond!(prepare(&state, peer, &headers, id).await);
     let current = match current_user(&web) {
         Ok(current) => current.clone(),
-        Err(error) => return finish_error(&mut web, error),
+        Err(error) => return web.halt(error),
     };
     if let Err(error) = report
-        .resolve(state.writing(), current.user.account_id)
+        .resolve(
+            state.writing(),
+            &mut state.redis.clone(),
+            current.user.account_id,
+        )
         .await
     {
-        return finish_error(&mut web, error);
+        return web.halt(error);
     }
     if let Err(error) = log(&state, &web, "resolve", &report).await {
-        return finish_error(&mut web, error);
+        return web.halt(error);
     }
     let locale = web.locale();
     web.flash.set(
         "notice",
         serde_json::Value::String(t(&locale, "admin.reports.resolved_msg").to_owned()),
     );
-    finish_redirect(&mut web, REPORTS_PATH)
+    web.redirect_to(REPORTS_PATH)
 }
 
 async fn prepare(
@@ -170,31 +167,30 @@ async fn prepare(
 ) -> Result<(Web, Report), crate::app::controllers::application_controller::Halted> {
     let mut web = begin_page(state, peer, headers).await?;
     if let Err(error) = authorize(&web, crate::policies::report::update) {
-        return Err(finish_error(&mut web, error).into());
+        return Err(web.halt(error).into());
     }
     let id = match id.parse::<i64>() {
         Ok(id) => id,
-        Err(_) => return Err(finish_error(&mut web, AppError::NotFound).into()),
+        Err(_) => return Err(web.halt(AppError::NotFound).into()),
     };
     match Report::find(state.reading(), id).await {
         Ok(report) => Ok((web, report)),
-        Err(error) => Err(finish_error(&mut web, error).into()),
+        Err(error) => Err(web.halt(error).into()),
     }
 }
 
-async fn log(state: &AppState, web: &Web, action: &str, report: &Report) -> AppResult<()> {
+pub(super) async fn log(
+    state: &AppState,
+    web: &Web,
+    action: &str,
+    report: &Report,
+) -> AppResult<()> {
     let current = current_user(web)?;
     crate::app::controllers::concerns::accountable_concern::log_action(
         state.writing(),
         current.user.account_id,
         action,
-        crate::models::admin_action_log::LogTarget {
-            target_type: Some(report.object_type().to_owned()),
-            target_id: Some(report.id),
-            human_identifier: Some(report.to_log_human_identifier().to_string()),
-            route_param: None,
-            permalink: None,
-        },
+        crate::models::admin_action_log::LogTarget::from(report),
     )
     .await?;
     Ok(())
@@ -282,36 +278,15 @@ async fn render_index(
             Limit::None
         };
 
-        let emojis =
-            crate::app::helpers::accounts_helper::account_custom_emojis(state, &target).await?;
-        let display_name = crate::app::helpers::accounts_helper::custom_emojified_display_name(
+        let account_link = crate::app::helpers::home_helper::minimal_account_link(
+            state,
             &target,
-            &emojis,
-            autoplay.preferred,
-        );
-        let activitypub_url = routes.account_url(&target.username);
-        let web_url = routes.web_url(&format!("@{}", target.pretty_acct()));
-        let avatar_original = target.avatar_original_url(&state.runtime.renderer.paperclip);
-        let avatar_static = target.avatar_static_url(&state.runtime.renderer.paperclip);
-        let account_link = crate::app::helpers::home_helper::account_link_to(
-            Some(&crate::app::helpers::home_helper::MinimalAccount {
-                acct: &target.pretty_acct(),
-                display_name_html: &display_name,
-                avatar_original_url: &avatar_original,
-                avatar_static_url: &avatar_static,
-                suspended: target_suspended,
-                activitypub_url: &activitypub_url,
-                web_url: &web_url,
-            }),
-            "",
+            autoplay,
             Some(&crate::config::Routes::admin_account_path(
                 *target_account_id,
             )),
-            autoplay.setting,
-            "",
-            "",
-            "",
-        );
+        )
+        .await?;
 
         let mut prepared = Vec::with_capacity(entries.len());
         for report in entries {
@@ -469,15 +444,11 @@ async fn render_index(
         .collect();
 
     let pagination = page::paginate(state, &locale, page_number, total_pages, &|page| {
-        let mut pairs: Vec<(&str, Option<String>)> = query
+        let params = query
             .iter()
-            .filter(|(key, _)| key.as_str() != "page")
             .map(|(key, value)| (key.as_str(), Some(value.clone())))
             .collect();
-        if page > 1 {
-            pairs.push(("page", Some(page.to_string())));
-        }
-        crate::config::routes::with_query(REPORTS_PATH, &pairs)
+        crate::app::views::page::page_url(REPORTS_PATH, params, page)
     });
 
     let body = index_view::render(&Index {
@@ -493,19 +464,7 @@ async fn render_index(
     });
     let title = index_view::page_title(&locale);
 
-    admin_page::render(
-        state,
-        web,
-        &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: REPORTS_PATH.to_owned(),
-        },
-    )
-    .await
+    admin_page::render_plain(state, web, &locale, &title, &body, REPORTS_PATH).await
 }
 
 pub async fn show(
@@ -515,13 +474,10 @@ pub async fn show(
     Path(id): Path<String>,
     axum::extract::RawQuery(raw): axum::extract::RawQuery,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::report::show)?;
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let query = crate::vendor::action_controller::Parameters::query_strings(raw.as_deref())?;
         let report = Report::find(state.reading(), id).await?;
         render_show(
@@ -721,28 +677,16 @@ pub async fn render_show(
         t(&locale, "accounts.nothing_here"),
     );
 
-    let statuses_batch_path = crate::config::routes::with_query(
-        &format!(
-            "/admin/accounts/{}/statuses/batch",
-            report.target_account_id
-        ),
-        &[("report_id", Some(report.id.to_string()))],
-    );
-    let statuses_add_path = crate::config::routes::with_query(
-        &format!("/admin/accounts/{}/statuses", report.target_account_id),
-        &[("report_id", Some(report.id.to_string()))],
-    );
-    let collections_batch_path = crate::config::routes::with_query(
-        &format!(
-            "/admin/accounts/{}/collections/batch",
-            report.target_account_id
-        ),
-        &[("report_id", Some(report.id.to_string()))],
-    );
-    let collections_add_path = crate::config::routes::with_query(
-        &format!("/admin/accounts/{}/collections", report.target_account_id),
-        &[("report_id", Some(report.id.to_string()))],
-    );
+    let target_path = |suffix: &str| {
+        crate::config::routes::with_query(
+            &format!("/admin/accounts/{}/{suffix}", report.target_account_id),
+            &[("report_id", Some(report.id.to_string()))],
+        )
+    };
+    let statuses_batch_path = target_path("statuses/batch");
+    let statuses_add_path = target_path("statuses");
+    let collections_batch_path = target_path("collections/batch");
+    let collections_add_path = target_path("collections");
 
     let statuses = show_view::Batch {
         batch_path: &statuses_batch_path,
@@ -804,10 +748,8 @@ pub async fn render_show(
         reason_selector: &reason_selector,
         comment: comment_html.as_deref(),
         assets: &state.web.assets,
-        statuses_open: !report.status_ids.is_empty(),
         statuses_count: report.status_ids.len() as i64,
         statuses,
-        collections_open: !collection_ids.is_empty(),
         collections_count: collection_ids.len() as i64,
         collections,
         actions: actions_html.as_deref(),
@@ -960,15 +902,9 @@ async fn report_header_details(
         },
     };
 
-    let application_name: Option<String> = match report.application_id {
-        Some(application_id) => {
-            sqlx::query_scalar("SELECT name FROM oauth_applications WHERE id = $1")
-                .bind(application_id)
-                .fetch_optional(state.reading())
-                .await?
-        }
-        None => None,
-    };
+    let application_name: Option<String> =
+        crate::vendor::doorkeeper::application::name_of(state.reading(), report.application_id)
+            .await?;
 
     let assigned_link = match report.assigned_account_id {
         Some(assigned_id) => {

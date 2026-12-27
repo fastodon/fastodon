@@ -92,19 +92,11 @@ impl RemoteFollow {
 }
 
 fn split_acct(acct: &str) -> (&str, Option<&str>) {
-    let fields = ruby_split_acct(acct);
+    let fields = crate::vendor::ruby_string::split(acct, '@');
     (
         fields.first().copied().unwrap_or_default(),
         fields.get(1).copied(),
     )
-}
-
-fn ruby_split_acct(acct: &str) -> Vec<&str> {
-    let mut fields = acct.split('@').collect::<Vec<_>>();
-    while fields.last() == Some(&"") {
-        fields.pop();
-    }
-    fields
 }
 
 pub fn normalize_acct(value: Option<&str>, tag_manager: &TagManager) -> Option<String> {

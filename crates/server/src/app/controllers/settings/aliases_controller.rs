@@ -1,7 +1,7 @@
 use crate::vendor::ruby_string::is_blank;
 use axum::extract::{ConnectInfo, Path, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::get;
 use axum::{Extension, Router};
 
@@ -11,15 +11,14 @@ use crate::app::controllers::settings::base_controller::{
 };
 use crate::app::services::activitypub_context;
 use crate::app::services::resolve_account_service;
-use crate::app::views::admin_page::{self, AdminPage};
+use crate::app::views::admin_page;
 use crate::app::views::page;
 use crate::app::views::settings::aliases::index::{self as index_view, Entry, Index};
 use crate::app::views::shared::error_messages;
 use crate::app::views::views_i18n::t;
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 use crate::models::account_alias::{self, AccountAlias};
-use crate::models::concerns::attachmentable::Storage;
-use crate::vendor::action_controller::{self, Parameters};
+use crate::vendor::action_controller::Parameters;
 use crate::AppState;
 
 pub const ALIASES_PATH: &str = "/settings/aliases";
@@ -39,22 +38,14 @@ pub fn routes() -> Router<AppState> {
         .route("/settings/aliases/{id}", axum::routing::delete(destroy))
 }
 
-const GUARDS: Guards = Guards {
-    check_self_destruct: true,
-    require_functional: false,
-    update_user_sign_in: true,
-    store_referrer: false,
-};
+const GUARDS: Guards = Guards::SKIP_FUNCTIONAL;
 
 pub async fn index(
     State(state): State<AppState>,
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers, GUARDS).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers, GUARDS).await);
     let result = async {
         require_not_suspended(&state, &web).await?;
         render_index(&state, &mut web, "", 0, &[]).await
@@ -73,17 +64,13 @@ pub async fn create(
         Ok(params) => params,
         Err(error) => return halt(&state, error, None),
     };
-    let mut web = match begin_page(&state, peer, &headers, GUARDS).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers, GUARDS).await);
     let result = async {
         require_not_suspended(&state, &web).await?;
         params.require("account_alias")?;
         let acct = account_alias::normalize_acct(
             &params
-                .dig(&["account_alias", "acct"])
-                .and_then(action_controller::to_param_string)
+                .dig_string(&["account_alias", "acct"])
                 .unwrap_or_default(),
         );
         Ok(match save(&state, &mut web, &acct).await {
@@ -112,18 +99,15 @@ pub async fn destroy(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers, GUARDS).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers, GUARDS).await);
     let result = async {
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
-        let Some(current) = web.current.clone() else {
-            return Err(AppError::Internal("missing user".to_owned()));
-        };
+        let id = crate::auth::parse_id(&id)?;
+        let current = web.current_user()?.clone();
         let record =
             AccountAlias::find_for_account(state.reading(), current.user.account_id, id).await?;
-        record.destroy(state.writing()).await?;
+        record
+            .destroy(state.writing(), &mut state.redis.clone())
+            .await?;
         let locale = web.locale();
         web.flash.set(
             "notice",
@@ -146,10 +130,7 @@ async fn resolved_uri(state: &AppState, acct: &str) -> AppResult<String> {
     let mut redis = state.redis.clone();
     let mut context = runtime.context(state.writing(), &mut redis, &loader, &date, now);
     let store = runtime.storage_backend()?;
-    let storage = Storage {
-        options: &runtime.renderer.paperclip,
-        store: &store,
-    };
+    let storage = runtime.storage(&store);
 
     let outcome = resolve_account_service::call(
         &mut context,
@@ -178,10 +159,7 @@ async fn save(
     web: &mut Web,
     acct: &str,
 ) -> AppResult<Result<(), (usize, Vec<String>)>> {
-    let current = web
-        .current
-        .clone()
-        .ok_or_else(|| AppError::Internal("missing user".to_owned()))?;
+    let current = web.current_user()?.clone();
     let locale = web.locale();
 
     let uri = resolved_uri(state, acct).await?;
@@ -220,7 +198,14 @@ async fn save(
         return Ok(Err((errors.len(), acct_errors)));
     }
 
-    AccountAlias::create(state.writing(), current.user.account_id, acct, &uri).await?;
+    AccountAlias::create(
+        state.writing(),
+        &mut state.redis.clone(),
+        current.user.account_id,
+        acct,
+        &uri,
+    )
+    .await?;
     let mut redis = state.redis.clone();
     crate::app::workers::perform_async(
         &mut redis,
@@ -238,10 +223,7 @@ async fn render_index(
     error_count: usize,
     acct_errors: &[String],
 ) -> AppResult<page::Rendered> {
-    let current = web
-        .current
-        .clone()
-        .ok_or_else(|| AppError::Internal("missing user".to_owned()))?;
+    let current = web.current_user()?.clone();
     let locale = web.locale();
 
     let records = AccountAlias::all_for_account(state.reading(), current.user.account_id).await?;
@@ -281,17 +263,5 @@ async fn render_index(
     });
     let title = index_view::page_title(&locale);
 
-    admin_page::render(
-        state,
-        web,
-        &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: ALIASES_PATH.to_owned(),
-        },
-    )
-    .await
+    admin_page::render_plain(state, web, &locale, &title, &body, ALIASES_PATH).await
 }

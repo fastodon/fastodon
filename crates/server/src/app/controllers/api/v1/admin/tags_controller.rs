@@ -4,7 +4,6 @@ use axum::routing::get;
 use axum::{Json, Router};
 use serde_json::Value;
 
-use crate::app::controllers::api::v1::admin::trends::base_controller::pundit;
 use crate::app::controllers::concerns::api::pagination::{self, Params};
 use crate::auth::OptionalCurrentUser;
 use crate::error::AppResult;
@@ -22,7 +21,7 @@ pub fn routes() -> Router<AppState> {
     )
 }
 
-async fn serialize(
+pub(crate) async fn serialize(
     state: &AppState,
     record: &TagRow,
     viewer_account_id: Option<i64>,
@@ -38,31 +37,18 @@ async fn serialize(
         .read_bool(state.reading(), &mut redis, "trendable_by_default")
         .await?;
 
-    let viewer = match viewer_account_id {
-        None => None,
-        Some(account_id) => Some(rest_serializer::TagViewer {
-            following: sqlx::query_scalar::<_, bool>(
-                "SELECT EXISTS(SELECT 1 FROM tag_follows WHERE tag_id=$1 AND account_id=$2)",
-            )
-            .bind(record.id)
-            .bind(account_id)
-            .fetch_one(state.reading())
-            .await?,
-            featuring: sqlx::query_scalar::<_, bool>(
-                "SELECT EXISTS(SELECT 1 FROM featured_tags WHERE tag_id=$1 AND account_id=$2)",
-            )
-            .bind(record.id)
-            .bind(account_id)
-            .fetch_one(state.reading())
-            .await?,
-        }),
-    };
+    let viewer = crate::app::serializers::rest_serializer::TagViewer::load(
+        state.reading(),
+        record.id,
+        viewer_account_id,
+    )
+    .await?;
 
     Ok(ap_serializer::render_rest(&rest_serializer::admin_tag(
         &state.runtime.renderer.ctx,
         &rest_serializer::AdminTag {
             tag: rest_serializer::FullTag {
-                id: record.id,
+                id: Some(record.id),
                 display_name: Some(record.display_name().to_owned()),
                 name: record.name.clone(),
                 history,
@@ -98,9 +84,7 @@ pub async fn index(
     let viewer_account_id = user.resource_owner().map(|user| user.account_id);
     let records = TagRow::paginated_by_id(state.reading(), limit, params.cursor()).await?;
 
-    pundit(&state, &user)
-        .await?
-        .authorize(policies::tag::index)?;
+    user.admin()?.authorize(policies::tag::index)?;
 
     let ids: Vec<i64> = records.iter().map(|record| record.id).collect();
     let base = state.runtime.renderer.ctx.routes.api_v1_admin_tags_url();
@@ -110,11 +94,7 @@ pub async fn index(
     for record in &records {
         body.push(serialize(&state, record, viewer_account_id).await?);
     }
-    Ok((
-        pagination::headers(window.next_path.as_deref(), window.prev_path.as_deref()),
-        Json(Value::Array(body)),
-    )
-        .into_response())
+    Ok((window.headers(), Json(Value::Array(body))).into_response())
 }
 
 pub async fn show(
@@ -125,9 +105,7 @@ pub async fn show(
     authorize_read(&user)?;
     let id = crate::auth::parse_id(&id)?;
     let record = TagRow::find(state.reading(), id).await?;
-    pundit(&state, &user)
-        .await?
-        .authorize(policies::tag::show)?;
+    user.admin()?.authorize(policies::tag::show)?;
     Ok(Json(
         serialize(
             &state,
@@ -148,9 +126,7 @@ pub async fn update(
     authorize_write(&user)?;
     let id = crate::auth::parse_id(&id)?;
     let record = TagRow::find(state.reading(), id).await?;
-    pundit(&state, &user)
-        .await?
-        .authorize(policies::tag::update)?;
+    user.admin()?.authorize(policies::tag::update)?;
 
     let params = Parameters::from_request(request).await?;
     let flag = |key: &str| params.get(key).map(crate::vendor::active_model::cast_json);
@@ -158,6 +134,7 @@ pub async fn update(
     let record = record
         .update_review(
             state.writing(),
+            &mut state.redis.clone(),
             params
                 .get("display_name")
                 .map(crate::vendor::action_controller::to_param_string),

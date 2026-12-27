@@ -1,21 +1,11 @@
-use std::time::Duration;
-
 use mastodon::models::account::{find, FeaturePolicy};
-use sqlx::postgres::PgPoolOptions;
 
 const TARGET_ID: i64 = 9_641_001;
 const VIEWER_ID: i64 = 9_641_002;
 
 #[tokio::test]
 async fn feature_policy_resolves_the_live_follow_graph() {
-    let url = std::env::var("TEST_DATABASE_URL")
-        .unwrap_or_else(|_| "postgresql://localhost/mastodon_test".to_owned());
-    let Ok(pool) = PgPoolOptions::new()
-        .acquire_timeout(Duration::from_secs(2))
-        .connect(&url)
-        .await
-    else {
-        eprintln!("skipping: PostgreSQL unavailable");
+    let Some(pool) = crate::support::db::pg().await else {
         return;
     };
 

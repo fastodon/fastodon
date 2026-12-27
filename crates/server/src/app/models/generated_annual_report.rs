@@ -2,7 +2,7 @@ use chrono::NaiveDateTime;
 use serde_json::Value;
 use sqlx::PgPool;
 
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 
 pub const COLUMNS: &str = "id, account_id, year, schema_version, share_key, data, viewed_at, \
                            created_at, updated_at";
@@ -63,13 +63,7 @@ impl GeneratedAnnualReport {
     }
 
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM generated_annual_reports WHERE id = $1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "generated_annual_reports", COLUMNS, id).await
     }
 
     pub async fn find_by_account_and_year(

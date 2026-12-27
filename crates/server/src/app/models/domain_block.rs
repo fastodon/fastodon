@@ -1,8 +1,3 @@
-use crate::vendor::ruby_string::is_blank;
-use sha2::{Digest, Sha256};
-
-use crate::vendor::addressable_host;
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Severity {
     Silence,
@@ -158,9 +153,7 @@ impl DomainBlock {
     }
 
     pub fn domain_digest(&self) -> String {
-        let digest = Sha256::digest(self.domain.as_bytes());
-
-        crate::vendor::hex::lower(&digest)
+        crate::vendor::sha256_hex(&self.domain)
     }
 
     pub fn to_log_human_identifier(&self) -> &str {
@@ -301,21 +294,11 @@ async fn load_scope(
 }
 
 pub fn domain_variants(domain: &str) -> Vec<String> {
-    let segments = split_drop_trailing_empty(domain);
+    let segments = crate::vendor::ruby_string::split(domain, '.');
 
     (0..segments.len())
         .map(|index| segments[index..].join("."))
         .collect()
-}
-
-fn split_drop_trailing_empty(value: &str) -> Vec<&str> {
-    let mut segments: Vec<&str> = value.split('.').collect();
-
-    while segments.last().is_some_and(|segment| segment.is_empty()) {
-        segments.pop();
-    }
-
-    segments
 }
 
 pub trait Blocks {
@@ -335,19 +318,7 @@ impl Blocks for Vec<DomainBlock> {
 }
 
 pub fn rule_for<S: Blocks + ?Sized>(store: &S, domain: Option<&str>) -> Option<DomainBlock> {
-    let domain = domain?;
-
-    if is_blank(domain) {
-        return None;
-    }
-
-    let stripped: String = domain
-        .trim_matches(|c: char| c.is_ascii_whitespace() || c == '\0')
-        .chars()
-        .filter(|&c| c != '/')
-        .collect();
-
-    let host = addressable_host::normalized_host(&stripped).ok()?;
+    let host = crate::models::domain_allow::lookup_key(domain).ok()??;
 
     domain_variants(&host)
         .into_iter()
@@ -358,18 +329,7 @@ pub async fn rule_for_db(
     pool: &sqlx::PgPool,
     domain: Option<&str>,
 ) -> crate::error::AppResult<Option<DomainBlock>> {
-    let Some(domain) = domain else {
-        return Ok(None);
-    };
-    if is_blank(domain) {
-        return Ok(None);
-    }
-    let stripped: String = domain
-        .trim_matches(|c: char| c.is_ascii_whitespace() || c == '\0')
-        .chars()
-        .filter(|&c| c != '/')
-        .collect();
-    let Ok(host) = addressable_host::normalized_host(&stripped) else {
+    let Ok(Some(host)) = crate::models::domain_allow::lookup_key(domain) else {
         return Ok(None);
     };
     let variants = domain_variants(&host);
@@ -385,21 +345,6 @@ pub async fn rule_for_db(
     .fetch_optional(pool)
     .await?;
     Ok(row.map(DomainBlock::from))
-}
-
-pub async fn rule_created_at_db(
-    pool: &sqlx::PgPool,
-    domain: Option<&str>,
-) -> crate::error::AppResult<Option<chrono::NaiveDateTime>> {
-    let Some(block) = rule_for_db(pool, domain).await? else {
-        return Ok(None);
-    };
-    Ok(
-        sqlx::query_scalar("SELECT created_at FROM domain_blocks WHERE domain = $1")
-            .bind(&block.domain)
-            .fetch_optional(pool)
-            .await?,
-    )
 }
 
 pub async fn is_suspended_db(
@@ -456,14 +401,12 @@ pub async fn paginated_by_id(
          private_comment,public_comment,moderation_subscription_id FROM domain_blocks WHERE TRUE{}",
         page.sql
     );
-    let mut query = sqlx::query_as::<_, RecordRow>(sqlx::AssertSqlSafe(&*sql));
-    for bind in &page.binds {
-        query = query.bind(bind);
-    }
-    let mut rows = query.fetch_all(pool).await?;
-    if page.reverse_after_fetch {
-        rows.reverse();
-    }
+    let rows = page
+        .fetch_all(
+            sqlx::query_as::<_, RecordRow>(sqlx::AssertSqlSafe(&*sql)),
+            pool,
+        )
+        .await?;
     Ok(rows.into_iter().map(DomainBlockRecord::from).collect())
 }
 
@@ -479,13 +422,12 @@ pub struct DomainBlockChanges {
 pub const MODEL_NAME: &str = "domain_block";
 
 fn domain_error(kind: &str) -> crate::error::AppError {
-    crate::app::lib::validation_error_formatter::validation(&[
-        crate::app::lib::validation_error_formatter::Entry::new(MODEL_NAME, "domain", kind),
-    ])
+    crate::app::lib::validation_error_formatter::record_invalid_error(MODEL_NAME, "domain", kind)
 }
 
 pub async fn create_record(
     pool: &sqlx::PgPool,
+    redis: &mut redis::aio::ConnectionManager,
     domain: &str,
     changes: &DomainBlockChanges,
 ) -> crate::error::AppResult<i64> {
@@ -496,7 +438,7 @@ pub async fn create_record(
         return Err(domain_error("blank"));
     }
 
-    Ok(sqlx::query_scalar::<_, i64>(
+    let id = sqlx::query_scalar::<_, i64>(
         "INSERT INTO domain_blocks \
          (domain,severity,reject_media,reject_reports,obfuscate,private_comment,public_comment,\
           created_at,updated_at) \
@@ -510,7 +452,14 @@ pub async fn create_record(
     .bind(changes.private_comment.clone().flatten())
     .bind(changes.public_comment.clone().flatten())
     .fetch_one(pool)
-    .await?)
+    .await?;
+    crate::models::concerns::domain_materializable::after_create_commit(
+        pool,
+        redis,
+        Some(&normalized),
+    )
+    .await?;
+    Ok(id)
 }
 
 pub async fn update_record(

@@ -2,7 +2,7 @@ use chrono::NaiveDateTime;
 use redis::aio::ConnectionManager;
 use sqlx::PgPool;
 
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 
 pub const COLUMNS: &str = "id, created_at, updated_at, account_id, target_account_id";
 
@@ -36,13 +36,8 @@ impl crate::app::lib::validation_error_formatter::ToEntry for Error {
 
 impl FollowRecommendationMute {
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM follow_recommendation_mutes WHERE id = $1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "follow_recommendation_mutes", COLUMNS, id)
+            .await
     }
 
     pub async fn create(

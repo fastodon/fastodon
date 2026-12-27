@@ -8,15 +8,22 @@ pub struct HtmlOutput {
     pub html_safe: bool,
 }
 
+/// `display_name.presence || username`.
+pub fn name_or_username<'a>(display_name: &'a str, username: &'a str) -> &'a str {
+    if is_blank(display_name) {
+        username
+    } else {
+        display_name
+    }
+}
+
 pub fn display_name(
     account_display_name: Option<&str>,
     username: &str,
     custom_emojify: bool,
     render_custom_emojis: impl FnOnce(&str) -> String,
 ) -> HtmlOutput {
-    let selected = account_display_name
-        .filter(|name| !is_blank(name))
-        .unwrap_or(username);
+    let selected = name_or_username(account_display_name.unwrap_or_default(), username);
 
     if custom_emojify {
         HtmlOutput {
@@ -53,7 +60,6 @@ pub fn custom_emojified_display_name(
             crate::app::helpers::application_helper::prerender_custom_emojis(
                 &crate::app::lib::text_formatter::SafeHtml::from(escaped.to_owned()),
                 emojis,
-                crate::app::lib::emoji_formatter::Options::default(),
                 autoplay,
             )
             .into_string()
@@ -85,7 +91,6 @@ pub async fn account_bio_html(
         crate::app::helpers::application_helper::prerender_custom_emojis(
             &crate::app::lib::text_formatter::SafeHtml::from(formatted),
             emojis,
-            crate::app::lib::emoji_formatter::Options::default(),
             autoplay,
         )
         .into_string(),

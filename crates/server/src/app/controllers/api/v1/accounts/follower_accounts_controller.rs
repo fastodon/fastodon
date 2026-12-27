@@ -116,14 +116,8 @@ pub async fn index(
     let ids: Vec<i64> = rows.iter().map(|(id, _)| *id).collect();
     let window = pagination::window(&base, &params, &ids, limit, false);
 
-    let mut response = (
-        pagination::headers(window.next_path.as_deref(), window.prev_path.as_deref()),
-        Json(Value::Array(documents)),
-    )
-        .into_response();
-    if viewer_account_id.is_none() {
-        caching_concern::cache_if_unauthenticated(&mut response);
-    }
+    let mut response = (window.headers(), Json(Value::Array(documents))).into_response();
+    caching_concern::cache_if_unauthenticated(&mut response, viewer_account_id);
     Ok(response)
 }
 
@@ -145,13 +139,7 @@ async fn hide_results(
     let Some(viewer) = viewer_account_id else {
         return Ok(false);
     };
-    Ok(sqlx::query_scalar::<_, bool>(
-        "SELECT EXISTS(SELECT 1 FROM blocks WHERE account_id=$1 AND target_account_id=$2)",
-    )
-    .bind(target.id)
-    .bind(viewer)
-    .fetch_one(state.reading())
-    .await?)
+    crate::models::account::relationship_exists(state.reading(), "blocks", target.id, viewer).await
 }
 
 async fn load_accounts(
@@ -203,8 +191,5 @@ async fn load_accounts(
         query = query.bind(excluded);
     }
     query = query.bind(target.id);
-    for bind in &page.binds {
-        query = query.bind(*bind);
-    }
-    Ok(query.fetch_all(state.reading()).await?)
+    Ok(page.fetch_all(query, state.reading()).await?)
 }

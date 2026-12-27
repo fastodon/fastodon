@@ -71,13 +71,7 @@ pub async fn authenticate_with(
             .current_sign_in_at
             .is_none_or(|at| at < now.naive_utc() - chrono::Duration::hours(24))
     {
-        user.update_sign_in(
-            pool,
-            redis,
-            false,
-            crate::models::user::active_duration_days(),
-        )
-        .await?;
+        user.update_sign_in(pool, redis, false).await?;
     }
     if let Some(remote_ip) = remote_ip {
         let stored = session
@@ -97,10 +91,7 @@ pub async fn authenticate_with(
     .await?;
     let everyone = UserRoleRow::everyone(pool).await?;
     let role = user.role(pool).await?.as_role();
-    let locale: Option<String> = sqlx::query_scalar("SELECT locale FROM users WHERE id=$1")
-        .bind(user.id)
-        .fetch_one(pool)
-        .await?;
+    let locale = user.locale.clone();
     Ok(Some(CurrentUser {
         user,
         session,
@@ -115,7 +106,8 @@ pub fn session_id(
     secret_key_base: &str,
     now: DateTime<Utc>,
 ) -> Option<String> {
-    let signed = cookie(cookie_header?, SESSION_ID_COOKIE)?;
+    let signed =
+        crate::support::action_dispatch::session::cookie_value(cookie_header?, SESSION_ID_COOKIE)?;
     let signed = crate::vendor::rack::unescape_strict(signed, false)?;
     for verifier in [
         MessageVerifier::for_rails_sha256(secret_key_base, SIGNED_COOKIE_SALT),
@@ -225,7 +217,7 @@ pub fn signed_session_cookie(
     );
     let mut cookie = format!(
         "{SESSION_ID_COOKIE}={}; Path=/; Expires={}; HttpOnly; SameSite=Lax",
-        percent_encode(&value),
+        crate::vendor::hex::url_encode(&value),
         expires_at.format("%a, %d %b %Y %H:%M:%S GMT")
     );
     if secure {
@@ -242,25 +234,6 @@ pub fn deleted_session_cookie(secure: bool) -> String {
         cookie.push_str("; Secure");
     }
     cookie
-}
-
-fn cookie<'a>(header: &'a str, name: &str) -> Option<&'a str> {
-    header.split(';').find_map(|entry| {
-        let (key, value) = entry.trim().split_once('=')?;
-        (key == name).then_some(value)
-    })
-}
-
-fn percent_encode(value: &str) -> String {
-    let mut output = String::with_capacity(value.len());
-    for byte in value.bytes() {
-        if byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.' | b'~') {
-            output.push(byte as char);
-        } else {
-            crate::vendor::hex::push_percent_upper(&mut output, byte);
-        }
-    }
-    output
 }
 
 #[cfg(test)]
@@ -332,7 +305,7 @@ mod tests {
             .with_timezone(&Utc);
         let header = format!(
             "other=x; _session_id={}; final=y",
-            percent_encode(RAILS_COOKIE)
+            crate::vendor::hex::url_encode(RAILS_COOKIE)
         );
         assert_eq!(
             session_id(Some(&header), SECRET, now).as_deref(),
@@ -407,6 +380,22 @@ impl Default for Guards {
 }
 
 impl Guards {
+    /// `skip_before_action :require_functional!`.
+    pub const SKIP_FUNCTIONAL: Self = Self {
+        check_self_destruct: true,
+        require_functional: false,
+        update_user_sign_in: true,
+        store_referrer: false,
+    };
+
+    /// `skip_before_action :require_functional!, unless: :limited_federation_mode?`.
+    pub const fn skip_functional_unless(limited_federation_mode: bool) -> Self {
+        Self {
+            require_functional: limited_federation_mode,
+            ..Self::SKIP_FUNCTIONAL
+        }
+    }
+
     pub const SKIP_SELF_DESTRUCT_AND_FUNCTIONAL: Self = Self {
         check_self_destruct: false,
         require_functional: false,
@@ -497,13 +486,11 @@ async fn begin_optional_with_format(
 
     if guards.check_self_destruct && state.runtime.self_destruct {
         if format == GuardFormat::Json {
-            use axum::response::IntoResponse;
             return Err(halt_response(
-                (
+                crate::app::controllers::concerns::api::error_handling::json_error(
                     axum::http::StatusCode::GONE,
-                    axum::Json(serde_json::json!({ "error": "Gone" })),
-                )
-                    .into_response(),
+                    "Gone",
+                ),
                 None,
             )
             .into());
@@ -572,13 +559,11 @@ async fn begin_optional_with_format(
     if guards.require_functional {
         match require_functional_failure(&current, state.writing(), &routes).await {
             Ok(Some(failure)) if format == GuardFormat::Json => {
-                use axum::response::IntoResponse;
                 return Err(halt_response(
-                    (
+                    crate::app::controllers::concerns::api::error_handling::json_error(
                         axum::http::StatusCode::FORBIDDEN,
-                        axum::Json(serde_json::json!({ "error": failure.json_error })),
-                    )
-                        .into_response(),
+                        failure.json_error,
+                    ),
                     Some(&refreshed),
                 )
                 .into());
@@ -610,6 +595,13 @@ pub struct Web {
 }
 
 impl Web {
+    /// `current_user`, which every action behind `authenticate_user!` has.
+    pub fn current_user(&self) -> crate::error::AppResult<&CurrentUser> {
+        self.current
+            .as_ref()
+            .ok_or_else(|| crate::error::AppError::Internal("missing user".to_owned()))
+    }
+
     /// `ApplicationHelper#within_authorization_flow?`: the stored location
     /// (`session[:user_return_to]`) routes to `oauth/authorizations`.
     ///
@@ -680,8 +672,11 @@ impl Web {
         csrf::valid_authenticity_token(&real, submitted, request_path, request_method)
     }
 
-    pub fn finish(&mut self, response: axum::response::Response) -> axum::response::Response {
-        let mut response = finish(response, self.cookie.as_deref());
+    pub fn finish(
+        &mut self,
+        response: impl axum::response::IntoResponse,
+    ) -> axum::response::Response {
+        let mut response = finish(response.into_response(), self.cookie.as_deref());
         self.flash.commit(&mut self.rails_session);
         if let Some(cookie) =
             self.rails_session
@@ -720,6 +715,24 @@ impl Web {
     ) -> axum::response::Response {
         result.unwrap_or_else(|error| self.halt(error))
     }
+}
+
+/// A `before_action` that halted: the value it began, or return the response it rendered
+/// (as `Ok` with `=> Ok`, from an action that returns `AppResult<Response>`).
+#[macro_export]
+macro_rules! or_respond {
+    ($begun:expr) => {
+        match $begun {
+            Ok(value) => value,
+            Err(halted) => return axum::response::IntoResponse::into_response(halted),
+        }
+    };
+    ($begun:expr => Ok) => {
+        match $begun {
+            Ok(value) => value,
+            Err(halted) => return Ok(halted),
+        }
+    };
 }
 
 pub async fn begin_web(
@@ -889,12 +902,7 @@ async fn render_self_destruct(
     let hosts = state.hosts();
     let locale = web.locale();
     let token = web.csrf_token();
-    let user = match web.current.as_ref() {
-        Some(current) => {
-            Some(crate::app::views::page::UserChrome::load(state.reading(), current.user.id).await?)
-        }
-        None => None,
-    };
+    let user = crate::app::views::page::UserChrome::for_web(state, web).await?;
     let login = crate::app::controllers::auth::shared::login_link(state, web, &locale);
     let body = crate::app::views::errors::self_destruct::render(
         &crate::app::views::errors::self_destruct::SelfDestruct {
@@ -908,26 +916,11 @@ async fn render_self_destruct(
             destroy_user_session_path: &web.routes.destroy_user_session_path(),
         },
     );
-    let flashes = crate::app::views::application::flashes::render(
-        &web.flash
-            .iter()
-            .map(|(key, value)| (key.to_owned(), value.clone()))
-            .collect(),
-    );
+    let flashes = crate::app::views::application::flashes::render(&web.flash.to_map());
     let page_title = crate::app::views::errors::self_destruct::page_title(&locale);
     let rendered = crate::app::views::page::render_auth(
         state,
-        &crate::app::views::page::Request {
-            locale: &locale,
-            user: user.as_ref(),
-            csrf_token: Some(&token),
-            skip_csrf_meta_tags: false,
-            force_color_scheme: None,
-            html_classes: None,
-            host: &hosts.web_domain,
-            web_app: false,
-            admin: false,
-        },
+        &crate::app::views::page::Request::new(&locale, user.as_ref(), &token, &hosts.web_domain),
         &crate::app::views::page::AuthPage {
             page_title: Some(&page_title),
             body: &body,

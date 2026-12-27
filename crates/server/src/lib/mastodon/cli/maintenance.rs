@@ -339,10 +339,9 @@ async fn delete_duplicates(
     pool: &PgPool,
     table: &str,
     expression: &str,
-    without_nulls: bool,
     keep_last: bool,
 ) -> Result<(), sqlx::Error> {
-    let groups = duplicate_groups(pool, table, expression, without_nulls).await?;
+    let groups = duplicate_groups(pool, table, expression, false).await?;
     let mut transaction = pool.begin().await?;
     for mut ids in groups {
         if keep_last {
@@ -360,12 +359,11 @@ async fn indexed_delete_duplicates(
     pool: &PgPool,
     table: &str,
     expression: &str,
-    without_nulls: bool,
     keep_last: bool,
     indexes: &[&str],
 ) -> Result<(), sqlx::Error> {
     let definitions = drop_indexes(pool, indexes).await?;
-    let result = delete_duplicates(pool, table, expression, without_nulls, keep_last).await;
+    let result = delete_duplicates(pool, table, expression, keep_last).await;
     let restored = restore_indexes(pool, &definitions).await;
     result?;
     restored
@@ -855,11 +853,10 @@ async fn optional_indexed_delete_duplicates(
     pool: &PgPool,
     table: &str,
     expression: &str,
-    keep_last: bool,
     index: &str,
 ) -> Result<(), sqlx::Error> {
     if table_exists(pool, table).await? {
-        indexed_delete_duplicates(pool, table, expression, false, keep_last, &[index]).await?;
+        indexed_delete_duplicates(pool, table, expression, true, &[index]).await?;
     }
     Ok(())
 }
@@ -883,7 +880,6 @@ where
         "account_domain_blocks",
         "account_id,domain",
         false,
-        false,
         &["index_account_domain_blocks_on_account_id_and_domain"],
     )
     .await?;
@@ -894,7 +890,6 @@ where
             pool,
             "account_identity_proofs",
             "account_id,provider,provider_username",
-            true,
             "index_account_proofs_on_account_and_provider_and_username",
         )
         .await?;
@@ -906,7 +901,6 @@ where
             pool,
             "announcement_reactions",
             "account_id,announcement_id,name",
-            true,
             "index_announcement_reactions_on_account_id_and_announcement_id",
         )
         .await?;
@@ -926,7 +920,6 @@ where
         pool,
         "domain_allows",
         "domain",
-        false,
         true,
         &["index_domain_allows_on_domain"],
     )
@@ -941,7 +934,6 @@ where
             pool,
             "unavailable_domains",
             "domain",
-            true,
             "index_unavailable_domains_on_domain",
         )
         .await?;
@@ -958,7 +950,6 @@ where
         pool,
         "preview_cards",
         "url",
-        false,
         true,
         &["index_preview_cards_on_url"],
     )
@@ -980,7 +971,6 @@ where
             pool,
             "webauthn_credentials",
             "external_id",
-            true,
             "index_webauthn_credentials_on_external_id",
         )
         .await?;
@@ -988,7 +978,7 @@ where
     }
     if table_exists(pool, "webhooks").await? {
         messages.push("Deduplicating webhooks…".to_owned());
-        optional_indexed_delete_duplicates(pool, "webhooks", "url", true, "index_webhooks_on_url")
+        optional_indexed_delete_duplicates(pool, "webhooks", "url", "index_webhooks_on_url")
             .await?;
         messages.push("Restoring webhooks indexes…".to_owned());
     }

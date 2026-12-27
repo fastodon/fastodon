@@ -40,17 +40,13 @@ pub fn render(view: &New<'_>) -> String {
         .collect::<Vec<_>>()
         .join(" ");
     let body = format!(
-        "<p class=\"hint\">{}</p>\n<div class=\"qr-wrapper\">\n<div class=\"qr-code\">{}</div>\n<div class=\"qr-alternative\">\n<p class=\"hint\">{}</p>\n<samp class=\"qr-alternative__code\">{}</samp>\n</div>\n</div>\n<div class=\"fields-group\">\n{oauth}\n{}\n</div>\n<div class=\"actions\">\n{}\n</div>\n",
+        "<p class=\"hint\">{}</p>\n<div class=\"qr-wrapper\">\n<div class=\"qr-code\">{}</div>\n<div class=\"qr-alternative\">\n<p class=\"hint\">{}</p>\n<samp class=\"qr-alternative__code\">{}</samp>\n</div>\n</div>\n<div class=\"fields-group\">\n{oauth}\n{}\n</div>\n{}",
         t(view.locale, "otp_authentication.instructions_html"),
         view.qrcode,
         escape_once_html(t(view.locale, "otp_authentication.manual_instructions")),
         escape_once_html(&grouped_secret),
         simple_form::render(&otp),
-        simple_form::button(
-            "button",
-            t(view.locale, "otp_authentication.enable"),
-            "submit"
-        )
+        simple_form::actions(view.locale, "otp_authentication.enable")
     );
     simple_form::form_for(
         &Form {

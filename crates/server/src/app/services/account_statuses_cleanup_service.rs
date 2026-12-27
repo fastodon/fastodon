@@ -36,7 +36,10 @@ pub async fn call(
 
     let mut last_deleted = None;
     for status_id in &status_ids {
-        discard_with_reblogs(pool, redis, *status_id, now).await?;
+        crate::models::status::StatusRow::find(pool, *status_id)
+            .await?
+            .discard_with_reblogs(pool, redis)
+            .await?;
         workers::perform_async(
             redis,
             workers::removal(),
@@ -53,57 +56,4 @@ pub async fn call(
         .record_last_inspected(redis, last_deleted.unwrap_or(cutoff_id))
         .await?;
     Ok(status_ids.len() as i64)
-}
-
-async fn discard_with_reblogs(
-    pool: &PgPool,
-    redis: &mut ConnectionManager,
-    status_id: i64,
-    now: DateTime<Utc>,
-) -> AppResult<()> {
-    let (reblog_of_id, deleted_at, local, uri): (
-        Option<i64>,
-        Option<chrono::NaiveDateTime>,
-        Option<bool>,
-        Option<String>,
-    ) = sqlx::query_as("SELECT reblog_of_id, deleted_at, local, uri FROM statuses WHERE id = $1")
-        .bind(status_id)
-        .fetch_one(pool)
-        .await?;
-    let discarded_at = now.naive_utc();
-    if reblog_of_id.is_none() {
-        sqlx::query(
-            "UPDATE statuses SET deleted_at = $2 \
-             WHERE reblog_of_id = $1 \
-               AND (deleted_at IS NULL OR deleted_at IS NOT DISTINCT FROM $3)",
-        )
-        .bind(status_id)
-        .bind(discarded_at)
-        .bind(deleted_at)
-        .execute(pool)
-        .await?;
-    }
-    sqlx::query("UPDATE statuses SET deleted_at = $2, updated_at = $2 WHERE id = $1")
-        .bind(status_id)
-        .bind(discarded_at)
-        .execute(pool)
-        .await?;
-    crate::models::concerns::status::search_concern::queue_indexes(
-        redis,
-        reblog_of_id.unwrap_or(status_id),
-    )
-    .await?;
-    if local.unwrap_or(false) || uri.is_none() {
-        workers::perform_async(
-            redis,
-            workers::trigger_webhook(),
-            vec![
-                serde_json::json!("status.updated"),
-                serde_json::json!("Status"),
-                serde_json::json!(status_id),
-            ],
-        )
-        .await?;
-    }
-    Ok(())
 }

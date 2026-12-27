@@ -55,15 +55,11 @@ async fn serialized_object(
             ))
         }
         "Status" => {
-            // `default_scope { kept }`: a discarded status is not found.
-            let Some(row) = StatusRow::find_by_id(pool, id)
-                .await?
-                .filter(|row| row.deleted_at.is_none())
-            else {
+            let Some(row) = StatusRow::find_kept(pool, id).await? else {
                 return Ok(None);
             };
             Ok(Some(
-                inline_renderer::status_doc(pool, redis, renderer, &row, false, now).await?,
+                inline_renderer::status_doc(pool, redis, renderer, &row, now).await?,
             ))
         }
         _ => Ok(None),

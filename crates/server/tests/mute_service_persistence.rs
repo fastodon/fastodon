@@ -156,18 +156,8 @@ async fn muting_picks_its_worker_by_notification_hiding_and_unmuting_remerges() 
     mute_worker::perform(&db, &mut redis, MUTER, TARGET)
         .await
         .unwrap();
-    assert_eq!(
-        timeline_size(&mut redis, "home", MUTER, None)
-            .await
-            .unwrap(),
-        0
-    );
-    assert_eq!(
-        timeline_size(&mut redis, "list", LIST_ID, None)
-            .await
-            .unwrap(),
-        0
-    );
+    assert_eq!(timeline_size(&mut redis, "home", MUTER).await.unwrap(), 0);
+    assert_eq!(timeline_size(&mut redis, "list", LIST_ID).await.unwrap(), 0);
 
     let hiding = mute_service::call(&pool, &mut redis, &muter, TARGET, Some(true), 0)
         .await

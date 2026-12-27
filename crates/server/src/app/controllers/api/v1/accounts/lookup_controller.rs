@@ -7,7 +7,6 @@ use crate::app::controllers::concerns::api::caching_concern;
 use crate::app::services::activitypub_context;
 use crate::auth::OptionalCurrentUser;
 use crate::error::{AppError, AppResult};
-use crate::models::concerns::attachmentable::Storage;
 use crate::{app::serializers::ap_serializer, AppState};
 
 pub fn routes() -> Router<AppState> {
@@ -42,9 +41,7 @@ pub async fn show(
     .await?;
 
     let mut response = Json(ap_serializer::render_rest(&doc)).into_response();
-    if viewer_account_id.is_none() {
-        caching_concern::cache_if_unauthenticated(&mut response);
-    }
+    caching_concern::cache_if_unauthenticated(&mut response, viewer_account_id);
     Ok(response)
 }
 
@@ -59,10 +56,7 @@ async fn set_account(
     let mut redis = state.redis.clone();
     let mut context = runtime.context(state.writing(), &mut redis, &loader, &date, now);
     let store = runtime.storage_backend()?;
-    let storage = Storage {
-        options: &runtime.renderer.paperclip,
-        store: &store,
-    };
+    let storage = runtime.storage(&store);
 
     let outcome = crate::app::services::resolve_account_service::call(
         &mut context,

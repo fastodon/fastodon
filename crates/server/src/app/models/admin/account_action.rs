@@ -177,12 +177,13 @@ pub async fn handle_type(
 
 pub async fn process_reports(
     pool: &PgPool,
+    redis: &mut ConnectionManager,
     report_ids: &[i64],
     current_account_id: i64,
 ) -> AppResult<()> {
     for report_id in report_ids {
         let report = crate::models::report::Report::find(pool, *report_id).await?;
-        report.resolve(pool, current_account_id).await?;
+        report.resolve(pool, redis, current_account_id).await?;
     }
     Ok(())
 }
@@ -332,17 +333,22 @@ pub async fn save(
             context.pool,
             context.current_account_id,
             "create",
-            crate::models::admin_action_log::LogTarget {
-                target_type: Some("AccountWarning".to_owned()),
-                target_id: Some(warning.id),
-                human_identifier: Some(warning.to_log_human_identifier(context.pool).await?),
-                ..Default::default()
-            },
+            crate::models::admin_action_log::LogTarget::new(
+                "AccountWarning",
+                warning.id,
+                warning.to_log_human_identifier(context.pool).await?,
+            ),
         )
         .await?;
     }
 
-    process_reports(context.pool, &report_ids, context.current_account_id).await?;
+    process_reports(
+        context.pool,
+        context.redis,
+        &report_ids,
+        context.current_account_id,
+    )
+    .await?;
 
     let target_user_id: Option<i64> =
         crate::models::user::id_for_account(context.pool, target_account.id).await?;

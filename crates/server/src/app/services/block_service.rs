@@ -51,96 +51,23 @@ pub async fn call(
     }
 
     if account.is_following(pool, None, target.id).await? {
-        let undo = |id| {
-            relation_payload(
-                renderer,
-                account,
-                target,
-                id,
-                crate::app::serializers::ap_serializer::undo_follow,
-            )
-        };
-        let reject = |id| {
-            relation_payload(
-                renderer,
-                account,
-                target,
-                id,
-                crate::app::serializers::ap_serializer::reject_follow,
-            )
-        };
-        unfollow_service::call(pool, redis, account, target, false, undo, reject).await?;
+        unfollow_service::call(pool, redis, account, target, false, &renderer.ctx).await?;
     }
     if target.is_following(pool, None, account.id).await? {
-        let undo = |id| {
-            relation_payload(
-                renderer,
-                target,
-                account,
-                id,
-                crate::app::serializers::ap_serializer::undo_follow,
-            )
-        };
-        let reject = |id| {
-            relation_payload(
-                renderer,
-                target,
-                account,
-                id,
-                crate::app::serializers::ap_serializer::reject_follow,
-            )
-        };
-        unfollow_service::call(pool, redis, target, account, false, undo, reject).await?;
+        unfollow_service::call(pool, redis, target, account, false, &renderer.ctx).await?;
     }
     if crate::models::follow_request::FollowRequest::exists_for_pair(pool, target.id, account.id)
         .await?
     {
-        reject_follow_service::call(pool, redis, target, account, |request| {
-            crate::app::serializers::ap_hydrate::relation_payload(
-                &renderer.ctx,
-                target,
-                account,
-                request.id,
-                request.uri.clone(),
-                crate::app::serializers::ap_serializer::reject_follow,
-            )
-        })
-        .await?;
+        reject_follow_service::call(pool, redis, target, account, &renderer.ctx).await?;
     }
 
     for mut item in curated_collection_items(pool, target.id, account.id).await? {
-        let collection =
-            crate::models::collection::Collection::find(pool, item.collection_id).await?;
-        let (doc, signer) = crate::app::services::collection_payload::delete_feature_authorization(
-            pool,
-            &renderer.ctx,
-            &collection,
-            &item,
-        )
-        .await?;
-        let payload = crate::app::serializers::ap_hydrate::sign(
-            pool,
-            renderer,
-            payload_context,
-            &doc,
-            &signer,
-            true,
-            None,
-        )
-        .await?;
-        revoke_collection_item_service::call(pool, redis, &mut item, |_| payload).await?;
+        revoke_collection_item_service::call(pool, redis, &mut item, renderer, payload_context)
+            .await?;
     }
     for mut item in curated_collection_items(pool, account.id, target.id).await? {
-        let collection =
-            crate::models::collection::Collection::find(pool, item.collection_id).await?;
-        let payload = crate::app::services::collection_payload::remove_item_json(
-            pool,
-            &renderer.ctx,
-            &collection,
-            &item,
-        )
-        .await?;
-        delete_collection_item_service::call(pool, redis, &mut item, false, |_| payload).await?;
+        delete_collection_item_service::call(pool, redis, &mut item, false, &renderer.ctx).await?;
     }
 
     sqlx::query(
@@ -168,11 +95,13 @@ pub async fn call(
     .await?;
 
     if delivers_to(target) {
-        let payload = relation_payload(
-            renderer,
+        // `serialize_payload(block, ActivityPub::BlockSerializer).to_json`.
+        let payload = crate::app::serializers::ap_hydrate::relation_payload(
+            &renderer.ctx,
             account,
             target,
             block.id,
+            block.uri.clone(),
             crate::app::serializers::ap_serializer::block,
         );
         workers::perform_async(
@@ -188,24 +117,4 @@ pub async fn call(
     }
 
     Ok(Some(block))
-}
-
-fn relation_payload(
-    renderer: &crate::app::lib::inline_renderer::Renderer,
-    account: &AccountRow,
-    target: &AccountRow,
-    id: i64,
-    serializer: fn(
-        &crate::app::serializers::ap_serializer::Ctx,
-        &crate::app::serializers::ap_serializer::Relation,
-    ) -> crate::app::serializers::ap_serializer::Doc,
-) -> String {
-    crate::app::serializers::ap_hydrate::relation_payload(
-        &renderer.ctx,
-        account,
-        target,
-        id,
-        None,
-        serializer,
-    )
 }

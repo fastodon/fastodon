@@ -21,7 +21,7 @@ pub const DEFAULT_OPTIONS: Options = Options {
 };
 
 pub fn used_key(at_time: DateTime<Utc>) -> String {
-    crate::models::trends::statuses::used_key_for(PREFIX, at_time)
+    crate::models::trends::base::used_key(PREFIX, at_time)
 }
 
 pub fn query() -> Query {
@@ -117,7 +117,6 @@ async fn calculate_score(
 pub async fn request_review(
     pool: &PgPool,
     at_time: DateTime<Utc>,
-    trendable_by_default: bool,
     options: Options,
 ) -> AppResult<Vec<crate::models::tag::TagRow>> {
     let threshold: Option<f64> = sqlx::query_scalar(
@@ -137,9 +136,7 @@ pub async fn request_review(
     .await?;
     let mut tags = Vec::new();
     for tag in candidates {
-        if tag.is_trendable(trendable_by_default)
-            || tag.reviewed_at.is_some()
-            || tag.requested_review_at.is_some()
+        if tag.is_trendable(false) || tag.reviewed_at.is_some() || tag.requested_review_at.is_some()
         {
             continue;
         }
@@ -168,7 +165,7 @@ pub async fn add(
     History::new("tags", tag_id)
         .add(redis, account_id, at_time)
         .await?;
-    crate::models::trends::statuses::record_used_id_for(PREFIX, redis, tag_id, at_time).await
+    crate::models::trends::base::record_used_id(PREFIX, redis, tag_id, at_time).await
 }
 
 pub async fn register(

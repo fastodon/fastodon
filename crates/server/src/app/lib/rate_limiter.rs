@@ -63,11 +63,39 @@ pub enum Error {
     Redis(#[from] redis::RedisError),
 }
 
+impl From<Error> for crate::error::AppError {
+    fn from(error: Error) -> Self {
+        match error {
+            Error::RateLimitExceeded => Self::RateLimitExceeded,
+            Error::Redis(error) => Self::Redis(error),
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Headers {
     pub limit: String,
     pub remaining: String,
     pub reset: String,
+}
+
+/// `RateLimitable#record_rate_limit`, run `after_create ..., if: :rate_limit?`: a local
+/// account's new record counts against its family's limit. True when it was counted.
+pub async fn record_rate_limit(
+    redis: &mut redis::aio::ConnectionManager,
+    family: Family,
+    account_id: i64,
+    account_is_local: bool,
+    rate_limit: bool,
+    now_epoch: i64,
+) -> Result<bool, Error> {
+    if !(rate_limit && account_is_local) {
+        return Ok(false);
+    }
+    RateLimiter::new(account_id, family, now_epoch)
+        .record(redis, now_epoch)
+        .await?;
+    Ok(true)
 }
 
 #[derive(Debug, Clone)]

@@ -12,7 +12,6 @@ use mastodon::vendor::cidr::Cidr;
 use serde_json::{json, Value};
 
 const DATE: &str = "Wed, 21 Oct 2015 07:28:00 GMT";
-const LIMIT: usize = 1024 * 1024;
 
 fn serve(responses: Vec<String>) -> (String, mpsc::Receiver<String>) {
     let listener = TcpListener::bind("127.0.0.1:0").expect("bind");
@@ -59,7 +58,7 @@ fn environment() -> Environment {
 }
 
 async fn fetch_one(uri: &str, raise: RaiseOnError) -> Result<Option<Value>, FetchError> {
-    fetch_resource_without_id_validation(uri, raise, DATE, &environment(), None, LIMIT).await
+    fetch_resource_without_id_validation(uri, raise, DATE, &environment(), None).await
 }
 
 #[tokio::test]
@@ -147,7 +146,6 @@ async fn a_document_served_under_the_wrong_id_is_refused() {
         DATE,
         &environment(),
         None,
-        LIMIT,
     )
     .await
     .expect("no error");
@@ -186,7 +184,6 @@ async fn a_matching_id_is_accepted() {
         DATE,
         &environment(),
         None,
-        LIMIT,
     )
     .await
     .expect("no error")
@@ -230,7 +227,6 @@ async fn a_known_id_is_not_followed_through_a_redirect() {
         DATE,
         &environment(),
         None,
-        LIMIT,
     )
     .await
     .expect("no error");

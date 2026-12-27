@@ -57,13 +57,7 @@ impl CustomFilterStatus {
         .fetch_optional(pool)
         .await?
         .ok_or_else(|| {
-            crate::app::lib::validation_error_formatter::validation(&[
-                crate::app::lib::validation_error_formatter::Entry::new(
-                    MODEL_NAME,
-                    "status_id",
-                    "taken",
-                ),
-            ])
+            crate::app::lib::validation_error_formatter::error(MODEL_NAME, "status_id", "taken")
         })?;
 
         invalidate_cache(redis, account_id).await?;
@@ -103,13 +97,11 @@ impl CustomFilterStatus {
                 if error.constraint()
                     == Some("index_custom_filter_statuses_on_status_id_and_custom_filter_id") =>
             {
-                return Err(crate::app::lib::validation_error_formatter::validation(&[
-                    crate::app::lib::validation_error_formatter::Entry::new(
-                        MODEL_NAME,
-                        "status_id",
-                        "taken",
-                    ),
-                ]));
+                return Err(crate::app::lib::validation_error_formatter::error(
+                    MODEL_NAME,
+                    "status_id",
+                    "taken",
+                ));
             }
             Err(error) => return Err(error.into()),
         };
@@ -144,35 +136,29 @@ async fn validate_access(pool: &PgPool, custom_filter_id: i64, status_id: i64) -
         .fetch_optional(pool)
         .await?
         .ok_or_else(|| {
-            crate::app::lib::validation_error_formatter::validation(&[
-                crate::app::lib::validation_error_formatter::Entry::new(
-                    MODEL_NAME,
-                    "custom_filter",
-                    "required",
-                ),
-            ])
+            crate::app::lib::validation_error_formatter::error(
+                MODEL_NAME,
+                "custom_filter",
+                "required",
+            )
         })?;
 
     let policy = match StatusPolicyFacts::load(pool, status_id, Some(account_id)).await {
         Ok(policy) => policy,
         Err(AppError::NotFound) => {
-            return Err(crate::app::lib::validation_error_formatter::validation(&[
-                crate::app::lib::validation_error_formatter::Entry::new(
-                    MODEL_NAME, "status", "required",
-                ),
-            ]));
+            return Err(crate::app::lib::validation_error_formatter::error(
+                MODEL_NAME, "status", "required",
+            ));
         }
         Err(error) => return Err(error),
     };
 
     if !policy.show() {
-        return Err(crate::app::lib::validation_error_formatter::validation(&[
-            crate::app::lib::validation_error_formatter::Entry::new(
-                MODEL_NAME,
-                "status_id",
-                "invalid",
-            ),
-        ]));
+        return Err(crate::app::lib::validation_error_formatter::error(
+            MODEL_NAME,
+            "status_id",
+            "invalid",
+        ));
     }
 
     Ok(account_id)

@@ -8,19 +8,7 @@ pub const API_VERSION: &str = "2024-05-04";
 
 pub const GLOBAL_SUFFIX: &str = "core.windows.net";
 
-pub fn cgi_escape(value: &str) -> String {
-    let mut out = String::with_capacity(value.len());
-    for byte in value.bytes() {
-        match byte {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
-                out.push(byte as char);
-            }
-            b' ' => out.push('+'),
-            _ => crate::vendor::hex::push_percent_upper(&mut out, byte),
-        }
-    }
-    out
-}
+pub use crate::vendor::hex::cgi_escape;
 
 pub fn escape_path(path: &str) -> String {
     cgi_escape(path)
@@ -143,13 +131,7 @@ impl Store {
         key: &str,
         headers: &[(String, String)],
     ) -> String {
-        let get = |name: &str| {
-            headers
-                .iter()
-                .find(|(header, _)| header.eq_ignore_ascii_case(name))
-                .map(|(_, value)| value.as_str())
-                .unwrap_or_default()
-        };
+        let get = |name: &str| crate::vendor::rack::header(headers, name).unwrap_or_default();
         let content_length = get("Content-Length");
         let content_length = if content_length.trim_start_matches(['+', '-']).trim_start() == "0"
             || content_length.is_empty()
@@ -337,13 +319,7 @@ impl Store {
         headers: &[(String, String)],
         canonical_resource: &str,
     ) -> String {
-        let get = |name: &str| {
-            headers
-                .iter()
-                .find(|(header, _)| header.eq_ignore_ascii_case(name))
-                .map(|(_, value)| value.as_str())
-                .unwrap_or_default()
-        };
+        let get = |name: &str| crate::vendor::rack::header(headers, name).unwrap_or_default();
         let content_length = get("Content-Length");
         let content_length = if content_length.parse::<i64>().unwrap_or(0) == 0 {
             ""

@@ -1,20 +1,12 @@
 use mastodon::app::lib::annual_report_archetype::{generate_for_account, Archetype};
 use mastodon::support::snowflake::id_at_seconds;
-use sqlx::postgres::PgPoolOptions;
-use std::time::Duration;
 
 #[tokio::test]
 async fn database_counts_drive_the_archetype() {
     const ACCOUNT: i64 = 9_685_000_001;
     const REMOTE: i64 = 9_685_000_002;
     const YEAR: i32 = 2024;
-    let database_url = std::env::var("TEST_DATABASE_URL")
-        .unwrap_or_else(|_| "postgresql://localhost/mastodon_test".to_owned());
-    let Ok(pool) = PgPoolOptions::new()
-        .acquire_timeout(Duration::from_secs(2))
-        .connect(&database_url)
-        .await
-    else {
+    let Some(pool) = crate::support::db::pg().await else {
         return;
     };
     let base = id_at_seconds(1_719_792_000);

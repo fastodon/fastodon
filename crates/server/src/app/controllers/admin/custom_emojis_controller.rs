@@ -3,16 +3,15 @@ use std::collections::HashMap;
 
 use axum::extract::{ConnectInfo, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::{get, post};
 use axum::{Extension, Router};
 use serde_json::Value;
 
 use crate::app::controllers::admin::base_controller::authorize;
 use crate::app::controllers::admin::base_controller::current_user;
-use crate::app::controllers::admin::base_controller::{
-    begin_page, finish_page, finish_redirect, finish_response,
-};
+use crate::app::controllers::admin::base_controller::{begin_page, finish_page, finish_response};
+use crate::app::controllers::admin::trends::tags_controller::ordered;
 use crate::app::controllers::application_controller::Web;
 use crate::app::controllers::concerns::accountable_concern::log_action;
 use crate::app::views::admin::custom_emojis::custom_emoji::{
@@ -26,7 +25,6 @@ use crate::app::views::shared::error_messages;
 use crate::app::views::views_i18n::t;
 use crate::error::{AppError, AppResult};
 use crate::models::admin_action_log::LogTarget;
-use crate::models::concerns::attachmentable::Storage;
 use crate::models::custom_emoji::{CustomEmojiRow, NewCustomEmoji};
 use crate::models::form::custom_emoji_batch::CustomEmojiBatch;
 use crate::vendor::action_controller::Parameters;
@@ -63,15 +61,6 @@ pub fn routes() -> Router<AppState> {
         .route("/admin/custom_emojis", get(index).post(create))
         .route("/admin/custom_emojis/new", get(new))
         .route("/admin/custom_emojis/batch", post(batch))
-}
-
-fn ordered(query: &HashMap<String, String>) -> Vec<(String, String)> {
-    let mut pairs: Vec<(String, String)> = query
-        .iter()
-        .map(|(key, value)| (key.clone(), value.clone()))
-        .collect();
-    pairs.sort_by(|left, right| left.0.cmp(&right.0));
-    pairs
 }
 
 /// `FILTER_FIELDS`: the search form's text fields.
@@ -134,10 +123,7 @@ pub async fn index(
     headers: HeaderMap,
     axum::extract::RawQuery(raw): axum::extract::RawQuery,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::custom_emoji::index)?;
         let query = crate::vendor::action_controller::Parameters::query_strings(raw.as_deref())?;
@@ -152,10 +138,7 @@ pub async fn new(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::custom_emoji::create)?;
         // `CustomEmoji.new`: the shortcode column defaults to "".
@@ -171,23 +154,18 @@ pub async fn create(
     headers: HeaderMap,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         let account_id = authorize(&web, crate::policies::custom_emoji::create)?;
         let params = Parameters::from_request(request).await?;
         params.require("custom_emoji")?;
 
         let shortcode = params
-            .dig(&["custom_emoji", "shortcode"])
-            .and_then(crate::vendor::action_controller::to_param_string)
+            .dig_string(&["custom_emoji", "shortcode"])
             .unwrap_or_default();
         let visible_in_picker = crate::vendor::active_model::cast(
             params
-                .dig(&["custom_emoji", "visible_in_picker"])
-                .and_then(crate::vendor::action_controller::to_param_string)
+                .dig_string(&["custom_emoji", "visible_in_picker"])
                 .as_deref(),
         )
         .unwrap_or(true);
@@ -221,7 +199,6 @@ pub async fn create(
                 &path,
                 &file.original_filename,
                 &file.content_type,
-                false,
             )
             .await
             {
@@ -254,10 +231,7 @@ pub async fn create(
             Ok(store) => store,
             Err(error) => return Err(AppError::Internal(error.to_string())),
         };
-        let storage = Storage {
-            options: &runtime.renderer.paperclip,
-            store: &store,
-        };
+        let storage = runtime.storage(&store);
         let mut redis = state.redis.clone();
 
         let created = CustomEmojiRow::create_from_upload(
@@ -274,20 +248,14 @@ pub async fn create(
         .await;
         Ok(match created {
             Ok(record) => {
-                let target = LogTarget {
-                    target_type: Some("CustomEmoji".to_owned()),
-                    target_id: Some(record.id),
-                    human_identifier: Some(record.shortcode.clone()),
-                    route_param: None,
-                    permalink: None,
-                };
+                let target = LogTarget::new("CustomEmoji", record.id, record.shortcode.clone());
                 log_action(state.writing(), account_id, "create", target).await?;
                 let locale = web.locale();
                 web.flash.set(
                     "notice",
                     Value::String(t(&locale, "admin.custom_emojis.created_msg").to_owned()),
                 );
-                finish_redirect(&mut web, CUSTOM_EMOJIS_PATH)
+                web.redirect_to(CUSTOM_EMOJIS_PATH)
             }
             Err(error) => {
                 let errors = vec![error.to_string()];
@@ -307,10 +275,7 @@ pub async fn batch(
     axum::extract::RawQuery(raw): axum::extract::RawQuery,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         let account_id = authorize(&web, crate::policies::custom_emoji::index)?;
         let query = crate::vendor::action_controller::Parameters::query_strings(raw.as_deref())?;
@@ -352,24 +317,17 @@ pub async fn batch(
                 "alert",
                 Value::String(t(&locale, "admin.custom_emojis.no_emoji_selected").to_owned()),
             );
-            return Ok(finish_redirect(&mut web, &redirect));
+            return Ok(web.redirect_to(&redirect));
         }
 
         let field = |name: &str| {
             params
-                .dig(&["form_custom_emoji_batch", name])
-                .and_then(crate::vendor::action_controller::to_param_string)
+                .dig_string(&["form_custom_emoji_batch", name])
                 .filter(|value| !is_blank(value))
         };
-        let ids: Vec<i64> = match params.dig(&["form_custom_emoji_batch", "custom_emoji_ids"]) {
-            Some(Value::Array(items)) => items
-                .iter()
-                .filter_map(crate::vendor::action_controller::to_param_string)
-                .filter(|value| !value.is_empty())
-                .map(|value| crate::vendor::ruby_coerce::to_i(&value))
-                .collect(),
-            _ => Vec::new(),
-        };
+        let ids: Vec<i64> = params
+            .dig_ids(&["form_custom_emoji_batch", "custom_emoji_ids"])
+            .unwrap_or_default();
 
         let form = CustomEmojiBatch {
             action,
@@ -407,10 +365,7 @@ pub async fn batch(
             Ok(store) => store,
             Err(error) => return Err(AppError::Internal(error.to_string())),
         };
-        let storage = Storage {
-            options: &runtime.renderer.paperclip,
-            store: &store,
-        };
+        let storage = runtime.storage(&store);
         let mut redis = state.redis.clone();
 
         if let Err(error) = form
@@ -426,7 +381,7 @@ pub async fn batch(
                 return Err(AppError::Internal(error.to_string()));
             }
         }
-        Ok(finish_redirect(&mut web, &redirect))
+        Ok(web.redirect_to(&redirect))
     }
     .await;
     finish_response(&mut web, result)
@@ -478,14 +433,8 @@ async fn render_index(
     let filters = filter_params(&effective);
     let local = lookup(&effective, "local") == Some("1");
 
-    let ids = crate::models::record_filters::custom_emoji::execute(state.reading(), &filters)
-        .await
-        .map_err(|error| match error {
-            crate::models::record_filters::FilterExecutionError::Database(error) => {
-                AppError::Db(error)
-            }
-            other => AppError::InvalidParameter(other.to_string()),
-        })?;
+    let ids =
+        crate::models::record_filters::custom_emoji::execute(state.reading(), &filters).await?;
 
     let page_number = crate::vendor::kaminari::page_number(lookup(&effective, "page"));
     let total = ids.len() as i64;
@@ -669,14 +618,11 @@ async fn render_index(
         t(&locale, "accounts.nothing_here"),
     );
     let pagination = page::paginate(state, &locale, page_number, total_pages, &|page| {
-        let mut pairs: Vec<(&str, Option<String>)> = carried
-            .iter()
-            .map(|(key, value)| (key.as_str(), Some(value.clone())))
-            .collect();
-        if page > 1 {
-            pairs.push(("page", Some(page.to_string())));
-        }
-        crate::config::routes::with_query(CUSTOM_EMOJIS_PATH, &pairs)
+        crate::app::views::page::page_url(
+            CUSTOM_EMOJIS_PATH,
+            crate::app::views::page::carry(&carried),
+            page,
+        )
     });
 
     let token = web.csrf_token();
@@ -744,17 +690,5 @@ async fn render_new(
     });
     let title = new_view::page_title(&locale);
 
-    admin_page::render(
-        state,
-        web,
-        &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: CUSTOM_EMOJIS_PATH.to_owned(),
-        },
-    )
-    .await
+    admin_page::render_plain(state, web, &locale, &title, &body, CUSTOM_EMOJIS_PATH).await
 }

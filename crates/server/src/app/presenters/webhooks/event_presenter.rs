@@ -1,4 +1,4 @@
-use chrono::{DateTime, SecondsFormat, Utc};
+use chrono::{DateTime, Utc};
 
 use crate::app::serializers::ap_serializer::Doc;
 
@@ -21,7 +21,7 @@ impl EventPresenter {
     pub fn doc(&self) -> Doc {
         crate::app::serializers::rest_serializer::admin_webhook_event(
             &self.kind,
-            &self.created_at.to_rfc3339_opts(SecondsFormat::Millis, true),
+            &crate::vendor::ruby_datetime::json_time(self.created_at),
             self.object.clone(),
         )
     }

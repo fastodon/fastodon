@@ -70,13 +70,7 @@ pub fn validate(
 
 impl ListAccount {
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM list_accounts WHERE id = $1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "list_accounts", COLUMNS, id).await
     }
 
     pub async fn active(pool: &PgPool, list_id: i64) -> AppResult<Vec<Self>> {

@@ -28,15 +28,15 @@ pub async fn perform(
     storage: &Storage<'_>,
     activity: &Activity,
 ) -> AppResult<Outcome> {
-    let account = crate::models::account::find(context.pool, activity.account().id).await?;
+    let account = activity.account();
 
     match activity.object().get("type").and_then(Value::as_str) {
-        Some("Announce") => undo_announce(context, storage, activity, &account).await,
-        Some("Accept") => undo_accept(context, activity, &account).await,
-        Some("Follow") => undo_follow(context, activity, &account).await,
-        Some("Like") => undo_like(context, activity, &account).await,
-        Some("Block") => undo_block(context, activity, &account).await,
-        None => handle_reference(context, storage, activity, &account).await,
+        Some("Announce") => undo_announce(context, storage, activity, account).await,
+        Some("Accept") => undo_accept(context, activity, account).await,
+        Some("Follow") => undo_follow(context, activity, account).await,
+        Some("Like") => undo_like(context, activity, account).await,
+        Some("Block") => undo_block(context, activity, account).await,
+        None => handle_reference(context, storage, activity, account).await,
         Some(_) => Ok(Outcome::Noop),
     }
 }
@@ -118,11 +118,20 @@ async fn undo_announce(
         return Ok(Outcome::Noop);
     };
 
-    let mut status_id = find_status(context, account.id, &object_uri).await?;
+    let mut status_id =
+        crate::models::status::StatusRow::find_kept_by_uri(context.pool, &object_uri, account.id)
+            .await?
+            .map(|status| status.id);
     if status_id.is_none() {
         if let Some(atom_uri) = activity.object().get("atomUri").and_then(Value::as_str) {
             if !is_blank(atom_uri) {
-                status_id = find_status(context, account.id, atom_uri).await?;
+                status_id = crate::models::status::StatusRow::find_kept_by_uri(
+                    context.pool,
+                    atom_uri,
+                    account.id,
+                )
+                .await?
+                .map(|status| status.id);
             }
         }
     }
@@ -284,7 +293,7 @@ async fn unblock(
         context.redis,
         account,
         target,
-        |_| String::new(),
+        context.ap_ctx,
     )
     .await?;
     Ok(())
@@ -296,44 +305,9 @@ async fn remove_status(
     status_id: i64,
 ) -> AppResult<()> {
     let mut status = StatusRow::find(context.pool, status_id).await?;
-    let revocation = crate::app::services::revoke_quote_service::Revocation::of_status_inbound(
-        context, status_id,
-    )
-    .await?;
-    let mut remove_context = crate::app::services::remove_status_service::Context {
-        pool: context.pool,
-        redis: context.redis,
-        s3_permissions: context.s3_permissions,
-        cache_buster_enabled: context.cache_buster_enabled,
-        now: context.now,
-    };
-    crate::app::services::remove_status_service::call(
-        &mut remove_context,
-        storage,
-        &mut status,
-        &crate::app::services::remove_status_service::Options::default(),
-        |_| None,
-        revocation,
-    )
-    .await
-}
-
-async fn find_status(context: &Context<'_>, account_id: i64, uri: &str) -> AppResult<Option<i64>> {
-    Ok(sqlx::query_scalar::<_, i64>(
-        "SELECT id FROM statuses WHERE deleted_at IS NULL AND uri = $1 AND account_id = $2 \
-         ORDER BY id DESC LIMIT 1",
-    )
-    .bind(uri)
-    .bind(account_id)
-    .fetch_optional(context.pool)
-    .await?)
+    crate::app::services::remove_status_service::call_inbound(context, storage, &mut status).await
 }
 
 fn target_uri(activity: &Activity) -> Option<String> {
-    match crate::app::helpers::json_ld_helper::value_or_id(
-        activity.object().get("object").unwrap_or(&Value::Null),
-    ) {
-        Some(Value::String(uri)) => Some(uri),
-        _ => None,
-    }
+    crate::app::helpers::json_ld_helper::value_or_id_string(activity.object().get("object"))
 }

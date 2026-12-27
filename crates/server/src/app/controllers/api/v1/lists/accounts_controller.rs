@@ -96,11 +96,7 @@ pub async fn show(
     let base = renderer.ctx.routes.api_v1_list_accounts_url(list.id);
     let window = pagination::window(&base, &params, &ids, limit, false);
 
-    Ok((
-        pagination::headers(window.next_path.as_deref(), window.prev_path.as_deref()),
-        Json(Value::Array(documents)),
-    )
-        .into_response())
+    Ok((window.headers(), Json(Value::Array(documents))).into_response())
 }
 
 pub async fn create(

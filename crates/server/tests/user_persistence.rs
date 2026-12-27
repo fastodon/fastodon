@@ -101,7 +101,6 @@ async fn api_sign_up_validation_matches_rails() {
             min_age: None,
             postpone_confirmation_emails: false,
             rails_env: RailsEnv::Test,
-            pepper: None,
         },
         Utc::now(),
     )
@@ -444,9 +443,8 @@ async fn user_associations_tokens_two_factor_and_revocation_are_wired() {
             .fetch_one(&pool)
             .await
             .unwrap();
-    let redis_url =
-        std::env::var("TEST_REDIS_URL").unwrap_or_else(|_| "redis://127.0.0.1:6379/5".to_owned());
-    let client = redis::Client::open(redis_url).unwrap();
+    let client =
+        crate::support::db::redis_client("TEST_REDIS_URL", "redis://127.0.0.1:6379/5").unwrap();
     let mut pubsub = client.get_async_pubsub().await.unwrap();
     pubsub
         .subscribe(format!("timeline:access_token:{first_token}"))
@@ -529,63 +527,32 @@ async fn user_associations_tokens_two_factor_and_revocation_are_wired() {
         "SECRET_KEY_BASE".to_owned(),
         "user-persistence-cookie-secret".to_owned(),
     );
-    let vite_config = mastodon::vendor::vite_ruby::Config::resolve(
-        &mastodon::config::Env::new(),
+    let state = crate::support::app::state(
+        pool.clone(),
+        redis.clone(),
+        redis.clone(),
+        env,
         mastodon::config::RailsEnv::Test,
-        env!("CARGO_MANIFEST_DIR"),
+        crate::support::app::ADMIN_MANIFEST,
     );
-    let vite_manifest = mastodon::vendor::vite_ruby::Manifest::load(
-        &vite_config,
-        &[r#"{
-            "themes/default.css":{"file":"assets/default.css","name":"themes/default","isEntry":true},
-            "entrypoints/common.ts":{"file":"assets/common.js"},
-            "entrypoints/public.tsx":{"file":"assets/public.js"},
-            "entrypoints/admin.tsx":{"file":"assets/admin.js"},
-            "styles/entrypoints/inert.scss":{"file":"assets/inert.css"},
-            "locales/en.json":{"file":"assets/en.json"}
-        }"#],
-    );
-    let state = mastodon::AppState::new(mastodon::AppStateData {
-        database: mastodon::app::helpers::database_helper::Database::new(pool.clone(), None),
-        redis: redis.clone(),
-        worker_redis: redis.clone(),
-        env: env.clone(),
-        request: mastodon::app::lib::request::Environment::resolve(
-            &env,
-            mastodon::config::RailsEnv::Test,
-        )
-        .unwrap(),
-        runtime: std::sync::Arc::new(
-            mastodon::app::services::activitypub_context::Runtime::resolve(
-                &env,
-                mastodon::config::RailsEnv::Test,
-                mastodon::app::lib::request::Environment::resolve(
-                    &env,
-                    mastodon::config::RailsEnv::Test,
-                )
-                .unwrap(),
-            ),
-        ),
-        vite: mastodon::ViteRuntime {
-            config: vite_config,
-            manifest: vite_manifest,
-        },
-        web: mastodon::app::views::page::WebRuntime::resolve(std::path::Path::new(env!(
-            "MASTODON_WORKSPACE_ROOT"
-        ))),
-    });
     let response = mastodon::app::controllers::admin::dashboard_controller::admin_redirect().await;
     assert_eq!(response.status(), axum::http::StatusCode::FOUND);
     assert_eq!(
         response.headers()[axum::http::header::LOCATION],
         "/admin/dashboard"
     );
-    let response = mastodon::app::controllers::admin::dashboard_controller::show(
-        axum::extract::State(state.clone()),
-        None,
-        axum::http::HeaderMap::new(),
-    )
-    .await;
+    let dashboard = |cookie: Option<&str>| {
+        let mut request =
+            axum::http::Request::get("/admin/dashboard").header("x-forwarded-for", "127.0.0.99");
+        if let Some(cookie) = cookie {
+            request = request.header(axum::http::header::COOKIE, cookie);
+        }
+        tower::ServiceExt::oneshot(
+            mastodon::app::controllers::admin::routes().with_state(state.clone()),
+            request.body(axum::body::Body::empty()).unwrap(),
+        )
+    };
+    let response = dashboard(None).await.unwrap();
     assert_eq!(response.status(), axum::http::StatusCode::FOUND);
     assert_eq!(
         response.headers()[axum::http::header::LOCATION],
@@ -593,15 +560,7 @@ async fn user_associations_tokens_two_factor_and_revocation_are_wired() {
     );
     assert_eq!(response.headers()["cache-control"], "private, no-store");
     assert_eq!(response.headers()["referrer-policy"], "same-origin");
-    let mut headers = axum::http::HeaderMap::new();
-    headers.insert(axum::http::header::COOKIE, cookie.parse().unwrap());
-    headers.insert("x-forwarded-for", "127.0.0.99".parse().unwrap());
-    let response = mastodon::app::controllers::admin::dashboard_controller::show(
-        axum::extract::State(state),
-        None,
-        headers,
-    )
-    .await;
+    let response = dashboard(Some(cookie)).await.unwrap();
     assert_eq!(response.status(), axum::http::StatusCode::OK);
     assert_eq!(response.headers()["cache-control"], "private, no-store");
     assert_eq!(response.headers()["referrer-policy"], "same-origin");
@@ -844,7 +803,7 @@ async fn user_associations_tokens_two_factor_and_revocation_are_wired() {
         )
         .await
         .unwrap();
-    user.change_password(&pool, &mut redis, "short", None, 4, Utc::now().naive_utc())
+    user.change_password(&pool, &mut redis, "short", 4, Utc::now().naive_utc())
         .await
         .unwrap();
     assert_eq!(
@@ -891,7 +850,6 @@ async fn user_associations_tokens_two_factor_and_revocation_are_wired() {
         &pool,
         &mut redis,
         "a-long-enough-password",
-        None,
         4,
         Utc::now().naive_utc(),
     )

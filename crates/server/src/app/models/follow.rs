@@ -2,7 +2,7 @@ use chrono::NaiveDateTime;
 use redis::aio::ConnectionManager;
 use sqlx::PgPool;
 
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 use crate::models::account::{self, CounterKey};
 use crate::models::concerns::relationship_cacheable;
 
@@ -63,13 +63,7 @@ pub const MODEL_NAME: &str = "follow";
 
 impl Follow {
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Follow> {
-        sqlx::query_as::<_, Follow>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM follows WHERE id = $1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "follows", COLUMNS, id).await
     }
 
     pub async fn find_by_pair(
@@ -131,14 +125,8 @@ impl Follow {
             .execute(pool)
             .await?;
 
-        account::decrement_count(pool, redis, self.account_id, CounterKey::FollowingCount).await?;
-        account::decrement_count(
-            pool,
-            redis,
-            self.target_account_id,
-            CounterKey::FollowersCount,
-        )
-        .await?;
+        account::decrement_count(pool, self.account_id, CounterKey::FollowingCount).await?;
+        account::decrement_count(pool, self.target_account_id, CounterKey::FollowersCount).await?;
 
         self.run_commit_callbacks(pool, redis).await
     }
@@ -244,13 +232,11 @@ pub async fn follow(
 
     if changed {
         if !languages_valid(record.languages.as_deref()) {
-            return Err(crate::app::lib::validation_error_formatter::validation(&[
-                crate::app::lib::validation_error_formatter::Entry::new(
-                    MODEL_NAME,
-                    "languages",
-                    "invalid",
-                ),
-            ]));
+            return Err(crate::app::lib::validation_error_formatter::error(
+                MODEL_NAME,
+                "languages",
+                "invalid",
+            ));
         }
         sqlx::query(
             "UPDATE follows SET show_reblogs = $2, notify = $3, languages = $4, \
@@ -300,13 +286,11 @@ async fn create(
     }
 
     if !languages_valid(attributes.languages.as_deref()) {
-        return Err(crate::app::lib::validation_error_formatter::validation(&[
-            crate::app::lib::validation_error_formatter::Entry::new(
-                MODEL_NAME,
-                "languages",
-                "invalid",
-            ),
-        ]));
+        return Err(crate::app::lib::validation_error_formatter::error(
+            MODEL_NAME,
+            "languages",
+            "invalid",
+        ));
     }
 
     let uri = match &attributes.uri {
@@ -328,30 +312,22 @@ async fn create(
     .bind(uri)
     .fetch_one(pool)
     .await
-    .map_err(unique_violation_to_validation)?;
+    .map_err(
+        crate::app::lib::validation_error_formatter::taken_on_unique(MODEL_NAME, "account_id"),
+    )?;
 
-    account::increment_count(pool, redis, account_id, CounterKey::FollowingCount, None).await?;
-    account::increment_count(
-        pool,
-        redis,
-        target_account_id,
-        CounterKey::FollowersCount,
-        None,
-    )
-    .await?;
+    account::increment_count(pool, account_id, CounterKey::FollowingCount, None).await?;
+    account::increment_count(pool, target_account_id, CounterKey::FollowersCount, None).await?;
 
-    record_rate_limit(
+    crate::app::lib::rate_limiter::record_rate_limit(
         redis,
+        crate::app::lib::rate_limiter::Family::Follows,
         account_id,
         follower.is_local(),
         attributes.rate_limit,
         chrono::Utc::now().timestamp(),
     )
-    .await
-    .map_err(|error| match error {
-        crate::app::lib::rate_limiter::Error::RateLimitExceeded => AppError::RateLimitExceeded,
-        crate::app::lib::rate_limiter::Error::Redis(error) => AppError::Redis(error),
-    })?;
+    .await?;
 
     record.run_commit_callbacks(pool, redis).await?;
     Ok(record)
@@ -391,39 +367,6 @@ pub(crate) fn follow_limit_settings() -> (i64, f64) {
         None => crate::validators::follow_limit::DEFAULT_RATIO,
     };
     (limit, ratio)
-}
-
-pub async fn record_rate_limit(
-    redis: &mut ConnectionManager,
-    account_id: i64,
-    account_is_local: bool,
-    rate_limit: bool,
-    now_epoch: i64,
-) -> Result<bool, crate::app::lib::rate_limiter::Error> {
-    if !(rate_limit && account_is_local) {
-        return Ok(false);
-    }
-    crate::app::lib::rate_limiter::RateLimiter::new(
-        account_id,
-        crate::app::lib::rate_limiter::Family::Follows,
-        now_epoch,
-    )
-    .record(redis, now_epoch)
-    .await?;
-    Ok(true)
-}
-
-fn unique_violation_to_validation(error: sqlx::Error) -> AppError {
-    if crate::error::is_unique_violation(&error) {
-        return crate::app::lib::validation_error_formatter::validation(&[
-            crate::app::lib::validation_error_formatter::Entry::new(
-                MODEL_NAME,
-                "account_id",
-                "taken",
-            ),
-        ]);
-    }
-    AppError::Db(error)
 }
 
 #[cfg(test)]

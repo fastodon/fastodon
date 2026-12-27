@@ -3,7 +3,7 @@ use sqlx::PgPool;
 
 use crate::app::lib::inline_renderer::Renderer;
 use crate::app::services::fan_out_on_write_service::{self, Options};
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 use crate::models::concerns::lockable;
 use crate::models::status::StatusRow;
 
@@ -23,10 +23,7 @@ pub async fn perform(
         crate::vendor::secure_random::uuid(),
         || async {
             // `Status.find` under the lock: a status removed meanwhile is discarded, and not found.
-            let Some(status) = StatusRow::find_by_id(pool, status_id)
-                .await?
-                .filter(|status| status.deleted_at.is_none())
-            else {
+            let Some(status) = StatusRow::find_kept(pool, status_id).await? else {
                 return Ok(());
             };
             fan_out_on_write_service::call(
@@ -40,10 +37,6 @@ pub async fn perform(
             .await
         },
     )
-    .await
-    .map_err(|error| match error {
-        lockable::Error::Redis(error) => AppError::Redis(error),
-        lockable::Error::RaceCondition(error) => AppError::Internal(error.to_string()),
-    })?;
+    .await?;
     result.unwrap_or(Ok(()))
 }

@@ -60,30 +60,8 @@ pub async fn create(
         .deserialize()?;
     let choices = choices(&params)?;
 
-    let author = crate::models::account::find(state.reading(), poll.account_id).await?;
-    let status = crate::models::status::StatusRow::find(state.reading(), poll.status_id).await?;
     let renderer = crate::app::lib::inline_renderer::Renderer::shared();
     let mut redis = state.redis.clone();
-
-    let payload = |vote: &crate::models::poll_vote::PollVote| {
-        crate::app::serializers::ap_serializer::render(
-            &crate::app::serializers::ap_serializer::vote(
-                &renderer.ctx,
-                &crate::app::serializers::ap_serializer::Vote {
-                    uri: vote.uri.clone(),
-                    id: vote.id,
-                    account: crate::app::lib::inline_renderer::account_ref(&account),
-                    choice: vote.choice.to_string(),
-                    poll_options: poll.options.clone(),
-                    poll_status: crate::app::lib::inline_renderer::status_ref(
-                        &status, &author, None,
-                    ),
-                    poll_account: crate::app::lib::inline_renderer::account_ref(&author),
-                },
-            ),
-        )
-        .to_string()
-    };
 
     crate::app::services::vote_service::call(
         state.writing(),
@@ -91,7 +69,7 @@ pub async fn create(
         &account,
         &poll,
         &choices,
-        &payload,
+        &renderer.ctx,
     )
     .await?;
 

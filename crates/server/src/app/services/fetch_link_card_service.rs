@@ -724,7 +724,6 @@ async fn download_card_image(
             crate::models::concerns::remotable::Fetch {
                 date: context.date,
                 environment: context.environment,
-                signer: None,
             },
         )
         .await

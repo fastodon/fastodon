@@ -57,10 +57,7 @@ impl Error {
     }
 }
 
-pub fn normalize_acct(acct: &str) -> String {
-    let trimmed = acct.trim();
-    trimmed.strip_prefix('@').unwrap_or(trimmed).to_owned()
-}
+pub use crate::models::account_alias::normalize_acct;
 
 pub fn cooldown_duration_ago(now: DateTime<Utc>) -> NaiveDateTime {
     (now - Duration::days(COOLDOWN_DAYS)).naive_utc()

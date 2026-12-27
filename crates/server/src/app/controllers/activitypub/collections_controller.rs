@@ -19,8 +19,7 @@ pub const SUPPORTED_COLLECTIONS: [&str; 2] = ["featured", "tags"];
 pub const EXPIRES_IN: i64 = 3 * 60;
 
 pub fn actor_collection_id(segment: &str) -> Option<&str> {
-    let id = segment.strip_suffix(".json").unwrap_or(segment);
-    SUPPORTED_COLLECTIONS.contains(&id).then_some(id)
+    SUPPORTED_COLLECTIONS.contains(&segment).then_some(segment)
 }
 
 pub fn routes() -> Router<AppState> {
@@ -51,12 +50,7 @@ async fn show_by_account_id(
     Path((account_id, id)): Path<(String, String)>,
     env: RequestEnv,
 ) -> Result<Response, AppError> {
-    if id
-        .strip_suffix(".json")
-        .unwrap_or(&id)
-        .parse::<i64>()
-        .is_ok()
-    {
+    if id.parse::<i64>().is_ok() {
         return Ok(crate::app::controllers::collections_controller::show_ap(
             State(state),
             peer,
@@ -76,11 +70,7 @@ async fn show(
     raw_id: &str,
     env: &RequestEnv,
 ) -> AppResult<Response> {
-    let resolved =
-        match base_controller::resolve(state, env, Some(param), &Options::default()).await? {
-            Ok(resolved) => resolved,
-            Err(response) => return Ok(response),
-        };
+    let resolved = crate::or_respond!(base_controller::resolve(state, env, Some(param), &Options::default()).await? => Ok);
 
     let id = actor_collection_id(raw_id).ok_or(AppError::NotFound)?;
     let unauthorized = check_authorization(state, &resolved).await?;
@@ -116,7 +106,10 @@ fn collection_id(state: &AppState, resolved: &Resolved, id: &str) -> Option<Stri
         .renderer
         .ctx
         .uris
-        .collection_uri_for(&base_controller::account_ref(resolved.account()), id)
+        .collection_uri_for(
+            &crate::app::lib::inline_renderer::account_ref(resolved.account()),
+            id,
+        )
         .ok()
 }
 

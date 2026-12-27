@@ -18,6 +18,8 @@ pub use app::controllers::concerns::api::error_handling as error;
 use axum::body::{Body, BodyDataStream, Bytes};
 use axum::Router;
 use futures_util::Stream;
+#[cfg(unix)]
+use mastodon_streaming::server::UnixSocketGuard;
 use sqlx::PgPool;
 use std::pin::Pin;
 use std::sync::Arc;
@@ -52,14 +54,6 @@ struct ResponseLifetime {
     permit: Option<tokio::sync::OwnedSemaphorePermit>,
     request: Option<config::proxy_protocol::RequestActivity>,
     stream: Option<Arc<config::proxy_protocol::RequestActivity>>,
-}
-
-#[cfg(unix)]
-#[derive(Debug)]
-struct UnixSocketGuard {
-    device: u64,
-    inode: u64,
-    path: std::path::PathBuf,
 }
 
 impl WebRequestRuntime {
@@ -116,36 +110,6 @@ impl Stream for ResponseLifetime {
 impl Drop for ResponseLifetime {
     fn drop(&mut self) {
         self.finish();
-    }
-}
-
-#[cfg(unix)]
-impl UnixSocketGuard {
-    fn new(path: std::path::PathBuf, metadata: &std::fs::Metadata) -> Self {
-        use std::os::unix::fs::MetadataExt;
-
-        Self {
-            device: metadata.dev(),
-            inode: metadata.ino(),
-            path,
-        }
-    }
-}
-
-#[cfg(unix)]
-impl Drop for UnixSocketGuard {
-    fn drop(&mut self) {
-        use std::os::unix::fs::{FileTypeExt, MetadataExt};
-
-        let Ok(metadata) = std::fs::symlink_metadata(&self.path) else {
-            return;
-        };
-        if metadata.file_type().is_socket()
-            && metadata.dev() == self.device
-            && metadata.ino() == self.inode
-        {
-            let _ = std::fs::remove_file(&self.path);
-        }
     }
 }
 
@@ -495,7 +459,7 @@ async fn bind_unix_socket(
     prepare_unix_socket(path).await?;
     let listener = bind_unix_address(std::path::Path::new(path), options.backlog)?;
     let metadata = std::fs::symlink_metadata(path)?;
-    let guard = UnixSocketGuard::new(std::path::PathBuf::from(path), &metadata);
+    let guard = UnixSocketGuard::new(std::path::Path::new(path), &metadata);
     std::fs::set_permissions(path, std::fs::Permissions::from_mode(options.mode))?;
     Ok((listener, Some(guard)))
 }
@@ -626,78 +590,12 @@ pub fn router(state: AppState) -> Router {
         .merge(app::controllers::web_app_controllers::routes())
         .merge(app::controllers::oauth::authorized_applications_controller::routes())
         .merge(app::controllers::oauth::disabled_application_routes())
-        .merge(app::controllers::oauth::tokens_controller::routes())
         .merge(app::controllers::oauth::authorizations_controller::routes())
         .merge(app::controllers::wrapstodon_controller::routes())
         .merge(app::controllers::accounts_controller::routes())
-        .merge(app::controllers::admin::accounts::moderation_actions_controller::routes())
-        .merge(app::controllers::admin::account_moderation_notes_controller::routes())
-        .merge(app::controllers::admin::accounts_controller::routes())
-        .merge(app::controllers::admin::action_logs_controller::routes())
-        .merge(app::controllers::admin::announcements_controller::routes())
-        .merge(app::controllers::admin::change_emails_controller::routes())
-        .merge(app::controllers::admin::confirmations_controller::routes())
-        .merge(app::controllers::admin::custom_emojis_controller::routes())
-        .merge(app::controllers::admin::dashboard_controller::routes())
-        .merge(app::controllers::admin::disputes::appeals_controller::routes())
+        .merge(app::controllers::admin::routes())
+        // `Admin::Disputes::StrikesController < Disputes::StrikesController`, not an admin base.
         .merge(app::controllers::admin::disputes::strikes_controller::routes())
-        .merge(app::controllers::admin::domain_allows_controller::routes())
-        .merge(app::controllers::admin::domain_blocks_controller::routes())
-        .merge(app::controllers::admin::email_domain_blocks_controller::routes())
-        .merge(app::controllers::admin::email_subscriptions_controller::routes())
-        .merge(app::controllers::admin::email_subscriptions::accounts_controller::routes())
-        .merge(app::controllers::admin::email_subscriptions::additional_footer_texts_controller::routes())
-        .merge(app::controllers::admin::email_subscriptions::setups_controller::routes())
-        .merge(app::controllers::admin::export_domain_allows_controller::routes())
-        .merge(app::controllers::admin::export_domain_blocks_controller::routes())
-        .merge(app::controllers::admin::fasp::capability_activations_controller::routes())
-        .merge(app::controllers::admin::fasp::providers_controller::routes())
-        .merge(app::controllers::admin::fasp::registrations_controller::routes())
-        .merge(app::controllers::admin::fasp::debug_calls_controller::routes())
-        .merge(app::controllers::admin::fasp::debug::callbacks_controller::routes())
-        .merge(app::controllers::admin::follow_recommendations_controller::routes())
-        .merge(app::controllers::admin::follow_recommendations::suppressions_controller::routes())
-        .merge(app::controllers::admin::ignored_server_checks_controller::routes())
-        .merge(app::controllers::admin::trends::approvals_controller::routes())
-        .merge(app::controllers::admin::instances_controller::routes())
-        .merge(app::controllers::admin::instances::moderation_notes_controller::routes())
-        .merge(app::controllers::admin::invites_controller::routes())
-        .merge(app::controllers::admin::ip_blocks_controller::routes())
-        .merge(app::controllers::admin::jobs_controller::routes())
-        .merge(app::controllers::admin::moderation_subscriptions_controller::routes())
-        .merge(app::controllers::admin::moderation_suggestions_controller::routes())
-        .merge(app::controllers::admin::relationships_controller::routes())
-        .merge(app::controllers::admin::statuses_controller::routes())
-        .merge(app::controllers::admin::collections_controller::routes())
-        .merge(app::controllers::admin::relays_controller::routes())
-        .merge(app::controllers::admin::report_notes_controller::routes())
-        .merge(app::controllers::admin::reports_controller::routes())
-        .merge(app::controllers::admin::reports::actions_controller::routes())
-        .merge(app::controllers::admin::resets_controller::routes())
-        .merge(app::controllers::admin::roles_controller::routes())
-        .merge(app::controllers::admin::rules_controller::routes())
-        .merge(app::controllers::admin::server_checks_controller::routes())
-        .merge(app::controllers::admin::settings_controller::routes())
-        .merge(app::controllers::admin::site_uploads_controller::routes())
-        .merge(app::controllers::admin::software_updates_controller::routes())
-        .merge(app::controllers::admin::tags_controller::routes())
-        .merge(app::controllers::admin::terms_of_service_controller::routes())
-        .merge(app::controllers::admin::terms_of_service::distributions_controller::routes())
-        .merge(app::controllers::admin::terms_of_service::drafts_controller::routes())
-        .merge(app::controllers::admin::terms_of_service::generates_controller::routes())
-        .merge(app::controllers::admin::terms_of_service::histories_controller::routes())
-        .merge(app::controllers::admin::terms_of_service::previews_controller::routes())
-        .merge(app::controllers::admin::terms_of_service::tests_controller::routes())
-        .merge(app::controllers::admin::trends::links_controller::routes())
-        .merge(app::controllers::admin::trends::statuses_controller::routes())
-        .merge(app::controllers::admin::trends::tags_controller::routes())
-        .merge(app::controllers::admin::trends::links::preview_card_providers_controller::routes())
-        .merge(app::controllers::admin::username_blocks_controller::routes())
-        .merge(app::controllers::admin::users::roles_controller::routes())
-        .merge(app::controllers::admin::users::sign_in_token_authentications_controller::routes())
-        .merge(app::controllers::admin::users::two_factor_authentications_controller::routes())
-        .merge(app::controllers::admin::warning_presets_controller::routes())
-        .merge(app::controllers::admin::webhooks_controller::routes())
         .merge(app::controllers::custom_css_controller::routes())
         .merge(app::controllers::robots_controller::routes())
         .merge(app::controllers::disputes::strikes_controller::routes())
@@ -718,7 +616,6 @@ pub fn router(state: AppState) -> Router {
         .merge(app::controllers::statuses_cleanup_controller::routes())
         .merge(app::controllers::tags_controller::routes())
         .merge(app::controllers::severed_relationships_controller::routes())
-        .merge(app::controllers::unsubscriptions_controller::routes())
         .merge(app::controllers::manifests_controller::routes())
         .merge(app::controllers::media_controller::routes())
         .merge(app::controllers::media_proxy_controller::routes())
@@ -772,7 +669,12 @@ pub fn router(state: AppState) -> Router {
         .layer(axum::middleware::from_fn_with_state(
             state.clone(),
             app::controllers::concerns::request_forgery_protection::verify,
-        ));
+        ))
+        // Doorkeeper's token endpoints, the providers' callbacks and one-click unsubscribe
+        // (`protect_from_forgery with: :null_session`) take no CSRF token.
+        .merge(app::controllers::oauth::tokens_controller::routes())
+        .merge(app::controllers::auth::omniauth_callbacks_controller::callback_routes())
+        .merge(app::controllers::unsubscriptions_controller::routes());
 
     let router = Router::new()
         .merge(app::controllers::health_controller::routes())

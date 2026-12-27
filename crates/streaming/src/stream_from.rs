@@ -109,26 +109,19 @@ async fn apply_database_filters(
         .await
         .map_err(|err| err.detail().to_string())?;
 
-    if !target_account_ids.is_empty()
-        && queries::is_blocked_or_muted(
+    let domain = filters::account_domain(&payload);
+    if (!target_account_ids.is_empty() || domain.is_some())
+        && queries::is_hidden(
             &mut *conn,
             account_id,
             status_account_id,
             &target_account_ids,
+            domain.as_deref(),
         )
         .await
         .map_err(|err| err.to_string())?
     {
         return Ok(None);
-    }
-
-    if let Some(domain) = filters::account_domain(&payload) {
-        if queries::is_domain_blocked(&mut *conn, account_id, &domain)
-            .await
-            .map_err(|err| err.to_string())?
-        {
-            return Ok(None);
-        }
     }
 
     if payload.get("filtered").is_some() {

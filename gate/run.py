@@ -37,7 +37,8 @@ STEPS = {
     "move": lambda: py("t_move.py"),
     "split": lambda: py("t_split.py"),
     "cli": lambda: remote("A_HOST=%s MAIL='%s' bash -s %s" % (A_HOST, CONFIG["mail"], secrets.token_hex(3)), "t_cli.sh"),
-    "up": lambda: up_fresh() and up_switch("mastodon") and py("t_up.py", "populate") and up_switch("fastodon") and py("t_up.py", "verify", "fastodon"),
+    "up": lambda: up_fresh() and up_switch("mastodon") and py("t_up.py", "populate") and up_switch("fastodon") and py("t_up.py", "verify", "fastodon")
+    and up_switch("mastodon") and py("t_up.py", "verify", "mastodon") and up_switch("fastodon"),
     "mailback": lambda: py("t_mailback.py"),
     "cache": cache,
 }

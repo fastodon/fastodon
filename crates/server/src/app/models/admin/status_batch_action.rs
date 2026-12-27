@@ -61,6 +61,8 @@ pub fn remove_report_status_ids(existing: &[i64], removed: &[i64]) -> Vec<i64> {
 
 pub async fn handle_report(
     pool: &PgPool,
+    redis: &mut redis::aio::ConnectionManager,
+    root_url: &str,
     current_account_id: i64,
     report_id: Option<i64>,
     status_ids: &[i64],
@@ -93,22 +95,34 @@ pub async fn handle_report(
                 .bind(&merged)
                 .execute(pool)
                 .await?;
+            crate::models::report::Report::updated(redis, &[report_id]).await?;
             Ok(report_id)
         }
-        None => Ok(sqlx::query_scalar::<_, i64>(
-            "INSERT INTO reports (account_id, target_account_id, status_ids, created_at, updated_at) \
-             VALUES ($1, $2, $3, now(), now()) RETURNING id",
+        None => Ok(crate::models::report::Report::create(
+            pool,
+            redis,
+            crate::models::report::NewReport {
+                account_id: current_account_id,
+                target_account_id,
+                application_id: None,
+                category: crate::models::report::Category::Other,
+                comment: String::new(),
+                is_local: true,
+                rule_ids: None,
+                status_ids: merged,
+                forwarded: None,
+                uri: None,
+            },
+            root_url,
         )
-        .bind(current_account_id)
-        .bind(target_account_id)
-        .bind(&merged)
-        .fetch_one(pool)
-        .await?),
+        .await?
+        .id),
     }
 }
 
 pub async fn handle_remove_from_report(
     pool: &PgPool,
+    redis: &mut redis::aio::ConnectionManager,
     report_id: Option<i64>,
     status_ids: &[i64],
 ) -> AppResult<()> {
@@ -122,11 +136,13 @@ pub async fn handle_remove_from_report(
         .bind(&remaining)
         .execute(pool)
         .await?;
-    Ok(())
+    crate::models::report::Report::updated(redis, &[report_id]).await
 }
 
 pub async fn process_action(
     pool: &PgPool,
+    redis: &mut redis::aio::ConnectionManager,
+    root_url: &str,
     action_type: &str,
     current_account_id: i64,
     report_id: Option<i64>,
@@ -136,11 +152,18 @@ pub async fn process_action(
         return Ok(report_id);
     }
     match action_type {
-        "report" => handle_report(pool, current_account_id, report_id, status_ids)
-            .await
-            .map(Some),
+        "report" => handle_report(
+            pool,
+            redis,
+            root_url,
+            current_account_id,
+            report_id,
+            status_ids,
+        )
+        .await
+        .map(Some),
         "remove_from_report" => {
-            handle_remove_from_report(pool, report_id, status_ids).await?;
+            handle_remove_from_report(pool, redis, report_id, status_ids).await?;
             Ok(report_id)
         }
         _ => Ok(report_id),

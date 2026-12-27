@@ -1,7 +1,7 @@
 use redis::aio::ConnectionManager;
 use sqlx::PgPool;
 
-use crate::app::serializers::ap_serializer::{self, Ctx, Relation};
+use crate::app::serializers::ap_serializer::{self, Ctx};
 use crate::app::workers;
 use crate::error::AppResult;
 use crate::models::account::{self, AccountRow};
@@ -40,15 +40,14 @@ pub(crate) async fn remove(
     for (follow, follower) in follows.into_iter().zip(followers) {
         follow.destroy(pool, redis).await?;
         if source.is_local() && !follower.is_local() && follower.is_activitypub() {
-            let relation = Relation {
-                uri: follow.uri.clone(),
-                id: follow.id,
-                account: crate::app::lib::inline_renderer::account_ref(&follower),
-                target_account: crate::app::lib::inline_renderer::account_ref(source),
-            };
-            let payload = crate::vendor::active_support_json::encode(&ap_serializer::render(
-                &ap_serializer::reject_follow(context, &relation),
-            ));
+            let payload = crate::app::serializers::ap_hydrate::relation_payload(
+                context,
+                &follower,
+                source,
+                follow.id,
+                follow.uri.clone(),
+                ap_serializer::reject_follow,
+            );
             workers::perform_async(
                 redis,
                 workers::activitypub_delivery(),

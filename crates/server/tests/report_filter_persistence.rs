@@ -1,8 +1,5 @@
-use std::time::Duration;
-
 use indexmap::IndexMap;
 use mastodon::models::report_filter::ReportFilter;
-use sqlx::postgres::PgPoolOptions;
 
 const REPORTER: i64 = 9_687_300_001;
 const LOCAL_TARGET: i64 = 9_687_300_002;
@@ -12,13 +9,7 @@ const REPORTS: [i64; 3] = [9_687_300_005, 9_687_300_006, 9_687_300_007];
 
 #[tokio::test]
 async fn report_filter_status_ids_domain_origin_and_errors_match_rails() {
-    let database_url = std::env::var("TEST_DATABASE_URL")
-        .unwrap_or_else(|_| "postgresql://localhost/mastodon_test".to_owned());
-    let Ok(pool) = PgPoolOptions::new()
-        .acquire_timeout(Duration::from_secs(2))
-        .connect(&database_url)
-        .await
-    else {
+    let Some(pool) = crate::support::db::pg().await else {
         return;
     };
     let _ = sqlx::query("DELETE FROM reports WHERE id=ANY($1)")

@@ -1,7 +1,7 @@
 use chrono::NaiveDateTime;
 use sqlx::PgPool;
 
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 use crate::models::account::{self, AccountRow};
 
 pub const COLUMNS: &str = "id, created_at, direction, languages, local_account_id, notify, \
@@ -135,13 +135,7 @@ async fn validate(
 
 impl SeveredRelationship {
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM severed_relationships WHERE id=$1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "severed_relationships", COLUMNS, id).await
     }
 
     pub async fn for_event(pool: &PgPool, event_id: i64) -> AppResult<Vec<Self>> {

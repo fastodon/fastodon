@@ -2,7 +2,6 @@ use redis::aio::ConnectionManager;
 
 use crate::app::helpers::database_helper::Database;
 use crate::app::lib::feed_manager;
-use crate::app::workers::merge_worker::Target;
 use crate::error::AppResult;
 use crate::models::list::List;
 use crate::models::user::aggregates_reblogs_for_account;
@@ -21,10 +20,10 @@ pub async fn perform(
         return Ok(());
     }
 
-    match Target::from_name(target.unwrap_or(Target::DEFAULT.name())) {
-        Some(Target::Home) => unmerge_from_home(db, redis, from_account_id, into_id).await,
-        Some(Target::List) => unmerge_from_list(db, redis, from_account_id, into_id).await,
-        None => Ok(()),
+    match target.unwrap_or("home") {
+        "home" => unmerge_from_home(db, redis, from_account_id, into_id).await,
+        "list" => unmerge_from_list(db, redis, from_account_id, into_id).await,
+        _ => Ok(()),
     }
 }
 

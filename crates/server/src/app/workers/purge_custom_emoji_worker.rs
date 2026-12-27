@@ -3,7 +3,7 @@ use sqlx::PgPool;
 
 use crate::app::lib::attachment_batch::{AttachedRecord, AttachmentBatch};
 use crate::config::env::Env;
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 use crate::models::custom_emoji::{self, CustomEmojiRow};
 use crate::support::paperclip::attachment::Options;
 use crate::support::paperclip::storage::Backend;
@@ -45,14 +45,8 @@ pub async fn perform(
 
         let records: Vec<&dyn AttachedRecord> =
             batch.iter().map(|row| row as &dyn AttachedRecord).collect();
-        AttachmentBatch::new("CustomEmoji", &records, options, env)
-            .map_err(internal)?
+        AttachmentBatch::new("CustomEmoji", &records, options, env)?
             .delete(pool, backend)
-            .await
-            .map_err(internal)?;
+            .await?;
     }
-}
-
-fn internal(error: crate::app::lib::attachment_batch::Error) -> AppError {
-    AppError::Internal(error.to_string())
 }

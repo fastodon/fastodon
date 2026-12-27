@@ -56,7 +56,7 @@ pub async fn perform(
         storage,
         &mut status,
         options,
-        |_| Some(remote_payload.clone()),
+        Some(remote_payload),
         revocation,
     )
     .await

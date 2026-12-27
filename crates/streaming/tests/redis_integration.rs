@@ -234,7 +234,7 @@ async fn heartbeat_sets_a_key_with_the_expected_ttl() {
     let channel = format!("{TEST_PREFIX}:heartbeat");
 
     let handle = mastodon_streaming::redis_runtime::subscription_heartbeat(
-        &client,
+        mastodon_streaming::redis_runtime::RedisCommands::new(&client),
         vec![channel.clone()],
         None,
     )

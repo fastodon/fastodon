@@ -97,10 +97,7 @@ fn process_options(context: &Context<'_>, subject: Subject<'_>) -> AppResult<Sta
         Subject::Uri(uri) => {
             let trimmed = uri.trim_matches(|c: char| c.is_whitespace() || c == '\0');
             let without_at = trimmed.strip_prefix('@').unwrap_or(trimmed);
-            let mut parts: Vec<&str> = without_at.split('@').collect();
-            while parts.last() == Some(&"") {
-                parts.pop();
-            }
+            let parts = crate::vendor::ruby_string::split(without_at, '@');
             let username = parts.first().map(|part| (*part).to_owned());
             let domain = parts.get(1).map(|part| (*part).to_owned());
             (None, username, domain)
@@ -233,10 +230,7 @@ async fn webfinger_update_due(
 ) -> AppResult<bool> {
     if options.check_delivery_availability {
         let host = state.domain.as_deref().unwrap_or_default();
-        if !crate::app::lib::delivery_failure_tracker::available(context.pool, host)
-            .await
-            .map_err(|error| AppError::Internal(error.to_string()))?
-        {
+        if !crate::app::lib::delivery_failure_tracker::available(context.pool, host).await? {
             return Ok(false);
         }
     }
@@ -384,11 +378,7 @@ async fn fetch_account(
         crate::vendor::secure_random::uuid(),
         || fetch_remote_account_service::call(context, storage, &actor_url, &fetch_options),
     )
-    .await
-    .map_err(|error| match error {
-        crate::models::concerns::lockable::Error::Redis(error) => AppError::Redis(error),
-        other => AppError::Internal(other.to_string()),
-    })?;
+    .await?;
 
     match fetched.transpose()? {
         None => Ok(Ok(None)),

@@ -120,18 +120,11 @@ async fn precomputing_fills_the_owned_timelines_skips_filled_ones_and_upgrades_l
         .unwrap();
 
     assert_eq!(
-        timeline_size(&mut redis, "home", OWNER, None)
-            .await
-            .unwrap(),
+        timeline_size(&mut redis, "home", OWNER).await.unwrap(),
         2,
         "the home feed carries the owner's own status and the followed account's"
     );
-    assert_eq!(
-        timeline_size(&mut redis, "list", LIST_ID, None)
-            .await
-            .unwrap(),
-        1
-    );
+    assert_eq!(timeline_size(&mut redis, "list", LIST_ID).await.unwrap(), 1);
     assert!(
         !feed::is_regenerating(&mut redis, OWNER).await.unwrap(),
         "the ensure block finishes the refresh"
@@ -164,16 +157,12 @@ async fn precomputing_fills_the_owned_timelines_skips_filled_ones_and_upgrades_l
         .unwrap();
 
     assert_eq!(
-        timeline_size(&mut redis, "home", OWNER, None)
-            .await
-            .unwrap(),
+        timeline_size(&mut redis, "home", OWNER).await.unwrap(),
         401,
         "a home feed past half of MAX_ITEMS is left untouched"
     );
     assert_eq!(
-        timeline_size(&mut redis, "list", LIST_ID, None)
-            .await
-            .unwrap(),
+        timeline_size(&mut redis, "list", LIST_ID).await.unwrap(),
         1,
         "the empty list is still populated"
     );

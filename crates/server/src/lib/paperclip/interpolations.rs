@@ -1,6 +1,6 @@
 use super::attachment::{Attachment, Error, Id, Options, Storage, UrlOverrides};
 use super::url_generator;
-use crate::vendor::ruby_file::basename;
+use crate::vendor::ruby_file::{basename, basename_without_extension, extname};
 use crate::vendor::ruby_string::is_blank;
 
 const BASE_INTERPOLATIONS: [&str; 20] = [
@@ -205,23 +205,6 @@ fn extension(attachment: &Attachment, style: &str) -> Result<String, Error> {
     Ok(extname(basename(name)).trim_start_matches('.').to_owned())
 }
 
-fn extname(base: &str) -> String {
-    let Some(index) = base.rfind('.') else {
-        return String::new();
-    };
-    let stem = &base[..index];
-    if stem.is_empty() || stem.chars().all(|c| c == '.') {
-        return String::new();
-    }
-    base[index..].to_owned()
-}
-
-fn basename_without_extension(path: &str) -> String {
-    let base = basename(path);
-    let extension = extname(base);
-    base[..base.len() - extension.len()].to_owned()
-}
-
 fn id_partition(id: &Id) -> String {
     match id {
         Id::Integer(id) => {
@@ -326,20 +309,9 @@ fn azure_alias_url(
 }
 
 fn drop_prefix_segments(path: &str, skip: usize) -> String {
-    let segments = ruby_split_slash(path);
+    let segments = crate::vendor::ruby_string::split(path, '/');
     let kept = segments.get(skip..).unwrap_or(&[]).join("/");
     strip_leading_slash(&kept)
-}
-
-fn ruby_split_slash(value: &str) -> Vec<&str> {
-    if value.is_empty() {
-        return Vec::new();
-    }
-    let mut segments: Vec<&str> = value.split('/').collect();
-    while segments.last().is_some_and(|last| last.is_empty()) {
-        segments.pop();
-    }
-    segments
 }
 
 fn azure_path_url(
@@ -358,22 +330,7 @@ fn azure_path_url(
         options.azure_account_name.as_deref().unwrap_or_default(),
         options.azure_host_suffix
     );
-    Ok(join_path(&host, &cgi_escape_azure(&key)))
-}
-
-fn cgi_escape_azure(value: &str) -> String {
-    let mut out = String::with_capacity(value.len());
-    for byte in value.bytes() {
-        match byte {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
-                out.push(byte as char);
-            }
-            b' ' => out.push_str("%20"),
-            b'/' | b'\\' => out.push('/'),
-            other => crate::vendor::hex::push_percent_upper(&mut out, other),
-        }
-    }
-    out
+    Ok(join_path(&host, &super::storage::azure::escape_path(&key)))
 }
 
 fn join_path(host: &str, path: &str) -> String {

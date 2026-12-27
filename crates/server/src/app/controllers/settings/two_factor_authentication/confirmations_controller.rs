@@ -3,7 +3,7 @@ use std::collections::HashMap;
 
 use axum::extract::{ConnectInfo, RawQuery, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::{get, post};
 use axum::{Extension, Router};
 
@@ -16,7 +16,7 @@ use crate::app::controllers::settings::two_factor_authentication::otp_authentica
 };
 use crate::app::controllers::settings::two_factor_authentication::recovery_codes_controller;
 use crate::app::controllers::settings::two_factor_authentication_methods_controller as methods;
-use crate::app::views::admin_page::{self, AdminPage};
+use crate::app::views::admin_page;
 use crate::app::views::page;
 use crate::app::views::settings::two_factor_authentication::confirmations::new::{
     self as new_view, New,
@@ -41,10 +41,7 @@ pub async fn new(
     headers: HeaderMap,
     RawQuery(raw): RawQuery,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers, methods::GUARDS).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers, methods::GUARDS).await);
     let result = async {
         let query = Parameters::query_strings(raw.as_deref())?;
         if let Some(response) = methods::challenge(
@@ -75,10 +72,7 @@ pub async fn create(
     headers: HeaderMap,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers, methods::GUARDS).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers, methods::GUARDS).await);
     let result = async {
         let params = Parameters::from_request(request).await?;
         let query = params.strings();
@@ -92,15 +86,12 @@ pub async fn create(
         };
         params.require("form_two_factor_confirmation")?;
         let code = params
-            .dig(&["form_two_factor_confirmation", "otp_attempt"])
-            .and_then(crate::vendor::action_controller::to_param_string)
+            .dig_string(&["form_two_factor_confirmation", "otp_attempt"])
             .unwrap_or_default()
             .chars()
             .filter(|character| !character.is_whitespace())
             .collect::<String>();
-        let Some(current) = web.current.clone() else {
-            return Err(AppError::Internal("missing user".to_owned()));
-        };
+        let current = web.current_user()?.clone();
         let user =
             crate::models::user::PersistedUser::find(state.reading(), current.user.id).await?;
         let Some(encryption) =
@@ -177,10 +168,7 @@ async fn render_new(
     web: &mut Web,
     query: &HashMap<String, String>,
 ) -> AppResult<page::Rendered> {
-    let current = web
-        .current
-        .clone()
-        .ok_or_else(|| AppError::Internal("missing user".to_owned()))?;
+    let current = web.current_user()?.clone();
     let secret = secret(web)
         .ok_or_else(|| AppError::Internal("missing OTP secret".to_owned()))?
         .to_owned();
@@ -199,19 +187,7 @@ async fn render_new(
         authenticity_token: Some(&token),
     });
     let title = new_view::page_title(&locale);
-    admin_page::render(
-        state,
-        web,
-        &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: NEW_PATH.to_owned(),
-        },
-    )
-    .await
+    admin_page::render_plain(state, web, &locale, &title, &body, NEW_PATH).await
 }
 
 fn provisioning_uri(account: &str, secret: &str, local_domain: &str) -> String {
@@ -219,23 +195,11 @@ fn provisioning_uri(account: &str, secret: &str, local_domain: &str) -> String {
     let account = account.trim_end().replace(':', "_");
     format!(
         "otpauth://totp/{}:{}?secret={}&issuer={}",
-        url_encode(&issuer),
-        url_encode(&account),
-        url_encode(secret),
-        url_encode(&issuer)
+        crate::vendor::hex::url_encode(&issuer),
+        crate::vendor::hex::url_encode(&account),
+        crate::vendor::hex::url_encode(secret),
+        crate::vendor::hex::url_encode(&issuer)
     )
-}
-
-fn url_encode(value: &str) -> String {
-    let mut encoded = String::with_capacity(value.len());
-    for byte in value.bytes() {
-        if byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.' | b'~') {
-            encoded.push(byte as char);
-        } else {
-            crate::vendor::hex::push_percent_upper(&mut encoded, byte);
-        }
-    }
-    encoded
 }
 
 #[cfg(test)]

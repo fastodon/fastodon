@@ -24,10 +24,8 @@ pub struct Show<'a> {
     pub reason_selector: &'a str,
     pub comment: Option<&'a str>,
     pub assets: &'a Assets,
-    pub statuses_open: bool,
     pub statuses_count: i64,
     pub statuses: Batch<'a>,
-    pub collections_open: bool,
     pub collections_count: i64,
     pub collections: Batch<'a>,
     pub actions: Option<&'a str>,
@@ -66,12 +64,7 @@ fn batch_details(
 ) -> String {
     let token = batch
         .authenticity_token
-        .map(|token| {
-            format!(
-                "<input type=\"hidden\" name=\"authenticity_token\" value=\"{}\" />",
-                escape_once_html(token)
-            )
-        })
+        .map(crate::vendor::action_view::authenticity_token_field)
         .unwrap_or_default();
 
     let remove = if batch.removable {
@@ -158,7 +151,7 @@ pub fn render(view: &Show<'_>) -> String {
             view.locale,
             view.assets,
             &t_count_or(view.locale, "admin.reports.statuses", view.statuses_count),
-            view.statuses_open,
+            view.statuses_count > 0,
             &view.statuses,
         ),
         batch_details(
@@ -169,7 +162,7 @@ pub fn render(view: &Show<'_>) -> String {
                 "admin.reports.collections",
                 view.collections_count
             ),
-            view.collections_open,
+            view.collections_count > 0,
             &view.collections,
         ),
         escape_once_html(t(view.locale, "admin.reports.notes.title")),

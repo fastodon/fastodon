@@ -4,13 +4,13 @@
 
 use axum::extract::{ConnectInfo, Path, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::{get, post};
 use axum::{Extension, Router};
 use serde_json::Value;
 
 use crate::app::controllers::admin::base_controller::{
-    authorize, begin_page, current_user, finish_page, finish_redirect, finish_response,
+    authorize, begin_page, current_user, finish_page, finish_response,
 };
 use crate::app::controllers::application_controller::Web;
 use crate::app::views::admin::accounts::moderation_actions::new::{self as new_view, New, Preset};
@@ -70,9 +70,7 @@ fn get_param(params: &Parameters, name: &str) -> AppResult<Option<String>> {
 
 /// `params[:admin_account_action][:type]`, only from a nested form.
 fn action_from_params(params: &Parameters) -> Option<String> {
-    params
-        .dig(&[OBJECT_NAME, "type"])
-        .and_then(action_controller::to_param_string)
+    params.dig_string(&[OBJECT_NAME, "type"])
 }
 
 /// `params[name]` when present (`.present?`).
@@ -129,10 +127,7 @@ pub async fn new(
     Path(account_id): Path<String>,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         let params = Parameters::from_request(request).await?;
         let (report, account) = load(&state, &params, &account_id).await?;
@@ -167,10 +162,7 @@ pub async fn preview(
     Path(account_id): Path<String>,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         let params = Parameters::from_request(request).await?;
         let (report, _account) = load(&state, &params, &account_id).await?;
@@ -193,10 +185,7 @@ pub async fn create(
     Path(account_id): Path<String>,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         let params = Parameters::from_request(request).await?;
         let (report, mut account) = load(&state, &params, &account_id).await?;
@@ -240,22 +229,11 @@ pub async fn create(
                 let loader = runtime.loader(&date);
                 let mut redis = state.redis.clone();
                 let mut context = runtime.context(state.writing(), &mut redis, &loader, &date, now);
-                let verifier =
-                    crate::app::services::activitypub_process_activity_service::DatabaseActorVerifier {
-                        pool: state.writing(),
-                        uris: &runtime.renderer.ctx.uris,
-                        tag_manager: &runtime.renderer.tag_manager,
-                        ostatus: &runtime.renderer.ctx.ostatus,
-                        loader: &loader,
-                        now,
-                    };
+                let verifier = runtime.verifier(state.writing(), &loader, now);
                 let store = runtime
                     .storage_backend()
                     .map_err(|error| AppError::Internal(error.to_string()))?;
-                let storage = crate::models::concerns::attachmentable::Storage {
-                    options: &runtime.renderer.paperclip,
-                    store: &store,
-                };
+                let storage = runtime.storage(&store);
                 moderation_action::save(
                     &verifier,
                     &mut context,
@@ -332,12 +310,9 @@ pub async fn create(
                         &[("id", &report.id.to_string())],
                     )),
                 );
-                finish_redirect(&mut web, "/admin/reports")
+                web.redirect_to("/admin/reports")
             }
-            None => finish_redirect(
-                &mut web,
-                &crate::config::Routes::admin_account_path(account.id),
-            ),
+            None => web.redirect_to(&crate::config::Routes::admin_account_path(account.id)),
         })
     }
     .await;
@@ -506,19 +481,7 @@ async fn render_preview(
     };
     let body = preview_view::render(&view);
     let title = preview_view::page_title(&view);
-    admin_page::render(
-        state,
-        web,
-        &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: "/admin/accounts".to_owned(),
-        },
-    )
-    .await
+    admin_page::render_plain(state, web, &locale, &title, &body, "/admin/accounts").await
 }
 
 async fn status_row(state: &AppState, locale: &str, id: i64) -> AppResult<String> {
@@ -549,19 +512,11 @@ async fn status_row(state: &AppState, locale: &str, id: i64) -> AppResult<String
     let attachments =
         crate::models::media_attachment::MediaAttachmentRow::for_status(state.reading(), status.id)
             .await?;
-    let attachment_ids: Vec<i64> = attachments.iter().map(|attachment| attachment.id).collect();
-    let ordered = crate::models::status::ordered_media_attachments(
-        &attachment_ids,
-        status.ordered_media_attachment_ids.as_deref(),
-    );
     let mut media = String::new();
-    for attachment_id in ordered {
-        let Some(attachment) = attachments
-            .iter()
-            .find(|attachment| attachment.id == attachment_id)
-        else {
-            continue;
-        };
+    for attachment in crate::models::media_attachment::ordered(
+        &attachments,
+        status.ordered_media_attachment_ids.as_deref(),
+    ) {
         media.push_str(&format!(
             "<abbr title=\"{}\">\n{}\n{}\n</abbr>\n",
             crate::vendor::action_view::escape_once_html(
@@ -573,15 +528,9 @@ async fn status_row(state: &AppState, locale: &str, id: i64) -> AppResult<String
             ),
         ));
     }
-    let application: Option<String> = match status.application_id {
-        Some(application_id) => {
-            sqlx::query_scalar("SELECT name FROM oauth_applications WHERE id = $1")
-                .bind(application_id)
-                .fetch_optional(state.reading())
-                .await?
-        }
-        None => None,
-    };
+    let application: Option<String> =
+        crate::vendor::doorkeeper::application::name_of(state.reading(), status.application_id)
+            .await?;
     let label = crate::vendor::ruby_datetime::localized_datetime(status.created_at, locale);
     let iso =
         crate::vendor::ruby_datetime::datetime_iso8601(status.created_at.and_utc().timestamp())

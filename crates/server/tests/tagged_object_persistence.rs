@@ -1,21 +1,11 @@
-use std::time::Duration;
-
 use mastodon::models::tagged_object::{NewTaggedObject, TaggedObject};
-use sqlx::postgres::PgPoolOptions;
 
 const ACCOUNT: i64 = 9_695_100_001;
 const STATUS: i64 = 9_695_100_002;
 
 #[tokio::test]
 async fn tagged_object_optional_polymorphism_and_both_upsert_indexes_are_wired() {
-    let database_url = std::env::var("TEST_DATABASE_URL")
-        .unwrap_or_else(|_| "postgresql://localhost/mastodon_test".to_owned());
-    let Ok(pool) = PgPoolOptions::new()
-        .acquire_timeout(Duration::from_secs(2))
-        .connect(&database_url)
-        .await
-    else {
-        eprintln!("skipping: PostgreSQL unavailable");
+    let Some(pool) = crate::support::db::pg().await else {
         return;
     };
     let _ = sqlx::query("DELETE FROM tagged_objects WHERE status_id=$1")

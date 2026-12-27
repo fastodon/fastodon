@@ -4,13 +4,13 @@ use std::collections::HashMap;
 
 use axum::extract::{ConnectInfo, Path, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::{get, post};
 use axum::{Extension, Router};
 use serde_json::Value;
 
 use crate::app::controllers::admin::base_controller::{
-    authorize, begin_page, current_user, finish_page, finish_redirect, finish_response,
+    authorize, begin_page, current_user, finish_page, finish_response,
 };
 use crate::app::controllers::admin::moderation_subscriptions_controller::check_feature_enabled;
 use crate::app::controllers::application_controller::Web;
@@ -42,7 +42,7 @@ pub fn routes() -> Router<AppState> {
 
 /// `set_moderation_suggestion`.
 async fn find(state: &AppState, id: &str) -> AppResult<Suggestion> {
-    let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+    let id = crate::auth::parse_id(id)?;
     Suggestion::find(state.reading(), id).await
 }
 
@@ -51,10 +51,7 @@ pub async fn index(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         check_feature_enabled(&state)?;
         authorize(&web, crate::policies::moderation_suggestion::index)?;
@@ -70,10 +67,7 @@ pub async fn destroy(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         check_feature_enabled(&state)?;
         let suggestion = find(&state, &id).await?;
@@ -92,7 +86,7 @@ pub async fn destroy(
             )),
         );
         let path = web.routes.admin_moderation_suggestions_path();
-        Ok(finish_redirect(&mut web, &path))
+        Ok(web.redirect_to(&path))
     }
     .await;
     finish_response(&mut web, result)
@@ -106,10 +100,7 @@ pub async fn apply(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result: AppResult<Response> = async {
         check_feature_enabled(&state)?;
         find(&state, &id).await?;

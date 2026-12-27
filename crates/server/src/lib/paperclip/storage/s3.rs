@@ -1,8 +1,6 @@
 use std::path::Path;
 use std::time::Duration;
 
-use sha2::{Digest, Sha256};
-
 use super::http::{self, Endpoint, Timeouts};
 use super::{Error, Expires};
 use crate::config::paperclip::S3Client;
@@ -15,7 +13,7 @@ pub struct Credentials {
 }
 
 pub fn uri_escape(value: &str) -> String {
-    super::azure::cgi_escape(value)
+    crate::vendor::hex::cgi_escape(value)
         .replace('+', "%20")
         .replace("%7E", "~")
 }
@@ -25,12 +23,6 @@ pub fn uri_path_escape(path: &str) -> String {
         .map(uri_escape)
         .collect::<Vec<_>>()
         .join("/")
-}
-
-fn hex_sha256(bytes: &[u8]) -> String {
-    let mut hasher = Sha256::new();
-    hasher.update(bytes);
-    crate::vendor::hex::lower(&hasher.finalize())
 }
 
 fn hmac_sha256(key: &[u8], data: &[u8]) -> Vec<u8> {
@@ -104,7 +96,7 @@ pub fn sign_headers(
 ) -> String {
     let date = amz_date(timestamp);
     let day = amz_day(timestamp);
-    let payload_hash = hex_sha256(body);
+    let payload_hash = crate::vendor::sha256_hex(body);
 
     headers.retain(|(name, _)| {
         !name.eq_ignore_ascii_case("x-amz-date")
@@ -121,7 +113,7 @@ pub fn sign_headers(
     let scope = format!("{day}/{}/s3/aws4_request", credentials.region);
     let string_to_sign = format!(
         "AWS4-HMAC-SHA256\n{date}\n{scope}\n{}",
-        hex_sha256(canonical_request.as_bytes())
+        crate::vendor::sha256_hex(canonical_request.as_bytes())
     );
     let key = signing_key(
         &credentials.secret_access_key,
@@ -168,7 +160,7 @@ pub fn presigned_get(
         format!("GET\n{canonical_uri}\n{query}\nhost:{host_header}\n\nhost\nUNSIGNED-PAYLOAD");
     let string_to_sign = format!(
         "AWS4-HMAC-SHA256\n{date}\n{scope}\n{}",
-        hex_sha256(canonical_request.as_bytes())
+        crate::vendor::sha256_hex(canonical_request.as_bytes())
     );
     let key = signing_key(
         &credentials.secret_access_key,

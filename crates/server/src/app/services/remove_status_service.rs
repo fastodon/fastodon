@@ -21,7 +21,6 @@ pub struct Context<'a> {
     pub pool: &'a PgPool,
     pub redis: &'a mut ConnectionManager,
     pub s3_permissions: &'a str,
-    pub cache_buster_enabled: bool,
     pub now: chrono::DateTime<chrono::Utc>,
 }
 
@@ -40,12 +39,37 @@ pub fn permanently(options: &Options, reported: bool) -> bool {
     options.immediate || !(options.preserve || reported)
 }
 
+/// `RemoveStatusService.new.call(status)` from an inbound activity, with the status's quote
+/// approval revoked as the inbound handlers do.
+pub async fn call_inbound(
+    context: &mut crate::app::services::activitypub_context::Context<'_>,
+    storage: &Storage<'_>,
+    status: &mut StatusRow,
+) -> AppResult<()> {
+    let revocation = Revocation::of_status_inbound(context, status.id).await?;
+    let mut remove_context = Context {
+        pool: context.pool,
+        redis: context.redis,
+        s3_permissions: context.s3_permissions,
+        now: context.now,
+    };
+    call(
+        &mut remove_context,
+        storage,
+        status,
+        &Options::default(),
+        None,
+        revocation,
+    )
+    .await
+}
+
 pub async fn call(
     context: &mut Context<'_>,
     storage: &Storage<'_>,
     status: &mut StatusRow,
     options: &Options,
-    remote_payload: impl Fn(&StatusRow) -> Option<String>,
+    remote_payload: Option<String>,
     revocation: Option<Revocation>,
 ) -> AppResult<()> {
     let mut worker_redis = context.redis.clone();
@@ -53,7 +77,6 @@ pub async fn call(
         pool: context.pool,
         redis: &mut worker_redis,
         s3_permissions: context.s3_permissions,
-        cache_buster_enabled: context.cache_buster_enabled,
         now: context.now,
     };
     let lock = crate::models::concerns::lockable::with_redis_lock(
@@ -73,13 +96,7 @@ pub async fn call(
             )
         },
     )
-    .await
-    .map_err(|error| match error {
-        crate::models::concerns::lockable::Error::Redis(error) => {
-            crate::error::AppError::Redis(error)
-        }
-        other => crate::error::AppError::Internal(other.to_string()),
-    })?;
+    .await?;
 
     lock.transpose().map(|_| ())
 }
@@ -89,7 +106,7 @@ async fn remove(
     storage: &Storage<'_>,
     status: &mut StatusRow,
     options: &Options,
-    remote_payload: impl Fn(&StatusRow) -> Option<String>,
+    remote_payload: Option<String>,
     revocation: Option<Revocation>,
 ) -> AppResult<()> {
     let pool = context.pool;
@@ -97,12 +114,7 @@ async fn remove(
     let body = payload(status.id);
     let author = crate::models::account::find(pool, status.account_id).await?;
 
-    status.discard_with_reblogs(pool).await?;
-    crate::models::concerns::status::search_concern::queue_indexes(
-        context.redis,
-        status.proper_id(),
-    )
-    .await?;
+    status.discard_with_reblogs(pool, context.redis).await?;
 
     if let Some(pin) = pin_for(pool, status.id).await? {
         pin.destroy(pool, context.redis).await?;
@@ -134,7 +146,7 @@ async fn remove(
     }
 
     if author.is_local() && !options.original_removed {
-        if let Some(activity) = remote_payload(status) {
+        if let Some(activity) = remote_payload {
             let inboxes =
                 crate::app::lib::status_reach_finder::find_inboxes(pool, status.id, true).await?;
             let args: Vec<Vec<serde_json::Value>> = inboxes
@@ -147,20 +159,21 @@ async fn remove(
                     ]
                 })
                 .collect();
-            for chunk in args.chunks(1_000) {
-                workers::perform_bulk_unlimited(
-                    context.redis,
-                    workers::activitypub_delivery(),
-                    chunk,
-                )
-                .await?;
-            }
+            workers::perform_bulk_in_batches(
+                context.redis,
+                workers::activitypub_delivery(),
+                args,
+                1_000,
+            )
+            .await?;
         }
     }
 
     if status.reblog_of_id.is_none() {
         if !options.skip_streaming {
-            for account_id in active_mention_account_ids(pool, status.id).await? {
+            for account_id in
+                crate::models::mention::Mention::active_account_ids(pool, status.id).await?
+            {
                 let _: usize = context
                     .redis
                     .publish(format!("timeline:{account_id}"), &body)
@@ -201,9 +214,7 @@ async fn remove(
         if !options.redraft {
             if permanently(options, reported(pool, status.id).await?) {
                 for attachment in &attachments {
-                    attachment
-                        .destroy(pool, context.redis, storage, context.cache_buster_enabled)
-                        .await?;
+                    attachment.destroy(pool, context.redis, storage).await?;
                 }
             } else {
                 crate::app::services::update_media_attachments_permissions_service::call(
@@ -212,7 +223,6 @@ async fn remove(
                     &attachments,
                     crate::app::services::update_media_attachments_permissions_service::Direction::Private,
                     context.s3_permissions,
-                    context.cache_buster_enabled,
                 )
                 .await?;
             }
@@ -263,15 +273,6 @@ async fn pin_for(
     )
 }
 
-async fn active_mention_account_ids(pool: &PgPool, status_id: i64) -> AppResult<Vec<i64>> {
-    Ok(sqlx::query_scalar::<_, i64>(
-        "SELECT account_id FROM mentions WHERE status_id = $1 AND silent = FALSE ORDER BY id",
-    )
-    .bind(status_id)
-    .fetch_all(pool)
-    .await?)
-}
-
 async fn reported(pool: &PgPool, status_id: i64) -> AppResult<bool> {
     Ok(sqlx::query_scalar::<_, bool>(
         "SELECT EXISTS(SELECT 1 FROM reports WHERE $1 = ANY(status_ids) AND action_taken_at IS NULL)",
@@ -307,7 +308,7 @@ async fn remove_reblogs(
                 skip_streaming: options.skip_streaming,
                 ..Options::default()
             },
-            |_| None,
+            None,
             None,
         ))
         .await?;

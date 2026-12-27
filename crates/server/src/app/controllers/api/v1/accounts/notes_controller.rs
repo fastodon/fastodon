@@ -8,7 +8,7 @@ use crate::auth::CurrentUser;
 use crate::error::AppResult;
 use crate::models::account;
 use crate::models::account_note::AccountNote;
-use crate::{app::serializers::ap_serializer, app::serializers::rest_serializer, AppState};
+use crate::AppState;
 
 pub fn routes() -> Router<AppState> {
     Router::new().route("/api/v1/accounts/{account_id}/note", post(create))
@@ -56,22 +56,18 @@ pub async fn create(
         }
     }
 
-    let accounts = vec![
-        crate::app::presenters::account_relationships_presenter::AccountReference {
-            id: target.id,
-            domain: target.domain.clone(),
-        },
-    ];
-    let relationships = crate::app::presenters::account_relationships_presenter::AccountRelationships::load(
-        state.reading(),
-        &mut redis,
-        &accounts,
-        user.account_id,
-        crate::app::presenters::account_relationships_presenter::AccountRelationshipOverrides::default(),
-    )
-    .await?;
-
-    Ok(Json(ap_serializer::render_rest(
-        &rest_serializer::relationship(&relationships.relationship(target.id)),
-    )))
+    let reference = crate::app::presenters::account_relationships_presenter::AccountReference {
+        id: target.id,
+        domain: target.domain.clone(),
+    };
+    Ok(Json(
+        crate::app::presenters::account_relationships_presenter::relationship_json(
+            state.reading(),
+            &mut redis,
+            user.account_id,
+            target.id,
+            Some(reference),
+        )
+        .await?,
+    ))
 }

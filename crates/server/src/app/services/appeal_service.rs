@@ -14,13 +14,11 @@ pub async fn call(
     text: &str,
 ) -> AppResult<Appeal> {
     let target_account_id = strike.target_account_id.ok_or_else(|| {
-        crate::app::lib::validation_error_formatter::validation(&[
-            crate::app::lib::validation_error_formatter::Entry::new(
-                crate::models::account_warning::MODEL_NAME,
-                "target_account",
-                "required",
-            ),
-        ])
+        crate::app::lib::validation_error_formatter::error(
+            crate::models::account_warning::MODEL_NAME,
+            "target_account",
+            "required",
+        )
     })?;
     let appeal = Appeal::create(pool, target_account_id, strike.id, text).await?;
     notify_staff(pool, redis, &appeal).await?;
@@ -32,16 +30,12 @@ async fn notify_staff(
     redis: &mut ConnectionManager,
     appeal: &Appeal,
 ) -> AppResult<()> {
-    let user_ids =
-        crate::models::user::PersistedUser::those_who_can(pool, &[Privilege::ManageAppeals])
-            .await?;
-
-    for user_id in user_ids {
-        let (account_id,): (i64,) = sqlx::query_as("SELECT account_id FROM users WHERE id = $1")
-            .bind(user_id)
-            .fetch_one(pool)
-            .await?;
-
+    let staff = crate::models::user::PersistedUser::those_who_can_with_accounts(
+        pool,
+        &[Privilege::ManageAppeals],
+    )
+    .await?;
+    for (user_id, account_id) in staff {
         let settings = crate::models::concerns::user::has_settings::HasSettings::load(
             pool,
             user_id,

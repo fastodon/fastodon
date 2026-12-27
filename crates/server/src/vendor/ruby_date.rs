@@ -1,5 +1,4 @@
 use crate::vendor::ruby_string::is_blank;
-use std::sync::OnceLock;
 
 use chrono::{DateTime, Datelike, FixedOffset, NaiveDate, NaiveDateTime, NaiveTime};
 use regex::Regex;
@@ -84,111 +83,77 @@ fn zone_offset(value: &str) -> Option<i32> {
     Some(sign * (hours * 3600 + minutes * 60))
 }
 
-fn time_pattern() -> &'static Regex {
-    static PATTERN: OnceLock<Regex> = OnceLock::new();
-    PATTERN.get_or_init(|| {
-        Regex::new(
-            r"(?ix)
+static TIME_PATTERN: std::sync::LazyLock<Regex> = std::sync::LazyLock::new(|| {
+    Regex::new(
+        r"(?ix)
             (?P<hour>\d{1,2})
             :(?P<min>\d{1,2})
             (?: :(?P<sec>\d{1,2}) (?: [.,](?P<frac>\d+) )? )?
             \s*
             (?P<zone>z|[+-]\d{1,2}(?::?\d{2})?|[a-z]{2,5})?
             ",
-        )
-        .expect("valid time pattern")
-    })
-}
+    )
+    .expect("valid time pattern")
+});
 
-fn basic_time_pattern() -> &'static Regex {
-    static PATTERN: OnceLock<Regex> = OnceLock::new();
-    PATTERN.get_or_init(|| {
-        Regex::new(
-            r"(?ix)
+static BASIC_TIME_PATTERN: std::sync::LazyLock<Regex> = std::sync::LazyLock::new(|| {
+    Regex::new(
+        r"(?ix)
             T(?P<hour>\d{2})(?P<min>\d{2})(?P<sec>\d{2})
             (?: [.,](?P<frac>\d+) )?
             \s*
             (?P<zone>z|[+-]\d{1,2}(?::?\d{2})?|[a-z]{2,5})?
             ",
-        )
-        .expect("valid basic time pattern")
-    })
-}
+    )
+    .expect("valid basic time pattern")
+});
 
-fn iso_pattern() -> &'static Regex {
-    static PATTERN: OnceLock<Regex> = OnceLock::new();
-    PATTERN.get_or_init(|| {
-        Regex::new(
-            r"(?x) (?P<year>[-+]?\d{2,}) - (?P<mon>\d{1,2}) - (?P<mday>\d{1,2}) (?:[^0-9]|$)",
-        )
+static ISO_PATTERN: std::sync::LazyLock<Regex> = std::sync::LazyLock::new(|| {
+    Regex::new(r"(?x) (?P<year>[-+]?\d{2,}) - (?P<mon>\d{1,2}) - (?P<mday>\d{1,2}) (?:[^0-9]|$)")
         .expect("valid iso pattern")
-    })
-}
+});
 
-fn slash_pattern() -> &'static Regex {
-    static PATTERN: OnceLock<Regex> = OnceLock::new();
-    PATTERN.get_or_init(|| {
-        Regex::new(
-            r"(?x) (?P<year>[-+]?\d{4,}) / (?P<mon>\d{1,2}) / (?P<mday>\d{1,2}) (?:[^0-9]|$)",
-        )
+static SLASH_PATTERN: std::sync::LazyLock<Regex> = std::sync::LazyLock::new(|| {
+    Regex::new(r"(?x) (?P<year>[-+]?\d{4,}) / (?P<mon>\d{1,2}) / (?P<mday>\d{1,2}) (?:[^0-9]|$)")
         .expect("valid slash pattern")
-    })
-}
+});
 
-fn eu_numeric_pattern() -> &'static Regex {
-    static PATTERN: OnceLock<Regex> = OnceLock::new();
-    PATTERN.get_or_init(|| {
-        Regex::new(r"(?x) \b (?P<mday>\d{1,2}) - (?P<mon>\d{1,2}) - (?P<year>[-+]?\d{4,}) \b")
-            .expect("valid eu pattern")
-    })
-}
+static EU_NUMERIC_PATTERN: std::sync::LazyLock<Regex> = std::sync::LazyLock::new(|| {
+    Regex::new(r"(?x) \b (?P<mday>\d{1,2}) - (?P<mon>\d{1,2}) - (?P<year>[-+]?\d{4,}) \b")
+        .expect("valid eu pattern")
+});
 
-fn basic_pattern() -> &'static Regex {
-    static PATTERN: OnceLock<Regex> = OnceLock::new();
-    PATTERN.get_or_init(|| {
-        Regex::new(r"(?x) \b (?P<year>\d{4}) (?P<mon>\d{2}) (?P<mday>\d{2}) \b")
-            .expect("valid basic pattern")
-    })
-}
+static BASIC_PATTERN: std::sync::LazyLock<Regex> = std::sync::LazyLock::new(|| {
+    Regex::new(r"(?x) \b (?P<year>\d{4}) (?P<mon>\d{2}) (?P<mday>\d{2}) \b")
+        .expect("valid basic pattern")
+});
 
-fn ordinal_pattern() -> &'static Regex {
-    static PATTERN: OnceLock<Regex> = OnceLock::new();
-    PATTERN.get_or_init(|| {
-        Regex::new(r"(?x) \b (?P<year>[-+]?\d{4,}) - (?P<yday>\d{3}) \b")
-            .expect("valid ordinal pattern")
-    })
-}
+static ORDINAL_PATTERN: std::sync::LazyLock<Regex> = std::sync::LazyLock::new(|| {
+    Regex::new(r"(?x) \b (?P<year>[-+]?\d{4,}) - (?P<yday>\d{3}) \b")
+        .expect("valid ordinal pattern")
+});
 
-fn week_pattern() -> &'static Regex {
-    static PATTERN: OnceLock<Regex> = OnceLock::new();
-    PATTERN.get_or_init(|| {
-        Regex::new(r"(?ix) \b (?P<year>[-+]?\d{4,}) -? W (?P<week>\d{2}) -? (?P<wday>\d)? \b")
-            .expect("valid week pattern")
-    })
-}
+static WEEK_PATTERN: std::sync::LazyLock<Regex> = std::sync::LazyLock::new(|| {
+    Regex::new(r"(?ix) \b (?P<year>[-+]?\d{4,}) -? W (?P<week>\d{2}) -? (?P<wday>\d)? \b")
+        .expect("valid week pattern")
+});
 
-fn eu_text_pattern() -> &'static Regex {
-    static PATTERN: OnceLock<Regex> = OnceLock::new();
-    PATTERN.get_or_init(|| {
-        Regex::new(
-            r"(?ix) \b (?P<mday>\d{1,2}) (?:st|nd|rd|th)? \s* (?:of\s*)?
+static EU_TEXT_PATTERN: std::sync::LazyLock<Regex> = std::sync::LazyLock::new(|| {
+    Regex::new(
+        r"(?ix) \b (?P<mday>\d{1,2}) (?:st|nd|rd|th)? \s* (?:of\s*)?
             (?P<mon>jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*
             \s*,? \s* (?P<year>[-+]?\d{2,}) \b",
-        )
-        .expect("valid eu text pattern")
-    })
-}
+    )
+    .expect("valid eu text pattern")
+});
 
-fn us_text_pattern() -> &'static Regex {
-    static PATTERN: OnceLock<Regex> = OnceLock::new();
-    PATTERN.get_or_init(|| {
-        Regex::new(
-            r"(?ix) \b (?P<mon>jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*
+static US_TEXT_PATTERN: std::sync::LazyLock<Regex> = std::sync::LazyLock::new(|| {
+    Regex::new(
+        r"(?ix) \b (?P<mon>jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*
             \s* (?P<mday>\d{1,2}) (?:st|nd|rd|th)? \s*,? \s* (?P<year>[-+]?\d{2,}) \b",
-        )
-        .expect("valid us text pattern")
-    })
-}
+    )
+    .expect("valid us text pattern")
+});
 
 fn strip_day_name(input: &str) -> String {
     let lowered = input.trim_start().to_ascii_lowercase();
@@ -206,9 +171,9 @@ pub fn parse(input: &str) -> Option<Parsed> {
     let source = strip_day_name(input.trim());
     let mut parsed = Parsed::default();
 
-    let matched = basic_time_pattern()
+    let matched = BASIC_TIME_PATTERN
         .captures(&source)
-        .or_else(|| time_pattern().captures(&source));
+        .or_else(|| TIME_PATTERN.captures(&source));
 
     let normalized = match matched {
         Some(captures) => {
@@ -221,36 +186,36 @@ pub fn parse(input: &str) -> Option<Parsed> {
         None => source,
     };
 
-    if let Some(captures) = week_pattern().captures(&normalized) {
+    if let Some(captures) = WEEK_PATTERN.captures(&normalized) {
         parsed.cwyear = captures.name("year")?.as_str().parse().ok();
         parsed.cweek = captures.name("week")?.as_str().parse().ok();
         parsed.cwday = captures
             .name("wday")
             .and_then(|value| value.as_str().parse().ok());
-    } else if let Some(captures) = eu_numeric_pattern().captures(&normalized) {
+    } else if let Some(captures) = EU_NUMERIC_PATTERN.captures(&normalized) {
         parsed.mday = captures.name("mday")?.as_str().parse().ok();
         parsed.mon = captures.name("mon")?.as_str().parse().ok();
         parsed.year = captures.name("year")?.as_str().parse().ok();
-    } else if let Some(captures) = iso_pattern().captures(&normalized) {
+    } else if let Some(captures) = ISO_PATTERN.captures(&normalized) {
         parsed.year = captures.name("year")?.as_str().parse().ok();
         parsed.mon = captures.name("mon")?.as_str().parse().ok();
         parsed.mday = captures.name("mday")?.as_str().parse().ok();
-    } else if let Some(captures) = slash_pattern().captures(&normalized) {
+    } else if let Some(captures) = SLASH_PATTERN.captures(&normalized) {
         parsed.year = captures.name("year")?.as_str().parse().ok();
         parsed.mon = captures.name("mon")?.as_str().parse().ok();
         parsed.mday = captures.name("mday")?.as_str().parse().ok();
-    } else if let Some(captures) = eu_text_pattern().captures(&normalized) {
+    } else if let Some(captures) = EU_TEXT_PATTERN.captures(&normalized) {
         parsed.mday = captures.name("mday")?.as_str().parse().ok();
         parsed.mon = month_from_name(captures.name("mon")?.as_str());
         parsed.year = captures.name("year")?.as_str().parse().ok();
-    } else if let Some(captures) = us_text_pattern().captures(&normalized) {
+    } else if let Some(captures) = US_TEXT_PATTERN.captures(&normalized) {
         parsed.mon = month_from_name(captures.name("mon")?.as_str());
         parsed.mday = captures.name("mday")?.as_str().parse().ok();
         parsed.year = captures.name("year")?.as_str().parse().ok();
-    } else if let Some(captures) = ordinal_pattern().captures(&normalized) {
+    } else if let Some(captures) = ORDINAL_PATTERN.captures(&normalized) {
         parsed.year = captures.name("year")?.as_str().parse().ok();
         parsed.yday = captures.name("yday")?.as_str().parse().ok();
-    } else if let Some(captures) = basic_pattern().captures(&normalized) {
+    } else if let Some(captures) = BASIC_PATTERN.captures(&normalized) {
         parsed.year = captures.name("year")?.as_str().parse().ok();
         parsed.mon = captures.name("mon")?.as_str().parse().ok();
         parsed.mday = captures.name("mday")?.as_str().parse().ok();

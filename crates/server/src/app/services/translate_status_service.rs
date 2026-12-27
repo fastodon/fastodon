@@ -1,7 +1,6 @@
 use crate::vendor::ruby_string::is_blank;
 use indexmap::IndexMap;
 use redis::aio::ConnectionManager;
-use sha2::{Digest, Sha256};
 
 use crate::app::lib::request::Environment;
 use crate::app::lib::text_formatter::SafeHtml;
@@ -217,7 +216,7 @@ fn content_hash(source_texts: &IndexMap<SourceKey, String>) -> String {
         map.insert(key.cache_name(), serde_json::Value::String(value.clone()));
     }
     let json = serde_json::Value::Object(map).to_string();
-    crate::vendor::base64::strict_encode64(&Sha256::digest(json.as_bytes()))
+    crate::vendor::sha256_base64(json)
 }
 
 fn wrap_emoji_shortcodes(
@@ -278,12 +277,15 @@ fn build_status_translation(
                 translation.content = crate::vendor::sanitize::sanitize_fragment(&unwrapped);
             }
             SourceKey::SpoilerText => {
-                translation.spoiler_text =
-                    crate::vendor::html_entities::decode(&strip_tags(&unwrapped));
+                translation.spoiler_text = crate::vendor::html_entities::decode(
+                    &crate::vendor::html_parse::strip_tags(&unwrapped),
+                );
             }
             SourceKey::PollOption(_) => {
                 translation.poll_options.push(TranslationOption {
-                    title: crate::vendor::html_entities::decode(&strip_tags(&unwrapped)),
+                    title: crate::vendor::html_entities::decode(
+                        &crate::vendor::html_parse::strip_tags(&unwrapped),
+                    ),
                 });
             }
             SourceKey::MediaAttachment(id) => {
@@ -298,15 +300,6 @@ fn build_status_translation(
     }
 
     translation
-}
-
-fn strip_tags(html: &str) -> String {
-    let document = crate::vendor::html_parse::parse_fragment(html);
-    document
-        .tree
-        .nodes()
-        .filter_map(|node| node.value().as_text().map(|text| text.to_string()))
-        .collect()
 }
 
 fn encode_cached(translation: &Translation) -> serde_json::Value {

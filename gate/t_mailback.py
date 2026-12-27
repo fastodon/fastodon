@@ -21,10 +21,6 @@ def method(job):
     return job["args"][0]["arguments"][1] if job.get("class") == "Sidekiq::ActiveJob::Wrapper" else job.get("class")
 
 
-def healthy(port_cmd, timeout=600):
-    return wait_for(lambda: "OK" in ssh(port_cmd), timeout=timeout, interval=5)
-
-
 sink_before = set(ssh("ls /root/mailsink-up").split())
 redis("del queue:mailers")
 redis("eval \"for _, m in ipairs(redis.call('zrange', 'schedule', 0, -1)) do if string.find(m, '\\\"mailers\\\"', 1, true) then redis.call('zrem', 'schedule', m) end end\" 0")
@@ -37,7 +33,7 @@ check("fastodon: mention mail scheduled", wait_for(lambda: any(method(j) == "men
 
 # 2. Fastodon's web alone, so the rest stays queued.
 ssh("cd /root/up && docker compose stop mastodon >/dev/null 2>&1 && docker compose run -d --name upweb --service-ports mastodon mastodon web >/dev/null 2>&1")
-check("fastodon web alone is up", healthy("curl -s 127.0.0.1:3100/health", 120))
+check("fastodon web alone is up", healthy(3100, 120, 5))
 
 # A report against an account with open ones mails no one, as upstream: close earlier runs'.
 for rep in admin.get("/api/v1/admin/reports?target_account_id=%s" % st["admin_id"]).json or []:

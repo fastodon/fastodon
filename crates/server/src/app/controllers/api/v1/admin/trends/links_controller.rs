@@ -51,9 +51,7 @@ async fn review(
     trendable: bool,
 ) -> AppResult<Response> {
     admin_base::authorize_write(&user)?;
-    admin_base::pundit(&state, &user)
-        .await?
-        .authorize(policies::preview_card::review)?;
+    user.admin()?.authorize(policies::preview_card::review)?;
     let id = crate::auth::parse_id(&id)?;
 
     let card = PreviewCard::find(state.reading(), id).await?;

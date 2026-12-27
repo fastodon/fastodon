@@ -3,16 +3,14 @@ use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use axum::Json;
 use chrono::{DateTime, NaiveDateTime, Utc};
-use serde_json::json;
 
 use crate::app::lib::signed_request::{self, SignatureError, SignedRequest};
 use crate::app::services::activitypub_fetch_remote_key_service as fetch_remote_key_service;
 use crate::error::{AppError, AppResult};
 use crate::models::account::AccountRow;
-use crate::models::concerns::attachmentable::Storage;
 use crate::models::keypair::{self, FromKeyid, Keypair, LegacyKeypair};
 use crate::support::action_dispatch::request::RequestEnv;
-use crate::vendor::stoplight::{ErrorTrackingPolicy, Failure, Light, RunOutcome};
+use crate::vendor::stoplight::{ErrorTrackingPolicy, Light, RunOutcome, TrackedError};
 use crate::AppState;
 
 pub const STOPLIGHT_COOL_OFF_TIME: i64 = 5 * 60;
@@ -133,7 +131,9 @@ impl Verification {
     pub fn failure_response(&self) -> Response {
         let status = StatusCode::from_u16(self.code()).unwrap_or(StatusCode::UNAUTHORIZED);
         match self.failure_reason.as_deref() {
-            Some(message) => (status, Json(json!({ "error": message }))).into_response(),
+            Some(message) => {
+                crate::app::controllers::concerns::api::error_handling::json_error(status, message)
+            }
             None => (status, Json(serde_json::Value::Null)).into_response(),
         }
     }
@@ -152,6 +152,8 @@ struct ResolvedKeypair {
     revoked: bool,
     expires_at: Option<NaiveDateTime>,
     account_id: i64,
+    /// `keypair.account`, when resolving the key already loaded it.
+    account: Option<Box<AccountRow>>,
 }
 
 impl From<&Keypair> for ResolvedKeypair {
@@ -163,6 +165,7 @@ impl From<&Keypair> for ResolvedKeypair {
             revoked: keypair.revoked,
             expires_at: keypair.expires_at,
             account_id: keypair.account_id,
+            account: None,
         }
     }
 }
@@ -176,6 +179,16 @@ impl From<&LegacyKeypair> for ResolvedKeypair {
             revoked: false,
             expires_at: None,
             account_id: keypair.account_id,
+            account: None,
+        }
+    }
+}
+
+impl ResolvedKeypair {
+    fn legacy(keypair: &LegacyKeypair, account: AccountRow) -> Self {
+        Self {
+            account: Some(Box::new(account)),
+            ..Self::from(keypair)
         }
     }
 }
@@ -291,7 +304,7 @@ impl Verifier<'_> {
             timestamp,
         ) {
             Err(error) => return Ok(Err(from_signature_error(&error))),
-            Ok(true) => return Ok(Ok(self.load_actor(keypair.account_id).await?)),
+            Ok(true) => return Ok(Ok(self.load_actor(&keypair).await?)),
             Ok(false) => {}
         }
 
@@ -324,9 +337,9 @@ impl Verifier<'_> {
             timestamp,
         ) {
             Err(error) => Ok(Err(from_signature_error(&error))),
-            Ok(true) => Ok(Ok(self.load_actor(keypair.account_id).await?)),
+            Ok(true) => Ok(Ok(self.load_actor(&keypair).await?)),
             Ok(false) => {
-                let actor = self.load_actor(keypair.account_id).await?;
+                let actor = self.load_actor(&keypair).await?;
                 Ok(Err(signature_rejection(format!(
                     "Verification failed for {} {} {}",
                     actor.to_log_human_identifier(),
@@ -337,8 +350,11 @@ impl Verifier<'_> {
         }
     }
 
-    async fn load_actor(&self, account_id: i64) -> AppResult<AccountRow> {
-        crate::models::account::find_by_id(self.state.reading(), account_id)
+    async fn load_actor(&self, keypair: &ResolvedKeypair) -> AppResult<AccountRow> {
+        if let Some(account) = &keypair.account {
+            return Ok(account.as_ref().clone());
+        }
+        crate::models::account::find_by_id(self.state.reading(), keypair.account_id)
             .await?
             .ok_or_else(|| AppError::Internal("keypair without an account".to_owned()))
     }
@@ -405,7 +421,9 @@ impl Verifier<'_> {
             FromKeyid::Stored(keypair) => {
                 return Ok(Ok(Some(ResolvedKeypair::from(keypair.as_ref()))));
             }
-            FromKeyid::Legacy(keypair) => return Ok(Ok(Some(ResolvedKeypair::from(&keypair)))),
+            FromKeyid::Legacy(keypair, account) => {
+                return Ok(Ok(Some(ResolvedKeypair::legacy(&keypair, *account))));
+            }
             FromKeyid::None => {}
         }
 
@@ -442,10 +460,7 @@ impl Verifier<'_> {
         let pool = self.state.writing().clone();
         let mut context = self.activitypub_context(&pool, &mut redis, &loader, &date);
         let backend = self.storage_backend()?;
-        let storage = Storage {
-            options: &self.state.runtime.renderer.paperclip,
-            store: &backend,
-        };
+        let storage = self.state.runtime.storage(&backend);
 
         let found = fetch_remote_key_service::call(&mut context, &storage, &key_id, false).await?;
 
@@ -474,10 +489,7 @@ impl Verifier<'_> {
         let pool = self.state.writing().clone();
         let mut context = self.activitypub_context(&pool, &mut redis, &loader, &date);
         let backend = self.storage_backend()?;
-        let storage = Storage {
-            options: &self.state.runtime.renderer.paperclip,
-            store: &backend,
-        };
+        let storage = self.state.runtime.storage(&backend);
 
         let resolved = crate::app::services::resolve_account_service::call(
             &mut context,
@@ -505,8 +517,9 @@ impl Verifier<'_> {
         }
 
         let fallback = keypair::account_key_uri(&self.state.runtime.renderer.ctx.uris, &account);
-        Ok(Ok(Some(ResolvedKeypair::from(
+        Ok(Ok(Some(ResolvedKeypair::legacy(
             &keypair::from_legacy_account(&account, None, &fallback),
+            account,
         ))))
     }
 
@@ -514,7 +527,7 @@ impl Verifier<'_> {
         &self,
         keypair: &ResolvedKeypair,
     ) -> AppResult<Result<Option<ResolvedKeypair>, Rejection>> {
-        let actor = self.load_actor(keypair.account_id).await?;
+        let actor = self.load_actor(keypair).await?;
 
         if actor.is_local() || !actor.is_activitypub() {
             return Ok(Ok(None));
@@ -526,10 +539,7 @@ impl Verifier<'_> {
         let pool = self.state.writing().clone();
         let mut context = self.activitypub_context(&pool, &mut redis, &loader, &date);
         let backend = self.storage_backend()?;
-        let storage = Storage {
-            options: &self.state.runtime.renderer.paperclip,
-            store: &backend,
-        };
+        let storage = self.state.runtime.storage(&backend);
 
         let refreshed = if actor
             .decision(false)
@@ -579,8 +589,9 @@ impl Verifier<'_> {
         }
 
         let fallback = keypair::account_key_uri(&self.state.runtime.renderer.ctx.uris, &actor);
-        Ok(Ok(Some(ResolvedKeypair::from(
+        Ok(Ok(Some(ResolvedKeypair::legacy(
             &keypair::from_legacy_account(&actor, Some(&keypair.uri), &fallback),
+            actor,
         ))))
     }
 }
@@ -597,39 +608,43 @@ where
 {
     let light = stoplight_wrapper(remote_ip);
     let mut redis = state.redis.clone();
-    let mut raised: Option<AppError> = None;
-    let mut rejected: Option<Rejection> = None;
-
     let (outcome, _notifications) = light
         .run(&mut redis, now, || async {
             match code().await {
                 Ok(Ok(value)) => Ok(value),
-                Ok(Err(rejection)) => {
-                    let failure =
-                        Failure::from_error(rejection.error_class(), &rejection.message(), now);
-                    rejected = Some(rejection);
-                    Err(failure)
-                }
-                Err(error) => {
-                    let failure = Failure::from_error(OTHER_ERROR, &error.to_string(), now);
-                    raised = Some(error);
-                    Err(failure)
-                }
+                Ok(Err(rejection)) => Err(Failed::Rejected(rejection)),
+                Err(error) => Err(Failed::Raised(error)),
             }
         })
         .await?;
+    match outcome {
+        RunOutcome::Value(value) => Ok(Ok(value)),
+        RunOutcome::Blocked(_) => Ok(Err(Rejection::RedLight)),
+        RunOutcome::Failed(Failed::Rejected(rejection)) => Ok(Err(rejection)),
+        RunOutcome::Failed(Failed::Raised(error)) => Err(error),
+    }
+}
 
-    if let Some(error) = raised {
-        return Err(error);
+/// What the light's `code` failed with: the rejection it answers, or an error it raises.
+enum Failed {
+    Rejected(Rejection),
+    Raised(AppError),
+}
+
+impl TrackedError for Failed {
+    fn error_class(&self) -> &str {
+        match self {
+            Self::Rejected(rejection) => rejection.error_class(),
+            Self::Raised(_) => OTHER_ERROR,
+        }
     }
 
-    Ok(match outcome {
-        RunOutcome::Value(value) => Ok(value),
-        RunOutcome::Blocked(_) => Err(Rejection::RedLight),
-        RunOutcome::Failed(_) => {
-            Err(rejected.unwrap_or_else(|| signature_rejection("Signature verification failed")))
+    fn error_message(&self) -> String {
+        match self {
+            Self::Rejected(rejection) => rejection.message(),
+            Self::Raised(error) => error.to_string(),
         }
-    })
+    }
 }
 
 fn from_signature_error(error: &SignatureError) -> Rejection {

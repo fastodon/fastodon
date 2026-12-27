@@ -1,4 +1,4 @@
-use crate::app::views::views_i18n::{t, t_with};
+use crate::app::views::views_i18n::t;
 use crate::vendor::action_view::escape_once_html;
 
 pub const TITLE_KEY: &str = "admin.collections.collection_title";
@@ -12,10 +12,7 @@ pub struct Show<'a> {
 }
 
 pub fn page_title(locale: &str, name: &str) -> String {
-    format!(
-        "{}\n",
-        escape_once_html(&t_with(locale, TITLE_KEY, &[("name", name)]))
-    )
+    crate::app::views::views_i18n::name_title(locale, TITLE_KEY, name)
 }
 
 pub fn heading_actions(locale: &str, public_path: &str) -> String {

@@ -1,8 +1,5 @@
-use std::time::Duration;
-
 use mastodon::app::lib::account_statuses_filter::{results, results_for, Audience, Params};
 use serde_json::Value;
-use sqlx::postgres::PgPoolOptions;
 
 fn fixture() -> Value {
     serde_json::from_str(include_str!("fixtures/account_statuses_filter.json")).expect("valid JSON")
@@ -42,18 +39,8 @@ fn param_predicates_match_ruby() {
 
 #[tokio::test]
 async fn database_scopes_return_the_same_ids_as_active_record() {
-    let database_url = std::env::var("TEST_DATABASE_URL")
-        .unwrap_or_else(|_| "postgresql://localhost/mastodon_test".to_owned());
-    let pool = match PgPoolOptions::new()
-        .acquire_timeout(Duration::from_secs(2))
-        .connect(&database_url)
-        .await
-    {
-        Ok(pool) => pool,
-        Err(_) => {
-            eprintln!("skipping: PostgreSQL unavailable");
-            return;
-        }
+    let Some(pool) = crate::support::db::pg().await else {
+        return;
     };
     let data = fixture();
     let seed = &data["seed"];

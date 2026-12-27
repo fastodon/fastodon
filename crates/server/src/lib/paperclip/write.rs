@@ -142,7 +142,7 @@ pub fn process(attachment: &Attachment, input: &Path) -> Result<ProcessedUpload,
             attachment.local.unwrap_or(false),
         )?;
         if style.blurhash {
-            blurhash = Some(encode_blurhash(&output, 4, 4)?);
+            blurhash = Some(encode_blurhash(&output)?);
         }
         files.insert(name, output);
     }
@@ -286,7 +286,7 @@ pub fn process_media(
                 }
                 Processor::BlurhashTranscoder => {
                     if name == "small" || style.blurhash {
-                        upload.blurhash = Some(encode_blurhash(&current, 4, 4)?);
+                        upload.blurhash = Some(encode_blurhash(&current)?);
                     }
                 }
                 Processor::ColorExtractor => {
@@ -365,22 +365,22 @@ fn stem(file_name: &str) -> String {
     }
 }
 
-fn needs_different_geometry(input: &Path, style: &Style) -> bool {
-    let Some((current_width, current_height)) = image_dimensions(input) else {
+fn needs_different_geometry(dimensions: Option<(u64, u64)>, style: &Style) -> bool {
+    let Some((current_width, current_height)) = dimensions else {
         return true;
     };
     if let Some(pixels) = style.pixels {
         return current_width.saturating_mul(current_height) > pixels;
     }
-    match target_geometry(input, style) {
+    match target_geometry(dimensions, style) {
         Ok(Some((width, height, _))) => current_width != width && current_height != height,
         _ => false,
     }
 }
 
-fn needs_convert(input: &Path, style: &Style, local: bool) -> bool {
+fn needs_convert(dimensions: Option<(u64, u64)>, style: &Style, local: bool) -> bool {
     let different_geometry = (style.geometry.is_some() || style.pixels.is_some())
-        && needs_different_geometry(input, style);
+        && needs_different_geometry(dimensions, style);
     different_geometry || style.format.is_some() || style.static_image || local
 }
 
@@ -391,11 +391,13 @@ fn process_style(
     style: &Style,
     local: bool,
 ) -> Result<(), Error> {
-    if !needs_convert(input, style, local) {
+    // Read once: every geometry decision below uses it.
+    let dimensions = image_dimensions(input);
+    if !needs_convert(dimensions, style, local) {
         fs::copy(input, output)?;
         return Ok(());
     }
-    let geometry = target_geometry(input, style)?;
+    let geometry = target_geometry(dimensions, style)?;
     if geometry.is_none() {
         let input_extension = input.extension().and_then(|value| value.to_str());
         let needs_conversion = style.static_image
@@ -477,9 +479,12 @@ fn metadata_option() -> &'static str {
     })
 }
 
-fn target_geometry(input: &Path, style: &Style) -> Result<Option<(u64, u64, bool)>, Error> {
+fn target_geometry(
+    dimensions: Option<(u64, u64)>,
+    style: &Style,
+) -> Result<Option<(u64, u64, bool)>, Error> {
     if let Some(pixels) = style.pixels {
-        let Some((width, height)) = image_dimensions(input) else {
+        let Some((width, height)) = dimensions else {
             return Ok(None);
         };
         let ratio = width as f64 / height as f64;
@@ -503,7 +508,7 @@ fn target_geometry(input: &Path, style: &Style) -> Result<Option<(u64, u64, bool
         .map_err(|_| Error::Geometry(raw.to_owned()))?;
 
     if width == height {
-        if let Some((current_width, current_height)) = image_dimensions(input) {
+        if let Some((current_width, current_height)) = dimensions {
             let min_side = current_width.min(current_height);
             if min_side < width {
                 return Ok(Some((min_side, min_side, crop)));
@@ -698,28 +703,22 @@ fn jpeg_dimensions(bytes: &[u8]) -> Option<(u64, u64)> {
     None
 }
 
+/// `vipsheader`'s summary line, `path: WIDTHxHEIGHT ...`, read for both sides at once.
 fn vips_dimensions(path: &Path) -> Option<(u64, u64)> {
-    let field = |name: &str| {
-        let output = Command::new("vipsheader")
-            .arg("-f")
-            .arg(name)
-            .arg(path)
-            .output()
-            .ok()?;
-        output.status.success().then_some(())?;
-        String::from_utf8_lossy(&output.stdout).trim().parse().ok()
-    };
-    Some((field("width")?, field("height")?))
+    let output = Command::new("vipsheader").arg(path).output().ok()?;
+    output.status.success().then_some(())?;
+    let summary = String::from_utf8_lossy(&output.stdout);
+    let size = summary.rsplit_once(": ")?.1.split_whitespace().next()?;
+    let (width, height) = size.split_once('x')?;
+    Some((width.parse().ok()?, height.parse().ok()?))
 }
 
-pub fn encode_blurhash(
-    path: &Path,
-    x_components: usize,
-    y_components: usize,
-) -> Result<String, Error> {
-    if !(1..=9).contains(&x_components) || !(1..=9).contains(&y_components) {
-        return Err(Error::Processor("blurhash components must be 1..=9".into()));
-    }
+/// `MediaAttachment::BLURHASH_OPTIONS`: `x_comp: 4, y_comp: 4`.
+const BLURHASH_X_COMPONENTS: usize = 4;
+const BLURHASH_Y_COMPONENTS: usize = 4;
+
+pub fn encode_blurhash(path: &Path) -> Result<String, Error> {
+    let (x_components, y_components) = (BLURHASH_X_COMPONENTS, BLURHASH_Y_COMPONENTS);
     let directory = tempfile::tempdir()?;
     let ppm = directory.path().join("blurhash.ppm");
     let mut command = Command::new("vips");
@@ -1052,7 +1051,7 @@ mod tests {
         let path = std::path::Path::new(env!("MASTODON_WORKSPACE_ROOT"))
             .join("crates/server/tests/fixtures/files/attachment.jpg");
         assert_eq!(
-            encode_blurhash(&path, 4, 4).unwrap(),
+            encode_blurhash(&path).unwrap(),
             "UDKw:zyZ.9xs?KKQocn#0;-;%1i^Rk-.IVIU"
         );
     }
@@ -1084,7 +1083,7 @@ mod tests {
     fn a_square_target_shrinks_to_the_shorter_side_rather_than_enlarging() {
         let (_dir, path) = sized_png(300, 200);
         assert_eq!(
-            target_geometry(&path, &square_style()).unwrap(),
+            target_geometry(image_dimensions(&path), &square_style()).unwrap(),
             Some((200, 200, true))
         );
     }
@@ -1093,7 +1092,7 @@ mod tests {
     fn a_square_target_is_kept_when_the_source_is_large_enough() {
         let (_dir, path) = sized_png(1000, 800);
         assert_eq!(
-            target_geometry(&path, &square_style()).unwrap(),
+            target_geometry(image_dimensions(&path), &square_style()).unwrap(),
             Some((400, 400, true))
         );
     }
@@ -1106,7 +1105,7 @@ mod tests {
             ..square_style()
         };
         assert_eq!(
-            target_geometry(&path, &style).unwrap(),
+            target_geometry(image_dimensions(&path), &style).unwrap(),
             Some((1200, 630, true))
         );
     }
@@ -1114,8 +1113,16 @@ mod tests {
     #[test]
     fn a_remote_attachment_that_already_matches_is_copied_verbatim() {
         let (_dir, path) = sized_png(400, 400);
-        assert!(!needs_convert(&path, &square_style(), false));
-        assert!(needs_convert(&path, &square_style(), true));
+        assert!(!needs_convert(
+            image_dimensions(&path),
+            &square_style(),
+            false
+        ));
+        assert!(needs_convert(
+            image_dimensions(&path),
+            &square_style(),
+            true
+        ));
     }
 
     #[test]
@@ -1125,12 +1132,12 @@ mod tests {
             format: Some("jpg".to_owned()),
             ..square_style()
         };
-        assert!(needs_convert(&path, &formatted, false));
+        assert!(needs_convert(image_dimensions(&path), &formatted, false));
         let static_image = Style {
             static_image: true,
             ..square_style()
         };
-        assert!(needs_convert(&path, &static_image, false));
+        assert!(needs_convert(image_dimensions(&path), &static_image, false));
     }
 
     /// A JPEG with a colour profile and an EXIF `Artist`, as a camera would write.
@@ -1226,12 +1233,12 @@ mod tests {
             pixels: Some(40_000),
             ..square_style()
         };
-        assert!(!needs_convert(&path, &under, false));
+        assert!(!needs_convert(image_dimensions(&path), &under, false));
         let over = Style {
             geometry: None,
             pixels: Some(9_000),
             ..square_style()
         };
-        assert!(needs_convert(&path, &over, false));
+        assert!(needs_convert(image_dimensions(&path), &over, false));
     }
 }

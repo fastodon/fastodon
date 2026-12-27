@@ -121,7 +121,7 @@ async fn delete_account(
     )
     .await?;
 
-    mark_deleted(context.pool, &row, context.now).await?;
+    mark_deleted(context.pool, context.redis, &row, context.now).await?;
     sqlx::query("DELETE FROM account_deletion_requests WHERE account_id = $1")
         .bind(row.id)
         .execute(context.pool)
@@ -129,7 +129,13 @@ async fn delete_account(
     Ok(())
 }
 
-async fn mark_deleted(pool: &PgPool, row: &AccountRow, now: DateTime<Utc>) -> AppResult<()> {
+/// `account.update!(requested_deletion_at:)`, with the account's `after_update_commit` hooks.
+async fn mark_deleted(
+    pool: &PgPool,
+    redis: &mut ConnectionManager,
+    row: &AccountRow,
+    now: DateTime<Utc>,
+) -> AppResult<()> {
     sqlx::query(
         "UPDATE accounts SET requested_deletion_at = $2, \
          updated_at = (now() AT TIME ZONE 'UTC') WHERE id = $1",
@@ -138,5 +144,5 @@ async fn mark_deleted(pool: &PgPool, row: &AccountRow, now: DateTime<Utc>) -> Ap
     .bind(now.naive_utc())
     .execute(pool)
     .await?;
-    Ok(())
+    row.updated(redis).await
 }

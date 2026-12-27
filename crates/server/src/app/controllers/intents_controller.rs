@@ -1,6 +1,6 @@
 use axum::extract::{ConnectInfo, RawQuery, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::get;
 use axum::{Extension, Router};
 
@@ -61,17 +61,15 @@ pub async fn show(
     headers: HeaderMap,
     RawQuery(raw): RawQuery,
 ) -> Response {
-    let mut web = match begin_web(
-        &state,
-        peer.map(|Extension(ConnectInfo(peer))| peer),
-        &headers,
-        Guards::default(),
-    )
-    .await
-    {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(
+        begin_web(
+            &state,
+            peer.map(|Extension(ConnectInfo(peer))| peer),
+            &headers,
+            Guards::default(),
+        )
+        .await
+    );
     let result = async {
         let params = crate::vendor::action_controller::Parameters::query_strings(raw.as_deref())?;
         Ok(match resolve(params.get("uri").map(String::as_str)) {

@@ -20,14 +20,34 @@ pub enum FilterExecutionError {
     Database(#[from] sqlx::Error),
 }
 
+impl From<FilterExecutionError> for crate::error::AppError {
+    fn from(error: FilterExecutionError) -> Self {
+        match error {
+            FilterExecutionError::Database(error) => Self::Db(error),
+            FilterExecutionError::InvalidParameter(message) => Self::InvalidParameter(message),
+        }
+    }
+}
+
 impl From<InvalidParameter> for FilterExecutionError {
     fn from(value: InvalidParameter) -> Self {
         Self::InvalidParameter(value.0)
     }
 }
 
-fn strip(value: &str) -> &str {
-    value.trim_matches(|c: char| c.is_ascii_whitespace() || c == '\0')
+use crate::vendor::ruby_string::strip;
+
+/// Every filter's `results` loop: each param that is neither ignored nor blank picks a scope.
+fn scopes<S>(
+    params: &[(String, String)],
+    ignored: &[&str],
+    scope_for: impl Fn(&str, &str) -> Result<S, InvalidParameter>,
+) -> Result<Vec<S>, InvalidParameter> {
+    params
+        .iter()
+        .filter(|(key, value)| !ignored.contains(&key.as_str()) && !is_blank(value))
+        .map(|(key, value)| scope_for(key, value))
+        .collect()
 }
 
 pub mod account {
@@ -139,26 +159,12 @@ pub mod account {
             && params
                 .iter()
                 .any(|(key, value)| key == "by_domain" && !is_blank(value));
-
-        let mut scopes = Vec::new();
-
-        for (key, value) in params {
-            if drop_origin && key == "origin" {
-                continue;
-            }
-
-            if IGNORED_PARAMS.contains(&key.as_str()) {
-                continue;
-            }
-
-            if is_blank(value) {
-                continue;
-            }
-
-            scopes.push(scope_for(key, value)?);
-        }
-
-        Ok(scopes)
+        let ignored: &[&str] = if drop_origin {
+            &["page", "origin"]
+        } else {
+            &IGNORED_PARAMS
+        };
+        super::scopes(params, ignored, scope_for)
     }
 
     pub async fn execute(
@@ -293,42 +299,12 @@ pub mod account {
     ) -> Result<Vec<i64>, FilterExecutionError> {
         let scopes = results(params)?;
         let mut query = scoped_query(&scopes);
-        let reverse_after_fetch = cursor.is_min_id_paged();
-
-        if reverse_after_fetch {
-            if let Some(min_id) = cursor.min_id {
-                query.push(" AND accounts.id > ").push_bind(min_id);
-            }
-            if let Some(max_id) = cursor.max_id {
-                query.push(" AND accounts.id < ").push_bind(max_id);
-            }
-        } else {
-            if let Some(max_id) = cursor.max_id {
-                query.push(" AND accounts.id < ").push_bind(max_id);
-            }
-            if let Some(since_id) = cursor.since_id {
-                query.push(" AND accounts.id > ").push_bind(since_id);
-            }
-        }
-
+        cursor.push_bounds(&mut query, "accounts.id");
         if scopes.iter().any(|scope| matches!(scope, Scope::Ip(_))) {
             query.push(" GROUP BY accounts.id, users.id, account_stats.id");
         }
-        if reverse_after_fetch {
-            query
-                .push(" ORDER BY accounts.id ASC LIMIT ")
-                .push_bind(limit);
-        } else {
-            query
-                .push(" ORDER BY accounts.id DESC LIMIT ")
-                .push_bind(limit);
-        }
-
-        let mut ids = query.build_query_scalar::<i64>().fetch_all(pool).await?;
-        if reverse_after_fetch {
-            ids.reverse();
-        }
-        Ok(ids)
+        cursor.push_order(&mut query, "accounts.id", limit);
+        Ok(cursor.read_back(query.build_query_scalar::<i64>().fetch_all(pool).await?))
     }
 }
 
@@ -421,19 +397,9 @@ pub mod relationship {
             .unwrap_or("");
 
         let mut scopes = vec![scope_for("relationship", relationship)?];
-
-        for (key, value) in &params {
-            if IGNORED_PARAMS.contains(&key.as_str()) {
-                continue;
-            }
-
-            if is_blank(value) {
-                continue;
-            }
-
-            scopes.push(scope_for(key, strip(value))?);
-        }
-
+        scopes.extend(super::scopes(&params, &IGNORED_PARAMS, |key, value| {
+            scope_for(key, strip(value))
+        })?);
         Ok(scopes)
     }
 
@@ -573,21 +539,7 @@ pub mod announcement {
     }
 
     pub fn results(params: &[(String, String)]) -> Result<Vec<Scope>, InvalidParameter> {
-        let mut scopes = Vec::new();
-
-        for (key, value) in params {
-            if IGNORED_PARAMS.contains(&key.as_str()) {
-                continue;
-            }
-
-            if is_blank(value) {
-                continue;
-            }
-
-            scopes.push(scope_for(key)?);
-        }
-
-        Ok(scopes)
+        super::scopes(params, &IGNORED_PARAMS, |key, _| scope_for(key))
     }
 
     pub async fn execute(
@@ -631,17 +583,7 @@ pub mod invite {
     }
 
     pub fn results(params: &[(String, String)]) -> Result<Vec<Scope>, InvalidParameter> {
-        let mut scopes = Vec::new();
-
-        for (key, value) in params {
-            if is_blank(value) {
-                continue;
-            }
-
-            scopes.push(scope_for(key)?);
-        }
-
-        Ok(scopes)
+        super::scopes(params, &[], |key, _| scope_for(key))
     }
 
     pub async fn execute(
@@ -783,17 +725,7 @@ pub mod custom_emoji {
     }
 
     pub fn results(params: &[(String, String)]) -> Result<Vec<Scope>, InvalidParameter> {
-        let mut scopes = Vec::new();
-        for (key, value) in relevant_params(params) {
-            if IGNORED_PARAMS.contains(&key.as_str()) {
-                continue;
-            }
-            if is_blank(&value) {
-                continue;
-            }
-            scopes.push(scope_for(&key, &value)?);
-        }
-        Ok(scopes)
+        super::scopes(&relevant_params(params), &IGNORED_PARAMS, scope_for)
     }
 
     pub async fn execute(
@@ -865,14 +797,7 @@ pub mod instance {
     }
 
     pub fn results(params: &[(String, String)]) -> Result<Vec<Scope>, InvalidParameter> {
-        let mut scopes = Vec::new();
-        for (key, value) in params {
-            if is_blank(value) {
-                continue;
-            }
-            scopes.push(scope_for(key, strip(value))?);
-        }
-        Ok(scopes)
+        super::scopes(params, &[], |key, value| scope_for(key, strip(value)))
     }
 
     pub async fn execute(
@@ -959,17 +884,9 @@ pub mod admin_appeal {
     }
 
     pub fn results(params: &[(String, String)]) -> Result<Vec<Scope>, InvalidParameter> {
-        let mut scopes = Vec::new();
-        for (key, value) in params {
-            if IGNORED_PARAMS.contains(&key.as_str()) {
-                continue;
-            }
-            if is_blank(value) {
-                continue;
-            }
-            scopes.push(scope_for(key, strip(value))?);
-        }
-        Ok(scopes)
+        super::scopes(params, &IGNORED_PARAMS, |key, value| {
+            scope_for(key, strip(value))
+        })
     }
 
     pub async fn execute(
@@ -1011,17 +928,7 @@ pub mod admin_status {
     }
 
     pub fn results(params: &[(String, String)]) -> Result<Vec<Scope>, InvalidParameter> {
-        let mut scopes = Vec::new();
-        for (key, value) in params {
-            if IGNORED_PARAMS.contains(&key.as_str()) {
-                continue;
-            }
-            if is_blank(value) {
-                continue;
-            }
-            scopes.push(scope_for(key)?);
-        }
-        Ok(scopes)
+        super::scopes(params, &IGNORED_PARAMS, |key, _| scope_for(key))
     }
 
     pub async fn execute(
@@ -1095,17 +1002,7 @@ pub mod admin_tag {
     }
 
     pub fn results(params: &[(String, String)]) -> Result<Vec<Scope>, InvalidParameter> {
-        let mut scopes = Vec::new();
-        for (key, value) in params {
-            if IGNORED_PARAMS.contains(&key.as_str()) {
-                continue;
-            }
-            if is_blank(value) {
-                continue;
-            }
-            scopes.push(scope_for(key, value)?);
-        }
-        Ok(scopes)
+        super::scopes(params, &IGNORED_PARAMS, scope_for)
     }
 
     pub async fn execute(
@@ -1305,17 +1202,9 @@ pub mod admin_action_log {
     }
 
     pub fn results(params: &[(String, String)]) -> Result<Vec<Scope>, InvalidParameter> {
-        let mut scopes = Vec::new();
-        for (key, value) in params {
-            if IGNORED_PARAMS.contains(&key.as_str()) {
-                continue;
-            }
-            if is_blank(value) {
-                continue;
-            }
-            scopes.push(scope_for(key, strip(value))?);
-        }
-        Ok(scopes)
+        super::scopes(params, &IGNORED_PARAMS, |key, value| {
+            scope_for(key, strip(value))
+        })
     }
 
     pub async fn execute(

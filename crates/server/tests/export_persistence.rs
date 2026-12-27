@@ -1,9 +1,6 @@
-use std::time::Duration;
-
 use mastodon::app::lib::activitypub_tag_manager::Uris;
 use mastodon::config::Routes;
 use mastodon::models::export::Export;
-use sqlx::postgres::PgPoolOptions;
 
 const OWNER_ID: i64 = 9_659_001;
 const LOCAL_ID: i64 = 9_659_002;
@@ -16,14 +13,7 @@ const LIST_ID: i64 = 9_659_008;
 
 #[tokio::test]
 async fn export_matches_account_relations_and_wire_formats() {
-    let database_url = std::env::var("TEST_DATABASE_URL")
-        .unwrap_or_else(|_| "postgresql://localhost/mastodon_test".to_owned());
-    let Ok(pool) = PgPoolOptions::new()
-        .acquire_timeout(Duration::from_secs(2))
-        .connect(&database_url)
-        .await
-    else {
-        eprintln!("skipping: PostgreSQL unavailable");
+    let Some(pool) = crate::support::db::pg().await else {
         return;
     };
 

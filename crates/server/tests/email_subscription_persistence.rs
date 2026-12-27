@@ -66,25 +66,17 @@ async fn email_subscription_validation_confirmation_association_and_mail_are_wir
         .await
         .unwrap();
     assert_eq!(
-        EmailSubscription::create(&pool, &mut redis, ACCOUNT_ID, " ", "en", true, "")
+        EmailSubscription::create(&pool, &mut redis, ACCOUNT_ID, " ", "en", "")
             .await
             .unwrap_err()
             .to_string(),
         "Validation failed: Email can't be blank"
     );
     assert_eq!(
-        EmailSubscription::create(
-            &pool,
-            &mut redis,
-            ACCOUNT_ID,
-            "not an address",
-            "en",
-            true,
-            "",
-        )
-        .await
-        .unwrap_err()
-        .to_string(),
+        EmailSubscription::create(&pool, &mut redis, ACCOUNT_ID, "not an address", "en", "",)
+            .await
+            .unwrap_err()
+            .to_string(),
         "Validation failed: Email is invalid"
     );
     let subscription = EmailSubscription::create(
@@ -93,7 +85,6 @@ async fn email_subscription_validation_confirmation_association_and_mail_are_wir
         ACCOUNT_ID,
         "  Reader@Example.COM  ",
         "fr",
-        true,
         "",
     )
     .await
@@ -231,7 +222,6 @@ async fn email_subscription_validation_confirmation_association_and_mail_are_wir
         ACCOUNT_ID,
         "reader@example.com",
         "en",
-        true,
         "",
     )
     .await

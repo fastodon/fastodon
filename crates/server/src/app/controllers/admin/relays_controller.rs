@@ -1,13 +1,11 @@
 use axum::extract::{ConnectInfo, Path, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::{get, post};
 use axum::{Extension, Router};
 
 use crate::app::controllers::admin::base_controller::authorize;
-use crate::app::controllers::admin::base_controller::{
-    begin_page, finish_page, finish_redirect, finish_response,
-};
+use crate::app::controllers::admin::base_controller::{begin_page, finish_page, finish_response};
 use crate::app::controllers::application_controller::Web;
 use crate::app::controllers::concerns::accountable_concern::log_action;
 use crate::app::views::admin::relays::index::{self as index_view, Index};
@@ -63,13 +61,11 @@ async fn warn_signatures_not_enabled(
 }
 
 fn log_target(relay: &Relay) -> LogTarget {
-    LogTarget {
-        target_type: Some("Relay".to_owned()),
-        target_id: Some(relay.id),
-        human_identifier: Some(relay.to_log_human_identifier().to_owned()),
-        route_param: None,
-        permalink: None,
-    }
+    LogTarget::new(
+        "Relay",
+        relay.id,
+        relay.to_log_human_identifier().to_owned(),
+    )
 }
 
 pub async fn index(
@@ -77,10 +73,7 @@ pub async fn index(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::relay::update)?;
         render_index(&state, &mut web).await
@@ -94,10 +87,7 @@ pub async fn new(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         let locale = web.locale();
         warn_signatures_not_enabled(&state, &mut web, &locale).await?;
@@ -114,10 +104,7 @@ pub async fn create(
     headers: HeaderMap,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         let locale = web.locale();
         warn_signatures_not_enabled(&state, &mut web, &locale).await?;
@@ -125,11 +112,7 @@ pub async fn create(
         let params = Parameters::from_request(request).await?;
 
         params.require("relay")?;
-        let param = |key: &str| {
-            params
-                .dig(&["relay", key])
-                .and_then(crate::vendor::action_controller::to_param_string)
-        };
+        let param = |key: &str| params.dig_string(&["relay", key]);
         let form = RelayForm {
             acct: param("acct").map(|acct| crate::models::relay::normalize_acct(&acct)),
             direction: param("direction")
@@ -160,10 +143,7 @@ pub async fn create(
             let mut redis = state.redis.clone();
             let mut context = runtime.context(state.writing(), &mut redis, &loader, &date, now);
             let store = runtime.storage_backend()?;
-            let storage = crate::models::concerns::attachmentable::Storage {
-                options: &runtime.renderer.paperclip,
-                store: &store,
-            };
+            let storage = runtime.storage(&store);
             crate::app::services::activitypub_fetch_relay_service::call(
                 &mut context,
                 &storage,
@@ -203,7 +183,7 @@ pub async fn create(
         relay
             .enable(state.writing(), &mut redis, &web.routes)
             .await?;
-        Ok(finish_redirect(&mut web, RELAYS_PATH))
+        Ok(web.redirect_to(RELAYS_PATH))
     }
     .await;
     finish_response(&mut web, result)
@@ -250,12 +230,9 @@ async fn act(
     id: String,
     action: Action,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let relay = Relay::find(state.writing(), id).await?;
         if action == Action::Enable {
             let locale = web.locale();
@@ -287,7 +264,7 @@ async fn act(
             Action::Disable => "disable",
         };
         log_action(state.writing(), account_id, name, log_target(&relay)).await?;
-        Ok(finish_redirect(&mut web, RELAYS_PATH))
+        Ok(web.redirect_to(RELAYS_PATH))
     }
     .await;
     finish_response(&mut web, result)
@@ -413,17 +390,5 @@ async fn render_new(
     });
     let title = new_view::page_title(&locale);
 
-    admin_page::render(
-        state,
-        web,
-        &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: RELAYS_PATH.to_owned(),
-        },
-    )
-    .await
+    admin_page::render_plain(state, web, &locale, &title, &body, RELAYS_PATH).await
 }

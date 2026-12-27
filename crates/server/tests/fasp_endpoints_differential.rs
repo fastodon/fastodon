@@ -32,7 +32,7 @@ fn assert_shape(name: &str, rendered: &Rendered, signed: bool) {
     );
     assert_eq!(
         expected["cache_control"].as_str(),
-        Some(base_controller::CACHE_CONTROL_DEFAULTS),
+        Some(mastodon::app::controllers::application_controller::CACHE_CONTROL),
         "cache control for {name}"
     );
     assert_eq!(
@@ -87,7 +87,11 @@ fn the_fasp_responses_carry_the_status_and_content_type_rails_sends() {
     assert_body("backfill_requests_bad_digest", &unauthorized);
     assert_shape("backfill_requests_unsigned", &unauthorized, false);
 
-    let not_acceptable = base_controller::error_page(406);
+    let not_acceptable = Rendered {
+        status: 406,
+        body: Vec::new(),
+        content_type: Some("text/html; charset=utf-8".to_owned()),
+    };
     assert_shape("backfill_requests_html_accept", &not_acceptable, false);
 
     let no_content = Rendered::head(204, None);

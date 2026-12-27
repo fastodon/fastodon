@@ -126,8 +126,6 @@ pub async fn show(
     }
 
     let mut response = Json(Value::Array(documents)).into_response();
-    if viewer_account_id.is_none() {
-        caching_concern::cache_if_unauthenticated(&mut response);
-    }
+    caching_concern::cache_if_unauthenticated(&mut response, viewer_account_id);
     Ok(response)
 }

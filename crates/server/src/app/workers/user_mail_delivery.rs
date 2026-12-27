@@ -384,7 +384,9 @@ async fn prepare_security(
             Some(mail_delivery_job::localized_time(
                 translations,
                 timestamp.naive_utc(),
-                time_zone(recipient.time_zone.as_deref()),
+                crate::app::helpers::settings_helper::user_time_zone(
+                    recipient.time_zone.as_deref(),
+                ),
             )),
         ),
         _ => (None, None, None),
@@ -463,17 +465,21 @@ async fn prepare_security(
         },
         translations,
     );
+    finish(context.delivery, &plan.metadata, text, html).await
+}
+
+/// The message, or none when there is no HTML part to send.
+async fn finish(
+    delivery: &crate::app::mailers::delivery::DeliveryConfig,
+    metadata: &crate::app::mailers::application_mailer::Metadata,
+    text: String,
+    html: Option<String>,
+) -> crate::error::AppResult<Option<crate::app::mailers::delivery::PreparedMessage>> {
     let Some(html) = html else {
         return Ok(None);
     };
     Ok(Some(
-        crate::app::mailers::delivery::build_message(
-            context.delivery,
-            &plan.metadata,
-            text,
-            Some(html),
-        )
-        .await?,
+        crate::app::mailers::delivery::build_message(delivery, metadata, text, Some(html)).await?,
     ))
 }
 
@@ -499,7 +505,7 @@ async fn prepare_appeal(
     else {
         return Ok(None);
     };
-    let zone = time_zone(recipient.time_zone.as_deref());
+    let zone = crate::app::helpers::settings_helper::user_time_zone(recipient.time_zone.as_deref());
     let subject_date = localized(translations, appeal.created_at, zone, "default");
     let appeal_date = localized(translations, appeal.created_at, zone, "with_time_zone");
     let strike_date = localized(translations, strike.created_at, zone, "with_time_zone");
@@ -562,18 +568,7 @@ async fn prepare_appeal(
         },
         translations,
     );
-    let Some(html) = html else {
-        return Ok(None);
-    };
-    Ok(Some(
-        crate::app::mailers::delivery::build_message(
-            context.delivery,
-            &plan.metadata,
-            text,
-            Some(html),
-        )
-        .await?,
-    ))
+    finish(context.delivery, &plan.metadata, text, html).await
 }
 
 async fn prepare_backup(
@@ -635,18 +630,7 @@ async fn prepare_backup(
         },
         translations,
     );
-    let Some(html) = html else {
-        return Ok(None);
-    };
-    Ok(Some(
-        crate::app::mailers::delivery::build_message(
-            context.delivery,
-            &plan.metadata,
-            text,
-            Some(html),
-        )
-        .await?,
-    ))
+    finish(context.delivery, &plan.metadata, text, html).await
 }
 
 async fn prepare_terms(
@@ -723,18 +707,7 @@ async fn prepare_terms(
         },
         translations,
     );
-    let Some(html) = html else {
-        return Ok(None);
-    };
-    Ok(Some(
-        crate::app::mailers::delivery::build_message(
-            context.delivery,
-            &plan.metadata,
-            text,
-            Some(html),
-        )
-        .await?,
-    ))
+    finish(context.delivery, &plan.metadata, text, html).await
 }
 
 async fn prepare_announcement(
@@ -805,18 +778,7 @@ async fn prepare_announcement(
         },
         translations,
     );
-    let Some(html) = html else {
-        return Ok(None);
-    };
-    Ok(Some(
-        crate::app::mailers::delivery::build_message(
-            context.delivery,
-            &plan.metadata,
-            text,
-            Some(html),
-        )
-        .await?,
-    ))
+    finish(context.delivery, &plan.metadata, text, html).await
 }
 
 async fn prepare_warning(
@@ -890,7 +852,7 @@ async fn prepare_warning(
         .fetch_all(context.pool)
         .await?
     };
-    let zone = time_zone(recipient.time_zone.as_deref());
+    let zone = crate::app::helpers::settings_helper::user_time_zone(recipient.time_zone.as_deref());
     let mut statuses = Vec::new();
     for status_id in warning.status_ids_present(context.pool).await? {
         let Some(row) =
@@ -904,55 +866,16 @@ async fn prepare_warning(
     }
     let text_statuses = statuses
         .iter()
-        .map(
-            |status| crate::app::mailers::notification_mailer::TextStatus {
-                spoiler_text: &status.spoiler_text,
-                text: &status.text,
-                quoted_text: status.quote.as_ref().map(|quote| quote.text.as_str()),
-                url: &status.url,
-            },
-        )
+        .map(mail_delivery_job::MailStatus::text_view)
         .collect::<Vec<_>>();
     let media = statuses
         .iter()
-        .map(|status| warning_media(&status.media))
-        .collect::<Vec<_>>();
-    let quote_media = statuses
-        .iter()
-        .map(|status| {
-            status
-                .quote
-                .as_ref()
-                .map_or_else(Vec::new, |quote| warning_media(&quote.media))
-        })
+        .map(mail_delivery_job::MailStatus::media_views)
         .collect::<Vec<_>>();
     let html_statuses = statuses
         .iter()
-        .enumerate()
-        .map(
-            |(index, status)| crate::app::mailers::notification_mailer::HtmlStatus {
-                account_name: &status.account_name,
-                account_acct: &status.account_acct,
-                account_avatar_url: &status.account_avatar_url,
-                spoiler_text: &status.spoiler_text,
-                content_html: &status.content_html,
-                media: &media[index],
-                created_at: &status.created_at,
-                url: &status.url,
-                quote: status.quote.as_ref().map(|quote| {
-                    crate::app::mailers::notification_mailer::NestedHtmlStatus {
-                        account_name: &quote.account_name,
-                        account_acct: &quote.account_acct,
-                        account_avatar_url: &quote.account_avatar_url,
-                        spoiler_text: &quote.spoiler_text,
-                        content_html: &quote.content_html,
-                        media: &quote_media[index],
-                        created_at: &quote.created_at,
-                        url: &quote.url,
-                    }
-                }),
-            },
-        )
+        .zip(&media)
+        .map(|(status, media)| status.html_view(media))
         .collect::<Vec<_>>();
     let routes = &context.renderer.ctx.routes;
     let appeal_url = routes.disputes_strike_url(warning.id);
@@ -1058,11 +981,11 @@ async fn prepare_welcome(
     let suggestion_names = suggestion_accounts
         .iter()
         .map(|account| {
-            if is_blank(&account.display_name) {
-                account.username.clone()
-            } else {
-                account.display_name.clone()
-            }
+            crate::app::helpers::accounts_helper::name_or_username(
+                &account.display_name,
+                &account.username,
+            )
+            .to_owned()
         })
         .collect::<Vec<_>>();
     let suggestion_accts = suggestion_accounts
@@ -1300,24 +1223,6 @@ fn welcome_assets(
     .collect()
 }
 
-fn warning_media(
-    media: &[mail_delivery_job::MailMedia],
-) -> Vec<crate::app::mailers::notification_mailer::HtmlMedia<'_>> {
-    media
-        .iter()
-        .map(|media| {
-            if media.image {
-                crate::app::mailers::notification_mailer::HtmlMedia::Image {
-                    url: &media.url,
-                    description: &media.description,
-                }
-            } else {
-                crate::app::mailers::notification_mailer::HtmlMedia::Link { url: &media.url }
-            }
-        })
-        .collect()
-}
-
 fn heading_asset(action: &Action, pending_reconfirmation: bool) -> &'static str {
     match action {
         Action::ConfirmationInstructions { .. } => "email",
@@ -1343,15 +1248,6 @@ fn asset_url(
     source: &str,
 ) -> crate::error::AppResult<String> {
     mail_delivery_job::frontend_asset_url(context.vite, context.renderer, source)
-}
-
-fn time_zone(value: Option<&str>) -> Option<chrono_tz::Tz> {
-    value.and_then(|value| {
-        crate::app::helpers::settings_helper::time_zone_identifier(value)
-            .unwrap_or(value)
-            .parse()
-            .ok()
-    })
 }
 
 fn localized(

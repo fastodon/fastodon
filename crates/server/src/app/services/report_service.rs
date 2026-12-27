@@ -225,16 +225,12 @@ async fn notify_staff(
         return Ok(());
     }
 
-    let user_ids =
-        crate::models::user::PersistedUser::those_who_can(pool, &[Privilege::ManageReports])
-            .await?;
-
-    for user_id in user_ids {
-        let (account_id,): (i64,) = sqlx::query_as("SELECT account_id FROM users WHERE id = $1")
-            .bind(user_id)
-            .fetch_one(pool)
-            .await?;
-
+    let staff = crate::models::user::PersistedUser::those_who_can_with_accounts(
+        pool,
+        &[Privilege::ManageReports],
+    )
+    .await?;
+    for (user_id, account_id) in staff {
         workers::perform_async(
             redis,
             workers::local_notification(),

@@ -1,7 +1,7 @@
 use chrono::{DateTime, Duration, NaiveDateTime, Utc};
 use sqlx::PgPool;
 
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 
 pub const COLUMNS: &str = "id, created_at, recommended_account_id, requesting_account_id, \
                            updated_at";
@@ -21,13 +21,8 @@ pub struct FollowRecommendation {
 
 impl FollowRecommendation {
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM fasp_follow_recommendations WHERE id = $1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "fasp_follow_recommendations", COLUMNS, id)
+            .await
     }
 
     pub async fn outdated_ids(pool: &PgPool, now: DateTime<Utc>) -> AppResult<Vec<i64>> {

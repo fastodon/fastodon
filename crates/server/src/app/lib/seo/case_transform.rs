@@ -13,7 +13,7 @@ pub fn camel_lower_str(value: &str) -> String {
 }
 
 pub fn camel_lower(value: &Value) -> Value {
-    camel_lower_with(value, camel_lower_str)
+    camel_lower_with(value.clone(), camel_lower_str)
 }
 
 #[cfg(test)]

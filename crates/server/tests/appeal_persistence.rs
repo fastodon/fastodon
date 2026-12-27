@@ -19,14 +19,6 @@ const STAFF_ACCT: i64 = 9_620_203;
 const STAFF_USER: i64 = 9_620_204;
 const STAFF_ROLE: i64 = 9_620_205;
 
-async fn connect_redis() -> Option<ConnectionManager> {
-    let url =
-        std::env::var("TEST_REDIS_URL").unwrap_or_else(|_| "redis://127.0.0.1:6379/5".to_owned());
-    ConnectionManager::new(redis::Client::open(url).ok()?)
-        .await
-        .ok()
-}
-
 async fn seed_account(pool: &PgPool, id: i64, slug: &str) {
     sqlx::query(
         "INSERT INTO accounts (id, username, created_at, updated_at) VALUES ($1, $2, now(), now())",
@@ -167,7 +159,7 @@ async fn appeal_service_schedules_and_delivers_the_native_admin_mail() {
     let Some(pool) = crate::support::db::pg().await else {
         return;
     };
-    let Some(mut redis) = connect_redis().await else {
+    let Some(mut redis) = crate::support::db::redis("redis://127.0.0.1:6379/5").await else {
         return;
     };
     cleanup(&pool).await;

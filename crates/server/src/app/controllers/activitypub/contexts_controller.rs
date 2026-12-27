@@ -70,10 +70,8 @@ async fn render(
         account_required: false,
         ..Options::default()
     };
-    let resolved = match base_controller::resolve(state, env, None, &options).await? {
-        Ok(resolved) => resolved,
-        Err(response) => return Ok(response),
-    };
+    let resolved =
+        crate::or_respond!(base_controller::resolve(state, env, None, &options).await? => Ok);
 
     let Some(conversation) = set_conversation(state, id).await? else {
         return Err(AppError::NotFound);
@@ -205,12 +203,12 @@ async fn set_items(
         crate::models::status::COLUMNS,
         page.sql
     );
-    let mut query =
-        sqlx::query_as::<_, StatusRow>(sqlx::AssertSqlSafe(&*sql)).bind(conversation.id);
-    for bind in &page.binds {
-        query = query.bind(*bind);
-    }
-    Ok(query.fetch_all(state.reading()).await?)
+    Ok(page
+        .fetch_all(
+            sqlx::query_as::<_, StatusRow>(sqlx::AssertSqlSafe(&*sql)).bind(conversation.id),
+            state.reading(),
+        )
+        .await?)
 }
 
 fn next_page(items_url: Option<&str>, statuses: &[StatusRow]) -> Option<String> {

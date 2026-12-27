@@ -14,22 +14,18 @@ pub mod opentelemetry;
 pub mod parser;
 pub mod tag_manager;
 
-fn acronyms() -> &'static HashMap<String, String> {
-    static TABLE: OnceLock<HashMap<String, String>> = OnceLock::new();
-
-    TABLE.get_or_init(|| {
-        super::activitypub_data::ACRONYMS
-            .iter()
-            .map(|&(key, value)| (key.to_owned(), value.to_owned()))
-            .collect()
-    })
-}
+static ACRONYM_MAP: std::sync::LazyLock<HashMap<String, String>> = std::sync::LazyLock::new(|| {
+    super::activitypub_data::ACRONYMS
+        .iter()
+        .map(|&(key, value)| (key.to_owned(), value.to_owned()))
+        .collect()
+});
 
 fn acronym_alternation() -> &'static str {
     static PATTERN: OnceLock<String> = OnceLock::new();
 
     PATTERN.get_or_init(|| {
-        let mut values: Vec<&str> = acronyms().values().map(String::as_str).collect();
+        let mut values: Vec<&str> = ACRONYM_MAP.values().map(String::as_str).collect();
         values.sort_by(|a, b| b.len().cmp(&a.len()).then(a.cmp(b)));
 
         values
@@ -40,29 +36,22 @@ fn acronym_alternation() -> &'static str {
     })
 }
 
-fn acronyms_underscore_regex() -> &'static FancyRegex {
-    static RE: OnceLock<FancyRegex> = OnceLock::new();
-
-    RE.get_or_init(|| {
+static ACRONYMS_UNDERSCORE_REGEX: std::sync::LazyLock<FancyRegex> =
+    std::sync::LazyLock::new(|| {
         FancyRegex::new(&format!(
             r"(?:(?<=([A-Za-z\d]))|\b)({})(?=\b|[^a-z])",
             acronym_alternation()
         ))
         .expect("the underscore acronym regex is valid")
-    })
-}
+    });
 
-fn acronyms_camelize_regex() -> &'static FancyRegex {
-    static RE: OnceLock<FancyRegex> = OnceLock::new();
-
-    RE.get_or_init(|| {
-        FancyRegex::new(&format!(
-            r"^(?:(?:{})(?=\b|[A-Z_])|[0-9A-Za-z_])",
-            acronym_alternation()
-        ))
-        .expect("the camelize acronym regex is valid")
-    })
-}
+static ACRONYMS_CAMELIZE_REGEX: std::sync::LazyLock<FancyRegex> = std::sync::LazyLock::new(|| {
+    FancyRegex::new(&format!(
+        r"^(?:(?:{})(?=\b|[A-Z_])|[0-9A-Za-z_])",
+        acronym_alternation()
+    ))
+    .expect("the camelize acronym regex is valid")
+});
 
 pub fn underscore(value: &str) -> String {
     static GUARD: OnceLock<Regex> = OnceLock::new();
@@ -77,7 +66,7 @@ pub fn underscore(value: &str) -> String {
 
     let mut word = value.replace("::", "/");
 
-    word = acronyms_underscore_regex()
+    word = ACRONYMS_UNDERSCORE_REGEX
         .replace_all(&word, |caps: &fancy_regex::Captures<'_, str>| {
             let separator = if caps.get(1).is_some() { "_" } else { "" };
             format!("{separator}{}", caps[2].to_lowercase())
@@ -99,7 +88,7 @@ pub fn underscore(value: &str) -> String {
 pub fn camelize_lower(value: &str) -> String {
     static SEGMENT: OnceLock<FancyRegex> = OnceLock::new();
 
-    let mut string = acronyms_camelize_regex()
+    let mut string = ACRONYMS_CAMELIZE_REGEX
         .replace(value, |caps: &fancy_regex::Captures<'_, str>| {
             caps[0].to_lowercase()
         })
@@ -114,7 +103,7 @@ pub fn camelize_lower(value: &str) -> String {
             let separator = caps.get(1).map_or("", |m| m.as_str());
             let word = &caps[2];
 
-            let replacement = match acronyms().get(&word.to_lowercase()) {
+            let replacement = match ACRONYM_MAP.get(&word.to_lowercase()) {
                 Some(acronym) if word == word.to_lowercase() => acronym.clone(),
                 _ => capitalize(word),
             };
@@ -142,43 +131,58 @@ pub fn camel_lower_str(value: &str) -> String {
         return value.to_owned();
     }
 
-    camelize_lower(&underscore(value))
+    // The serializers' keys are a small set: each is converted once per thread.
+    thread_local! {
+        static CONVERTED: std::cell::RefCell<std::collections::HashMap<String, String>> =
+            std::cell::RefCell::default();
+    }
+    CONVERTED.with(|converted| {
+        let mut converted = converted.borrow_mut();
+        if let Some(hit) = converted.get(value) {
+            return hit.clone();
+        }
+        if converted.len() >= 4096 {
+            converted.clear();
+        }
+        let camel = camelize_lower(&underscore(value));
+        converted.insert(value.to_owned(), camel.clone());
+        camel
+    })
 }
 
 pub fn camel_lower(value: &Value) -> Value {
-    camel_lower_with(value, camel_lower_str)
+    camel_lower_with(value.clone(), camel_lower_str)
 }
 
-pub fn camel_lower_with(value: &Value, key: fn(&str) -> String) -> Value {
+/// `camel_lower`, the value transformed in place.
+pub fn camel_lower_with(value: Value, key: fn(&str) -> String) -> Value {
     match value {
         Value::Array(items) => Value::Array(
             items
-                .iter()
+                .into_iter()
                 .map(|item| camel_lower_with(item, key))
                 .collect(),
         ),
         Value::Object(_) => deep_transform_keys(value, key),
-        Value::String(text) => Value::String(key(text)),
-        other => other.clone(),
+        Value::String(text) => Value::String(key(&text)),
+        other => other,
     }
 }
 
-fn deep_transform_keys(value: &Value, key: fn(&str) -> String) -> Value {
+pub fn deep_transform_keys(value: Value, key: fn(&str) -> String) -> Value {
     match value {
-        Value::Object(map) => {
-            let mut out = Map::new();
-            for (name, item) in map {
-                out.insert(key(name), deep_transform_keys(item, key));
-            }
-            Value::Object(out)
-        }
+        Value::Object(map) => Value::Object(
+            map.into_iter()
+                .map(|(name, item)| (key(&name), deep_transform_keys(item, key)))
+                .collect(),
+        ),
         Value::Array(items) => Value::Array(
             items
-                .iter()
+                .into_iter()
                 .map(|item| deep_transform_keys(item, key))
                 .collect(),
         ),
-        other => other.clone(),
+        other => other,
     }
 }
 

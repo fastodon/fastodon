@@ -18,7 +18,7 @@ pub async fn perform(
 
     let body = ap_hydrate::sign(pool, renderer, context, &doc, &account, true, None).await?;
 
-    let mut inboxes = super::raw_distribution_worker::follower_inboxes(pool, account.id).await?;
+    let mut inboxes = crate::models::account::follower_inboxes(pool, account.id).await?;
     inboxes.extend(blocked_by_inboxes(pool, account.id).await?);
     inboxes.sort();
     inboxes.dedup();

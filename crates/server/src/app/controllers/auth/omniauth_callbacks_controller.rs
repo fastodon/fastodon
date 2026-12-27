@@ -19,11 +19,16 @@ pub const SAML_CALLBACK_PATH: &str = "/auth/auth/saml/callback";
 pub fn routes() -> Router<AppState> {
     Router::new()
         .route(CAS_PATH, post(cas_authorize))
-        .route(CAS_CALLBACK_PATH, get(cas_callback).post(cas_callback))
         .route(OIDC_PATH, post(oidc_authorize))
-        .route(OIDC_CALLBACK_PATH, get(oidc_callback).post(oidc_callback))
         .route(OIDC_LOGOUT_PATH, get(oidc_logout).post(oidc_logout))
         .route(SAML_PATH, post(saml_authorize))
+}
+
+/// The providers' callbacks, which carry no CSRF token.
+pub fn callback_routes() -> Router<AppState> {
+    Router::new()
+        .route(CAS_CALLBACK_PATH, get(cas_callback).post(cas_callback))
+        .route(OIDC_CALLBACK_PATH, get(oidc_callback).post(oidc_callback))
         .route(SAML_CALLBACK_PATH, get(saml_callback).post(saml_callback))
 }
 
@@ -39,17 +44,15 @@ pub async fn saml_authorize(
             return crate::app::controllers::application_controller::halt(&state, error, None);
         }
     };
-    let mut web = match begin_web(
-        &state,
-        peer.map(|Extension(ConnectInfo(peer))| peer),
-        &headers,
-        Guards::DEVISE_SKIP_SELF_DESTRUCT_AND_FUNCTIONAL,
-    )
-    .await
-    {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(
+        begin_web(
+            &state,
+            peer.map(|Extension(ConnectInfo(peer))| peer),
+            &headers,
+            Guards::DEVISE_SKIP_SELF_DESTRUCT_AND_FUNCTIONAL,
+        )
+        .await
+    );
     let callback = format!("{}auth/auth/saml/callback", web.routes.root_url());
     let issuer = web.routes.root_url();
     let Some(config) =
@@ -78,17 +81,15 @@ pub async fn saml_callback(
         }
     };
     let peer_address = peer.map(|Extension(ConnectInfo(peer))| peer);
-    let mut web = match begin_web(
-        &state,
-        peer_address,
-        &headers,
-        Guards::DEVISE_SKIP_SELF_DESTRUCT_AND_FUNCTIONAL,
-    )
-    .await
-    {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(
+        begin_web(
+            &state,
+            peer_address,
+            &headers,
+            Guards::DEVISE_SKIP_SELF_DESTRUCT_AND_FUNCTIONAL,
+        )
+        .await
+    );
     let callback = format!("{}auth/auth/saml/callback", web.routes.root_url());
     let issuer = web.routes.root_url();
     let Some(config) =
@@ -118,17 +119,15 @@ pub async fn oidc_authorize(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin_web(
-        &state,
-        peer.map(|Extension(ConnectInfo(peer))| peer),
-        &headers,
-        Guards::DEVISE_SKIP_SELF_DESTRUCT_AND_FUNCTIONAL,
-    )
-    .await
-    {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(
+        begin_web(
+            &state,
+            peer.map(|Extension(ConnectInfo(peer))| peer),
+            &headers,
+            Guards::DEVISE_SKIP_SELF_DESTRUCT_AND_FUNCTIONAL,
+        )
+        .await
+    );
     let callback = format!("{}auth/auth/openid_connect/callback", web.routes.root_url());
     let Some(config) = crate::vendor::omniauth::OidcConfig::from_env(&state.env, &callback) else {
         let path = web.routes.new_user_session_path();
@@ -153,17 +152,15 @@ pub async fn oidc_callback(
         }
     };
     let peer_address = peer.map(|Extension(ConnectInfo(peer))| peer);
-    let mut web = match begin_web(
-        &state,
-        peer_address,
-        &headers,
-        Guards::DEVISE_SKIP_SELF_DESTRUCT_AND_FUNCTIONAL,
-    )
-    .await
-    {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(
+        begin_web(
+            &state,
+            peer_address,
+            &headers,
+            Guards::DEVISE_SKIP_SELF_DESTRUCT_AND_FUNCTIONAL,
+        )
+        .await
+    );
     let callback = format!("{}auth/auth/openid_connect/callback", web.routes.root_url());
     let Some(config) = crate::vendor::omniauth::OidcConfig::from_env(&state.env, &callback) else {
         return failure(&mut web, "OpenID Connect");
@@ -185,17 +182,15 @@ pub async fn oidc_logout(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin_web(
-        &state,
-        peer.map(|Extension(ConnectInfo(peer))| peer),
-        &headers,
-        Guards::DEVISE_SKIP_SELF_DESTRUCT_AND_FUNCTIONAL,
-    )
-    .await
-    {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(
+        begin_web(
+            &state,
+            peer.map(|Extension(ConnectInfo(peer))| peer),
+            &headers,
+            Guards::DEVISE_SKIP_SELF_DESTRUCT_AND_FUNCTIONAL,
+        )
+        .await
+    );
     let callback = format!("{}auth/auth/openid_connect/callback", web.routes.root_url());
     let Some(config) = crate::vendor::omniauth::OidcConfig::from_env(&state.env, &callback) else {
         let path = web.routes.new_user_session_path();
@@ -216,17 +211,15 @@ pub async fn cas_authorize(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin_web(
-        &state,
-        peer.map(|Extension(ConnectInfo(peer))| peer),
-        &headers,
-        Guards::DEVISE_SKIP_SELF_DESTRUCT_AND_FUNCTIONAL,
-    )
-    .await
-    {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(
+        begin_web(
+            &state,
+            peer.map(|Extension(ConnectInfo(peer))| peer),
+            &headers,
+            Guards::DEVISE_SKIP_SELF_DESTRUCT_AND_FUNCTIONAL,
+        )
+        .await
+    );
     let callback = format!("{}auth/auth/cas/callback", web.routes.root_url());
     let Some(config) = crate::vendor::omniauth::CasConfig::from_env(&state.env, &callback) else {
         let path = web.routes.new_user_session_path();
@@ -248,17 +241,15 @@ pub async fn cas_callback(
         }
     };
     let peer_address = peer.map(|Extension(ConnectInfo(peer))| peer);
-    let mut web = match begin_web(
-        &state,
-        peer_address,
-        &headers,
-        Guards::DEVISE_SKIP_SELF_DESTRUCT_AND_FUNCTIONAL,
-    )
-    .await
-    {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(
+        begin_web(
+            &state,
+            peer_address,
+            &headers,
+            Guards::DEVISE_SKIP_SELF_DESTRUCT_AND_FUNCTIONAL,
+        )
+        .await
+    );
     let result = async {
         let callback = format!("{}auth/auth/cas/callback", web.routes.root_url());
         let Some(config) = crate::vendor::omniauth::CasConfig::from_env(&state.env, &callback)
@@ -350,14 +341,10 @@ async fn complete(
     let runtime = state.runtime.clone();
     let store = runtime.storage_backend()?;
     let avatar = crate::models::user_auth::AvatarImport {
-        storage: crate::models::concerns::attachmentable::Storage {
-            options: &runtime.renderer.paperclip,
-            store: &store,
-        },
+        storage: runtime.storage(&store),
         fetch: crate::models::concerns::remotable::Fetch {
             date: &date,
             environment: &state.request,
-            signer: None,
         },
     };
     let mut redis = state.redis.clone();
@@ -372,13 +359,8 @@ async fn complete(
         now,
     )
     .await?;
-    user.update_sign_in(
-        state.writing(),
-        &mut redis,
-        true,
-        crate::models::user::active_duration_days(),
-    )
-    .await?;
+    user.update_sign_in(state.writing(), &mut redis, true)
+        .await?;
     crate::app::controllers::auth::sessions_controller::sign_in(
         &mut web.rails_session,
         user.id,

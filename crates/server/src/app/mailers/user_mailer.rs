@@ -1107,7 +1107,7 @@ fn confirmation_text(input: &TextInput<'_>, translations: &Translations) -> Opti
     );
     Some(format!(
         "{title}\n\n===\n\n{explanation}\n\n=> {confirmation_url}\n\n{}\n\n=> {terms_url}\n=> {privacy_url}\n",
-        strip_tags(&extra)
+        crate::vendor::html_parse::strip_tags(&extra)
     ))
 }
 
@@ -1220,15 +1220,6 @@ fn sign_in_description(user_agent: &str, translations: &Translations) -> Option<
         &translations.text(&["sessions", "description"]),
         &[("browser", &browser), ("platform", &platform)],
     ))
-}
-
-fn strip_tags(html: &str) -> String {
-    let document = crate::vendor::html_parse::parse_fragment(html);
-    document
-        .tree
-        .nodes()
-        .filter_map(|node| node.value().as_text().map(|text| text.to_string()))
-        .collect()
 }
 
 pub fn announcement_text(

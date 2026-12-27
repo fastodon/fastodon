@@ -9,7 +9,7 @@ use axum::{Extension, Router};
 
 use crate::app::controllers::admin::base_controller::{actor, authorize};
 use crate::app::controllers::admin::base_controller::{
-    begin_page, finish_error, finish_html, finish_page, finish_redirect, finish_response, FORBIDDEN,
+    begin_page, finish_page, finish_response, FORBIDDEN,
 };
 use crate::app::controllers::application_controller::Web;
 use crate::app::views::admin::webhooks::form::{Fields, EVENTS};
@@ -122,11 +122,7 @@ struct Submitted {
 impl Submitted {
     fn from_params(params: &Parameters) -> AppResult<Self> {
         params.require("webhook")?;
-        let field = |name: &str| {
-            params
-                .dig(&["webhook", name])
-                .and_then(crate::vendor::action_controller::to_param_string)
-        };
+        let field = |name: &str| params.dig_string(&["webhook", name]);
         let events = match params.dig(&["webhook", "events"]) {
             Some(serde_json::Value::Array(items)) => items
                 .iter()
@@ -157,8 +153,8 @@ async fn load(
 ) -> Result<Webhook, crate::app::controllers::application_controller::Halted> {
     match Webhook::find(state.reading(), id).await {
         Ok(Some(record)) => Ok(record),
-        Ok(None) => Err(finish_error(web, AppError::NotFound).into()),
-        Err(error) => Err(finish_error(web, error).into()),
+        Ok(None) => Err(web.halt(AppError::NotFound).into()),
+        Err(error) => Err(web.halt(error).into()),
     }
 }
 
@@ -168,10 +164,7 @@ pub async fn index(
     headers: HeaderMap,
     axum::extract::RawQuery(raw): axum::extract::RawQuery,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::webhook::index)?;
         let query = crate::vendor::action_controller::Parameters::query_strings(raw.as_deref())?;
@@ -187,19 +180,16 @@ pub async fn show(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let record = match load(&state, &mut web, id).await {
             Ok(record) => record,
             Err(response) => return Ok(response.into_response()),
         };
         authorize(&web, crate::policies::webhook::show)?;
         let rendered = render_show(&state, &mut web, &record).await?;
-        Ok(finish_html(&mut web, rendered))
+        Ok(web.finish(rendered))
     }
     .await;
     finish_response(&mut web, result)
@@ -210,10 +200,7 @@ pub async fn new(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::webhook::create)?;
         render_new(&state, &mut web, None, &[]).await
@@ -228,12 +215,9 @@ pub async fn edit(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let record = match load(&state, &mut web, id).await {
             Ok(record) => record,
             Err(response) => return Ok(response.into_response()),
@@ -245,7 +229,7 @@ pub async fn edit(
             events: record.events.clone(),
         };
         let rendered = render_edit(&state, &mut web, record.id, &submitted, &[]).await?;
-        Ok(finish_html(&mut web, rendered))
+        Ok(web.finish(rendered))
     }
     .await;
     finish_response(&mut web, result)
@@ -257,10 +241,7 @@ pub async fn create(
     headers: HeaderMap,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::webhook::create)?;
         let params = Parameters::from_request(request).await?;
@@ -288,8 +269,8 @@ pub async fn create(
             )
             .await
             {
-                Ok(record) => finish_redirect(&mut web, &webhook_path(record.id)),
-                Err(error) => finish_error(&mut web, error),
+                Ok(record) => web.redirect_to(&webhook_path(record.id)),
+                Err(error) => web.halt(error),
             },
         )
     }
@@ -304,12 +285,9 @@ pub async fn update(
     Path(id): Path<String>,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let params = Parameters::from_request(request).await?;
         let mut record = match load(&state, &mut web, id).await {
             Ok(record) => record,
@@ -340,8 +318,8 @@ pub async fn update(
                 )
                 .await
             {
-                Ok(()) => finish_redirect(&mut web, &webhook_path(record.id)),
-                Err(error) => finish_error(&mut web, error),
+                Ok(()) => web.redirect_to(&webhook_path(record.id)),
+                Err(error) => web.halt(error),
             },
         )
     }
@@ -374,12 +352,9 @@ async fn toggle(
     id: String,
     enabled: bool,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let mut record = match load(&state, &mut web, id).await {
             Ok(record) => record,
             Err(response) => return Ok(response.into_response()),
@@ -391,7 +366,7 @@ async fn toggle(
         };
         authorize(&web, allowed)?;
         record.set_enabled(state.writing(), enabled).await?;
-        Ok(finish_redirect(&mut web, &webhook_path(record.id)))
+        Ok(web.redirect_to(&webhook_path(record.id)))
     }
     .await;
     finish_response(&mut web, result)
@@ -403,19 +378,16 @@ pub async fn rotate(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let mut record = match load(&state, &mut web, id).await {
             Ok(record) => record,
             Err(response) => return Ok(response.into_response()),
         };
         authorize(&web, crate::policies::webhook::rotate_secret)?;
         record.rotate_secret(state.writing()).await?;
-        Ok(finish_redirect(&mut web, &webhook_path(record.id)))
+        Ok(web.redirect_to(&webhook_path(record.id)))
     }
     .await;
     finish_response(&mut web, result)
@@ -427,19 +399,16 @@ pub async fn destroy(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let record = match load(&state, &mut web, id).await {
             Ok(record) => record,
             Err(response) => return Ok(response.into_response()),
         };
         authorize_record(&web, &record, crate::policies::webhook::destroy)?;
         record.destroy(state.writing()).await?;
-        Ok(finish_redirect(&mut web, WEBHOOKS_PATH))
+        Ok(web.redirect_to(WEBHOOKS_PATH))
     }
     .await;
     finish_response(&mut web, result)
@@ -501,12 +470,7 @@ async fn render_index(
     }
 
     let pagination = page::paginate(state, &locale, page_number, total_pages, &|page| {
-        let pairs: Vec<(&str, Option<String>)> = if page > 1 {
-            vec![("page", Some(page.to_string()))]
-        } else {
-            Vec::new()
-        };
-        crate::config::routes::with_query(WEBHOOKS_PATH, &pairs)
+        crate::app::views::page::page_url(WEBHOOKS_PATH, Vec::new(), page)
     });
 
     let body = index_view::render(&index_view::Index {
@@ -651,19 +615,7 @@ async fn render_new(
     });
     let title = new_view::page_title(&locale);
 
-    admin_page::render(
-        state,
-        web,
-        &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: WEBHOOKS_PATH.to_owned(),
-        },
-    )
-    .await
+    admin_page::render_plain(state, web, &locale, &title, &body, WEBHOOKS_PATH).await
 }
 
 async fn render_edit(
@@ -693,17 +645,5 @@ async fn render_edit(
     });
     let title = edit_view::page_title(&locale);
 
-    admin_page::render(
-        state,
-        web,
-        &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: WEBHOOKS_PATH.to_owned(),
-        },
-    )
-    .await
+    admin_page::render_plain(state, web, &locale, &title, &body, WEBHOOKS_PATH).await
 }

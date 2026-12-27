@@ -55,9 +55,9 @@ pub fn render(view: &Show<'_>) -> String {
     role.wrapper_id_class = Some(format!("{OBJECT_NAME}_role"));
 
     let body = format!(
-        "<div class=\"fields-group\">\n{}\n</div>\n<div class=\"actions\">\n{}\n</div>\n",
+        "<div class=\"fields-group\">\n{}\n</div>\n{}",
         simple_form::render(&role),
-        simple_form::button("button", t(view.locale, "generic.save_changes"), "submit")
+        simple_form::actions(view.locale, "generic.save_changes")
     );
 
     simple_form::form_for(

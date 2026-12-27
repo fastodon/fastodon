@@ -69,13 +69,7 @@ pub fn validate(
 
 impl ScheduledStatus {
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM scheduled_statuses WHERE id = $1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "scheduled_statuses", COLUMNS, id).await
     }
 
     pub async fn find_for_account(pool: &PgPool, account_id: i64, id: i64) -> AppResult<Self> {

@@ -6,9 +6,7 @@ use axum::routing::get;
 use axum::{Extension, Router};
 
 use crate::app::controllers::admin::base_controller::authorize;
-use crate::app::controllers::admin::base_controller::{
-    apply_response_headers, begin_page, finish_page, finish_redirect, finish_response,
-};
+use crate::app::controllers::admin::base_controller::{begin_page, finish_page, finish_response};
 use crate::app::controllers::application_controller::Web;
 use crate::app::views::admin::fasp::providers::edit::{self as edit_view, Capability as EditItem};
 use crate::app::views::admin::fasp::providers::{index as index_view, provider as item_view};
@@ -65,10 +63,7 @@ pub async fn index(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::fasp_provider::index)?;
         render_index(&state, &mut web).await
@@ -84,12 +79,9 @@ pub async fn show(
     OriginalUri(uri): OriginalUri,
     Path(id): Path<String>,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         Provider::find(state.reading(), id).await?;
         authorize(&web, crate::policies::fasp_provider::show)?;
         // There is no `show` template: `default_render` raises `MissingExactTemplate` (an
@@ -106,9 +98,7 @@ pub async fn show(
         if html && !negotiation.xhr {
             return Err(AppError::NotAcceptable);
         }
-        let mut response = StatusCode::NO_CONTENT.into_response();
-        apply_response_headers(response.headers_mut());
-        Ok(response)
+        Ok(StatusCode::NO_CONTENT.into_response())
     }
     .await;
     finish_response(&mut web, result)
@@ -120,12 +110,9 @@ pub async fn edit(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let provider = Provider::find(state.reading(), id).await?;
         authorize(&web, crate::policies::fasp_provider::update)?;
         let capabilities = Capability::for_provider(state.reading(), provider.id).await?;
@@ -149,13 +136,10 @@ pub async fn update(
     Path(id): Path<String>,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         let params = Parameters::from_request(request).await?;
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let provider = Provider::find(state.reading(), id).await?;
         authorize(&web, crate::policies::fasp_provider::update)?;
 
@@ -213,7 +197,7 @@ pub async fn update(
             }
         }
         tx.commit().await?;
-        Ok(finish_redirect(&mut web, PROVIDERS_PATH))
+        Ok(web.redirect_to(PROVIDERS_PATH))
     }
     .await;
     finish_response(&mut web, result)
@@ -225,16 +209,13 @@ pub async fn destroy(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let provider = Provider::find(state.reading(), id).await?;
         authorize(&web, crate::policies::fasp_provider::destroy)?;
         provider.destroy(state.writing()).await?;
-        Ok(finish_redirect(&mut web, PROVIDERS_PATH))
+        Ok(web.redirect_to(PROVIDERS_PATH))
     }
     .await;
     finish_response(&mut web, result)
@@ -458,17 +439,5 @@ async fn render_edit(
     });
     let title = edit_view::page_title(&locale);
 
-    admin_page::render(
-        state,
-        web,
-        &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: PROVIDERS_PATH.to_owned(),
-        },
-    )
-    .await
+    admin_page::render_plain(state, web, &locale, &title, &body, PROVIDERS_PATH).await
 }

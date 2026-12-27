@@ -6,24 +6,23 @@ use axum::{Json, Router};
 use serde_json::Value;
 
 use crate::app::controllers::concerns::api::caching_concern;
-use crate::app::controllers::concerns::api::pagination::{query_pairs, DEFAULT_ACCOUNTS_LIMIT};
+use crate::app::controllers::concerns::api::pagination::DEFAULT_ACCOUNTS_LIMIT;
 use crate::auth::{CurrentUser, OptionalCurrentUser};
 use crate::error::{AppError, AppResult};
 use crate::models::account::{self, AccountRow};
-use crate::{
-    app::lib::inline_renderer, app::serializers::ap_serializer, app::serializers::rest_serializer,
-    AppState,
-};
+use crate::{app::lib::inline_renderer, app::serializers::ap_serializer, AppState};
+
+/// `skip_before_action :require_authenticated_user!, only: :create`.
+pub fn create_route() -> Router<AppState> {
+    Router::new().route(
+        "/api/v1/accounts",
+        axum::routing::post(create).layer(axum::middleware::map_response(registration_deprecation)),
+    )
+}
 
 pub fn routes() -> Router<AppState> {
     Router::new()
-        .route(
-            "/api/v1/accounts",
-            get(index).merge(
-                axum::routing::post(create)
-                    .layer(axum::middleware::map_response(registration_deprecation)),
-            ),
-        )
+        .route("/api/v1/accounts", get(index))
         .route("/api/v1/accounts/{id}", get(show))
         .route("/api/v1/accounts/{id}/follow", post(follow))
         .route("/api/v1/accounts/{id}/unfollow", post(unfollow))
@@ -37,19 +36,6 @@ pub fn routes() -> Router<AppState> {
         .route("/api/v1/accounts/{id}/unmute", post(unmute))
 }
 
-fn account_ids(raw: Option<&str>) -> Vec<i64> {
-    let mut ids = Vec::new();
-    for (key, value) in query_pairs(raw) {
-        if key == "id[]" || key == "id" {
-            let id = crate::vendor::ruby_coerce::to_i(&value);
-            if !ids.contains(&id) {
-                ids.push(id);
-            }
-        }
-    }
-    ids
-}
-
 pub async fn index(
     State(state): State<AppState>,
     user: OptionalCurrentUser,
@@ -57,7 +43,7 @@ pub async fn index(
 ) -> AppResult<Response> {
     user.require_scope(&["read", "read:accounts"])?;
 
-    let ids = account_ids(raw.as_deref());
+    let ids = crate::app::controllers::concerns::api::pagination::ids_param(raw.as_deref());
     if ids.len() as i64 > DEFAULT_ACCOUNTS_LIMIT {
         return Err(AppError::RawValidation(
             crate::app::controllers::api::v1::statuses_controller::MASTODON_VALIDATION_ERROR
@@ -129,9 +115,7 @@ pub async fn show(
     );
 
     let mut response = Json(document).into_response();
-    if viewer_account_id.is_none() {
-        caching_concern::cache_if_unauthenticated(&mut response);
-    }
+    caching_concern::cache_if_unauthenticated(&mut response, viewer_account_id);
     Ok(response)
 }
 
@@ -171,17 +155,30 @@ pub async fn follow(
     user: CurrentUser,
     Path(id): Path<String>,
     request: axum::extract::Request,
+) -> Response {
+    let account_id = user.account_id;
+    let result = follow_inner(State(state.clone()), user, Path(id), request).await;
+    crate::app::controllers::concerns::api::rate_limit_headers::with_rate_limit_headers(
+        &state,
+        account_id,
+        crate::app::lib::rate_limiter::Family::Follows,
+        result,
+    )
+    .await
+}
+
+async fn follow_inner(
+    State(state): State<AppState>,
+    user: CurrentUser,
+    Path(id): Path<String>,
+    request: axum::extract::Request,
 ) -> AppResult<Response> {
     user.require_scope(&["follow", "write", "write:follows"])?;
     let id = crate::auth::parse_id(&id)?;
     let (source, target_row) = target(&state, &user, id).await?;
 
     if source.id == target_row.id {
-        let locale = crate::app::controllers::concerns::localized::LocaleRequest::from_uri_headers(
-            request.uri(),
-            request.headers(),
-        )
-        .resolve(&state.env, user.locale.as_deref());
+        let locale = crate::app::controllers::concerns::localized::current_locale(&state.env);
         return Err(AppError::Forbidden(
             crate::app::controllers::controllers_i18n::t(&locale, "accounts.self_follow_error")
                 .to_owned(),
@@ -215,18 +212,7 @@ pub async fn follow(
         &source,
         Some(&target_row),
         &options,
-        &|request| {
-            ap_serializer::render(&ap_serializer::follow(
-                &renderer.ctx,
-                &ap_serializer::Relation {
-                    uri: request.uri.clone(),
-                    id: request.id,
-                    account: inline_renderer::account_ref(&source),
-                    target_account: inline_renderer::account_ref(&target_row),
-                },
-            ))
-            .to_string()
-        },
+        &renderer.ctx,
     )
     .await?;
 
@@ -250,26 +236,7 @@ pub async fn unfollow(
         &source,
         &target_row,
         false,
-        |follow_id| {
-            relation_payload(
-                renderer,
-                &source,
-                &target_row,
-                follow_id,
-                None,
-                ap_serializer::undo_follow,
-            )
-        },
-        |request_id| {
-            relation_payload(
-                renderer,
-                &target_row,
-                &source,
-                request_id,
-                None,
-                ap_serializer::reject_follow,
-            )
-        },
+        &renderer.ctx,
     )
     .await?;
 
@@ -343,16 +310,7 @@ pub async fn unblock(
         &mut redis,
         &source,
         &target_row,
-        |block| {
-            relation_payload(
-                renderer,
-                &source,
-                &target_row,
-                block.id,
-                block.uri.clone(),
-                ap_serializer::undo_block,
-            )
-        },
+        &renderer.ctx,
     )
     .await?;
 
@@ -409,59 +367,25 @@ pub async fn unmute(
     render_relationship(&state, &user, id).await
 }
 
-fn relation_payload(
-    renderer: &inline_renderer::Renderer,
-    account: &AccountRow,
-    target_account: &AccountRow,
-    id: i64,
-    uri: Option<String>,
-    build: impl Fn(&ap_serializer::Ctx, &ap_serializer::Relation) -> ap_serializer::Doc,
-) -> String {
-    ap_serializer::render(&build(
-        &renderer.ctx,
-        &ap_serializer::Relation {
-            uri,
-            id,
-            account: inline_renderer::account_ref(account),
-            target_account: inline_renderer::account_ref(target_account),
-        },
-    ))
-    .to_string()
-}
-
 async fn render_relationship(
     state: &AppState,
     user: &CurrentUser,
     account_id: i64,
 ) -> AppResult<Response> {
-    let row: Option<(i64, Option<String>)> =
-        sqlx::query_as("SELECT id, domain FROM accounts WHERE id = $1")
-            .bind(account_id)
-            .fetch_optional(state.reading())
-            .await?;
-    let accounts: Vec<_> = row
-        .into_iter()
-        .map(|(id, domain)| {
-            crate::app::presenters::account_relationships_presenter::AccountReference { id, domain }
-        })
-        .collect();
-
-    let mut redis = state.redis.clone();
-    let relationships = crate::app::presenters::account_relationships_presenter::AccountRelationships::load(
-        state.reading(),
-        &mut redis,
-        &accounts,
-        user.account_id,
-        crate::app::presenters::account_relationships_presenter::AccountRelationshipOverrides::default(),
+    let pool = state.reading();
+    let account = crate::app::presenters::account_relationships_presenter::AccountReference::find(
+        pool, account_id,
     )
     .await?;
-
-    Ok(
-        Json(ap_serializer::render_rest(&rest_serializer::relationship(
-            &relationships.relationship(account_id),
-        )))
-        .into_response(),
+    let document = crate::app::presenters::account_relationships_presenter::relationship_json(
+        pool,
+        &mut state.redis.clone(),
+        user.account_id,
+        account_id,
+        account,
     )
+    .await?;
+    Ok(Json(document).into_response())
 }
 
 async fn registration_deprecation(mut response: Response) -> Response {
@@ -478,9 +402,7 @@ pub async fn create(
     user: OptionalCurrentUser,
     env: crate::support::action_dispatch::request::RequestEnv,
 ) -> AppResult<Response> {
-    let user = user
-        .0
-        .ok_or_else(|| AppError::Unauthorized("The access token is invalid".to_owned()))?;
+    let user = user.require_token()?;
     user.require_scope(&["write", "write:accounts"])?;
     if user.user_id != 0 {
         return Err(AppError::Forbidden(
@@ -594,7 +516,6 @@ pub async fn create(
             min_age,
             postpone_confirmation_emails,
             rails_env: state.rails_env(),
-            pepper: None,
         },
     )
     .await

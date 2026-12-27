@@ -5,9 +5,7 @@ use axum::{Json, Router};
 use serde_json::Value;
 
 use crate::app::controllers::api::v1::timelines::base_controller;
-use crate::app::controllers::concerns::api::pagination::{
-    query_pairs, Params, DEFAULT_STATUSES_LIMIT,
-};
+use crate::app::controllers::concerns::api::pagination::{Params, DEFAULT_STATUSES_LIMIT};
 use crate::auth::CurrentUser;
 use crate::error::AppResult;
 use crate::models::feed;
@@ -19,10 +17,7 @@ pub fn routes() -> Router<AppState> {
 }
 
 pub fn carried(raw: Option<&str>) -> Vec<(String, String)> {
-    query_pairs(raw)
-        .into_iter()
-        .filter(|(key, _)| key == "limit")
-        .collect()
+    crate::app::controllers::concerns::api::pagination::carried(raw, &["limit"])
 }
 
 pub async fn show(

@@ -1,7 +1,7 @@
 use redis::aio::ConnectionManager;
 use sqlx::PgPool;
 
-use crate::app::serializers::ap_serializer::{self, Ctx, Relation};
+use crate::app::serializers::ap_serializer::{self, Ctx};
 use crate::app::workers;
 use crate::error::{AppError, AppResult};
 use crate::models::account::AccountRow;
@@ -69,14 +69,14 @@ pub async fn call(
     };
 
     if !source.is_local() && source.is_activitypub() {
-        let relation = Relation {
-            uri: uri.clone(),
-            id: request_id.unwrap_or(0),
-            account: crate::app::lib::inline_renderer::account_ref(source),
-            target_account: crate::app::lib::inline_renderer::account_ref(target),
-        };
-        let doc = ap_serializer::accept_follow_with_id(context, &relation, request_id);
-        let payload = crate::vendor::active_support_json::encode(&ap_serializer::render(&doc));
+        let payload = crate::app::serializers::ap_hydrate::relation_payload(
+            context,
+            source,
+            target,
+            request_id.unwrap_or(0),
+            uri.clone(),
+            |context, relation| ap_serializer::accept_follow_with_id(context, relation, request_id),
+        );
         workers::perform_async(
             redis,
             workers::activitypub_delivery(),

@@ -3,15 +3,13 @@ use std::collections::HashMap;
 
 use axum::extract::{ConnectInfo, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::{get, post};
 use axum::{Extension, Router};
 use serde_json::Value;
 
 use crate::app::controllers::admin::base_controller::authorize;
-use crate::app::controllers::admin::base_controller::{
-    begin_page, finish_error, finish_page, finish_redirect, finish_response,
-};
+use crate::app::controllers::admin::base_controller::{begin_page, finish_page, finish_response};
 use crate::app::controllers::application_controller::Web;
 use crate::app::controllers::concerns::accountable_concern::log_action;
 use crate::app::views::admin::email_domain_blocks::email_domain_block::{
@@ -54,11 +52,7 @@ struct Fields {
 impl Fields {
     fn from_params(params: &Parameters) -> Result<Self, AppError> {
         params.require("email_domain_block")?;
-        let field = |name: &str| {
-            params
-                .dig(&["email_domain_block", name])
-                .and_then(crate::vendor::action_controller::to_param_string)
-        };
+        let field = |name: &str| params.dig_string(&["email_domain_block", name]);
         let other_domains = match params.dig(&["email_domain_block", "other_domains"]) {
             Some(Value::Array(items)) => items
                 .iter()
@@ -87,10 +81,7 @@ pub async fn index(
     headers: HeaderMap,
     axum::extract::RawQuery(raw): axum::extract::RawQuery,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::email_domain_block::index)?;
         let query = crate::vendor::action_controller::Parameters::query_strings(raw.as_deref())?;
@@ -106,10 +97,7 @@ pub async fn new(
     headers: HeaderMap,
     axum::extract::RawQuery(raw): axum::extract::RawQuery,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::email_domain_block::create)?;
         let query = crate::vendor::action_controller::Parameters::query_strings(raw.as_deref())?;
@@ -118,7 +106,7 @@ pub async fn new(
             allow_with_approval: false,
             other_domains: Vec::new(),
         };
-        render_new(&state, &mut web, &fields, &[], None).await
+        render_new(&state, &mut web, &fields, None, None).await
     }
     .await;
     finish_page(&mut web, result)
@@ -130,10 +118,7 @@ pub async fn create(
     headers: HeaderMap,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         let account_id = authorize(&web, crate::policies::email_domain_block::create)?;
         let params = Parameters::from_request(request).await?;
@@ -141,7 +126,7 @@ pub async fn create(
 
         if params.get("save").is_none() {
             let resolved = resolve(&fields).await;
-            let rendered = render_new(&state, &mut web, &fields, &[], Some(&resolved)).await;
+            let rendered = render_new(&state, &mut web, &fields, None, Some(&resolved)).await;
             return Ok(finish_page(&mut web, rendered));
         }
         Ok(match save(&state, account_id, &fields).await {
@@ -151,16 +136,15 @@ pub async fn create(
                     "notice",
                     Value::String(t(&locale, "admin.email_domain_blocks.created_msg").to_owned()),
                 );
-                finish_redirect(&mut web, EMAIL_DOMAIN_BLOCKS_PATH)
+                web.redirect_to(EMAIL_DOMAIN_BLOCKS_PATH)
             }
-            Err(AppError::Validation(message)) => {
-                let errors = vec![attribute_message(&message)];
+            Err(AppError::RecordInvalid(errors)) => {
                 let resolved = resolve(&fields).await;
                 let rendered =
-                    render_new(&state, &mut web, &fields, &errors, Some(&resolved)).await;
+                    render_new(&state, &mut web, &fields, Some(&errors), Some(&resolved)).await;
                 finish_page(&mut web, rendered)
             }
-            Err(error) => finish_error(&mut web, error),
+            Err(error) => web.halt(error),
         })
     }
     .await;
@@ -189,12 +173,7 @@ async fn save(state: &AppState, account_id: i64, fields: &Fields) -> AppResult<(
         state.writing(),
         account_id,
         "create",
-        LogTarget {
-            target_type: Some("EmailDomainBlock".to_owned()),
-            target_id: Some(parent.id),
-            human_identifier: Some(parent.domain.clone()),
-            ..LogTarget::default()
-        },
+        LogTarget::new("EmailDomainBlock", parent.id, parent.domain.clone()),
     )
     .await?;
 
@@ -218,12 +197,7 @@ async fn save(state: &AppState, account_id: i64, fields: &Fields) -> AppResult<(
             state.writing(),
             account_id,
             "create",
-            LogTarget {
-                target_type: Some("EmailDomainBlock".to_owned()),
-                target_id: Some(child.id),
-                human_identifier: Some(child.domain.clone()),
-                ..LogTarget::default()
-            },
+            LogTarget::new("EmailDomainBlock", child.id, child.domain.clone()),
         )
         .await?;
     }
@@ -236,23 +210,16 @@ pub async fn batch(
     headers: HeaderMap,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         let account_id = authorize(&web, crate::policies::email_domain_block::index)?;
         let params = Parameters::from_request(request).await?;
         let locale = web.locale();
 
-        let ids = match params.dig(&["form_email_domain_block_batch", "email_domain_block_ids"]) {
-            Some(Value::Array(items)) => items
-                .iter()
-                .filter_map(crate::vendor::action_controller::to_param_string)
-                .filter(|value| !value.is_empty())
-                .map(|value| crate::vendor::ruby_coerce::to_i(&value))
-                .collect::<Vec<i64>>(),
-            _ => {
+        let ids = match params.dig_ids(&["form_email_domain_block_batch", "email_domain_block_ids"])
+        {
+            Some(ids) => ids,
+            None => {
                 web.flash.set(
                     "alert",
                     Value::String(
@@ -263,7 +230,7 @@ pub async fn batch(
                         .to_owned(),
                     ),
                 );
-                return Ok(finish_redirect(&mut web, EMAIL_DOMAIN_BLOCKS_PATH));
+                return Ok(web.redirect_to(EMAIL_DOMAIN_BLOCKS_PATH));
             }
         };
 
@@ -297,17 +264,10 @@ pub async fn batch(
             }
             Err(error) => return Err(error),
         }
-        Ok(finish_redirect(&mut web, EMAIL_DOMAIN_BLOCKS_PATH))
+        Ok(web.redirect_to(EMAIL_DOMAIN_BLOCKS_PATH))
     }
     .await;
     finish_response(&mut web, result)
-}
-
-fn attribute_message(message: &str) -> String {
-    message
-        .strip_prefix("Domain ")
-        .unwrap_or(message)
-        .to_owned()
 }
 
 async fn render_index(
@@ -358,14 +318,11 @@ async fn render_index(
         t(&locale, "accounts.nothing_here"),
     );
     let pagination = page::paginate(state, &locale, page_number, total_pages, &|page| {
-        let mut pairs: Vec<(&str, Option<String>)> = Vec::new();
-        if let Some(domain) = domain {
-            pairs.push(("by_domain", Some(domain.clone())));
-        }
-        if page > 1 {
-            pairs.push(("page", Some(page.to_string())));
-        }
-        crate::config::routes::with_query(EMAIL_DOMAIN_BLOCKS_PATH, &pairs)
+        crate::app::views::page::page_url(
+            EMAIL_DOMAIN_BLOCKS_PATH,
+            vec![("by_domain", domain.cloned())],
+            page,
+        )
     });
 
     let token = web.csrf_token();
@@ -403,35 +360,29 @@ async fn render_new(
     state: &AppState,
     web: &mut Web,
     fields: &Fields,
-    errors: &[String],
+    errors: Option<&crate::app::lib::validation_error_formatter::ValidationError>,
     resolved: Option<&[String]>,
 ) -> AppResult<page::Rendered> {
     let locale = web.locale();
     let token = web.csrf_token();
-    let messages = error_messages::render(&locale, errors.len(), &[]);
+    let domain_errors =
+        errors.map_or_else(Vec::new, |errors| errors.messages_for("domain", &locale));
+    let messages = error_messages::render(
+        &locale,
+        errors.map_or(0, |errors| errors.entries.len()),
+        &[],
+    );
     let body = new_view::render(&New {
         locale: &locale,
         url: EMAIL_DOMAIN_BLOCKS_PATH,
         authenticity_token: Some(&token),
         domain: fields.domain.as_deref(),
         allow_with_approval: fields.allow_with_approval,
-        domain_errors: errors,
+        domain_errors: &domain_errors,
         error_messages: &messages,
         resolved_records: resolved,
     });
     let title = new_view::page_title(&locale);
 
-    admin_page::render(
-        state,
-        web,
-        &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: EMAIL_DOMAIN_BLOCKS_PATH.to_owned(),
-        },
-    )
-    .await
+    admin_page::render_plain(state, web, &locale, &title, &body, EMAIL_DOMAIN_BLOCKS_PATH).await
 }

@@ -96,13 +96,7 @@ impl ModerationSubscription {
     }
 
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM moderation_subscriptions WHERE id = $1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "moderation_subscriptions", COLUMNS, id).await
     }
 
     /// `ModerationSubscription.order(priority: :asc)`, or `:desc`.

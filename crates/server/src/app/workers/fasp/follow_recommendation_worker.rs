@@ -17,7 +17,7 @@ pub fn redis_key(account_id: i64) -> String {
 pub fn accounts_path(account_uri: &str) -> String {
     format!(
         "/follow_recommendation/v0/accounts?accountUri={}",
-        crate::app::lib::translation_service::form_component(account_uri)
+        crate::vendor::hex::www_form_component(account_uri)
     )
 }
 

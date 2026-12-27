@@ -1,9 +1,4 @@
-use std::collections::BTreeMap;
-
-use axum::body::to_bytes;
 use axum::extract::{Path, RawQuery, Request, State};
-use axum::http::header::CONTENT_TYPE;
-use axum::http::HeaderValue;
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use axum::{Json, Router};
@@ -13,14 +8,11 @@ use crate::app::controllers::api::v1::statuses::base_controller::{self, Override
 use crate::app::controllers::concerns::api::caching_concern;
 use crate::app::controllers::concerns::api::interaction_policies_concern::quote_approval_policy;
 use crate::app::controllers::concerns::api::pagination::query_pairs;
-use crate::app::controllers::concerns::localized::LocaleRequest;
-use crate::app::lib::rate_limiter::{Family, RateLimiter};
-use crate::app::services::activitypub_process_activity_service::DatabaseActorVerifier;
 use crate::app::services::update_status_service::{self, MediaAttributes, Options, PollOptions};
 use crate::auth::{CurrentUser, OptionalCurrentUser};
 use crate::error::{AppError, AppResult};
-use crate::models::concerns::attachmentable::Storage;
 use crate::models::status::{StatusRow, COLUMNS};
+use crate::vendor::action_controller::{param_list, to_param_string, Parameters};
 use crate::AppState;
 
 pub const MASTODON_VALIDATION_ERROR: &str = "Mastodon::ValidationError";
@@ -52,153 +44,71 @@ struct Params {
 }
 
 impl Params {
-    fn from_json(value: Value) -> AppResult<Self> {
-        let object = value.as_object().ok_or_else(|| {
-            AppError::InvalidParameter("The request body must be an object".to_owned())
-        })?;
-        let media_ids = object
-            .get("media_ids")
-            .and_then(Value::as_array)
-            .map(|values| values.iter().filter_map(value_string).collect())
-            .unwrap_or_default();
-        let media_attributes = object
-            .get("media_attributes")
-            .and_then(Value::as_array)
-            .map(|values| values.iter().filter_map(media_attributes_json).collect())
-            .unwrap_or_default();
-        let poll = object.get("poll").and_then(poll_json);
-
-        Ok(Self {
-            status: object.get("status").and_then(value_string),
-            media_ids,
-            media_attributes,
-            poll,
-            sensitive: object
-                .get("sensitive")
-                .and_then(crate::vendor::active_model::cast_json),
-            language: object.get("language").and_then(value_string),
-            spoiler_text: object.get("spoiler_text").and_then(value_string),
-            quote_approval_policy: object.get("quote_approval_policy").and_then(value_string),
-            in_reply_to_id: object.get("in_reply_to_id").and_then(value_string),
-            quoted_status_id: object.get("quoted_status_id").and_then(value_string),
-            visibility: object.get("visibility").and_then(value_string),
-            scheduled_at: object.get("scheduled_at").and_then(value_string),
-            allowed_mentions: object.get("allowed_mentions").map(|value| {
-                value
-                    .as_array()
-                    .map(|values| values.iter().filter_map(value_string).collect())
-                    .unwrap_or_default()
-            }),
-        })
-    }
-
-    fn from_form(raw: &str) -> Self {
-        Self::from_pairs(query_pairs(Some(raw)))
-    }
-
-    fn from_pairs(pairs: Vec<(String, String)>) -> Self {
-        let value = |name: &str| {
-            pairs
-                .iter()
-                .rev()
-                .find(|(key, _)| key == name)
-                .map(|(_, value)| value.clone())
-        };
-        let media_ids = pairs
-            .iter()
-            .filter(|(key, _)| key == "media_ids[]" || key == "media_ids")
-            .map(|(_, value)| value.clone())
-            .collect();
-        let allowed_mentions_present = pairs
-            .iter()
-            .any(|(key, _)| key == "allowed_mentions[]" || key == "allowed_mentions");
-        let allowed_mentions = allowed_mentions_present.then(|| {
-            pairs
-                .iter()
-                .filter(|(key, _)| key == "allowed_mentions[]" || key == "allowed_mentions")
-                .map(|(_, value)| value.clone())
-                .collect()
-        });
-        let mut attributes = BTreeMap::<String, MediaAttributes>::new();
-        let mut poll = PollOptions::default();
-        let mut poll_present = false;
-
-        for (key, value) in &pairs {
-            if let Some((index, field)) = nested_attribute(key, "media_attributes") {
-                let entry = attributes.entry(index.to_owned()).or_default();
-                match field {
-                    "id" => entry.id = value.clone(),
-                    "description" => entry.description = Some(Some(value.clone())),
-                    "focus" => entry.focus = Some(Some(value.clone())),
-                    _ => {}
+    /// `status_params`. A multipart `media_attributes[i][thumbnail]` joins the attributes at `i`.
+    fn from_parameters(params: &Parameters) -> Self {
+        let mut media_attributes: Vec<(Option<&str>, MediaAttributes)> =
+            match params.get("media_attributes") {
+                Some(Value::Array(items)) => items
+                    .iter()
+                    .filter_map(Value::as_object)
+                    .map(|object| (None, media_attributes(object)))
+                    .collect(),
+                Some(Value::Object(map)) => map
+                    .iter()
+                    .filter_map(|(index, value)| {
+                        Some((Some(index.as_str()), media_attributes(value.as_object()?)))
+                    })
+                    .collect(),
+                _ => Vec::new(),
+            };
+        for (name, file) in &params.files {
+            if let Some((index, "thumbnail")) = nested_attribute(name, "media_attributes") {
+                if let Some((_, attributes)) = media_attributes
+                    .iter_mut()
+                    .find(|(key, _)| *key == Some(index))
+                {
+                    attributes.thumbnail = Some(file.clone());
                 }
-            }
-            if key == "poll[options][]" || key == "poll[options]" {
-                poll.options.push(value.clone());
-                poll_present = true;
-            }
-            match key.as_str() {
-                "poll[expires_in]" => {
-                    poll.expires_in = Some(crate::vendor::ruby_coerce::to_i(value));
-                    poll_present = true;
-                }
-                "poll[multiple]" => {
-                    poll.multiple = crate::vendor::active_model::truthy(Some(value));
-                    poll_present = true;
-                }
-                "poll[hide_totals]" => {
-                    poll.hide_totals = crate::vendor::active_model::truthy(Some(value));
-                    poll_present = true;
-                }
-                _ => {}
             }
         }
+        let poll = params
+            .get("poll")
+            .and_then(Value::as_object)
+            .map(|poll| PollOptions {
+                options: param_list(poll.get("options")),
+                expires_in: poll
+                    .get("expires_in")
+                    .and_then(to_param_string)
+                    .map(|value| crate::vendor::ruby_coerce::to_i(&value)),
+                multiple: poll
+                    .get("multiple")
+                    .is_some_and(crate::vendor::active_model::truthy_json),
+                hide_totals: poll
+                    .get("hide_totals")
+                    .is_some_and(crate::vendor::active_model::truthy_json),
+            });
 
         Self {
-            status: value("status"),
-            media_ids,
-            media_attributes: attributes.into_values().collect(),
-            poll: poll_present.then_some(poll),
-            sensitive: crate::vendor::active_model::cast(value("sensitive").as_deref()),
-            language: value("language"),
-            spoiler_text: value("spoiler_text"),
-            quote_approval_policy: value("quote_approval_policy"),
-            in_reply_to_id: value("in_reply_to_id"),
-            quoted_status_id: value("quoted_status_id"),
-            visibility: value("visibility"),
-            scheduled_at: value("scheduled_at"),
-            allowed_mentions,
+            status: params.string("status"),
+            media_ids: params.array("media_ids"),
+            media_attributes: media_attributes
+                .into_iter()
+                .map(|(_, attributes)| attributes)
+                .collect(),
+            poll,
+            sensitive: params.bool("sensitive"),
+            language: params.string("language"),
+            spoiler_text: params.string("spoiler_text"),
+            quote_approval_policy: params.string("quote_approval_policy"),
+            in_reply_to_id: params.string("in_reply_to_id"),
+            quoted_status_id: params.string("quoted_status_id"),
+            visibility: params.string("visibility"),
+            scheduled_at: params.string("scheduled_at"),
+            allowed_mentions: params
+                .value
+                .contains_key("allowed_mentions")
+                .then(|| params.array("allowed_mentions")),
         }
-    }
-
-    fn from_multipart(form: &crate::vendor::rack::Form) -> Self {
-        let mut pairs = form.fields.clone();
-        let mut thumbnails = BTreeMap::new();
-        for (name, file) in &form.files {
-            if let Some((index, "thumbnail")) = nested_attribute(name, "media_attributes") {
-                thumbnails.insert(index.to_owned(), file.clone());
-                pairs.push((name.clone(), String::new()));
-            }
-        }
-
-        let mut params = Self::from_pairs(pairs.clone());
-        for (index, thumbnail) in thumbnails {
-            let id_key = format!("media_attributes[{index}][id]");
-            let id = pairs
-                .iter()
-                .rev()
-                .find(|(key, _)| key == &id_key)
-                .map(|(_, value)| value.as_str())
-                .unwrap_or_default();
-            if let Some(attributes) = params
-                .media_attributes
-                .iter_mut()
-                .find(|attributes| attributes.id == id)
-            {
-                attributes.thumbnail = Some(thumbnail);
-            }
-        }
-        params
     }
 
     fn into_update_options(self) -> AppResult<Options> {
@@ -284,14 +194,7 @@ pub async fn index(
 ) -> AppResult<Json<Value>> {
     user.require_scope(&["read", "read:statuses"])?;
     let viewer_account_id = user.resource_owner().map(|user| user.account_id);
-    let mut ids = Vec::new();
-    for (key, value) in query_pairs(raw.as_deref()) {
-        if (key == "id[]" || key == "id")
-            && !ids.contains(&crate::vendor::ruby_coerce::to_i(&value))
-        {
-            ids.push(crate::vendor::ruby_coerce::to_i(&value));
-        }
-    }
+    let ids = crate::app::controllers::concerns::api::pagination::ids_param(raw.as_deref());
     if ids.len()
         > crate::app::controllers::concerns::api::pagination::DEFAULT_STATUSES_LIMIT as usize
     {
@@ -335,9 +238,7 @@ pub async fn show(
     let id = crate::auth::parse_id(&id)?;
     base_controller::set_status(&state, id, viewer_account_id).await?;
     let mut response = Json(render_status(&state, id, viewer_account_id).await?).into_response();
-    if viewer_account_id.is_none() {
-        caching_concern::cache_if_unauthenticated(&mut response);
-    }
+    caching_concern::cache_if_unauthenticated(&mut response, viewer_account_id);
     Ok(response)
 }
 
@@ -347,26 +248,25 @@ pub async fn create(
     request: Request,
 ) -> Response {
     let account_id = user.account_id;
-    let mut response = match create_inner(state.clone(), user, request).await {
-        Ok(response) => response,
-        Err(error) => error.into_response(),
-    };
-    if let Err(error) = apply_rate_limit_headers(&mut response, &state, account_id).await {
-        return error.into_response();
-    }
-    response
+    let result = create_inner(state.clone(), user, request).await;
+    crate::app::controllers::concerns::api::rate_limit_headers::with_rate_limit_headers(
+        &state,
+        account_id,
+        crate::app::lib::rate_limiter::Family::Statuses,
+        result,
+    )
+    .await
 }
 
 async fn create_inner(state: AppState, user: CurrentUser, request: Request) -> AppResult<Response> {
     user.require_scope(&["write", "write:statuses"])?;
-    let locale = LocaleRequest::from_uri_headers(request.uri(), request.headers())
-        .resolve(&state.env, user.locale.as_deref());
+    let locale = crate::app::controllers::concerns::localized::current_locale(&state.env);
     let idempotency = request
         .headers()
         .get("idempotency-key")
         .and_then(|value| value.to_str().ok())
         .map(str::to_owned);
-    let params = request_params(request).await?;
+    let params = Params::from_parameters(&Parameters::from_request(request).await?);
     let (thread_id, quoted_status_id) = params.reference_ids();
     let (thread_id, quoted_status_id) = validate_create_references(
         &state,
@@ -397,22 +297,11 @@ async fn create_inner(state: AppState, user: CurrentUser, request: Request) -> A
     let loader = runtime.loader(&date);
     let mut redis = state.redis.clone();
     let mut context = runtime.context(state.writing(), &mut redis, &loader, &date, now);
-    let verifier = DatabaseActorVerifier {
-        pool: state.writing(),
-        uris: &runtime.renderer.ctx.uris,
-        tag_manager: &runtime.renderer.tag_manager,
-        ostatus: &runtime.renderer.ctx.ostatus,
-        loader: &loader,
-        now,
-    };
+    let verifier = runtime.verifier(state.writing(), &loader, now);
     let store = runtime.storage_backend()?;
-    let storage = Storage {
-        options: &runtime.renderer.paperclip,
-        store: &store,
-    };
-    let draft = context.account_key_signer(user.account_id).await?;
-    let signing =
-        draft.map(crate::app::lib::http_signature_draft::HttpSignatureDraft::into_request_signer);
+    let storage = runtime.storage(&store);
+    let draft = context.signer_for(Some(user.account_id)).await?;
+    let signing = draft;
     let signer = signing.as_ref();
     let account = crate::models::account::find(state.writing(), user.account_id).await?;
 
@@ -464,14 +353,14 @@ pub async fn update(
     request: Request,
 ) -> Response {
     let account_id = user.account_id;
-    let mut response = match update_inner(state.clone(), user, id, request).await {
-        Ok(response) => response,
-        Err(error) => error.into_response(),
-    };
-    if let Err(error) = apply_rate_limit_headers(&mut response, &state, account_id).await {
-        return error.into_response();
-    }
-    response
+    let result = update_inner(state.clone(), user, id, request).await;
+    crate::app::controllers::concerns::api::rate_limit_headers::with_rate_limit_headers(
+        &state,
+        account_id,
+        crate::app::lib::rate_limiter::Family::Statuses,
+        result,
+    )
+    .await
 }
 
 async fn update_inner(
@@ -483,7 +372,8 @@ async fn update_inner(
     user.require_scope(&["write", "write:statuses"])?;
     let id = crate::auth::parse_id(&id)?;
     let status = find_owned_status(state.writing(), id, user.account_id).await?;
-    let options = request_params(request).await?.into_update_options()?;
+    let options =
+        Params::from_parameters(&Parameters::from_request(request).await?).into_update_options()?;
 
     let runtime = state.runtime.clone();
     let now = chrono::Utc::now();
@@ -491,22 +381,11 @@ async fn update_inner(
     let loader = runtime.loader(&date);
     let mut redis = state.redis.clone();
     let mut context = runtime.context(state.writing(), &mut redis, &loader, &date, now);
-    let verifier = DatabaseActorVerifier {
-        pool: state.writing(),
-        uris: &runtime.renderer.ctx.uris,
-        tag_manager: &runtime.renderer.tag_manager,
-        ostatus: &runtime.renderer.ctx.ostatus,
-        loader: &loader,
-        now,
-    };
+    let verifier = runtime.verifier(state.writing(), &loader, now);
     let store = runtime.storage_backend()?;
-    let storage = Storage {
-        options: &runtime.renderer.paperclip,
-        store: &store,
-    };
-    let draft = context.account_key_signer(user.account_id).await?;
-    let signing =
-        draft.map(crate::app::lib::http_signature_draft::HttpSignatureDraft::into_request_signer);
+    let storage = runtime.storage(&store);
+    let draft = context.signer_for(Some(user.account_id)).await?;
+    let signing = draft;
     let signer = signing.as_ref();
 
     let updated = update_status_service::call(
@@ -537,7 +416,7 @@ pub async fn destroy(
     let mut status = find_owned_status(state.writing(), id, user.account_id).await?;
     let mut rendering_redis = state.redis.clone();
     let now = chrono::Utc::now();
-    let viewer = crate::app::lib::inline_renderer::Viewer::new(user.account_id, now);
+    let viewer = crate::app::lib::inline_renderer::Viewer::new(user.account_id, now, &state.redis);
     let document = crate::app::serializers::ap_serializer::render_rest(
         &crate::app::lib::inline_renderer::status_doc_for_source(
             state.writing(),
@@ -552,7 +431,9 @@ pub async fn destroy(
     );
 
     let mut redis = state.redis.clone();
-    status.discard_with_reblogs(state.writing()).await?;
+    status
+        .discard_with_reblogs(state.writing(), &mut redis)
+        .await?;
     if let Some(pin) = crate::models::status_pin::StatusPin::find_by_pair(
         state.writing(),
         user.account_id,
@@ -576,45 +457,6 @@ pub async fn destroy(
     )
     .await?;
     Ok(Json(document))
-}
-
-async fn request_params(mut request: Request) -> AppResult<Params> {
-    let content_type = request
-        .headers()
-        .get(CONTENT_TYPE)
-        .and_then(|value| value.to_str().ok())
-        .unwrap_or_default()
-        .to_owned();
-    if content_type.starts_with("multipart/form-data") {
-        let form = crate::vendor::rack::multipart_form(&mut request).await;
-        let form = form
-            .as_ref()
-            .as_ref()
-            .map_err(|error| AppError::InvalidParameter(error.clone()))?;
-        return Ok(Params::from_multipart(form));
-    }
-    let bytes = to_bytes(
-        request.into_body(),
-        crate::app::lib::request::DEFAULT_BODY_LIMIT,
-    )
-    .await
-    .map_err(|error| AppError::InvalidParameter(error.to_string()))?;
-    if content_type.starts_with("application/json") {
-        if bytes.is_empty() {
-            return Ok(Params::default());
-        }
-        let value = serde_json::from_slice(&bytes)
-            .map_err(|error| AppError::InvalidParameter(error.to_string()))?;
-        Params::from_json(value)
-    } else if content_type.is_empty()
-        || content_type.starts_with("application/x-www-form-urlencoded")
-    {
-        Ok(Params::from_form(&String::from_utf8_lossy(&bytes)))
-    } else {
-        Err(AppError::InvalidParameter(
-            "Unsupported request content type".to_owned(),
-        ))
-    }
 }
 
 fn present_id(value: Option<&str>) -> Option<i64> {
@@ -697,22 +539,13 @@ async fn render_status(
     status_id: i64,
     viewer_account_id: Option<i64>,
 ) -> AppResult<Value> {
-    match viewer_account_id {
-        Some(account_id) => {
-            base_controller::render_status(state, status_id, account_id, &Overrides::default())
-                .await
-        }
-        None => {
-            let mut redis = state.redis.clone();
-            crate::app::lib::inline_renderer::render_status(
-                state.writing(),
-                &mut redis,
-                &state.runtime.renderer,
-                status_id,
-            )
-            .await
-        }
-    }
+    crate::app::controllers::api::v1::statuses::base_controller::render_status_for(
+        state,
+        state.writing(),
+        status_id,
+        viewer_account_id,
+    )
+    .await
 }
 
 async fn render_dropped_status(
@@ -792,7 +625,9 @@ async fn render_dropped_status(
             },
         ));
     }
-    let application = dropped_application(state, status.application_id).await?;
+    let application =
+        crate::app::lib::inline_renderer::load_application(state.writing(), status.application_id)
+            .await?;
     let quote = dropped_quote(state, status.quoted_status_id, viewer_account_id).await?;
     let poll = status.poll.as_ref().map(|poll| {
         crate::app::serializers::rest_serializer::poll(
@@ -882,19 +717,16 @@ async fn render_dropped_scheduled(
     scheduled: &crate::app::services::post_status_service::DroppedScheduled,
 ) -> AppResult<Value> {
     let media_attachments = media_documents(state, &scheduled.media_ids).await?;
-    let mut document = crate::app::serializers::ap_serializer::render_rest(
+    let document = crate::app::serializers::ap_serializer::render_rest(
         &crate::app::serializers::rest_serializer::scheduled_status(
             &crate::app::serializers::rest_serializer::ScheduledStatus {
-                id: 0,
+                id: None,
                 scheduled_at: scheduled.scheduled_at,
                 params: scheduled.params.clone(),
                 media_attachments,
             },
         ),
     );
-    if let Some(object) = document.as_object_mut() {
-        object.insert("id".to_owned(), Value::String(String::new()));
-    }
     Ok(document)
 }
 
@@ -918,25 +750,6 @@ async fn media_documents(
     Ok(documents)
 }
 
-async fn dropped_application(
-    state: &AppState,
-    application_id: Option<i64>,
-) -> AppResult<Option<crate::app::serializers::ap_serializer::Doc>> {
-    let Some(application_id) = application_id else {
-        return Ok(None);
-    };
-    let application: Option<(Option<String>, Option<String>)> =
-        sqlx::query_as("SELECT name, website FROM oauth_applications WHERE id = $1")
-            .bind(application_id)
-            .fetch_optional(state.writing())
-            .await?;
-    Ok(application.map(|(name, website)| {
-        crate::app::serializers::rest_serializer::application(
-            &crate::app::serializers::rest_serializer::Application { name, website },
-        )
-    }))
-}
-
 async fn dropped_quote(
     state: &AppState,
     quoted_status_id: Option<i64>,
@@ -950,7 +763,8 @@ async fn dropped_quote(
     };
     let mut redis = state.redis.clone();
     let now = chrono::Utc::now();
-    let viewer = crate::app::lib::inline_renderer::Viewer::new(viewer_account_id, now);
+    let viewer =
+        crate::app::lib::inline_renderer::Viewer::new(viewer_account_id, now, &state.redis);
     let quoted_document = crate::app::lib::inline_renderer::status_doc_for(
         state.writing(),
         &mut redis,
@@ -1007,32 +821,6 @@ async fn unexpected_mentions_response(
         .into_response())
 }
 
-async fn apply_rate_limit_headers(
-    response: &mut Response,
-    state: &AppState,
-    account_id: i64,
-) -> AppResult<()> {
-    let now = chrono::Utc::now();
-    let mut redis = state.redis.clone();
-    let headers = RateLimiter::new(account_id, Family::Statuses, now.timestamp())
-        .to_headers(&mut redis, now)
-        .await
-        .map_err(|error| match error {
-            crate::app::lib::rate_limiter::Error::RateLimitExceeded => AppError::RateLimitExceeded,
-            crate::app::lib::rate_limiter::Error::Redis(error) => AppError::Redis(error),
-        })?;
-    for (name, value) in [
-        ("x-ratelimit-limit", headers.limit),
-        ("x-ratelimit-remaining", headers.remaining),
-        ("x-ratelimit-reset", headers.reset),
-    ] {
-        if let Ok(value) = HeaderValue::from_str(&value) {
-            response.headers_mut().insert(name, value);
-        }
-    }
-    Ok(())
-}
-
 async fn find_owned_status(pool: &sqlx::PgPool, id: i64, account_id: i64) -> AppResult<StatusRow> {
     sqlx::query_as::<_, StatusRow>(sqlx::AssertSqlSafe(format!(
         "SELECT {COLUMNS} FROM statuses \
@@ -1045,46 +833,17 @@ async fn find_owned_status(pool: &sqlx::PgPool, id: i64, account_id: i64) -> App
     .ok_or(AppError::NotFound)
 }
 
-fn value_string(value: &Value) -> Option<String> {
-    match value {
-        Value::Null => None,
-        Value::String(value) => Some(value.clone()),
-        Value::Bool(value) => Some(value.to_string()),
-        Value::Number(value) => Some(value.to_string()),
-        Value::Array(_) | Value::Object(_) => None,
-    }
-}
-
-fn media_attributes_json(value: &Value) -> Option<MediaAttributes> {
-    let object = value.as_object()?;
-    let nullable = |name: &str| object.get(name).map(value_string);
-    Some(MediaAttributes {
-        id: object.get("id").and_then(value_string).unwrap_or_default(),
+fn media_attributes(object: &serde_json::Map<String, Value>) -> MediaAttributes {
+    let nullable = |name: &str| object.get(name).map(to_param_string);
+    MediaAttributes {
+        id: object
+            .get("id")
+            .and_then(to_param_string)
+            .unwrap_or_default(),
         thumbnail: None,
         description: nullable("description"),
         focus: nullable("focus"),
-    })
-}
-
-fn poll_json(value: &Value) -> Option<PollOptions> {
-    let object = value.as_object()?;
-    Some(PollOptions {
-        options: object
-            .get("options")
-            .and_then(Value::as_array)
-            .map(|values| values.iter().filter_map(value_string).collect())
-            .unwrap_or_default(),
-        expires_in: object
-            .get("expires_in")
-            .and_then(value_string)
-            .map(|value| crate::vendor::ruby_coerce::to_i(&value)),
-        multiple: object
-            .get("multiple")
-            .is_some_and(crate::vendor::active_model::truthy_json),
-        hide_totals: object
-            .get("hide_totals")
-            .is_some_and(crate::vendor::active_model::truthy_json),
-    })
+    }
 }
 
 fn nested_attribute<'a>(key: &'a str, prefix: &str) -> Option<(&'a str, &'a str)> {

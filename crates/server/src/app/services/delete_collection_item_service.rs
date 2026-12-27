@@ -11,13 +11,17 @@ pub async fn call(
     redis: &mut ConnectionManager,
     item: &mut CollectionItem,
     revoke: bool,
-    payload: impl FnOnce(&CollectionItem) -> String,
+    ctx: &crate::app::serializers::ap_serializer::Ctx,
 ) -> AppResult<()> {
     let collection = Collection::find(pool, item.collection_id).await?;
 
     if collection.is_remote() {
         return item.destroy(pool).await;
     }
+    // `RemoveFeaturedItemSerializer`.
+    let payload =
+        crate::app::services::collection_payload::remove_item_json(pool, ctx, &collection, item)
+            .await?;
 
     if revoke {
         item.revoke(pool).await?;
@@ -28,10 +32,7 @@ pub async fn call(
     workers::perform_async(
         redis,
         workers::activitypub_collection_raw_distribution(),
-        vec![
-            serde_json::json!(payload(item)),
-            serde_json::json!(collection.id),
-        ],
+        vec![serde_json::json!(payload), serde_json::json!(collection.id)],
     )
     .await?;
 

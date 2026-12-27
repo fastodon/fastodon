@@ -1,12 +1,10 @@
 use axum::extract::{ConnectInfo, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::get;
 use axum::{Extension, Router};
 
-use crate::app::controllers::admin::base_controller::{
-    begin_page, finish_page, finish_redirect, finish_response,
-};
+use crate::app::controllers::admin::base_controller::{begin_page, finish_page, finish_response};
 use crate::app::controllers::admin::email_subscriptions_controller::authorize;
 use crate::app::controllers::admin::email_subscriptions_controller::{
     EMAIL_SUBSCRIPTIONS_PATH, FOOTER_TEXT_PATH,
@@ -15,7 +13,7 @@ use crate::app::controllers::application_controller::Web;
 use crate::app::views::admin::email_subscriptions::additional_footer_texts::show::{
     self as show_view, Show,
 };
-use crate::app::views::admin_page::{self, AdminPage};
+use crate::app::views::admin_page;
 use crate::app::views::page;
 use crate::app::views::shared::error_messages;
 use crate::app::views::views_i18n::t;
@@ -35,10 +33,7 @@ pub async fn show(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::settings::show)?;
         let mut redis = state.redis.clone();
@@ -59,18 +54,14 @@ pub async fn update(
     headers: HeaderMap,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::settings::update)?;
         let params = Parameters::from_request(request).await?;
         params.require(form_model::OBJECT_PARAM)?;
 
         let value = params
-            .dig(&[form_model::OBJECT_PARAM, KEY])
-            .and_then(crate::vendor::action_controller::to_param_string)
+            .dig_string(&[form_model::OBJECT_PARAM, KEY])
             .unwrap_or_default();
 
         let mut redis = state.redis.clone();
@@ -88,7 +79,7 @@ pub async fn update(
             "notice",
             serde_json::Value::String(t(&locale, "generic.changes_saved_msg").to_owned()),
         );
-        Ok(finish_redirect(&mut web, EMAIL_SUBSCRIPTIONS_PATH))
+        Ok(web.redirect_to(EMAIL_SUBSCRIPTIONS_PATH))
     }
     .await;
     finish_response(&mut web, result)
@@ -113,17 +104,5 @@ async fn render_show(
     });
     let title = show_view::page_title(&locale);
 
-    admin_page::render(
-        state,
-        web,
-        &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: FOOTER_TEXT_PATH.to_owned(),
-        },
-    )
-    .await
+    admin_page::render_plain(state, web, &locale, &title, &body, FOOTER_TEXT_PATH).await
 }

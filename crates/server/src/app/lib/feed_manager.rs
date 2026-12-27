@@ -19,9 +19,8 @@ pub async fn timeline_size(
     redis: &mut ConnectionManager,
     timeline_type: &str,
     id: i64,
-    subtype: Option<&str>,
 ) -> AppResult<usize> {
-    Ok(redis.zcard(key(timeline_type, id, subtype)).await?)
+    Ok(redis.zcard(key(timeline_type, id, None)).await?)
 }
 
 #[derive(Debug, Clone)]
@@ -547,6 +546,9 @@ pub async fn build_crutches(
     statuses: &[FeedStatus],
     list: Option<ListCrutch>,
 ) -> AppResult<Crutches> {
+    if statuses.is_empty() {
+        return Ok(Crutches::default());
+    }
     let status_ids = statuses
         .iter()
         .flat_map(|status| [Some(status.id), status.reblog_of_id])
@@ -773,14 +775,27 @@ pub async fn publish_to_active_home_timelines(
     redis: &mut ConnectionManager,
     body: &str,
 ) -> AppResult<()> {
-    for account_id in active_account_ids(pool).await? {
-        let subscribed: bool = redis
-            .exists(format!("subscribed:timeline:{account_id}"))
-            .await?;
-        if subscribed {
-            let _: usize = redis
+    // The subscription checks of a chunk in one round trip, then its publishes in another.
+    for chunk in active_account_ids(pool).await?.chunks(1000) {
+        let mut checks = redis::pipe();
+        for account_id in chunk {
+            checks.exists(format!("subscribed:timeline:{account_id}"));
+        }
+        let subscribed: Vec<bool> = checks.query_async(redis).await?;
+        let mut publishes = redis::pipe();
+        let mut any = false;
+        for (account_id, _) in chunk
+            .iter()
+            .zip(subscribed)
+            .filter(|(_, subscribed)| *subscribed)
+        {
+            publishes
                 .publish(format!("timeline:{account_id}"), body)
-                .await?;
+                .ignore();
+            any = true;
+        }
+        if any {
+            publishes.query_async::<()>(redis).await?;
         }
     }
     Ok(())
@@ -1107,25 +1122,92 @@ pub async fn populate_home(
         )
         .await?;
     }
-    let following: Vec<i64> =
-        sqlx::query_scalar("SELECT target_account_id FROM follows WHERE account_id=$1")
-            .bind(account_id)
-            .fetch_all(pool)
-            .await?;
-    for target in following {
-        merge_account_feed(
-            pool,
-            redis,
-            Feed {
-                owner_account_id: account_id,
-                list: None,
-            },
-            target,
-            aggregate_reblogs,
+    let following: Vec<(i64, Option<chrono::NaiveDateTime>)> = sqlx::query_as(
+        "SELECT f.target_account_id, s.last_status_at FROM follows f \
+         LEFT JOIN account_stats s ON s.account_id = f.target_account_id \
+         WHERE f.account_id = $1",
+    )
+    .bind(account_id)
+    .fetch_all(pool)
+    .await?;
+    populate_feed(
+        pool,
+        redis,
+        Feed {
+            owner_account_id: account_id,
+            list: None,
+        },
+        following,
+        aggregate_reblogs,
+    )
+    .await
+}
+
+/// The loop `populate_home` and `populate_list` share: each account's latest statuses, skipping
+/// an account once the feed is full and it has posted nothing newer than the feed's oldest.
+async fn populate_feed(
+    pool: &PgPool,
+    redis: &mut ConnectionManager,
+    feed: Feed,
+    accounts: Vec<(i64, Option<chrono::NaiveDateTime>)>,
+    aggregate_reblogs: Option<bool>,
+) -> AppResult<()> {
+    let limit = MAX_ITEMS as i64 / 2;
+    let (timeline_type, timeline_id) = (feed.timeline_type(), feed.timeline_id());
+    let timeline_key = key(timeline_type, timeline_id, None);
+    let mut over_limit = false;
+    for (target_account_id, last_status_at) in accounts {
+        over_limit = over_limit || redis.zcard::<_, i64>(&timeline_key).await? >= limit;
+        let mut oldest_home_score = None;
+        if over_limit {
+            let oldest: Vec<(i64, i64)> = redis.zrange_withscores(&timeline_key, 0, 0).await?;
+            let oldest = oldest.first().map_or(0, |(_, score)| *score);
+            let last_status_score = crate::support::snowflake::id_at_seconds(
+                last_status_at.map_or(0, |at| at.and_utc().timestamp()),
+            );
+            if last_status_score < oldest {
+                continue;
+            }
+            oldest_home_score = Some(oldest);
+        }
+        let ids: Vec<i64> = sqlx::query_scalar(
+            "SELECT id FROM statuses WHERE account_id = $1 AND deleted_at IS NULL \
+             AND visibility = ANY(ARRAY[0,1,2]) AND ($2::bigint IS NULL OR id >= $2) \
+             ORDER BY id DESC LIMIT $3",
         )
+        .bind(target_account_id)
+        .bind(oldest_home_score)
+        .bind(limit)
+        .fetch_all(pool)
         .await?;
+        if ids.is_empty() {
+            continue;
+        }
+        let statuses = load_statuses(pool, &ids).await?;
+        let crutches = build_crutches(pool, feed.owner_account_id, &statuses, feed.list).await?;
+        for status in statuses {
+            if filter_from_home(
+                &status,
+                feed.owner_account_id,
+                &crutches,
+                feed.list.is_some(),
+            ) != HomeFilter::Keep
+            {
+                continue;
+            }
+            add_to_feed(
+                redis,
+                timeline_type,
+                timeline_id,
+                status.id,
+                status.reblog_of_id,
+                aggregate_reblogs,
+            )
+            .await?;
+        }
+        trim(redis, timeline_type, timeline_id).await?;
     }
-    trim(redis, "home", account_id).await
+    Ok(())
 }
 
 pub async fn populate_list(
@@ -1135,25 +1217,26 @@ pub async fn populate_list(
     list_account_id: i64,
     aggregate_reblogs: Option<bool>,
 ) -> AppResult<()> {
-    let accounts: Vec<i64> =
-        sqlx::query_scalar("SELECT account_id FROM list_accounts WHERE list_id=$1")
-            .bind(list.id)
-            .fetch_all(pool)
-            .await?;
-    for account_id in accounts {
-        merge_account_feed(
-            pool,
-            redis,
-            Feed {
-                owner_account_id: list_account_id,
-                list: Some(list),
-            },
-            account_id,
-            aggregate_reblogs,
-        )
-        .await?;
-    }
-    trim(redis, "list", list.id).await
+    // `list.active_accounts`.
+    let accounts: Vec<(i64, Option<chrono::NaiveDateTime>)> = sqlx::query_as(
+        "SELECT la.account_id, s.last_status_at FROM list_accounts la \
+         LEFT JOIN account_stats s ON s.account_id = la.account_id \
+         WHERE la.list_id = $1 AND la.follow_id IS NOT NULL",
+    )
+    .bind(list.id)
+    .fetch_all(pool)
+    .await?;
+    populate_feed(
+        pool,
+        redis,
+        Feed {
+            owner_account_id: list_account_id,
+            list: Some(list),
+        },
+        accounts,
+        aggregate_reblogs,
+    )
+    .await
 }
 
 pub async fn push_update_required(

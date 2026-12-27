@@ -13,22 +13,13 @@ pub const ENTRYPOINT: &str = "remote_interaction_helper.ts";
 
 pub const VARY: &str = "";
 
-pub const MAX_AGE: i64 = 300;
-pub const STALE_WHILE_REVALIDATE: i64 = 30;
-pub const STALE_IF_ERROR: i64 = 86_400;
+pub const MAX_AGE: u64 = 300;
 
 pub const FRAME_OPTIONS: &str = "SAMEORIGIN";
 pub const REFERRER_POLICY: &str = "no-referrer";
 
 pub fn routes() -> Router<AppState> {
     Router::new().route("/remote_interaction_helper", get(index))
-}
-
-pub fn cache_control() -> String {
-    format!(
-        "max-age={MAX_AGE}, public, stale-while-revalidate={STALE_WHILE_REVALIDATE}, \
-         stale-if-error={STALE_IF_ERROR}"
-    )
 }
 
 pub fn policy(state: &AppState) -> String {
@@ -99,7 +90,9 @@ pub async fn index(
         axum::http::header::CONTENT_TYPE,
         HeaderValue::from_static("text/html; charset=utf-8"),
     );
-    if let Ok(value) = HeaderValue::from_str(&cache_control()) {
+    if let Ok(value) = HeaderValue::from_str(
+        &crate::app::controllers::concerns::api::caching_concern::public_cache_control(MAX_AGE),
+    ) {
         headers.insert(axum::http::header::CACHE_CONTROL, value);
     }
     headers.insert(axum::http::header::VARY, HeaderValue::from_static(VARY));

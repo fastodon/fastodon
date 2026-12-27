@@ -11,17 +11,34 @@ pub async fn call(
     pool: &PgPool,
     redis: &mut ConnectionManager,
     item: &mut CollectionItem,
-    payload: impl FnOnce(&CollectionItem) -> String,
+    renderer: &crate::app::lib::inline_renderer::Renderer,
+    payload_context: &crate::app::serializers::ap_hydrate::PayloadContext<'_>,
 ) -> AppResult<()> {
     let collection = Collection::find(pool, item.collection_id).await?;
+    // `distribute_stamp_deletion!`: the stamp is the item's account's to delete.
+    let Some(account_id) = item.account_id else {
+        return item.revoke(pool).await;
+    };
+    // `serialize_payload(item, DeleteFeatureAuthorizationSerializer, signer: account,
+    // always_sign: true)`.
+    let (doc, signer) = crate::app::services::collection_payload::delete_feature_authorization(
+        pool,
+        &renderer.ctx,
+        &collection,
+        item,
+    )
+    .await?;
+    let signed = crate::app::serializers::ap_hydrate::sign_always(
+        pool,
+        renderer,
+        payload_context,
+        &doc,
+        &signer,
+        true,
+    )
+    .await?;
 
     item.revoke(pool).await?;
-
-    // `distribute_stamp_deletion!`
-    let Some(account_id) = item.account_id else {
-        return Ok(());
-    };
-    let signed = payload(item);
 
     if collection.is_remote() {
         let owner = account::find(pool, collection.account_id).await?;

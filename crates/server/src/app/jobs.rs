@@ -5,6 +5,19 @@ use serde::ser::SerializeSeq;
 use serde::{Serialize, Serializer};
 use serde_json::Value;
 
+static LOCK_UNIQUE: std::sync::LazyLock<redis::Script> = std::sync::LazyLock::new(|| {
+    redis::Script::new("if redis.call('HLEN', KEYS[2]) > 0 then return 0 end redis.call('SET', KEYS[1], ARGV[1]) redis.call('ZADD', KEYS[4], ARGV[3], KEYS[1]) redis.call('HSET', KEYS[2], ARGV[1], ARGV[4]) if tonumber(ARGV[2]) > 0 then redis.call('PEXPIRE', KEYS[1], ARGV[2]) redis.call('PEXPIRE', KEYS[2], ARGV[2]) redis.call('PEXPIRE', KEYS[3], ARGV[2]) end return 1")
+});
+static UNLOCK_UNIQUE: std::sync::LazyLock<redis::Script> = std::sync::LazyLock::new(|| {
+    redis::Script::new("if redis.call('HEXISTS', KEYS[2], ARGV[1]) == 0 then return 0 end redis.call('UNLINK', KEYS[1], KEYS[3], KEYS[2], KEYS[4]) redis.call('ZREM', KEYS[5], KEYS[1]) return 1")
+});
+static PROMOTE: std::sync::LazyLock<redis::Script> = std::sync::LazyLock::new(|| {
+    redis::Script::new("if redis.call('ZREM', KEYS[1], ARGV[1]) == 0 then return 0 end redis.call('SADD', KEYS[2], ARGV[2]) redis.call('LPUSH', KEYS[3], ARGV[3]) return 1")
+});
+static MOVE_TO_DEAD: std::sync::LazyLock<redis::Script> = std::sync::LazyLock::new(|| {
+    redis::Script::new("if redis.call('ZREM', KEYS[1], ARGV[1]) == 0 then return 0 end redis.call('ZADD', KEYS[2], ARGV[2], ARGV[1]) redis.call('ZREMRANGEBYSCORE', KEYS[2], '-inf', ARGV[3]) redis.call('ZREMRANGEBYRANK', KEYS[2], 0, ARGV[4]) return 1")
+});
+
 pub const DEAD_MAX_JOBS: i64 = 10_000;
 pub const DEAD_TIMEOUT_SECONDS: i64 = 180 * 24 * 60 * 60;
 
@@ -138,10 +151,7 @@ pub async fn acquire_unique(
     let locked = format!("{digest}:LOCKED");
     let info = format!("{digest}:INFO");
     let now = Utc::now();
-    let script = redis::Script::new(
-        "if redis.call('HLEN', KEYS[2]) > 0 then return 0 end redis.call('SET', KEYS[1], ARGV[1]) redis.call('ZADD', KEYS[4], ARGV[3], KEYS[1]) redis.call('HSET', KEYS[2], ARGV[1], ARGV[4]) if tonumber(ARGV[2]) > 0 then redis.call('PEXPIRE', KEYS[1], ARGV[2]) redis.call('PEXPIRE', KEYS[2], ARGV[2]) redis.call('PEXPIRE', KEYS[3], ARGV[2]) end return 1",
-    );
-    let acquired: i64 = script
+    let acquired: i64 = LOCK_UNIQUE
         .key(&digest)
         .key(locked)
         .key(info)
@@ -182,10 +192,7 @@ async fn release_unique_digest(
     digest: &str,
     job_id: &str,
 ) -> Result<(), redis::RedisError> {
-    let script = redis::Script::new(
-        "if redis.call('HEXISTS', KEYS[2], ARGV[1]) == 0 then return 0 end redis.call('UNLINK', KEYS[1], KEYS[3], KEYS[2], KEYS[4]) redis.call('ZREM', KEYS[5], KEYS[1]) return 1",
-    );
-    let _: i64 = script
+    let _: i64 = UNLOCK_UNIQUE
         .key(digest)
         .key(format!("{digest}:LOCKED"))
         .key(format!("{digest}:INFO"))
@@ -322,10 +329,7 @@ async fn promote_sidekiq_due_for(
                 Value::from(now.timestamp_millis()),
             );
             let promoted_entry = value.to_string();
-            let script = redis::Script::new(
-                "if redis.call('ZREM', KEYS[1], ARGV[1]) == 0 then return 0 end redis.call('SADD', KEYS[2], ARGV[2]) redis.call('LPUSH', KEYS[3], ARGV[3]) return 1",
-            );
-            let removed: i64 = script
+            let removed: i64 = PROMOTE
                 .key(key)
                 .key("queues")
                 .key(queue_key(&queue))
@@ -353,10 +357,7 @@ async fn quarantine_sorted_raw(
     now: DateTime<Utc>,
 ) -> Result<(), redis::RedisError> {
     let score = timestamp_seconds(now);
-    let script = redis::Script::new(
-        "if redis.call('ZREM', KEYS[1], ARGV[1]) == 0 then return 0 end redis.call('ZADD', KEYS[2], ARGV[2], ARGV[1]) redis.call('ZREMRANGEBYSCORE', KEYS[2], '-inf', ARGV[3]) redis.call('ZREMRANGEBYRANK', KEYS[2], 0, ARGV[4]) return 1",
-    );
-    let _: i64 = script
+    let _: i64 = MOVE_TO_DEAD
         .key(source)
         .key(DEAD_KEY)
         .arg(encoded)
@@ -1124,10 +1125,7 @@ async fn requeue_entry(
             return Ok(false);
         }
     }
-    let script = redis::Script::new(
-        "if redis.call('ZREM', KEYS[1], ARGV[1]) == 0 then return 0 end redis.call('SADD', KEYS[2], ARGV[2]) redis.call('LPUSH', KEYS[3], ARGV[3]) return 1",
-    );
-    let moved: i64 = script
+    let moved: i64 = PROMOTE
         .key(set)
         .key("queues")
         .key(queue_key(&queue))

@@ -4,9 +4,9 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use axum::{Extension, Router};
 
-use crate::app::controllers::application_controller::{begin_web, halt, Guards, Web};
+use crate::app::controllers::application_controller::{halt, Web};
 use crate::app::views::auth::setup::show::{self, Show};
-use crate::app::views::page::{self, AuthPage, Request as PageRequest, UserChrome};
+use crate::app::views::page::{self, AuthPage, Request as PageRequest};
 use crate::app::views::shared::error_messages;
 use crate::app::views::views_i18n::t;
 use crate::error::AppResult;
@@ -27,10 +27,12 @@ pub async fn show(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(
+        crate::app::controllers::settings::base_controller::begin_unfunctional(
+            &state, peer, &headers,
+        )
+        .await
+    );
     if let Some(response) = require_unconfirmed_or_pending(&mut web) {
         return response;
     }
@@ -49,10 +51,12 @@ pub async fn update(
         Err(error) => return halt(&state, error, None),
     };
 
-    let mut web = match begin(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(
+        crate::app::controllers::settings::base_controller::begin_unfunctional(
+            &state, peer, &headers,
+        )
+        .await
+    );
     let result = async {
         if let Some(response) = require_unconfirmed_or_pending(&mut web) {
             return Ok(response);
@@ -91,10 +95,7 @@ pub async fn update(
         )
         .await?;
 
-        if errors.is_empty()
-            && email_changed
-            && !crate::models::user::skip_mx_check(state.rails_env())
-        {
+        if errors.is_empty() && email_changed && !crate::models::user::skip_mx_check() {
             let attempt_ip: Option<String> =
                 sqlx::query_scalar("SELECT host(sign_up_ip) FROM users WHERE id=$1")
                     .bind(current.user.id)
@@ -182,30 +183,6 @@ pub async fn update(
     web.respond(result)
 }
 
-async fn begin(
-    state: &AppState,
-    peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
-    headers: &HeaderMap,
-) -> Result<Web, crate::app::controllers::application_controller::Halted> {
-    let mut web = begin_web(
-        state,
-        peer.map(|Extension(ConnectInfo(peer))| peer),
-        headers,
-        Guards {
-            check_self_destruct: true,
-            require_functional: false,
-            update_user_sign_in: true,
-            store_referrer: false,
-        },
-    )
-    .await?;
-    if web.current.is_none() {
-        let path = web.routes.new_user_session_path();
-        return Err(web.redirect_to(&path).into());
-    }
-    Ok(web)
-}
-
 fn require_unconfirmed_or_pending(web: &mut Web) -> Option<Response> {
     let current = web.current.as_ref()?;
     if current.user.is_confirmed() && current.user.approved {
@@ -236,10 +213,7 @@ async fn render_show(
     errors: &[String],
 ) -> AppResult<page::Rendered> {
     let locale = web.locale();
-    let user = match web.current.as_ref() {
-        Some(current) => Some(UserChrome::load(state.reading(), current.user.id).await?),
-        None => None,
-    };
+    let user = crate::app::views::page::UserChrome::for_web(state, web).await?;
     let token = web.csrf_token();
     let hosts = state.hosts();
 
@@ -250,11 +224,7 @@ async fn render_show(
     let messages = error_messages::render(&locale, errors.len(), &[]);
     let sign_up_tag = page::typescript_tag(state, SIGN_UP_ENTRYPOINT);
 
-    let user_id = web
-        .current
-        .as_ref()
-        .map(|current| current.user.id)
-        .ok_or_else(|| crate::error::AppError::Internal("missing user".to_owned()))?;
+    let user_id = web.current_user()?.user.id;
 
     let (disabled, confirmed, confirmation_sent): (bool, bool, bool) = sqlx::query_as(
         "SELECT disabled,confirmed_at IS NOT NULL,confirmation_sent_at IS NOT NULL \
@@ -280,27 +250,12 @@ async fn render_show(
         sign_up_tag: &sign_up_tag,
     });
 
-    let flashes = crate::app::views::application::flashes::render(
-        &web.flash
-            .iter()
-            .map(|(key, value)| (key.to_owned(), value.clone()))
-            .collect(),
-    );
+    let flashes = crate::app::views::application::flashes::render(&web.flash.to_map());
     let page_title = show::page_title(&locale, mails_disabled);
 
     page::render_auth(
         state,
-        &PageRequest {
-            locale: &locale,
-            user: user.as_ref(),
-            csrf_token: Some(&token),
-            skip_csrf_meta_tags: false,
-            force_color_scheme: None,
-            html_classes: None,
-            host: &hosts.web_domain,
-            web_app: false,
-            admin: false,
-        },
+        &PageRequest::new(&locale, user.as_ref(), &token, &hosts.web_domain),
         &AuthPage {
             page_title: Some(&page_title),
             body: &body,

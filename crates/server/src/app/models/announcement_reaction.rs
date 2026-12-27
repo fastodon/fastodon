@@ -1,3 +1,4 @@
+use crate::app::lib::validation_error_formatter::validation_if_any;
 use crate::vendor::ruby_string::is_blank;
 use chrono::NaiveDateTime;
 use redis::aio::ConnectionManager;
@@ -74,10 +75,6 @@ pub fn validate(
     }
 
     errors
-}
-
-pub fn validation_error(errors: &[Error]) -> Option<AppError> {
-    crate::app::lib::validation_error_formatter::validation_if_any(errors)
 }
 
 pub async fn local_enabled_emoji(pool: &PgPool, name: &str) -> AppResult<Option<CustomEmojiRow>> {
@@ -165,7 +162,7 @@ impl AnnouncementReaction {
             is_new_reaction,
             distinct_other_name_count,
         );
-        if let Some(error) = validation_error(&errors) {
+        if let Some(error) = validation_if_any(&errors) {
             return Err(error);
         }
 

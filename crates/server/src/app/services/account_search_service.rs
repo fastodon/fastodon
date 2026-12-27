@@ -1,5 +1,4 @@
 use crate::vendor::ruby_string::is_blank;
-use std::sync::OnceLock;
 
 use crate::app::services::activitypub_context::Context;
 use crate::app::services::resolve_account_service;
@@ -20,20 +19,18 @@ pub struct Options {
     pub query_fasp: bool,
 }
 
-fn mention_only_regex() -> &'static fancy_regex::Regex {
-    static REGEX: OnceLock<fancy_regex::Regex> = OnceLock::new();
-    REGEX.get_or_init(|| {
+static MENTION_ONLY_REGEX: std::sync::LazyLock<fancy_regex::Regex> =
+    std::sync::LazyLock::new(|| {
         fancy_regex::Regex::new(&format!(
             "(?i)\\A{}\\z",
             crate::models::account::mention_re_pattern()
         ))
         .expect("MENTION_ONLY_RE compiles")
-    })
-}
+    });
 
 pub fn username_complete(query: &str) -> bool {
     query.contains('@')
-        && mention_only_regex()
+        && MENTION_ONLY_REGEX
             .is_match(&format!("@{query}"))
             .unwrap_or(false)
 }

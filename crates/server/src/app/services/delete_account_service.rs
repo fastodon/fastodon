@@ -2,7 +2,7 @@ use chrono::{DateTime, NaiveDateTime, Utc};
 use redis::aio::ConnectionManager;
 use sqlx::PgPool;
 
-use crate::app::serializers::ap_serializer::{self, Ctx, Relation};
+use crate::app::serializers::ap_serializer::{self, Ctx};
 use crate::app::workers;
 use crate::error::AppResult;
 use crate::models::account::AccountRow;
@@ -133,11 +133,12 @@ async fn reject_follows(context: &mut Context<'_>, account: &AccountRow) -> AppR
         .collect();
     let targets = crate::models::account::find_many(context.pool, &target_ids).await?;
     for (follow, target) in follows.into_iter().zip(targets) {
-        let payload = relation_payload(
+        let payload = crate::app::serializers::ap_hydrate::relation_payload(
             context.ap_ctx,
-            &follow,
             account,
             &target,
+            follow.id,
+            follow.uri.clone(),
             ap_serializer::reject_follow,
         );
         workers::perform_async(
@@ -166,11 +167,12 @@ async fn undo_follows(context: &mut Context<'_>, account: &AccountRow) -> AppRes
     let follower_ids: Vec<i64> = follows.iter().map(|follow| follow.account_id).collect();
     let followers = crate::models::account::find_many(context.pool, &follower_ids).await?;
     for (follow, follower) in follows.into_iter().zip(followers) {
-        let payload = relation_payload(
+        let payload = crate::app::serializers::ap_hydrate::relation_payload(
             context.ap_ctx,
-            &follow,
             &follower,
             account,
+            follow.id,
+            follow.uri.clone(),
             ap_serializer::undo_follow,
         );
         workers::perform_async(
@@ -187,22 +189,6 @@ async fn undo_follows(context: &mut Context<'_>, account: &AccountRow) -> AppRes
     Ok(())
 }
 
-fn relation_payload(
-    ctx: &Ctx,
-    follow: &Follow,
-    follower: &AccountRow,
-    followee: &AccountRow,
-    serializer: fn(&Ctx, &Relation) -> ap_serializer::Doc,
-) -> String {
-    let relation = Relation {
-        uri: follow.uri.clone(),
-        id: follow.id,
-        account: crate::app::lib::inline_renderer::account_ref(follower),
-        target_account: crate::app::lib::inline_renderer::account_ref(followee),
-    };
-    crate::vendor::active_support_json::encode(&ap_serializer::render(&serializer(ctx, &relation)))
-}
-
 async fn delete_actor(context: &mut Context<'_>, account: &AccountRow) -> AppResult<()> {
     let record = ap_serializer::DeleteActor {
         account: crate::app::lib::inline_renderer::account_ref(account),
@@ -211,7 +197,7 @@ async fn delete_actor(context: &mut Context<'_>, account: &AccountRow) -> AppRes
         &ap_serializer::delete_actor(context.ap_ctx, &record),
     ));
 
-    let mut delivery = follower_inboxes(context.pool, account.id).await?;
+    let mut delivery = crate::models::account::follower_inboxes(context.pool, account.id).await?;
     for relay in crate::models::relay::Relay::inboxes_for_account(context.pool, account.id).await? {
         if !delivery.contains(&relay) {
             delivery.push(relay);
@@ -269,24 +255,8 @@ async fn push_deliveries(
             ]
         })
         .collect();
-    for chunk in args.chunks(1_000) {
-        workers::perform_bulk_unlimited(redis, worker, chunk).await?;
-    }
+    workers::perform_bulk_in_batches(redis, worker, args, 1_000).await?;
     Ok(())
-}
-
-async fn follower_inboxes(pool: &PgPool, account_id: i64) -> AppResult<Vec<String>> {
-    let urls = sqlx::query_scalar::<_, String>(
-        "SELECT coalesce(nullif(accounts.shared_inbox_url, ''), accounts.inbox_url) \
-                AS preferred_inbox_url \
-         FROM accounts INNER JOIN follows ON follows.account_id = accounts.id \
-         WHERE follows.target_account_id = $1 AND accounts.protocol = 1 \
-         GROUP BY preferred_inbox_url",
-    )
-    .bind(account_id)
-    .fetch_all(pool)
-    .await?;
-    crate::models::account::keep_available_inboxes(pool, urls).await
 }
 
 async fn purge_content(
@@ -504,12 +474,7 @@ async fn purge_media_attachments(
             continue;
         }
         attachment
-            .destroy(
-                context.pool,
-                context.redis,
-                storage,
-                crate::config::cache_buster::CacheBusterConfig::enabled_from_process(),
-            )
+            .destroy(context.pool, context.redis, storage)
             .await?;
     }
     Ok(())
@@ -542,14 +507,13 @@ async fn purge_favourites(context: &mut Context<'_>, account: &AccountRow) -> Ap
     )
     .await?;
 
-    for status_id in &status_ids {
-        crate::config::cache::delete(context.redis, &format!("v3:statuses/{status_id}")).await?;
-        crate::config::cache::delete(
-            context.redis,
-            &format!("statuses/show:v3:statuses/{status_id}"),
-        )
-        .await?;
-    }
+    crate::config::cache::delete_multi(
+        context.redis,
+        status_ids
+            .iter()
+            .flat_map(|&status_id| crate::models::quote::parent_cache_keys(status_id)),
+    )
+    .await?;
 
     sqlx::query("DELETE FROM favourites WHERE account_id = $1")
         .bind(account.id)

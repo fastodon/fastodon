@@ -40,17 +40,13 @@ async fn index(
     RawQuery(raw): RawQuery,
     env: RequestEnv,
 ) -> AppResult<Response> {
-    let resolved = match base_controller::resolve(
+    let resolved = crate::or_respond!(base_controller::resolve(
         &state,
         &env,
         Some(Param::IdString(&account_id)),
         &Options::default(),
     )
-    .await?
-    {
-        Ok(resolved) => resolved,
-        Err(response) => return Ok(response),
-    };
+    .await? => Ok);
 
     let account = resolved.account();
     let viewer = resolved.signed_request_account().map(|account| account.id);

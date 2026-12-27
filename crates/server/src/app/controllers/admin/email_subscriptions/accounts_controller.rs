@@ -1,15 +1,12 @@
-use crate::vendor::ruby_string::is_blank;
 use std::collections::HashMap;
 
 use axum::extract::{ConnectInfo, Path, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::get;
 use axum::{Extension, Router};
 
-use crate::app::controllers::admin::base_controller::{
-    begin_page, finish_page, finish_redirect, finish_response,
-};
+use crate::app::controllers::admin::base_controller::{begin_page, finish_page, finish_response};
 use crate::app::controllers::admin::email_subscriptions_controller::{
     account_path, authorize, ROLES_PATH,
 };
@@ -49,7 +46,7 @@ pub fn routes() -> Router<AppState> {
         )
 }
 
-fn require_enabled(state: &AppState) -> AppResult<()> {
+pub(crate) fn require_enabled(state: &AppState) -> AppResult<()> {
     if crate::config::email_subscriptions::enabled(&state.env) {
         Ok(())
     } else {
@@ -64,14 +61,11 @@ pub async fn show(
     Path(id): Path<String>,
     axum::extract::RawQuery(raw): axum::extract::RawQuery,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         require_enabled(&state)?;
         authorize(&web, crate::policies::email_subscription::show)?;
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let query = crate::vendor::action_controller::Parameters::query_strings(raw.as_deref())?;
         render_show(&state, &mut web, id, &query).await
     }
@@ -104,13 +98,10 @@ async fn toggle(
     id: String,
     value: bool,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         require_enabled(&state)?;
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let policy = if value {
             crate::policies::email_subscription::enable
         } else {
@@ -144,7 +135,7 @@ async fn toggle(
         {
             return Err(AppError::Internal(error.to_string()));
         }
-        Ok(finish_redirect(&mut web, &account_path(id)))
+        Ok(web.redirect_to(&account_path(id)))
     }
     .await;
     finish_response(&mut web, result)
@@ -195,11 +186,11 @@ async fn render_show(
     .fetch_all(state.reading())
     .await?;
 
-    let display_name = if is_blank(&account.display_name) {
-        account.username.clone()
-    } else {
-        account.display_name.clone()
-    };
+    let display_name = crate::app::helpers::accounts_helper::name_or_username(
+        &account.display_name,
+        &account.username,
+    )
+    .to_owned();
 
     let last_status_at: Option<chrono::NaiveDateTime> =
         sqlx::query_scalar("SELECT last_status_at FROM account_stats WHERE account_id = $1")
@@ -248,12 +239,7 @@ async fn render_show(
         .collect();
 
     let pagination = page::paginate(state, &locale, page_number, total_pages, &|page| {
-        let pairs: Vec<(&str, Option<String>)> = if page > 1 {
-            vec![("page", Some(page.to_string()))]
-        } else {
-            Vec::new()
-        };
-        crate::config::routes::with_query(&account_path(account_id), &pairs)
+        crate::app::views::page::page_url(&account_path(account_id), Vec::new(), page)
     });
 
     let notice = if !enabled {

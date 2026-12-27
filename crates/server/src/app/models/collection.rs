@@ -285,13 +285,7 @@ impl Collection {
     }
 
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM collections WHERE id = $1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "collections", COLUMNS, id).await
     }
 
     pub async fn find_by_account_and_uri(
@@ -316,11 +310,7 @@ impl Collection {
         collection_limit: i64,
     ) -> AppResult<(Self, Vec<crate::models::collection_item::CollectionItem>)> {
         let account_id = attributes.account_id.ok_or_else(|| {
-            crate::app::lib::validation_error_formatter::validation(&[
-                crate::app::lib::validation_error_formatter::Entry::new(
-                    MODEL_NAME, "account", "required",
-                ),
-            ])
+            crate::app::lib::validation_error_formatter::error(MODEL_NAME, "account", "required")
         })?;
         let tag_usable = match attributes.tag_id {
             Some(tag_id) => match crate::models::tag::TagRow::find(pool, tag_id).await {

@@ -6,7 +6,6 @@ use axum::routing::get;
 use axum::{Json, Router};
 use serde_json::{json, Value};
 
-use crate::app::controllers::api::v1::admin::trends::base_controller as admin_base;
 use crate::app::controllers::concerns::accountable_concern::log_action;
 use crate::app::controllers::concerns::api::pagination::{self, query_pairs, Params};
 use crate::auth::OptionalCurrentUser;
@@ -94,9 +93,7 @@ pub async fn index(
 
     let records = domain_block::paginated_by_id(state.reading(), limit, params.cursor()).await?;
 
-    admin_base::pundit(&state, &user)
-        .await?
-        .authorize(policies::domain_block::index)?;
+    user.admin()?.authorize(policies::domain_block::index)?;
 
     let ids: Vec<i64> = records.iter().map(|record| record.id).collect();
     let base = state
@@ -112,11 +109,7 @@ pub async fn index(
     let window = pagination::window_with(&base, &carried, &ids, limit, true);
 
     let body: Vec<Value> = records.iter().map(rendered).collect();
-    Ok((
-        pagination::headers(window.next_path.as_deref(), window.prev_path.as_deref()),
-        Json(Value::Array(body)),
-    )
-        .into_response())
+    Ok((window.headers(), Json(Value::Array(body))).into_response())
 }
 
 pub async fn show(
@@ -127,9 +120,7 @@ pub async fn show(
     authorize_read(&user)?;
     let id = crate::auth::parse_id(&id)?;
     let record = find(&state, id).await?;
-    admin_base::pundit(&state, &user)
-        .await?
-        .authorize(policies::domain_block::show)?;
+    user.admin()?.authorize(policies::domain_block::show)?;
     Ok(Json(rendered(&record)).into_response())
 }
 
@@ -139,19 +130,9 @@ pub async fn create(
     request: axum::extract::Request,
 ) -> AppResult<Response> {
     authorize_write(&user)?;
-    admin_base::pundit(&state, &user)
-        .await?
-        .authorize(policies::domain_block::create)?;
+    user.admin()?.authorize(policies::domain_block::create)?;
 
-    let locale = crate::app::controllers::concerns::localized::LocaleRequest::from_uri_headers(
-        request.uri(),
-        request.headers(),
-    )
-    .resolve(
-        &state.env,
-        user.resource_owner()
-            .and_then(|user| user.locale.as_deref()),
-    );
+    let locale = crate::app::controllers::concerns::localized::current_locale(&state.env);
     let params = Parameters::from_request(request).await?;
     let domain = params.string("domain").unwrap_or_default();
     let changes = changes_from(&params);
@@ -197,7 +178,9 @@ pub async fn create(
         }
     }
 
-    let id = domain_block::create_record(state.writing(), &domain, &changes).await?;
+    let id =
+        domain_block::create_record(state.writing(), &mut state.redis.clone(), &domain, &changes)
+            .await?;
     let record = find(&state, id).await?;
 
     let mut redis = state.redis.clone();
@@ -221,9 +204,7 @@ pub async fn update(
     authorize_write(&user)?;
     let id = crate::auth::parse_id(&id)?;
     let record = find(&state, id).await?;
-    admin_base::pundit(&state, &user)
-        .await?
-        .authorize(policies::domain_block::update)?;
+    user.admin()?.authorize(policies::domain_block::update)?;
 
     let params = Parameters::from_request(request).await?;
     let changes = changes_from(&params);
@@ -250,9 +231,7 @@ pub async fn destroy(
     authorize_write(&user)?;
     let id = crate::auth::parse_id(&id)?;
     let record = find(&state, id).await?;
-    admin_base::pundit(&state, &user)
-        .await?
-        .authorize(policies::domain_block::destroy)?;
+    user.admin()?.authorize(policies::domain_block::destroy)?;
 
     crate::app::services::unblock_domain_service::call(state.writing(), record.id).await?;
 
@@ -272,19 +251,16 @@ async fn log(
     action: &str,
     record: &DomainBlockRecord,
 ) -> AppResult<()> {
-    let Some(current) = user.resource_owner() else {
-        return Ok(());
-    };
+    let account_id = user.admin_account_id()?;
     log_action(
         state.writing(),
-        current.account_id,
+        account_id,
         action,
-        LogTarget {
-            target_type: Some("DomainBlock".to_owned()),
-            target_id: Some(record.id),
-            human_identifier: Some(record.rule.to_log_human_identifier().to_owned()),
-            ..LogTarget::default()
-        },
+        LogTarget::new(
+            "DomainBlock",
+            record.id,
+            record.rule.to_log_human_identifier().to_owned(),
+        ),
     )
     .await?;
     Ok(())

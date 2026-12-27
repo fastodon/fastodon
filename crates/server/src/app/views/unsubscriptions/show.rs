@@ -51,10 +51,7 @@ pub fn render(view: &Show<'_>) -> String {
         .to_owned(),
     };
     let authenticity = view.authenticity_token.map_or_else(String::new, |token| {
-        format!(
-            "<input type=\"hidden\" name=\"authenticity_token\" value=\"{}\" />",
-            escape_once_html(token)
-        )
+        crate::vendor::action_view::authenticity_token_field(token)
     });
     let hidden = |name: &str, value: Option<&str>| match value {
         Some(value) => format!(

@@ -128,6 +128,62 @@ pub fn available_sign_up_url(mode: &str, omniauth_only: bool) -> AvailableSignUp
     }
 }
 
+/// The authorization parameters `#pre_auth_from_stored_location` takes from the stored URL.
+const PRE_AUTH_PARAMS: [&str; 8] = [
+    "client_id",
+    "code_challenge",
+    "code_challenge_method",
+    "response_type",
+    "response_mode",
+    "redirect_uri",
+    "scope",
+    "state",
+];
+
+/// `RegistrationHelper#pre_auth_from_stored_location`: the OAuth authorization request saved
+/// in `session[:user_return_to]`, when its client is valid and it is authorizable.
+pub(crate) async fn pre_auth_from_stored_location(
+    state: &crate::AppState,
+    session: &crate::support::action_dispatch::session::Session,
+) -> AppResult<Option<crate::app::controllers::oauth::authorizations_controller::PreAuthorization>>
+{
+    use crate::error::AppError;
+
+    let Some(url) =
+        crate::app::controllers::auth::sessions_controller::stored_location_for(session)
+            .filter(|url| !crate::vendor::ruby_string::is_blank(url))
+    else {
+        return Ok(None);
+    };
+    let parsed = crate::vendor::addressable_uri::Uri::parse_str(&url).map_err(|error| {
+        AppError::Internal(format!("Addressable::URI::InvalidURIError: {error:?}"))
+    })?;
+    // `query_values.with_indifferent_access` raises NoMethodError on a URL without a query.
+    let values = parsed.query_values().ok_or_else(|| {
+        AppError::Internal("undefined method 'with_indifferent_access' for nil".to_owned())
+    })?;
+    let params: std::collections::HashMap<String, String> = PRE_AUTH_PARAMS
+        .iter()
+        .filter_map(|key| {
+            values
+                .get(*key)
+                .cloned()
+                .flatten()
+                .map(|value| ((*key).to_owned(), value))
+        })
+        .collect();
+
+    match crate::app::controllers::oauth::authorizations_controller::pre_authorize(state, &params)
+        .await
+    {
+        Ok(pre) => Ok(Some(pre)),
+        Err(error) if error.status == axum::http::StatusCode::INTERNAL_SERVER_ERROR => {
+            Err(AppError::Internal(error.description))
+        }
+        Err(_) => Ok(None),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -190,61 +246,5 @@ mod tests {
             available_sign_up_url("open", false),
             AvailableSignUpUrl::Internal
         );
-    }
-}
-
-/// The authorization parameters `#pre_auth_from_stored_location` takes from the stored URL.
-const PRE_AUTH_PARAMS: [&str; 8] = [
-    "client_id",
-    "code_challenge",
-    "code_challenge_method",
-    "response_type",
-    "response_mode",
-    "redirect_uri",
-    "scope",
-    "state",
-];
-
-/// `RegistrationHelper#pre_auth_from_stored_location`: the OAuth authorization request saved
-/// in `session[:user_return_to]`, when its client is valid and it is authorizable.
-pub(crate) async fn pre_auth_from_stored_location(
-    state: &crate::AppState,
-    session: &crate::support::action_dispatch::session::Session,
-) -> AppResult<Option<crate::app::controllers::oauth::authorizations_controller::PreAuthorization>>
-{
-    use crate::error::AppError;
-
-    let Some(url) =
-        crate::app::controllers::auth::sessions_controller::stored_location_for(session)
-            .filter(|url| !crate::vendor::ruby_string::is_blank(url))
-    else {
-        return Ok(None);
-    };
-    let parsed = crate::vendor::addressable_uri::Uri::parse_str(&url).map_err(|error| {
-        AppError::Internal(format!("Addressable::URI::InvalidURIError: {error:?}"))
-    })?;
-    // `query_values.with_indifferent_access` raises NoMethodError on a URL without a query.
-    let values = parsed.query_values().ok_or_else(|| {
-        AppError::Internal("undefined method 'with_indifferent_access' for nil".to_owned())
-    })?;
-    let params: std::collections::HashMap<String, String> = PRE_AUTH_PARAMS
-        .iter()
-        .filter_map(|key| {
-            values
-                .get(*key)
-                .cloned()
-                .flatten()
-                .map(|value| ((*key).to_owned(), value))
-        })
-        .collect();
-
-    match crate::app::controllers::oauth::authorizations_controller::pre_authorize(state, &params)
-        .await
-    {
-        Ok(pre) => Ok(Some(pre)),
-        Err(error) if error.status == axum::http::StatusCode::INTERNAL_SERVER_ERROR => {
-            Err(AppError::Internal(error.description))
-        }
-        Err(_) => Ok(None),
     }
 }

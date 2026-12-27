@@ -21,7 +21,7 @@ pub async fn index(
 ) -> AppResult<Response> {
     // `authorize_if_got_token! :'admin:read'`
     admin_base::authorize_read(&user)?;
-    let pundit = admin_base::pundit(&state, &user).await?;
+    let pundit = user.admin()?;
     pundit.authorize(crate::policies::server_check::index)?;
 
     let checks = crate::app::controllers::admin::server_checks_controller::checks_for(

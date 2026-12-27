@@ -186,8 +186,6 @@ fn linked_css(config: &Config, html: &str) -> Result<Option<(String, String)>, E
 }
 
 fn remove_ids(html: &str) -> String {
-    use sha2::{Digest, Sha256};
-
     static ANCHORS: OnceLock<Regex> = OnceLock::new();
     let anchors = ANCHORS.get_or_init(|| Regex::new(r##"(?i)\bhref="#([^"]*)""##).unwrap());
     let targets: std::collections::HashSet<String> = anchors
@@ -196,7 +194,7 @@ fn remove_ids(html: &str) -> String {
         .collect();
     let html = anchors
         .replace_all(html, |captures: &regex::Captures<'_>| {
-            let hash = crate::vendor::hex::lower(&Sha256::digest(captures[1].as_bytes()));
+            let hash = crate::vendor::sha256_hex(&captures[1]);
             format!("href=\"#{hash}\"")
         })
         .into_owned();
@@ -204,7 +202,7 @@ fn remove_ids(html: &str) -> String {
     let ids = IDS.get_or_init(|| Regex::new(r#"(?i)\s+id="([^"]*)""#).unwrap());
     ids.replace_all(&html, |captures: &regex::Captures<'_>| {
         if targets.contains(&captures[1]) {
-            let hash = crate::vendor::hex::lower(&Sha256::digest(captures[1].as_bytes()));
+            let hash = crate::vendor::sha256_hex(&captures[1]);
             format!(" id=\"{hash}\"")
         } else {
             String::new()
@@ -275,7 +273,6 @@ pub async fn inline_detached(config: &Config, html: &str) -> Result<String, Erro
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sha2::Digest;
 
     #[tokio::test]
     async fn bundled_assets_are_loaded_and_inlined_with_premailer_options() {
@@ -311,7 +308,7 @@ mod tests {
             r##"<!DOCTYPE html><html><head><style data-premailer="ignore">a:hover { color: blue; }</style><link rel="stylesheet" href="/packs/styles/entrypoints/mailer.scss"></head><body><a href="#target">Jump</a><p id="target">Text</p><div id="unused">Other</div></body></html>"##,
         )
         .unwrap();
-        let hash = crate::vendor::hex::lower(&sha2::Sha256::digest(b"target"));
+        let hash = crate::vendor::sha256_hex(b"target");
         assert!(output.contains("style=\"color: red;\""), "{output}");
         assert!(output.contains(&format!("href=\"#{hash}\"")));
         assert!(output.contains(&format!("id=\"{hash}\"")));

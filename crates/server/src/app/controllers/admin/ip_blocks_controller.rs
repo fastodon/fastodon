@@ -3,16 +3,14 @@ use std::collections::HashMap;
 
 use axum::extract::{ConnectInfo, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::{get, post};
 use axum::{Extension, Router};
 use serde_json::Value;
 
 use crate::app::controllers::admin::base_controller::authorize;
 use crate::app::controllers::admin::base_controller::current_user;
-use crate::app::controllers::admin::base_controller::{
-    begin_page, finish_error, finish_page, finish_redirect, finish_response,
-};
+use crate::app::controllers::admin::base_controller::{begin_page, finish_page, finish_response};
 use crate::app::controllers::application_controller::Web;
 use crate::app::controllers::concerns::accountable_concern::log_action;
 use crate::app::views::admin::ip_blocks::index::{self as index_view, Index};
@@ -65,11 +63,7 @@ impl Fields {
 
     fn from_params(params: &Parameters) -> Result<Self, AppError> {
         params.require("ip_block")?;
-        let field = |name: &str| {
-            params
-                .dig(&["ip_block", name])
-                .and_then(crate::vendor::action_controller::to_param_string)
-        };
+        let field = |name: &str| params.dig_string(&["ip_block", name]);
         Ok(Self {
             ip: field("ip"),
             severity: field("severity"),
@@ -87,10 +81,7 @@ pub async fn index(
     headers: HeaderMap,
     axum::extract::RawQuery(raw): axum::extract::RawQuery,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::ip_block::index)?;
         let query = crate::vendor::action_controller::Parameters::query_strings(raw.as_deref())?;
@@ -103,7 +94,7 @@ pub async fn index(
                     "alert",
                     Value::String(t(&locale, "admin.ip_blocks.format_error").to_owned()),
                 );
-                return Ok(finish_redirect(&mut web, IP_BLOCKS_PATH));
+                return Ok(web.redirect_to(IP_BLOCKS_PATH));
             }
         }
         let rendered = render_index(&state, &mut web, &query).await;
@@ -118,13 +109,10 @@ pub async fn new(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::ip_block::create)?;
-        render_new(&state, &mut web, &Fields::blank(), &[]).await
+        render_new(&state, &mut web, &Fields::blank(), None).await
     }
     .await;
     finish_page(&mut web, result)
@@ -136,10 +124,7 @@ pub async fn create(
     headers: HeaderMap,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         let account_id = authorize(&web, crate::policies::ip_block::create)?;
         let params = Parameters::from_request(request).await?;
@@ -158,6 +143,7 @@ pub async fn create(
 
         let record = IpBlock::create(
             state.writing(),
+            &mut state.redis.clone(),
             cidr,
             severity,
             fields.comment.as_deref().unwrap_or_default(),
@@ -166,26 +152,20 @@ pub async fn create(
         .await;
         Ok(match record {
             Ok(record) => {
-                let target = LogTarget {
-                    target_type: Some("IpBlock".to_owned()),
-                    target_id: Some(record.id),
-                    human_identifier: Some(record.to_log_human_identifier()),
-                    ..LogTarget::default()
-                };
+                let target = LogTarget::new("IpBlock", record.id, record.to_log_human_identifier());
                 log_action(state.writing(), account_id, "create", target).await?;
                 let locale = web.locale();
                 web.flash.set(
                     "notice",
                     Value::String(t(&locale, "admin.ip_blocks.created_msg").to_owned()),
                 );
-                finish_redirect(&mut web, IP_BLOCKS_PATH)
+                web.redirect_to(IP_BLOCKS_PATH)
             }
-            Err(AppError::Validation(message)) => {
-                let errors = vec![attribute_message(&message)];
-                let rendered = render_new(&state, &mut web, &fields, &errors).await;
+            Err(AppError::RecordInvalid(errors)) => {
+                let rendered = render_new(&state, &mut web, &fields, Some(&errors)).await;
                 finish_page(&mut web, rendered)
             }
-            Err(error) => finish_error(&mut web, error),
+            Err(error) => web.halt(error),
         })
     }
     .await;
@@ -198,28 +178,20 @@ pub async fn batch(
     headers: HeaderMap,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         let account_id = authorize(&web, crate::policies::ip_block::index)?;
         let params = Parameters::from_request(request).await?;
         let locale = web.locale();
 
-        let ids = match params.dig(&["form_ip_block_batch", "ip_block_ids"]) {
-            Some(Value::Array(items)) => items
-                .iter()
-                .filter_map(crate::vendor::action_controller::to_param_string)
-                .filter(|value| !value.is_empty())
-                .map(|value| crate::vendor::ruby_coerce::to_i(&value))
-                .collect::<Vec<i64>>(),
-            _ => {
+        let ids = match params.dig_ids(&["form_ip_block_batch", "ip_block_ids"]) {
+            Some(ids) => ids,
+            None => {
                 web.flash.set(
                     "alert",
                     Value::String(t(&locale, "admin.ip_blocks.no_ip_block_selected").to_owned()),
                 );
-                return Ok(finish_redirect(&mut web, IP_BLOCKS_PATH));
+                return Ok(web.redirect_to(IP_BLOCKS_PATH));
             }
         };
 
@@ -235,7 +207,7 @@ pub async fn batch(
             .is_some_and(|current| crate::policies::ip_block::destroy(&current.actor()));
 
         match form
-            .save(state.writing(), |_| {
+            .save(state.writing(), &mut state.redis.clone(), |_| {
                 if can_destroy {
                     Ok(())
                 } else {
@@ -253,19 +225,10 @@ pub async fn batch(
             }
             Err(error) => return Err(error),
         }
-        Ok(finish_redirect(&mut web, IP_BLOCKS_PATH))
+        Ok(web.redirect_to(IP_BLOCKS_PATH))
     }
     .await;
     finish_response(&mut web, result)
-}
-
-fn attribute_message(message: &str) -> String {
-    for prefix in ["Ip ", "Severity ", "Comment "] {
-        if let Some(rest) = message.strip_prefix(prefix) {
-            return rest.to_owned();
-        }
-    }
-    message.to_owned()
 }
 
 async fn render_index(
@@ -309,14 +272,7 @@ async fn render_index(
         t(&locale, "accounts.nothing_here"),
     );
     let pagination = page::paginate(state, &locale, page_number, total_pages, &|page| {
-        let mut pairs: Vec<(&str, Option<String>)> = Vec::new();
-        if page > 1 {
-            pairs.push(("page", Some(page.to_string())));
-        }
-        if let Some(ip) = ip {
-            pairs.push(("ip", Some(ip.clone())));
-        }
-        crate::config::routes::with_query(IP_BLOCKS_PATH, &pairs)
+        crate::app::views::page::page_url(IP_BLOCKS_PATH, vec![("ip", ip.cloned())], page)
     });
 
     let token = web.csrf_token();
@@ -355,11 +311,18 @@ async fn render_new(
     state: &AppState,
     web: &mut Web,
     fields: &Fields,
-    errors: &[String],
+    errors: Option<&crate::app::lib::validation_error_formatter::ValidationError>,
 ) -> AppResult<page::Rendered> {
     let locale = web.locale();
     let token = web.csrf_token();
-    let messages = error_messages::render(&locale, errors.len(), &[]);
+    let errors_on = |attribute: &str| {
+        errors.map_or_else(Vec::new, |errors| errors.messages_for(attribute, &locale))
+    };
+    let messages = error_messages::render(
+        &locale,
+        errors.map_or(0, |errors| errors.entries.len()),
+        &[],
+    );
     let body = new_view::render(&New {
         locale: &locale,
         url: IP_BLOCKS_PATH,
@@ -368,22 +331,11 @@ async fn render_new(
         expires_in: fields.expires_in,
         severity: fields.severity.as_deref(),
         comment: fields.comment.as_deref(),
-        ip_errors: errors,
+        ip_errors: &errors_on("ip"),
+        severity_errors: &errors_on("severity"),
         error_messages: &messages,
     });
     let title = new_view::page_title(&locale);
 
-    admin_page::render(
-        state,
-        web,
-        &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: IP_BLOCKS_PATH.to_owned(),
-        },
-    )
-    .await
+    admin_page::render_plain(state, web, &locale, &title, &body, IP_BLOCKS_PATH).await
 }

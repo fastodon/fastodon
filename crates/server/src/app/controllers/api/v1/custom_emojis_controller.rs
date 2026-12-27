@@ -51,7 +51,14 @@ pub async fn index(State(state): State<AppState>) -> AppResult<Response> {
     })
     .await?;
 
-    let mut response = ([(CONTENT_TYPE, "application/json; charset=utf-8")], body).into_response();
+    let mut response = (
+        [(
+            CONTENT_TYPE,
+            crate::support::action_dispatch::mime::JSON_UTF8,
+        )],
+        body,
+    )
+        .into_response();
     if !auth::disallow_unauthenticated_api_access(
         &state.env,
         state.runtime.config.limited_federation_mode,

@@ -2,16 +2,14 @@ use std::collections::HashMap;
 
 use axum::extract::{ConnectInfo, Path, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::{get, post};
 use axum::{Extension, Router};
 use serde_json::Value;
 
 use crate::app::controllers::admin::base_controller::authorize;
-use crate::app::controllers::admin::base_controller::{
-    begin_page, finish_page, finish_redirect, finish_response,
-};
-use crate::app::controllers::admin::statuses_controller::report_path;
+use crate::app::controllers::admin::base_controller::{begin_page, finish_page, finish_response};
+use crate::app::controllers::admin::reports_controller::report_path;
 use crate::app::controllers::application_controller::Web;
 use crate::app::views::admin::collections::{
     index as index_view, show as show_view, BATCH_OBJECT_NAME,
@@ -55,13 +53,10 @@ pub async fn index(
     Path(account_id): Path<String>,
     axum::extract::RawQuery(raw): axum::extract::RawQuery,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::admin_collection::index)?;
-        let account_id = account_id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let account_id = crate::auth::parse_id(&account_id)?;
         let query = crate::vendor::action_controller::Parameters::query_strings(raw.as_deref())?;
         render_index(&state, &mut web, account_id, &query).await
     }
@@ -76,13 +71,10 @@ pub async fn show(
     Path((account_id, id)): Path<(String, String)>,
     axum::extract::RawQuery(raw): axum::extract::RawQuery,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
-        let account_id = account_id.parse::<i64>().map_err(|_| AppError::NotFound)?;
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let account_id = crate::auth::parse_id(&account_id)?;
+        let id = crate::auth::parse_id(&id)?;
         let query = crate::vendor::action_controller::Parameters::query_strings(raw.as_deref())?;
         render_show(
             &state,
@@ -105,34 +97,18 @@ pub async fn batch(
     axum::extract::RawQuery(raw): axum::extract::RawQuery,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         let current_account_id = authorize(&web, crate::policies::admin_collection::index)?;
-        let account_id = account_id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let account_id = crate::auth::parse_id(&account_id)?;
         let query = crate::vendor::action_controller::Parameters::query_strings(raw.as_deref())?;
         let params = Parameters::from_request(request).await?;
         let locale = web.locale();
 
-        let report_id = params
-            .get("report_id")
-            .and_then(|value| value.as_str().map(crate::vendor::ruby_coerce::to_i))
-            .or_else(|| {
-                query
-                    .get("report_id")
-                    .map(|value| crate::vendor::ruby_coerce::to_i(value))
-            })
-            .filter(|value| *value > 0);
-
-        let action = if params.get("report").is_some() {
-            Some("report")
-        } else if params.get("remove_from_report").is_some() {
-            Some("remove_from_report")
-        } else {
-            None
-        };
+        let (report_id, action) =
+            crate::app::controllers::admin::statuses_controller::report_batch_target(
+                &params, &query,
+            );
 
         let missing = params.require(BATCH_OBJECT_NAME).is_err();
         let collection_ids: Vec<i64> = if missing {
@@ -159,6 +135,8 @@ pub async fn batch(
         } else if let Some(action) = action {
             crate::models::admin_collection_batch_action::process_action(
                 state.writing(),
+                &mut state.redis.clone(),
+                &state.runtime.renderer.ctx.routes.root_url(),
                 action,
                 current_account_id,
                 report_id,
@@ -174,7 +152,7 @@ pub async fn batch(
                 crate::config::routes::with_query(&collections_path(account_id), &[("page", page)])
             }
         };
-        Ok(finish_redirect(&mut web, &redirect))
+        Ok(web.redirect_to(&redirect))
     }
     .await;
     finish_response(&mut web, result)
@@ -306,14 +284,11 @@ async fn render_index(
     );
     let path = collections_path(account_id);
     let pagination = page::paginate(state, &locale, number, total_pages, &|page| {
-        let mut pairs: Vec<(&str, Option<String>)> = Vec::new();
-        if let Some(value) = report_id {
-            pairs.push(("report_id", Some(value.to_owned())));
-        }
-        if page > 1 {
-            pairs.push(("page", Some(page.to_string())));
-        }
-        crate::config::routes::with_query(&path, &pairs)
+        crate::app::views::page::page_url(
+            &path,
+            vec![("report_id", report_id.map(str::to_owned))],
+            page,
+        )
     });
 
     let token = web.csrf_token();
@@ -333,17 +308,13 @@ async fn render_index(
     });
     let title = index_view::page_title(&locale, &account.pretty_acct());
 
-    admin_page::render(
+    admin_page::render_plain(
         state,
         web,
         &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: collections_path(account_id),
-        },
+        &title,
+        &body,
+        collections_path(account_id),
     )
     .await
 }

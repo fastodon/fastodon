@@ -10,22 +10,9 @@ use mastodon::vendor::cidr::Cidr;
 use redis::AsyncCommands;
 use serde_json::json;
 
-async fn redis() -> Option<redis::aio::ConnectionManager> {
-    let url =
-        std::env::var("TEST_REDIS_URL").unwrap_or_else(|_| "redis://localhost:6379".to_owned());
-    let client = redis::Client::open(url).ok()?;
-    match client.get_connection_manager().await {
-        Ok(manager) => Some(manager),
-        Err(_) => {
-            eprintln!("skipping: Redis unavailable");
-            None
-        }
-    }
-}
-
 #[tokio::test]
 async fn an_oembed_endpoint_is_cached_where_it_is_read() {
-    let Some(mut redis) = redis().await else {
+    let Some(mut redis) = crate::support::db::redis("redis://localhost:6379").await else {
         return;
     };
     let url = "https://oembed-cache.example/watch?v=1";
@@ -55,7 +42,7 @@ async fn an_oembed_endpoint_is_cached_where_it_is_read() {
 
 #[tokio::test]
 async fn the_translation_languages_are_cached_with_the_automatic_source() {
-    let Some(mut redis) = redis().await else {
+    let Some(mut redis) = crate::support::db::redis("redis://localhost:6379").await else {
         return;
     };
     cache::delete(&mut redis, "translation_service/languages")

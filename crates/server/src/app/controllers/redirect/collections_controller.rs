@@ -1,6 +1,6 @@
 use axum::extract::{ConnectInfo, Path, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::get;
 use axum::{Extension, Router};
 
@@ -17,14 +17,9 @@ pub async fn show(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let mut web = match base_controller::begin(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(base_controller::begin(&state, peer, &headers).await);
     let result = async {
-        let id = id
-            .parse::<i64>()
-            .map_err(|_| crate::error::AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let collection = crate::models::collection::Collection::find(state.reading(), id).await?;
         let suspended = crate::models::account::find_by_id(state.reading(), collection.account_id)
             .await?

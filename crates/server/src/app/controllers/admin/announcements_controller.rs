@@ -3,7 +3,7 @@ use std::collections::HashMap;
 
 use axum::extract::{ConnectInfo, Path, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::{get, post};
 use axum::{Extension, Router};
 use serde_json::{json, Value};
@@ -11,7 +11,7 @@ use serde_json::{json, Value};
 use crate::app::controllers::admin::base_controller::authorize;
 use crate::app::controllers::admin::base_controller::current_user;
 use crate::app::controllers::admin::base_controller::{
-    begin_page, finish_error, finish_page, finish_redirect, finish_response, FORBIDDEN,
+    begin_page, finish_page, finish_response, FORBIDDEN,
 };
 use crate::app::controllers::application_controller::Web;
 use crate::app::controllers::concerns::accountable_concern::log_action;
@@ -133,8 +133,7 @@ impl Fields {
         params.require("announcement")?;
         let field = |name: &str| {
             params
-                .dig(&["announcement", name])
-                .and_then(crate::vendor::action_controller::to_param_string)
+                .dig_string(&["announcement", name])
                 .filter(|value| !is_blank(value))
         };
         Ok(Self {
@@ -174,10 +173,7 @@ pub async fn index(
     headers: HeaderMap,
     axum::extract::RawQuery(raw): axum::extract::RawQuery,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::announcement::index)?;
         let query = crate::vendor::action_controller::Parameters::query_strings(raw.as_deref())?;
@@ -192,10 +188,7 @@ pub async fn new(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::announcement::create)?;
         render_new(&state, &mut web, &Fields::blank(), &[]).await
@@ -210,12 +203,9 @@ pub async fn edit(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let record = Announcement::find(state.reading(), id).await?;
         authorize(&web, crate::policies::announcement::update)?;
         let fields = Fields::from_record(&record);
@@ -231,10 +221,7 @@ pub async fn create(
     headers: HeaderMap,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         let account_id = authorize(&web, crate::policies::announcement::create)?;
         let params = Parameters::from_request(request).await?;
@@ -266,14 +253,14 @@ pub async fn create(
                     };
                     web.flash
                         .set("notice", Value::String(t(&locale, key).to_owned()));
-                    finish_redirect(&mut web, ANNOUNCEMENTS_PATH)
+                    web.redirect_to(ANNOUNCEMENTS_PATH)
                 }
                 Err(AppError::Validation(message)) => {
                     let errors = vec![message];
                     let rendered = render_new(&state, &mut web, &fields, &errors).await;
                     finish_page(&mut web, rendered)
                 }
-                Err(error) => finish_error(&mut web, error),
+                Err(error) => web.halt(error),
             },
         )
     }
@@ -288,12 +275,9 @@ pub async fn update(
     Path(id): Path<String>,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let params = Parameters::from_request(request).await?;
         let record = Announcement::find(state.writing(), id).await?;
         let account_id = authorize(&web, crate::policies::announcement::update)?;
@@ -316,7 +300,7 @@ pub async fn update(
                         "notice",
                         Value::String(t(&locale, "admin.announcements.updated_msg").to_owned()),
                     );
-                    finish_redirect(&mut web, ANNOUNCEMENTS_PATH)
+                    web.redirect_to(ANNOUNCEMENTS_PATH)
                 }
                 Err(AppError::Validation(message)) => {
                     let errors = vec![message];
@@ -324,7 +308,7 @@ pub async fn update(
                         render_edit(&state, &mut web, id, record.published, &fields, &errors).await;
                     finish_page(&mut web, rendered)
                 }
-                Err(error) => finish_error(&mut web, error),
+                Err(error) => web.halt(error),
             },
         )
     }
@@ -357,12 +341,9 @@ async fn toggle(
     id: String,
     publish: bool,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let record = Announcement::find(state.writing(), id).await?;
         let account_id = authorize(&web, crate::policies::announcement::update)?;
 
@@ -393,7 +374,7 @@ async fn toggle(
         };
         web.flash
             .set("notice", Value::String(t(&locale, key).to_owned()));
-        Ok(finish_redirect(&mut web, ANNOUNCEMENTS_PATH))
+        Ok(web.redirect_to(ANNOUNCEMENTS_PATH))
     }
     .await;
     finish_response(&mut web, result)
@@ -405,12 +386,9 @@ pub async fn destroy(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let record = Announcement::find(state.writing(), id).await?;
         let account_id = authorize(&web, crate::policies::announcement::destroy)?;
         record.destroy(state.writing()).await?;
@@ -429,7 +407,7 @@ pub async fn destroy(
             "notice",
             Value::String(t(&locale, "admin.announcements.destroyed_msg").to_owned()),
         );
-        Ok(finish_redirect(&mut web, ANNOUNCEMENTS_PATH))
+        Ok(web.redirect_to(ANNOUNCEMENTS_PATH))
     }
     .await;
     finish_response(&mut web, result)
@@ -441,12 +419,9 @@ pub async fn preview(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let record = Announcement::find(state.reading(), id).await?;
         authorize_distribute(&web, &record)?;
         render_preview(&state, &mut web, &record).await
@@ -461,12 +436,9 @@ pub async fn test(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let record = Announcement::find(state.reading(), id).await?;
         authorize_distribute(&web, &record)?;
         let current = current_user(&web)?.clone();
@@ -482,7 +454,7 @@ pub async fn test(
             None,
         )
         .await?;
-        Ok(finish_redirect(&mut web, ANNOUNCEMENTS_PATH))
+        Ok(web.redirect_to(ANNOUNCEMENTS_PATH))
     }
     .await;
     finish_response(&mut web, result)
@@ -494,12 +466,9 @@ pub async fn distribute(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let record = Announcement::find(state.writing(), id).await?;
         authorize_distribute(&web, &record)?;
         record
@@ -512,20 +481,18 @@ pub async fn distribute(
             vec![json!(record.id)],
         )
         .await?;
-        Ok(finish_redirect(&mut web, ANNOUNCEMENTS_PATH))
+        Ok(web.redirect_to(ANNOUNCEMENTS_PATH))
     }
     .await;
     finish_response(&mut web, result)
 }
 
 fn log_target(record: &Announcement) -> LogTarget {
-    LogTarget {
-        target_type: Some("Announcement".to_owned()),
-        target_id: Some(record.id),
-        human_identifier: Some(record.to_log_human_identifier().to_owned()),
-        route_param: None,
-        permalink: None,
-    }
+    LogTarget::new(
+        "Announcement",
+        record.id,
+        record.to_log_human_identifier().to_owned(),
+    )
 }
 
 fn fields_html(locale: &str, fields: &Fields, published: bool) -> String {
@@ -569,14 +536,8 @@ async fn render_index(
         })
         .collect();
 
-    let ids = crate::models::record_filters::announcement::execute(state.reading(), &params)
-        .await
-        .map_err(|error| match error {
-            crate::models::record_filters::FilterExecutionError::Database(error) => {
-                AppError::Db(error)
-            }
-            other => AppError::InvalidParameter(other.to_string()),
-        })?;
+    let ids =
+        crate::models::record_filters::announcement::execute(state.reading(), &params).await?;
 
     let page_number = crate::vendor::kaminari::page_number(query.get("page"));
     let total_pages = crate::vendor::kaminari::total_pages(ids.len() as i64, PER_PAGE);
@@ -705,14 +666,11 @@ async fn render_index(
     );
 
     let pagination = page::paginate(state, &locale, page_number, total_pages, &|page| {
-        let mut pairs: Vec<(&str, Option<String>)> = params
-            .iter()
-            .map(|(key, value)| (key.as_str(), Some(value.clone())))
-            .collect();
-        if page > 1 {
-            pairs.push(("page", Some(page.to_string())));
-        }
-        crate::config::routes::with_query(ANNOUNCEMENTS_PATH, &pairs)
+        crate::app::views::page::page_url(
+            ANNOUNCEMENTS_PATH,
+            crate::app::views::page::carry(&params),
+            page,
+        )
     });
 
     let body = index_view::render(&Index {
@@ -758,19 +716,7 @@ async fn render_new(
     });
     let title = new_view::page_title(&locale);
 
-    admin_page::render(
-        state,
-        web,
-        &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: ANNOUNCEMENTS_PATH.to_owned(),
-        },
-    )
-    .await
+    admin_page::render_plain(state, web, &locale, &title, &body, ANNOUNCEMENTS_PATH).await
 }
 
 async fn render_edit(
@@ -794,19 +740,7 @@ async fn render_edit(
     });
     let title = edit_view::page_title(&locale);
 
-    admin_page::render(
-        state,
-        web,
-        &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: ANNOUNCEMENTS_PATH.to_owned(),
-        },
-    )
-    .await
+    admin_page::render_plain(state, web, &locale, &title, &body, ANNOUNCEMENTS_PATH).await
 }
 
 async fn render_preview(

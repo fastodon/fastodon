@@ -1,7 +1,7 @@
 use crate::vendor::ruby_string::is_blank;
 use axum::extract::{ConnectInfo, RawQuery, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::{get, post};
 use axum::{Extension, Router};
 
@@ -38,10 +38,7 @@ async fn cancel(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin(&state, peer, &headers, signed_out_guards()).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin(&state, peer, &headers, signed_out_guards()).await);
     let keys = web
         .rails_session
         .values()
@@ -80,24 +77,20 @@ fn signed_out_guards() -> Guards {
     }
 }
 
-fn signed_in_guards() -> Guards {
-    Guards {
-        check_self_destruct: false,
-        require_functional: false,
-        update_user_sign_in: true,
-        store_referrer: true,
-    }
-}
-
 pub async fn destroy(
     State(state): State<AppState>,
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin(&state, peer, &headers, signed_in_guards()).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(
+        begin(
+            &state,
+            peer,
+            &headers,
+            Guards::DEVISE_SKIP_SELF_DESTRUCT_AND_FUNCTIONAL
+        )
+        .await
+    );
     web.halt(AppError::NotFound)
 }
 
@@ -114,7 +107,7 @@ pub async fn public_invite(
         peer,
         headers,
         Some(invite_code),
-        &fullpath_of(&uri),
+        &crate::vendor::rack::fullpath(&uri),
         raw,
     )
     .await
@@ -127,13 +120,15 @@ pub async fn new(
     axum::extract::OriginalUri(uri): axum::extract::OriginalUri,
     RawQuery(raw): RawQuery,
 ) -> Response {
-    render_new_page(state, peer, headers, None, &fullpath_of(&uri), raw).await
-}
-
-pub fn fullpath_of(uri: &axum::http::Uri) -> String {
-    uri.path_and_query()
-        .map(|value| value.as_str().to_owned())
-        .unwrap_or_else(|| uri.path().to_owned())
+    render_new_page(
+        state,
+        peer,
+        headers,
+        None,
+        &crate::vendor::rack::fullpath(&uri),
+        raw,
+    )
+    .await
 }
 
 async fn render_new_page(
@@ -145,10 +140,7 @@ async fn render_new_page(
     raw: Option<String>,
 ) -> Response {
     let peer_ip = peer.as_ref().map(|Extension(ConnectInfo(peer))| peer.ip());
-    let mut web = match begin(&state, peer, &headers, signed_out_guards()).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin(&state, peer, &headers, signed_out_guards()).await);
     let result = async {
         let query = Parameters::query_strings(raw.as_deref())?;
 
@@ -366,16 +358,13 @@ pub async fn create(
     request: axum::extract::Request,
 ) -> Response {
     let peer_ip = peer.as_ref().map(|Extension(ConnectInfo(peer))| peer.ip());
-    let fullpath = fullpath_of(request.uri());
+    let fullpath = crate::vendor::rack::fullpath(request.uri());
     let params = match Parameters::from_request(request).await {
         Ok(params) => params,
         Err(error) => return halt(&state, error, None),
     };
 
-    let mut web = match begin(&state, peer, &headers, signed_out_guards()).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin(&state, peer, &headers, signed_out_guards()).await);
     let result = async {
         let field = |path: &[&str]| {
             params
@@ -495,7 +484,6 @@ pub async fn create(
             min_age,
             postpone_confirmation_emails: read_bool(&state, "postpone_confirmation_emails").await?,
             rails_env: state.rails_env(),
-            pepper: None,
         };
 
         let pool = state.writing();
@@ -813,29 +801,14 @@ async fn render_rules(
         rules: &translations,
     });
 
-    let flashes = crate::app::views::application::flashes::render(
-        &web.flash
-            .iter()
-            .map(|(key, value)| (key.to_owned(), value.clone()))
-            .collect(),
-    );
+    let flashes = crate::app::views::application::flashes::render(&web.flash.to_map());
     let page_title = view::page_title(&locale);
     let description = sign_up_description(state, &locale, invite).await?;
     let url = format!("{}{fullpath}", web.routes.base());
 
     page::render_auth(
         state,
-        &PageRequest {
-            locale: &locale,
-            user: None,
-            csrf_token: Some(&token),
-            skip_csrf_meta_tags: false,
-            force_color_scheme: None,
-            html_classes: None,
-            host: &hosts.web_domain,
-            web_app: false,
-            admin: false,
-        },
+        &PageRequest::new(&locale, None, &token, &hosts.web_domain),
         &AuthPage {
             page_title: Some(&page_title),
             body: &body,
@@ -928,29 +901,14 @@ async fn render_new(
         },
     });
 
-    let flashes = crate::app::views::application::flashes::render(
-        &web.flash
-            .iter()
-            .map(|(key, value)| (key.to_owned(), value.clone()))
-            .collect(),
-    );
+    let flashes = crate::app::views::application::flashes::render(&web.flash.to_map());
     let page_title = view::page_title(&locale);
     let description = sign_up_description(state, &locale, invite).await?;
     let url = format!("{}{fullpath}", web.routes.base());
 
     page::render_auth(
         state,
-        &PageRequest {
-            locale: &locale,
-            user: None,
-            csrf_token: Some(&token),
-            skip_csrf_meta_tags: false,
-            force_color_scheme: None,
-            html_classes: None,
-            host: &hosts.web_domain,
-            web_app: false,
-            admin: false,
-        },
+        &PageRequest::new(&locale, None, &token, &hosts.web_domain),
         &AuthPage {
             page_title: Some(&page_title),
             body: &body,
@@ -1054,10 +1012,15 @@ pub async fn edit(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin(&state, peer, &headers, signed_in_guards()).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(
+        begin(
+            &state,
+            peer,
+            &headers,
+            Guards::DEVISE_SKIP_SELF_DESTRUCT_AND_FUNCTIONAL
+        )
+        .await
+    );
     if web.current.is_none() {
         let path = web.routes.new_user_session_path();
         return web.redirect_to(&path);
@@ -1081,10 +1044,15 @@ pub async fn update(
         Err(error) => return halt(&state, error, None),
     };
 
-    let mut web = match begin(&state, peer, &headers, signed_in_guards()).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(
+        begin(
+            &state,
+            peer,
+            &headers,
+            Guards::DEVISE_SKIP_SELF_DESTRUCT_AND_FUNCTIONAL
+        )
+        .await
+    );
     let result = async {
         let Some(current) = web.current.clone() else {
             let path = web.routes.new_user_session_path();
@@ -1101,11 +1069,7 @@ pub async fn update(
             return Err(AppError::NotPermitted);
         }
 
-        let field = |name: &str| {
-            params
-                .dig(&["user", name])
-                .and_then(crate::vendor::action_controller::to_param_string)
-        };
+        let field = |name: &str| params.dig_string(&["user", name]);
         let email = field("email");
         let current_password = field("current_password").unwrap_or_default();
         let password = field("password").unwrap_or_default();
@@ -1116,7 +1080,6 @@ pub async fn update(
         if !crate::vendor::devise::compare_detached(
             &current.user.encrypted_password,
             &current_password,
-            None,
         )
         .await
         {
@@ -1191,7 +1154,6 @@ pub async fn update(
         if !password.is_empty() {
             let digest = match crate::vendor::devise::digest_detached(
                 &password,
-                None,
                 crate::vendor::devise::stretches(state.rails_env()),
             )
             .await
@@ -1311,10 +1273,7 @@ async fn render_edit(
 ) -> AppResult<page::Rendered> {
     use crate::app::views::auth::registrations::edit::{self as view, Edit, Errors};
 
-    let current = web
-        .current
-        .clone()
-        .ok_or_else(|| AppError::Internal("missing user".to_owned()))?;
+    let current = web.current_user()?.clone();
     let locale = web.locale();
     let hosts = state.hosts();
     let self_destruct = state.runtime.self_destruct;

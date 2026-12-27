@@ -236,13 +236,12 @@ async fn process_deprecation_notice(
     if deprecation.warning_issued == warning {
         return Ok(());
     }
-    let user_ids =
-        crate::models::user::PersistedUser::those_who_can(pool, &[Privilege::ViewDevops]).await?;
-    for user_id in user_ids {
-        let account_id: i64 = sqlx::query_scalar("SELECT account_id FROM users WHERE id = $1")
-            .bind(user_id)
-            .fetch_one(pool)
-            .await?;
+    let staff = crate::models::user::PersistedUser::those_who_can_with_accounts(
+        pool,
+        &[Privilege::ViewDevops],
+    )
+    .await?;
+    for (user_id, account_id) in staff {
         let settings = crate::models::concerns::user::has_settings::HasSettings::load(
             pool,
             user_id,
@@ -250,13 +249,7 @@ async fn process_deprecation_notice(
         )
         .await
         .map_err(|error| AppError::Internal(error.to_string()))?;
-        let enabled = settings
-            .settings
-            .get("notification_emails.end_of_support")
-            .ok()
-            .and_then(|value| value.as_bool())
-            .unwrap_or(false);
-        if enabled {
+        if settings.b("notification_emails.end_of_support") {
             workers::admin_mail_delivery::enqueue(
                 redis,
                 account_id,
@@ -289,15 +282,12 @@ async fn notify_devops(
         .iter()
         .any(|update| UpdateType::from_i32(update.kind) == Some(UpdateType::Patch));
 
-    let user_ids =
-        crate::models::user::PersistedUser::those_who_can(pool, &[Privilege::ViewDevops]).await?;
-
-    for user_id in user_ids {
-        let (account_id,): (i64,) = sqlx::query_as("SELECT account_id FROM users WHERE id = $1")
-            .bind(user_id)
-            .fetch_one(pool)
-            .await?;
-
+    let staff = crate::models::user::PersistedUser::those_who_can_with_accounts(
+        pool,
+        &[Privilege::ViewDevops],
+    )
+    .await?;
+    for (user_id, account_id) in staff {
         let settings = crate::models::concerns::user::has_settings::HasSettings::load(
             pool,
             user_id,

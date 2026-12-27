@@ -127,12 +127,7 @@ async fn merging_and_unmerging_move_an_authors_statuses_through_the_owned_timeli
     merge_worker::perform(&db, &mut redis, AUTHOR, OWNER, None)
         .await
         .unwrap();
-    assert_eq!(
-        timeline_size(&mut redis, "home", OWNER, None)
-            .await
-            .unwrap(),
-        2
-    );
+    assert_eq!(timeline_size(&mut redis, "home", OWNER).await.unwrap(), 2);
     assert!(
         !feed::is_regenerating(&mut redis, OWNER).await.unwrap(),
         "merging into home finishes the refresh"
@@ -141,12 +136,7 @@ async fn merging_and_unmerging_move_an_authors_statuses_through_the_owned_timeli
     merge_worker::perform(&db, &mut redis, AUTHOR, LIST_ID, Some("list"))
         .await
         .unwrap();
-    assert_eq!(
-        timeline_size(&mut redis, "list", LIST_ID, None)
-            .await
-            .unwrap(),
-        2
-    );
+    assert_eq!(timeline_size(&mut redis, "list", LIST_ID).await.unwrap(), 2);
 
     tag_unmerge_worker::perform(&db, &mut redis, TAG_ID, OWNER)
         .await
@@ -161,22 +151,12 @@ async fn merging_and_unmerging_move_an_authors_statuses_through_the_owned_timeli
     unmerge_worker::perform(&db, &mut redis, AUTHOR, OWNER, None)
         .await
         .unwrap();
-    assert_eq!(
-        timeline_size(&mut redis, "home", OWNER, None)
-            .await
-            .unwrap(),
-        0
-    );
+    assert_eq!(timeline_size(&mut redis, "home", OWNER).await.unwrap(), 0);
 
     unmerge_worker::perform(&db, &mut redis, AUTHOR, LIST_ID, Some("list"))
         .await
         .unwrap();
-    assert_eq!(
-        timeline_size(&mut redis, "list", LIST_ID, None)
-            .await
-            .unwrap(),
-        0
-    );
+    assert_eq!(timeline_size(&mut redis, "list", LIST_ID).await.unwrap(), 0);
 
     cleanup(&pool, &mut redis).await;
 }

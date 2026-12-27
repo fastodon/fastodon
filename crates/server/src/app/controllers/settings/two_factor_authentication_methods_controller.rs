@@ -17,7 +17,7 @@ use crate::app::views::settings::two_factor_authentication_methods::index::{
     self as index_view, Index,
 };
 use crate::app::views::views_i18n::t;
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 use crate::vendor::action_controller::Parameters;
 use crate::AppState;
 
@@ -33,12 +33,7 @@ pub const NEW_WEBAUTHN_PATH: &str = "/settings/security_keys/new";
 
 pub const RECOVERY_CODES_PATH: &str = "/settings/two_factor_authentication/recovery_codes";
 
-pub const GUARDS: Guards = Guards {
-    check_self_destruct: false,
-    require_functional: false,
-    update_user_sign_in: true,
-    store_referrer: false,
-};
+pub const GUARDS: Guards = Guards::SKIP_SELF_DESTRUCT_AND_FUNCTIONAL;
 
 pub fn routes() -> Router<AppState> {
     Router::new()
@@ -65,10 +60,7 @@ impl SecondFactors {
 }
 
 pub async fn second_factors(state: &AppState, web: &Web) -> AppResult<SecondFactors> {
-    let current = web
-        .current
-        .as_ref()
-        .ok_or_else(|| AppError::Internal("missing user".to_owned()))?;
+    let current = web.current_user()?;
     let (otp, webauthn, recovery_codes): (bool, bool, bool) = sqlx::query_as(
         "SELECT otp_required_for_login, \
          EXISTS(SELECT 1 FROM webauthn_credentials WHERE user_id = users.id), \
@@ -94,10 +86,7 @@ pub async fn index(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers, GUARDS).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers, GUARDS).await);
     let result = async {
         let rendered = render_index(&state, &mut web).await?;
         Ok(finish_html(&mut web, rendered))
@@ -121,10 +110,7 @@ pub async fn disable(
     headers: HeaderMap,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers, GUARDS).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers, GUARDS).await);
     let result = async {
         let params = Parameters::from_request(request).await?;
         let query = params.strings();
@@ -138,9 +124,7 @@ pub async fn disable(
             return Ok(finish_redirect(&mut web, &otp_path(&query)));
         }
 
-        let Some(current) = web.current.clone() else {
-            return Err(AppError::Internal("missing user".to_owned()));
-        };
+        let current = web.current_user()?.clone();
         let user =
             crate::models::user::PersistedUser::find(state.reading(), current.user.id).await?;
         user.disable_two_factor(state.writing()).await?;
@@ -178,21 +162,12 @@ pub async fn challenge(
     return_path: &str,
     request_method: &str,
 ) -> AppResult<Option<Response>> {
-    let current = web
-        .current
-        .clone()
-        .ok_or_else(|| AppError::Internal("missing user".to_owned()))?;
-    let submitted = params
-        .dig(&["form_challenge", "current_password"])
-        .and_then(crate::vendor::action_controller::to_param_string);
+    let current = web.current_user()?.clone();
+    let submitted = params.dig_string(&["form_challenge", "current_password"]);
     let matches = match submitted.as_deref() {
         Some(password) => {
-            crate::vendor::devise::compare_detached(
-                &current.user.encrypted_password,
-                password,
-                None,
-            )
-            .await
+            crate::vendor::devise::compare_detached(&current.user.encrypted_password, password)
+                .await
         }
         None => false,
     };
@@ -241,10 +216,7 @@ pub async fn challenge(
 }
 
 async fn render_index(state: &AppState, web: &mut Web) -> AppResult<page::Rendered> {
-    let current = web
-        .current
-        .clone()
-        .ok_or_else(|| AppError::Internal("missing user".to_owned()))?;
+    let current = web.current_user()?.clone();
     let locale = web.locale();
     let hosts = state.hosts();
     // `site_hostname`: the local domain's display host.

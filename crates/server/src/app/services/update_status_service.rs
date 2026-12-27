@@ -1,5 +1,4 @@
 use crate::vendor::ruby_string::is_blank;
-use std::collections::HashMap;
 
 use serde_json::Value;
 use sqlx::postgres::PgPoolOptions;
@@ -12,12 +11,12 @@ use crate::app::services::{
     process_hashtags_service, process_links_service, process_mentions_service,
 };
 use crate::app::workers;
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 use crate::models::account::AccountRow;
 use crate::models::concerns::attachmentable::Storage;
 use crate::models::media_attachment::MediaAttachmentRow;
 use crate::models::poll::{NewPoll, PollChanges, PollRow};
-use crate::models::status::{StatusRow, MEDIA_ATTACHMENTS_LIMIT};
+use crate::models::status::StatusRow;
 
 pub const POLL_NOTIFY_DELAY: i64 = 5 * 60;
 
@@ -72,7 +71,6 @@ pub async fn call<V: ActorVerifier + Sync>(
             environment: context.environment,
             loader: context.loader,
             s3_permissions: context.s3_permissions,
-            cache_buster_enabled: context.cache_buster_enabled,
             ffprobe_binary: context.ffprobe_binary,
             binaries: context.binaries,
             date: context.date,
@@ -304,78 +302,25 @@ async fn validate_media(
     account: &AccountRow,
     options: &Options,
 ) -> AppResult<Vec<MediaAttachmentRow>> {
-    let Some(media_ids) = options.media_ids.as_deref().filter(|ids| !ids.is_empty()) else {
-        return Ok(Vec::new());
-    };
-
-    if media_ids.len() > MEDIA_ATTACHMENTS_LIMIT {
-        return Err(AppError::RawValidation(
-            crate::app::lib::validation_error_formatter::t(
-                "media_attachments.validations.too_many",
-                &[],
-            ),
-        ));
-    }
-
-    let requested: Vec<i64> = media_ids
-        .iter()
-        .map(|id| crate::vendor::ruby_coerce::to_i(id))
-        .collect();
-    let taken: Vec<i64> = requested
-        .iter()
-        .copied()
-        .take(MEDIA_ATTACHMENTS_LIMIT)
-        .collect();
-
-    let media = sqlx::query_as::<_, MediaAttachmentRow>(sqlx::AssertSqlSafe(format!(
-        "SELECT {} FROM media_attachments \
-         WHERE account_id = $1 AND (status_id IS NULL OR status_id = $2) \
-           AND scheduled_status_id IS NULL AND id = ANY($3) ORDER BY id ASC",
-        crate::models::media_attachment::COLUMNS
-    )))
-    .bind(account.id)
-    .bind(status.id)
-    .bind(&taken)
-    .fetch_all(context.pool)
-    .await?;
-
-    let not_found: Vec<String> = requested
-        .iter()
-        .filter(|id| !media.iter().any(|attachment| attachment.id == **id))
-        .map(|id| id.to_string())
-        .collect();
-    if !not_found.is_empty() {
-        return Err(AppError::RawValidation(
-            crate::app::lib::validation_error_formatter::t(
-                "media_attachments.validations.not_found",
-                &[("ids", not_found.join(", "))],
-            ),
-        ));
-    }
-
-    if media.len() > 1
-        && media
-            .iter()
-            .any(|attachment| matches!(attachment.kind_name(), Some("audio" | "video")))
-    {
-        return Err(AppError::RawValidation(
-            crate::app::lib::validation_error_formatter::t(
-                "media_attachments.validations.images_and_video",
-                &[],
-            ),
-        ));
-    }
-
-    if media.iter().any(MediaAttachmentRow::is_not_processed) {
-        return Err(AppError::RawValidation(
-            crate::app::lib::validation_error_formatter::t(
-                "media_attachments.validations.not_ready",
-                &[],
-            ),
-        ));
-    }
-
-    Ok(media)
+    crate::app::services::post_status_service::checked_media(
+        options.media_ids.as_deref(),
+        |ids| async move {
+            Ok(
+                sqlx::query_as::<_, MediaAttachmentRow>(sqlx::AssertSqlSafe(format!(
+                    "SELECT {} FROM media_attachments \
+                 WHERE account_id = $1 AND (status_id IS NULL OR status_id = $2) \
+                   AND scheduled_status_id IS NULL AND id = ANY($3) ORDER BY id ASC",
+                    crate::models::media_attachment::COLUMNS
+                )))
+                .bind(account.id)
+                .bind(status.id)
+                .bind(&ids)
+                .fetch_all(context.pool)
+                .await?,
+            )
+        },
+    )
+    .await
 }
 
 async fn update_poll(
@@ -414,24 +359,9 @@ async fn update_poll(
                                 ..PollChanges::default()
                             },
                         )
-                        .await?;
+                        .await??;
                     if changed {
-                        sqlx::query("DELETE FROM poll_votes WHERE poll_id=$1")
-                            .bind(updated.id)
-                            .execute(context.pool)
-                            .await?;
-                        let tallies = vec![0_i64; updated.options.len()];
-                        let reset = sqlx::query_as::<_, PollRow>(sqlx::AssertSqlSafe(format!(
-                            "UPDATE polls SET cached_tallies=$2,votes_count=0,voters_count=0,\
-                             lock_version=lock_version+1,updated_at=now() WHERE id=$1 RETURNING {}",
-                            crate::models::poll::COLUMNS
-                        )))
-                        .bind(updated.id)
-                        .bind(tallies)
-                        .fetch_one(context.pool)
-                        .await?;
-                        reset.reset_parent_cache(context.redis).await?;
-                        reset
+                        updated.reset_votes(context.pool, context.redis).await?
                     } else {
                         updated
                     }
@@ -469,21 +399,7 @@ async fn update_poll(
         }
         None => {
             if let Some(existing) = previous {
-                sqlx::query(
-                    "DELETE FROM notifications WHERE activity_type='Poll' AND activity_id=$1",
-                )
-                .bind(existing.id)
-                .execute(context.pool)
-                .await?;
-                sqlx::query("DELETE FROM poll_votes WHERE poll_id=$1")
-                    .bind(existing.id)
-                    .execute(context.pool)
-                    .await?;
-                sqlx::query("DELETE FROM polls WHERE id=$1")
-                    .bind(existing.id)
-                    .execute(context.pool)
-                    .await?;
-                existing.reset_parent_cache(context.redis).await?;
+                existing.destroy(context.pool, context.redis).await?;
                 changed = true;
                 status.poll_id = None;
                 sqlx::query("UPDATE statuses SET poll_id = NULL WHERE id = $1")
@@ -553,6 +469,14 @@ async fn update_immediate_attributes(
     if let Some(policy) = options.quote_approval_policy {
         status.quote_approval_policy = policy;
     }
+    if status.is_local() {
+        crate::models::status::prepare_contents(&mut status.text, &mut status.spoiler_text);
+    }
+    status.quote_approval_policy = crate::models::status::saved_quote_policy(
+        status.is_local(),
+        status.visibility,
+        status.quote_approval_policy,
+    );
 
     crate::models::status::validate_contents(
         context.pool,
@@ -762,38 +686,15 @@ async fn snapshot(
     account_id: Option<i64>,
     rate_limit: bool,
 ) -> AppResult<()> {
-    let attachments = MediaAttachmentRow::for_status(context.pool, status.id).await?;
-    let all_ids: Vec<i64> = attachments.iter().map(|row| row.id).collect();
-    let descriptions: HashMap<i64, Option<String>> = attachments
-        .iter()
-        .map(|row| (row.id, row.description.clone()))
-        .collect();
-    let poll_options = match status.poll_id {
-        Some(poll_id) => PollRow::find_optional(context.pool, poll_id)
-            .await?
-            .map(|poll| poll.options),
-        None => None,
-    };
-    let quote_id = crate::models::quote::Quote::find_by_status(context.pool, status.id)
-        .await?
-        .map(|quote| quote.id);
-
-    crate::models::status_edit::snapshot(
+    crate::models::status_edit::snapshot_status(
         context.pool,
         context.redis,
         status,
-        &crate::models::status_edit::Snapshot {
-            all_media_attachment_ids: &all_ids,
-            descriptions: &descriptions,
-            poll_options: poll_options.as_deref(),
-            account_id,
-            at_time,
-            quote_id,
-            rate_limit,
-        },
+        at_time,
+        account_id,
+        rate_limit,
         account.is_local(),
         context.now.timestamp(),
     )
-    .await?;
-    Ok(())
+    .await
 }

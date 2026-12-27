@@ -371,7 +371,7 @@ pub async fn purge(
 }
 
 pub fn purge_output(summary: &PurgeSummary, options: &PurgeOptions) -> String {
-    let suffix = if options.dry_run { " (DRY RUN)" } else { "" };
+    let suffix = super::dry_run_suffix(options.dry_run);
     let mut lines = vec![format!("Removed {} accounts{suffix}", summary.accounts)];
     if options.purge_domain_blocks {
         lines.push(format!(
@@ -629,21 +629,9 @@ fn ruby_to_i(value: Option<&Value>) -> i64 {
     match value {
         Some(Value::Number(number)) => number
             .as_i64()
-            .or_else(|| number.as_u64().and_then(|value| i64::try_from(value).ok()))
+            .or_else(|| number.as_f64().map(|value| value.trunc() as i64))
             .unwrap_or(0),
-        Some(Value::String(value)) => {
-            let value = value.trim_start();
-            let sign = value
-                .strip_prefix(['-', '+'])
-                .map(|rest| (&value[..1], rest))
-                .unwrap_or(("", value));
-            let digits = sign
-                .1
-                .chars()
-                .take_while(char::is_ascii_digit)
-                .collect::<String>();
-            format!("{}{digits}", sign.0).parse().unwrap_or(0)
-        }
+        Some(Value::String(value)) => crate::vendor::ruby_coerce::to_i(value),
         _ => 0,
     }
 }

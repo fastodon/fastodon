@@ -46,7 +46,7 @@ fn filter_links(count: &str) -> Vec<String> {
     vec![
         format!(
             "<a href=\"/admin/disputes/appeals?status=pending\">{}</a>",
-            index::pending_label("en", count)
+            mastodon::app::views::admin::trends::pending_label("en", count)
         ),
         "<a href=\"/admin/disputes/appeals?status=approved\">Approved</a>".to_owned(),
         "<a href=\"/admin/disputes/appeals?status=rejected\">Rejected</a>".to_owned(),

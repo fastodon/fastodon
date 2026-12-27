@@ -1,21 +1,19 @@
 use crate::vendor::ruby_string::is_blank;
 use axum::extract::{ConnectInfo, Path, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::{get, post};
 use axum::{Extension, Router};
 use serde_json::{json, Value};
 
 use crate::app::controllers::admin::base_controller::authorize;
-use crate::app::controllers::admin::base_controller::{
-    begin_page, finish_page, finish_redirect, finish_response,
-};
+use crate::app::controllers::admin::base_controller::{begin_page, finish_page, finish_response};
 use crate::app::controllers::application_controller::Web;
 use crate::app::controllers::concerns::accountable_concern::log_action;
 use crate::app::views::admin::domain_blocks::form::Fields;
 use crate::app::views::admin::domain_blocks::{confirm_suspension as confirm_view, HIDDEN_KEYS};
 use crate::app::views::admin::domain_blocks::{edit as edit_view, new as new_view};
-use crate::app::views::admin_page::{self, AdminPage};
+use crate::app::views::admin_page;
 use crate::app::views::page;
 use crate::app::views::shared::error_messages;
 use crate::app::views::views_i18n::{t, t_with};
@@ -69,11 +67,7 @@ struct Submitted {
 impl Submitted {
     fn from_params(params: &Parameters, include_domain: bool) -> AppResult<Self> {
         params.require("domain_block")?;
-        let field = |name: &str| {
-            params
-                .dig(&["domain_block", name])
-                .and_then(crate::vendor::action_controller::to_param_string)
-        };
+        let field = |name: &str| params.dig_string(&["domain_block", name]);
         Ok(Self {
             domain: if include_domain {
                 field("domain").unwrap_or_default()
@@ -167,7 +161,7 @@ impl Submitted {
     }
 }
 
-fn domain_message(kind: &str) -> String {
+pub(crate) fn domain_message(kind: &str) -> String {
     crate::app::lib::validation_error_formatter::Entry::new(
         crate::models::domain_block::MODEL_NAME,
         "domain",
@@ -196,10 +190,7 @@ pub async fn new(
     headers: HeaderMap,
     axum::extract::RawQuery(raw): axum::extract::RawQuery,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::domain_block::create)?;
         let query = crate::vendor::action_controller::Parameters::query_strings(raw.as_deref())?;
@@ -222,13 +213,10 @@ pub async fn edit(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::domain_block::update)?;
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let record = match crate::models::domain_block::find_by_id(state.reading(), id).await? {
             Some(record) => record,
             None => return Err(AppError::NotFound),
@@ -246,10 +234,7 @@ pub async fn create(
     headers: HeaderMap,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         let account_id = authorize(&web, crate::policies::domain_block::create)?;
         let params = Parameters::from_request(request).await?;
@@ -285,10 +270,9 @@ pub async fn create(
                         ("unblock_url", &unblock_url),
                     ],
                 );
-                let mut errors = validation_messages(&submitted.domain);
-                errors.retain(|message| !message.starts_with("Domain "));
-                let rendered =
-                    render_new(&state, &mut web, &submitted, &errors, Some(&alert)).await;
+                // `@domain_block.validate` then `errors.delete(:domain)`: a domain block has no
+                // other validation.
+                let rendered = render_new(&state, &mut web, &submitted, &[], Some(&alert)).await;
                 return Ok(finish_page(&mut web, rendered));
             }
         }
@@ -342,14 +326,15 @@ pub async fn create(
             ),
             None => match crate::models::domain_block::create_record(
                 state.writing(),
+                &mut state.redis.clone(),
                 &submitted.domain,
                 &submitted.changes(),
             )
             .await
             {
                 Ok(id) => (id, false),
-                Err(AppError::Validation(message)) => {
-                    let errors: Vec<String> = message.split(", ").map(str::to_owned).collect();
+                Err(AppError::RecordInvalid(errors)) => {
+                    let errors = errors.full_messages(&web.locale());
                     let rendered = render_new(&state, &mut web, &submitted, &errors, None).await;
                     return Ok(finish_page(&mut web, rendered));
                 }
@@ -381,13 +366,7 @@ pub async fn create(
             state.writing(),
             account_id,
             action,
-            LogTarget {
-                target_type: Some("DomainBlock".to_owned()),
-                target_id: Some(id),
-                human_identifier: Some(submitted.domain.clone()),
-                route_param: None,
-                permalink: None,
-            },
+            LogTarget::new("DomainBlock", id, submitted.domain.clone()),
         )
         .await?;
 
@@ -395,7 +374,7 @@ pub async fn create(
             "notice",
             Value::String(t(&locale, "admin.domain_blocks.created_msg").to_owned()),
         );
-        Ok(finish_redirect(&mut web, &limited_instances_path()))
+        Ok(web.redirect_to(&limited_instances_path()))
     }
     .await;
     finish_response(&mut web, result)
@@ -408,13 +387,10 @@ pub async fn update(
     Path(id): Path<String>,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         let account_id = authorize(&web, crate::policies::domain_block::update)?;
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let params = Parameters::from_request(request).await?;
         let record = match crate::models::domain_block::find_by_id(state.reading(), id).await? {
             Some(record) => record,
@@ -455,13 +431,7 @@ pub async fn update(
             state.writing(),
             account_id,
             "update",
-            LogTarget {
-                target_type: Some("DomainBlock".to_owned()),
-                target_id: Some(record.id),
-                human_identifier: Some(record.rule.domain.clone()),
-                route_param: None,
-                permalink: None,
-            },
+            LogTarget::new("DomainBlock", record.id, record.rule.domain.clone()),
         )
         .await?;
 
@@ -469,7 +439,7 @@ pub async fn update(
             "notice",
             Value::String(t(&locale, "admin.domain_blocks.created_msg").to_owned()),
         );
-        Ok(finish_redirect(&mut web, &limited_instances_path()))
+        Ok(web.redirect_to(&limited_instances_path()))
     }
     .await;
     finish_response(&mut web, result)
@@ -481,13 +451,10 @@ pub async fn destroy(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         let account_id = authorize(&web, crate::policies::domain_block::destroy)?;
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let record = match crate::models::domain_block::find_by_id(state.reading(), id).await? {
             Some(record) => record,
             None => return Err(AppError::NotFound),
@@ -500,13 +467,7 @@ pub async fn destroy(
             state.writing(),
             account_id,
             "destroy",
-            LogTarget {
-                target_type: Some("DomainBlock".to_owned()),
-                target_id: Some(record.id),
-                human_identifier: Some(record.rule.domain.clone()),
-                route_param: None,
-                permalink: None,
-            },
+            LogTarget::new("DomainBlock", record.id, record.rule.domain.clone()),
         )
         .await?;
 
@@ -514,7 +475,7 @@ pub async fn destroy(
             "notice",
             Value::String(t(&locale, "admin.domain_blocks.destroyed_msg").to_owned()),
         );
-        Ok(finish_redirect(&mut web, &limited_instances_path()))
+        Ok(web.redirect_to(&limited_instances_path()))
     }
     .await;
     finish_response(&mut web, result)
@@ -526,10 +487,7 @@ pub async fn batch(
     headers: HeaderMap,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         let account_id = authorize(&web, crate::policies::domain_block::create)?;
         let params = Parameters::from_request(request).await?;
@@ -543,7 +501,7 @@ pub async fn batch(
                     t(&locale, "admin.domain_blocks.no_domain_block_selected").to_owned(),
                 ),
             );
-            return Ok(finish_redirect(&mut web, &redirect));
+            return Ok(web.redirect_to(&redirect));
         }
 
         let attributes = match params.dig(&["form_domain_block_batch", "domain_blocks_attributes"])
@@ -575,7 +533,7 @@ pub async fn batch(
             }
             Err(error) => return Err(error),
         }
-        Ok(finish_redirect(&mut web, &redirect))
+        Ok(web.redirect_to(&redirect))
     }
     .await;
     finish_response(&mut web, result)
@@ -625,19 +583,7 @@ async fn render_new(
     };
     let title = new_view::page_title(&locale);
 
-    admin_page::render(
-        state,
-        web,
-        &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: DOMAIN_BLOCKS_PATH.to_owned(),
-        },
-    )
-    .await
+    admin_page::render_plain(state, web, &locale, &title, &body, DOMAIN_BLOCKS_PATH).await
 }
 
 async fn render_edit(
@@ -663,19 +609,7 @@ async fn render_edit(
     };
     let title = edit_view::page_title(&locale);
 
-    admin_page::render(
-        state,
-        web,
-        &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: DOMAIN_BLOCKS_PATH.to_owned(),
-        },
-    )
-    .await
+    admin_page::render_plain(state, web, &locale, &title, &body, DOMAIN_BLOCKS_PATH).await
 }
 
 async fn render_confirm(
@@ -706,17 +640,5 @@ async fn render_confirm(
 
     debug_assert_eq!(values.len(), HIDDEN_KEYS.len());
 
-    admin_page::render(
-        state,
-        web,
-        &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: DOMAIN_BLOCKS_PATH.to_owned(),
-        },
-    )
-    .await
+    admin_page::render_plain(state, web, &locale, &title, &body, DOMAIN_BLOCKS_PATH).await
 }

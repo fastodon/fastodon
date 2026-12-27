@@ -50,13 +50,7 @@ pub fn validate(name: Option<&str>, taken: bool) -> Vec<Error> {
 
 impl CustomEmojiCategory {
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM custom_emoji_categories WHERE id = $1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "custom_emoji_categories", COLUMNS, id).await
     }
 
     pub async fn alphabetic(pool: &PgPool) -> AppResult<Vec<Self>> {

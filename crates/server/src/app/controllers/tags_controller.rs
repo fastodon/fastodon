@@ -27,11 +27,6 @@ async fn show(
     Path(name): Path<String>,
     env: RequestEnv,
 ) -> Response {
-    let name = name
-        .strip_suffix(".json")
-        .or_else(|| name.strip_suffix(".rss"))
-        .or_else(|| name.strip_suffix(".html"))
-        .unwrap_or(&name);
     let format = crate::support::action_dispatch::mime::respond_to(
         &env.mime_negotiation(),
         &[
@@ -43,31 +38,20 @@ async fn show(
         ],
     );
     let json = format.as_ref().and_then(|format| format.symbol.as_deref()) == Some("json");
-    let mut web =
-        match web_app_controllers::begin_public_web_app(&state, peer, &headers, &uri, json).await {
-            Ok(web) => web,
-            Err(response) => return response.into_response(),
-        };
+    let mut web = crate::or_respond!(
+        web_app_controllers::begin_public_web_app(&state, peer, &headers, &uri, json).await
+    );
     if json {
         let current = web.current.as_ref().map(|current| current.user.account_id);
-        let response = match render_json(&state, name, &env, current).await {
+        let response = match render_json(&state, &name, &env, current).await {
             Ok(response) => web.finish(response),
             Err(error) => web.halt(error),
         };
         return web_app_controllers::apply_web_app_headers(&state, &mut web, response).await;
     }
     if format.as_ref().and_then(|format| format.symbol.as_deref()) == Some("rss") {
-        let locale = crate::app::controllers::concerns::localized::set_locale(
-            &state.env,
-            None,
-            web.current
-                .as_ref()
-                .and_then(|current| current.locale.as_deref()),
-            headers
-                .get(axum::http::header::ACCEPT_LANGUAGE)
-                .and_then(|value| value.to_str().ok()),
-        );
-        let response = match render_rss(&state, name, &env, &locale).await {
+        let locale = web.locale();
+        let response = match render_rss(&state, &name, &env, &locale).await {
             Ok(response) => web.finish(response),
             Err(error) => web.halt(error),
         };
@@ -77,7 +61,7 @@ async fn show(
         let response = web.halt(AppError::Status(406));
         return web_app_controllers::apply_web_app_headers(&state, &mut web, response).await;
     }
-    let tag = match crate::models::tag::TagRow::find_normalized_or_not_found(state.reading(), name)
+    let tag = match crate::models::tag::TagRow::find_normalized_or_not_found(state.reading(), &name)
         .await
     {
         Ok(tag) if tag.is_usable() => tag,
@@ -231,17 +215,13 @@ async fn render_rss(
             status.id,
         )
         .await?;
-        let ordered_ids = crate::models::status::ordered_media_attachments(
-            &media
-                .iter()
-                .map(|attachment| attachment.id)
-                .collect::<Vec<_>>(),
+        let media = crate::models::media_attachment::ordered(
+            &media,
             status.ordered_media_attachment_ids.as_deref(),
-        );
-        let media = ordered_ids
-            .into_iter()
-            .filter_map(|id| media.iter().find(|attachment| attachment.id == id).cloned())
-            .collect::<Vec<_>>();
+        )
+        .into_iter()
+        .cloned()
+        .collect::<Vec<_>>();
         let tags =
             crate::app::services::process_hashtags_service::status_tags(state.reading(), status.id)
                 .await?;
@@ -358,7 +338,7 @@ async fn render_json(
     if !tag.is_usable() {
         return Err(AppError::NotFound);
     }
-    let resolved = match base_controller::resolve(
+    let resolved = crate::or_respond!(base_controller::resolve(
         state,
         env,
         None,
@@ -368,11 +348,7 @@ async fn render_json(
             ..Options::default()
         },
     )
-    .await?
-    {
-        Ok(resolved) => resolved,
-        Err(response) => return Ok(response),
-    };
+    .await? => Ok);
     let id = state.runtime.renderer.ctx.routes.tag_url(&tag.name);
     let json = ap_serializer::render(&ap_serializer::collection(
         &crate::app::presenters::activitypub_presenter::collection_presenter::Collection {

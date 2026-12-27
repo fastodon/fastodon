@@ -1,7 +1,7 @@
 use crate::vendor::ruby_string::is_blank;
 use axum::extract::{ConnectInfo, Path, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::get;
 use axum::{Extension, Router};
 use serde_json::{json, Map, Value};
@@ -56,10 +56,7 @@ pub async fn index(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin(&state, peer, &headers).await);
     let rendered = render_index(&state, &mut web).await;
     finish_page(&mut web, rendered)
 }
@@ -69,10 +66,7 @@ pub async fn new(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin(&state, peer, &headers).await);
     let form = Form::blank();
     let rendered = render_new(&state, &mut web, &form, &[]).await;
     finish_page(&mut web, rendered)
@@ -84,16 +78,13 @@ pub async fn edit(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let mut web = match begin(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin(&state, peer, &headers).await);
     let result = async {
         let Some(current) = web.current.clone() else {
             let path = web.routes.new_user_session_path();
             return Ok(web.redirect_to(&path));
         };
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
 
         let record =
             FilterRecord::find_for_account(state.reading(), current.user.account_id, id).await?;
@@ -111,10 +102,7 @@ pub async fn create(
     headers: HeaderMap,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin(&state, peer, &headers).await);
     let result = async {
         let Some(current) = web.current.clone() else {
             let path = web.routes.new_user_session_path();
@@ -154,16 +142,13 @@ pub async fn update(
     Path(id): Path<String>,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin(&state, peer, &headers).await);
     let result = async {
         let Some(current) = web.current.clone() else {
             let path = web.routes.new_user_session_path();
             return Ok(web.redirect_to(&path));
         };
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let params = Parameters::from_request(request).await?;
 
         let record =
@@ -196,16 +181,13 @@ pub async fn destroy(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let mut web = match begin(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin(&state, peer, &headers).await);
     let result = async {
         let Some(current) = web.current.clone() else {
             let path = web.routes.new_user_session_path();
             return Ok(web.redirect_to(&path));
         };
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
 
         let record =
             FilterRecord::find_for_account(state.writing(), current.user.account_id, id).await?;
@@ -273,11 +255,7 @@ impl Form {
     }
 
     pub fn from_params(params: &Parameters) -> Self {
-        let field = |name: &str| {
-            params
-                .dig(&["custom_filter", name])
-                .and_then(crate::vendor::action_controller::to_param_string)
-        };
+        let field = |name: &str| params.dig_string(&["custom_filter", name]);
 
         let context = match params.dig(&["custom_filter", "context"]) {
             Some(Value::Array(items)) => items
@@ -371,7 +349,7 @@ impl Form {
     }
 }
 
-fn natural_index(key: &str) -> (u8, i64, String) {
+pub(crate) fn natural_index(key: &str) -> (u8, i64, String) {
     match key.parse::<i64>() {
         Ok(index) => (0, index, String::new()),
         Err(_) => (1, 0, key.to_owned()),
@@ -379,10 +357,7 @@ fn natural_index(key: &str) -> (u8, i64, String) {
 }
 
 async fn render_index(state: &AppState, web: &mut Web) -> AppResult<page::Rendered> {
-    let current = web
-        .current
-        .clone()
-        .ok_or_else(|| AppError::Internal("missing user".to_owned()))?;
+    let current = web.current_user()?.clone();
     let locale = web.locale();
 
     let mut records = FilterRecord::for_account(state.reading(), current.user.account_id).await?;
@@ -581,19 +556,7 @@ async fn render_new(
     });
     let title = new_view::page_title(&locale);
 
-    admin_page::render(
-        state,
-        web,
-        &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: NEW_FILTER_PATH.to_owned(),
-        },
-    )
-    .await
+    admin_page::render_plain(state, web, &locale, &title, &body, NEW_FILTER_PATH).await
 }
 
 async fn render_edit(
@@ -604,10 +567,7 @@ async fn render_edit(
     errors: &[String],
 ) -> AppResult<page::Rendered> {
     let locale = web.locale();
-    let current = web
-        .current
-        .clone()
-        .ok_or_else(|| AppError::Internal("missing user".to_owned()))?;
+    let current = web.current_user()?.clone();
     let record =
         FilterRecord::find_for_account(state.reading(), current.user.account_id, id).await?;
     let fields = build_fields(
@@ -630,17 +590,5 @@ async fn render_edit(
     });
     let title = edit_view::page_title(&locale);
 
-    admin_page::render(
-        state,
-        web,
-        &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: edit_path(id),
-        },
-    )
-    .await
+    admin_page::render_plain(state, web, &locale, &title, &body, edit_path(id)).await
 }

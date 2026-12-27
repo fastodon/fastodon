@@ -6,7 +6,6 @@ use axum::{Extension, Router};
 
 use crate::app::controllers::application_controller::{begin_optional, halt, redirect_to, Guards};
 use crate::error::{AppError, AppResult};
-use crate::models::concerns::attachmentable::Storage;
 use crate::models::media_attachment::MediaAttachmentRow;
 use crate::support::paperclip::attachment::{Attachment, Storage as StorageKind, UrlOverrides};
 use crate::AppState;
@@ -28,23 +27,16 @@ pub async fn show(
     Path(params): Path<Vec<(String, String)>>,
     uri: axum::http::Uri,
 ) -> Response {
-    let guards = Guards {
-        check_self_destruct: true,
-        require_functional: false,
-        update_user_sign_in: true,
-        store_referrer: false,
-    };
-    let session = match begin_optional(
-        &state,
-        peer.map(|Extension(ConnectInfo(peer))| peer),
-        &headers,
-        guards,
-    )
-    .await
-    {
-        Ok(session) => session,
-        Err(response) => return response.into_response(),
-    };
+    let guards = Guards::SKIP_FUNCTIONAL;
+    let session = crate::or_respond!(
+        begin_optional(
+            &state,
+            peer.map(|Extension(ConnectInfo(peer))| peer),
+            &headers,
+            guards,
+        )
+        .await
+    );
 
     if state.runtime.config.limited_federation_mode && session.current.is_none() {
         return redirect_to(&session.routes.new_user_session_path(), None);
@@ -234,9 +226,8 @@ fn sendfile(
 }
 
 fn escape_sendfile_path(path: &str) -> String {
-    let mut output = String::with_capacity(path.len());
-    for byte in path.bytes() {
-        if byte.is_ascii_alphanumeric()
+    crate::vendor::hex::percent_escape(path, |byte| {
+        byte.is_ascii_alphanumeric()
             || matches!(
                 byte,
                 b'-' | b'.'
@@ -259,13 +250,7 @@ fn escape_sendfile_path(path: &str) -> String {
                     | b'['
                     | b']'
             )
-        {
-            output.push(byte as char);
-        } else {
-            crate::vendor::hex::push_percent_upper(&mut output, byte);
-        }
-    }
-    output
+    })
 }
 
 async fn attached(state: &AppState, id: i64) -> AppResult<MediaAttachmentRow> {
@@ -282,11 +267,8 @@ async fn reject_media(state: &AppState, attachment: &MediaAttachmentRow) -> AppR
     let Some(account_id) = attachment.account_id else {
         return Ok(false);
     };
-    let domain: Option<String> = sqlx::query_scalar("SELECT domain FROM accounts WHERE id = $1")
-        .bind(account_id)
-        .fetch_optional(state.reading())
-        .await?
-        .flatten();
+    let domain: Option<String> =
+        crate::models::account::domain_of(state.reading(), account_id).await?;
     let Some(domain) = domain else {
         return Ok(false);
     };
@@ -324,14 +306,10 @@ async fn redownload(state: &AppState, id: i64) -> AppResult<()> {
     let now = chrono::Utc::now();
     let date = crate::app::services::activitypub_context::http_date(now);
     let backend = state.runtime.storage_backend()?;
-    let storage = Storage {
-        options: &state.runtime.renderer.paperclip,
-        store: &backend,
-    };
+    let storage = state.runtime.storage(&backend);
     let fetch = || crate::models::concerns::remotable::Fetch {
         date: &date,
         environment: &state.request,
-        signer: None,
     };
 
     if let Err(error) = attachment

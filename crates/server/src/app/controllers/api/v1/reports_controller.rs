@@ -3,8 +3,6 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::post;
 use axum::{Json, Router};
 
-use crate::app::controllers::concerns::api::rate_limit_headers::override_rate_limit_headers;
-use crate::app::lib::rate_limiter::Family;
 use crate::auth::CurrentUser;
 use crate::error::AppResult;
 use crate::vendor::action_controller::Parameters;
@@ -15,6 +13,22 @@ pub fn routes() -> Router<AppState> {
 }
 
 pub async fn create(
+    State(state): State<AppState>,
+    user: CurrentUser,
+    request: Request,
+) -> Response {
+    let account_id = user.account_id;
+    let result = create_inner(State(state.clone()), user, request).await;
+    crate::app::controllers::concerns::api::rate_limit_headers::with_rate_limit_headers(
+        &state,
+        account_id,
+        crate::app::lib::rate_limiter::Family::Reports,
+        result,
+    )
+    .await
+}
+
+async fn create_inner(
     State(state): State<AppState>,
     user: CurrentUser,
     request: Request,
@@ -66,12 +80,10 @@ pub async fn create(
     )
     .await?;
 
-    let mut response = Json(crate::app::serializers::ap_serializer::render_rest(
+    Ok(Json(crate::app::serializers::ap_serializer::render_rest(
         &document,
     ))
-    .into_response();
-    override_rate_limit_headers(&mut response, &state, user.account_id, Family::Reports).await?;
-    Ok(response)
+    .into_response())
 }
 
 fn ids(params: &Parameters, key: &str) -> Vec<i64> {

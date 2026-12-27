@@ -1,14 +1,12 @@
 use axum::extract::{ConnectInfo, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::{get, post};
 use axum::{Extension, Router};
 use serde_json::Value;
 
 use crate::app::controllers::admin::base_controller::authorize;
-use crate::app::controllers::admin::base_controller::{
-    begin_page, finish_error, finish_page, finish_response,
-};
+use crate::app::controllers::admin::base_controller::{begin_page, finish_page, finish_response};
 use crate::app::controllers::application_controller::Web;
 use crate::app::controllers::concerns::admin::export_controller_concern::{
     accepts_csv, import_params, send_export_file,
@@ -19,7 +17,7 @@ use crate::app::views::admin::export_domain_blocks::domain_block::{
 };
 use crate::app::views::admin::export_domain_blocks::import::{self as import_view, Import};
 use crate::app::views::admin::export_domain_blocks::new as new_view;
-use crate::app::views::admin_page::{self, AdminPage};
+use crate::app::views::admin_page;
 use crate::app::views::page;
 use crate::app::views::views_i18n::{t, t_with};
 use crate::error::{AppError, AppResult};
@@ -61,10 +59,7 @@ pub async fn new(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::domain_block::create)?;
         render_new(&state, &mut web).await
@@ -79,10 +74,7 @@ pub async fn export(
     headers: HeaderMap,
     env: crate::support::action_dispatch::request::RequestEnv,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::instance::index)?;
         if !accepts_csv(&env) {
@@ -136,16 +128,13 @@ pub async fn import_action(
     headers: HeaderMap,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     if let Err(error) = authorize(&web, crate::policies::domain_block::create) {
-        return finish_error(&mut web, error);
+        return web.halt(error);
     }
     let params = match Parameters::from_request(request).await {
         Ok(params) => params,
-        Err(error) => return finish_error(&mut web, error),
+        Err(error) => return web.halt(error),
     };
     let locale = web.locale();
 
@@ -167,7 +156,7 @@ pub async fn import_action(
     let source = match file {
         Some(file) => match file.read().await {
             Ok(bytes) => String::from_utf8_lossy(&bytes).into_owned(),
-            Err(error) => return finish_error(&mut web, AppError::Internal(error.to_string())),
+            Err(error) => return web.halt(AppError::Internal(error.to_string())),
         },
         None => String::new(),
     };
@@ -234,7 +223,7 @@ pub async fn import_action(
         match domain_block::rule_for_db(state.reading(), Some(&domain)).await {
             Ok(Some(_)) => continue,
             Ok(None) => {}
-            Err(error) => return finish_error(&mut web, error),
+            Err(error) => return web.halt(error),
         }
 
         let severity_name = text("#severity").unwrap_or_else(|| "suspend".to_owned());
@@ -276,7 +265,7 @@ pub async fn import_action(
                 .into_iter()
                 .map(|instance| instance.domain)
                 .collect(),
-            Err(error) => return finish_error(&mut web, error),
+            Err(error) => return web.halt(error),
         };
 
     if let Some(message) = alert {
@@ -294,24 +283,21 @@ pub async fn import_action(
     finish_page(&mut web, rendered)
 }
 
-fn domain_message(kind: &str) -> String {
-    crate::app::lib::validation_error_formatter::Entry::new(
-        crate::models::domain_block::MODEL_NAME,
-        "domain",
-        kind,
-    )
-    .full_message(&crate::app::lib::validation_error_formatter::current_locale())
-}
-
 fn validate_domain(domain: &str) -> Result<(), String> {
     let normalized = crate::vendor::addressable_host::normalize_domain(Some(domain))
-        .map_err(|_| domain_message("invalid"))?
+        .map_err(|_| {
+            crate::app::controllers::admin::domain_blocks_controller::domain_message("invalid")
+        })?
         .unwrap_or_default();
     if normalized.is_empty() {
-        return Err(domain_message("blank"));
+        return Err(
+            crate::app::controllers::admin::domain_blocks_controller::domain_message("blank"),
+        );
     }
     if !crate::validators::domain_validator::is_compliant(&normalized) {
-        return Err(domain_message("invalid"));
+        return Err(
+            crate::app::controllers::admin::domain_blocks_controller::domain_message("invalid"),
+        );
     }
     Ok(())
 }
@@ -326,19 +312,7 @@ async fn render_new(state: &AppState, web: &mut Web) -> AppResult<page::Rendered
     });
     let title = new_view::page_title(&locale);
 
-    admin_page::render(
-        state,
-        web,
-        &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: INSTANCES_PATH.to_owned(),
-        },
-    )
-    .await
+    admin_page::render_plain(state, web, &locale, &title, &body, INSTANCES_PATH).await
 }
 
 async fn render_import(
@@ -399,17 +373,5 @@ async fn render_import(
     });
     let title = import_view::page_title(&locale);
 
-    admin_page::render(
-        state,
-        web,
-        &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: INSTANCES_PATH.to_owned(),
-        },
-    )
-    .await
+    admin_page::render_plain(state, web, &locale, &title, &body, INSTANCES_PATH).await
 }

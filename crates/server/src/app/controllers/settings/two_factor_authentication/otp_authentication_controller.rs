@@ -1,6 +1,6 @@
 use axum::extract::{ConnectInfo, RawQuery, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::get;
 use axum::{Extension, Router};
 
@@ -9,12 +9,12 @@ use crate::app::controllers::settings::base_controller::{
     begin_page, finish_html, finish_redirect,
 };
 use crate::app::controllers::settings::two_factor_authentication_methods_controller as methods;
-use crate::app::views::admin_page::{self, AdminPage};
+use crate::app::views::admin_page;
 use crate::app::views::page;
 use crate::app::views::settings::two_factor_authentication::otp_authentication::show::{
     self as show_view, Show,
 };
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 use crate::vendor::action_controller::Parameters;
 use crate::AppState;
 
@@ -34,10 +34,7 @@ pub async fn show(
     headers: HeaderMap,
     RawQuery(raw): RawQuery,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers, methods::GUARDS).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers, methods::GUARDS).await);
     let result = async {
         if methods::otp_enabled(&state, &web).await? {
             return Ok(finish_redirect(&mut web, methods::METHODS_PATH));
@@ -56,10 +53,7 @@ pub async fn create(
     headers: HeaderMap,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers, methods::GUARDS).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers, methods::GUARDS).await);
     let result = async {
         let params = Parameters::from_request(request).await?;
         let query = params.strings();
@@ -94,10 +88,7 @@ pub async fn destroy(
     headers: HeaderMap,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers, methods::GUARDS).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers, methods::GUARDS).await);
     let result = async {
         let params = Parameters::from_request(request).await?;
         let query = params.strings();
@@ -112,10 +103,7 @@ pub async fn destroy(
             return Ok(response);
         }
 
-        let current = web
-            .current
-            .clone()
-            .ok_or_else(|| AppError::Internal("missing user".to_owned()))?;
+        let current = web.current_user()?.clone();
         let user =
             crate::models::user::PersistedUser::find(state.reading(), current.user.id).await?;
         if factors.webauthn {
@@ -143,10 +131,7 @@ async fn render_show(
     web: &mut Web,
     setup_path: &str,
 ) -> AppResult<page::Rendered> {
-    let current = web
-        .current
-        .clone()
-        .ok_or_else(|| AppError::Internal("missing user".to_owned()))?;
+    let current = web.current_user()?.clone();
     let locale = web.locale();
     let hosts = state.hosts();
     // `site_hostname`: the local domain's display host.
@@ -161,17 +146,5 @@ async fn render_show(
     });
     let title = show_view::page_title(&locale);
 
-    admin_page::render(
-        state,
-        web,
-        &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: OTP_PATH.to_owned(),
-        },
-    )
-    .await
+    admin_page::render_plain(state, web, &locale, &title, &body, OTP_PATH).await
 }

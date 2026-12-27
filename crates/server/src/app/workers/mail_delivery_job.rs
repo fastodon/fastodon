@@ -988,7 +988,8 @@ async fn prepare_notification(
     let sender_account = sender.decision(false);
     let sender_acct = sender_account.acct();
     let sender_pretty_acct = sender_account.pretty_acct();
-    let time_zone = notification_time_zone(recipient.time_zone.as_deref());
+    let time_zone =
+        crate::app::helpers::settings_helper::user_time_zone(recipient.time_zone.as_deref());
     let status_row = if action.status() {
         let Some(status_id) = notification.target_status_id(context.pool).await? else {
             return Ok(None);
@@ -1030,15 +1031,7 @@ async fn prepare_notification(
     let Some(metadata) = metadata else {
         return Ok(None);
     };
-    let text_status =
-        status.as_ref().map(
-            |status| crate::app::mailers::notification_mailer::TextStatus {
-                spoiler_text: &status.spoiler_text,
-                text: &status.text,
-                quoted_text: status.quote.as_ref().map(|quote| quote.text.as_str()),
-                url: &status.url,
-            },
-        );
+    let text_status = status.as_ref().map(MailStatus::text_view);
     let action_url = match action {
         NotificationAction::Follow => Some(routes.web_account_url(&sender_pretty_acct)),
         NotificationAction::FollowRequest => Some(routes.web_follow_requests_url()),
@@ -1060,43 +1053,16 @@ async fn prepare_notification(
     let Some(text) = text else {
         return Ok(None);
     };
-    let media = status
+    let media = status.as_ref().map(MailStatus::media_views);
+    let html_status = status
         .as_ref()
-        .map_or_else(Vec::new, |status| media_views(&status.media));
-    let quote_media = status
-        .as_ref()
-        .and_then(|status| status.quote.as_ref())
-        .map_or_else(Vec::new, |quote| media_views(&quote.media));
-    let html_status =
-        status.as_ref().map(
-            |status| crate::app::mailers::notification_mailer::HtmlStatus {
-                account_name: &status.account_name,
-                account_acct: &status.account_acct,
-                account_avatar_url: &status.account_avatar_url,
-                spoiler_text: &status.spoiler_text,
-                content_html: &status.content_html,
-                media: &media,
-                created_at: &status.created_at,
-                url: &status.url,
-                quote: status.quote.as_ref().map(|quote| {
-                    crate::app::mailers::notification_mailer::NestedHtmlStatus {
-                        account_name: &quote.account_name,
-                        account_acct: &quote.account_acct,
-                        account_avatar_url: &quote.account_avatar_url,
-                        spoiler_text: &quote.spoiler_text,
-                        content_html: &quote.content_html,
-                        media: &quote_media,
-                        created_at: &quote.created_at,
-                        url: &quote.url,
-                    }
-                }),
-            },
-        );
-    let account_name = if is_blank(&sender.display_name) {
-        sender.username.clone()
-    } else {
-        sender.display_name.clone()
-    };
+        .zip(media.as_ref())
+        .map(|(status, media)| status.html_view(media));
+    let account_name = crate::app::helpers::accounts_helper::name_or_username(
+        &sender.display_name,
+        &sender.username,
+    )
+    .to_owned();
     let account_acct = crate::app::helpers::accounts_helper::acct(
         sender.is_local(),
         &sender_account.acct(),
@@ -1181,15 +1147,6 @@ fn friendly_count(value: i64, locale: &str) -> String {
         .unwrap_or_else(|| value.max(0).to_string())
 }
 
-fn notification_time_zone(value: Option<&str>) -> Option<chrono_tz::Tz> {
-    value.and_then(|value| {
-        crate::app::helpers::settings_helper::time_zone_identifier(value)
-            .unwrap_or(value)
-            .parse()
-            .ok()
-    })
-}
-
 async fn prepare_email_subscription_notification(
     context: &mut Context<'_>,
     subscription_id: i64,
@@ -1233,57 +1190,12 @@ async fn prepare_email_subscription_notification(
     for row in crate::models::status::StatusRow::find_many(context.pool, status_ids).await? {
         statuses.push(load_mail_status(context, &translations, &row, true, None).await?);
     }
-    let text_statuses: Vec<_> = statuses
-        .iter()
-        .map(
-            |status| crate::app::mailers::notification_mailer::TextStatus {
-                spoiler_text: &status.spoiler_text,
-                text: &status.text,
-                quoted_text: status.quote.as_ref().map(|quote| quote.text.as_str()),
-                url: &status.url,
-            },
-        )
-        .collect();
-    let media: Vec<Vec<_>> = statuses
-        .iter()
-        .map(|status| media_views(&status.media))
-        .collect();
-    let quote_media: Vec<Vec<_>> = statuses
-        .iter()
-        .map(|status| {
-            status
-                .quote
-                .as_ref()
-                .map_or_else(Vec::new, |quote| media_views(&quote.media))
-        })
-        .collect();
+    let text_statuses: Vec<_> = statuses.iter().map(MailStatus::text_view).collect();
+    let media: Vec<_> = statuses.iter().map(MailStatus::media_views).collect();
     let html_statuses: Vec<_> = statuses
         .iter()
-        .enumerate()
-        .map(
-            |(index, status)| crate::app::mailers::notification_mailer::HtmlStatus {
-                account_name: &status.account_name,
-                account_acct: &status.account_acct,
-                account_avatar_url: &status.account_avatar_url,
-                spoiler_text: &status.spoiler_text,
-                content_html: &status.content_html,
-                media: &media[index],
-                created_at: &status.created_at,
-                url: &status.url,
-                quote: status.quote.as_ref().map(|quote| {
-                    crate::app::mailers::notification_mailer::NestedHtmlStatus {
-                        account_name: &quote.account_name,
-                        account_acct: &quote.account_acct,
-                        account_avatar_url: &quote.account_avatar_url,
-                        spoiler_text: &quote.spoiler_text,
-                        content_html: &quote.content_html,
-                        media: &quote_media[index],
-                        created_at: &quote.created_at,
-                        url: &quote.url,
-                    }
-                }),
-            },
-        )
+        .zip(&media)
+        .map(|(status, media)| status.html_view(media))
         .collect();
     let first = statuses.first().ok_or_else(|| {
         crate::error::AppError::Internal(
@@ -1348,6 +1260,60 @@ fn media_views(
         .collect()
 }
 
+/// A status's media and its quote's, which its [`MailStatus::html_view`] borrows.
+pub(super) type MediaViews<'a> = (
+    Vec<crate::app::mailers::notification_mailer::HtmlMedia<'a>>,
+    Vec<crate::app::mailers::notification_mailer::HtmlMedia<'a>>,
+);
+
+impl MailStatus {
+    pub(super) fn text_view(&self) -> crate::app::mailers::notification_mailer::TextStatus<'_> {
+        crate::app::mailers::notification_mailer::TextStatus {
+            spoiler_text: &self.spoiler_text,
+            text: &self.text,
+            quoted_text: self.quote.as_ref().map(|quote| quote.text.as_str()),
+            url: &self.url,
+        }
+    }
+
+    pub(super) fn media_views(&self) -> MediaViews<'_> {
+        (
+            media_views(&self.media),
+            self.quote
+                .as_ref()
+                .map_or_else(Vec::new, |quote| media_views(&quote.media)),
+        )
+    }
+
+    pub(super) fn html_view<'a>(
+        &'a self,
+        media: &'a MediaViews<'a>,
+    ) -> crate::app::mailers::notification_mailer::HtmlStatus<'a> {
+        crate::app::mailers::notification_mailer::HtmlStatus {
+            account_name: &self.account_name,
+            account_acct: &self.account_acct,
+            account_avatar_url: &self.account_avatar_url,
+            spoiler_text: &self.spoiler_text,
+            content_html: &self.content_html,
+            media: &media.0,
+            created_at: &self.created_at,
+            url: &self.url,
+            quote: self.quote.as_ref().map(|quote| {
+                crate::app::mailers::notification_mailer::NestedHtmlStatus {
+                    account_name: &quote.account_name,
+                    account_acct: &quote.account_acct,
+                    account_avatar_url: &quote.account_avatar_url,
+                    spoiler_text: &quote.spoiler_text,
+                    content_html: &quote.content_html,
+                    media: &media.1,
+                    created_at: &quote.created_at,
+                    url: &quote.url,
+                }
+            }),
+        }
+    }
+}
+
 pub(super) fn load_mail_status<'a>(
     context: &'a mut Context<'_>,
     translations: &'a crate::app::mailers::application_mailer::Translations,
@@ -1359,11 +1325,11 @@ pub(super) fn load_mail_status<'a>(
 > {
     Box::pin(async move {
         let account = crate::models::account::find(context.pool, row.account_id).await?;
-        let account_name = if is_blank(&account.display_name) {
-            account.username.clone()
-        } else {
-            account.display_name.clone()
-        };
+        let account_name = crate::app::helpers::accounts_helper::name_or_username(
+            &account.display_name,
+            &account.username,
+        )
+        .to_owned();
         let account_acct = account.decision(false).pretty_acct();
         let account_avatar_url = full_asset_url(
             context,
@@ -1428,16 +1394,12 @@ async fn load_mail_media(
     let attachments =
         crate::models::media_attachment::MediaAttachmentRow::for_status(context.pool, status.id)
             .await?;
-    let ids: Vec<i64> = attachments.iter().map(|attachment| attachment.id).collect();
-    let order = crate::models::status::ordered_media_attachments(
-        &ids,
+    let order = crate::models::media_attachment::ordered(
+        &attachments,
         status.ordered_media_attachment_ids.as_deref(),
     );
     let mut media = Vec::with_capacity(order.len());
-    for id in order {
-        let Some(attachment) = attachments.iter().find(|attachment| attachment.id == id) else {
-            continue;
-        };
+    for attachment in order {
         let facts = attachment.facts(&context.renderer.paperclip, false);
         let local_url = full_asset_url(context, &facts.file_url_original)?;
         let image = attachment.kind_name() == Some("image") && !attachment.needs_redownload();

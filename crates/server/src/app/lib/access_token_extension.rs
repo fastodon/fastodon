@@ -80,6 +80,28 @@ pub struct NewAccessToken<'a> {
     pub created_at: CreatedAt,
 }
 
+/// `Doorkeeper::AccessToken.matching_token_for`: the newest token of `application_id` for
+/// `resource_owner_id` with exactly `scopes` that is neither revoked nor expired, as
+/// `(token, created_at)`.
+pub async fn matching_token<'e>(
+    executor: impl sqlx::PgExecutor<'e>,
+    application_id: i64,
+    resource_owner_id: Option<i64>,
+    scopes: &str,
+) -> Result<Option<(String, NaiveDateTime)>, sqlx::Error> {
+    sqlx::query_as(
+        "SELECT token, created_at FROM oauth_access_tokens WHERE application_id=$1 \
+         AND resource_owner_id IS NOT DISTINCT FROM $2 AND scopes=$3 AND revoked_at IS NULL \
+         AND (expires_in IS NULL OR created_at + MAKE_INTERVAL(secs => expires_in) > NOW()) \
+         ORDER BY id DESC LIMIT 1",
+    )
+    .bind(application_id)
+    .bind(resource_owner_id)
+    .bind(scopes)
+    .fetch_optional(executor)
+    .await
+}
+
 pub async fn create<'e>(
     executor: impl sqlx::PgExecutor<'e>,
     attributes: &NewAccessToken<'_>,

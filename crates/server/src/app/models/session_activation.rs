@@ -3,7 +3,7 @@ use chrono::NaiveDateTime;
 use sqlx::PgPool;
 
 use crate::app::lib::access_token_extension;
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 use crate::models::concerns::browser_detection::{self, Detection};
 
 pub const DEFAULT_SCOPES: &str = "read write follow";
@@ -56,18 +56,12 @@ async fn destroy_rows(
     let row_count = rows.len() as u64;
     let (session_ids, access_token_ids, web_push_subscription_ids) = dependent_id_sets(rows);
     let mut transaction = pool.begin().await?;
-    if !web_push_subscription_ids.is_empty() {
-        sqlx::query("DELETE FROM web_push_subscriptions WHERE id=ANY($1)")
-            .bind(&web_push_subscription_ids)
-            .execute(&mut *transaction)
-            .await?;
-    }
-    if !access_token_ids.is_empty() {
-        sqlx::query("DELETE FROM oauth_access_tokens WHERE id=ANY($1)")
-            .bind(&access_token_ids)
-            .execute(&mut *transaction)
-            .await?;
-    }
+    delete_dependents(
+        &mut transaction,
+        &web_push_subscription_ids,
+        &access_token_ids,
+    )
+    .await?;
     sqlx::query("DELETE FROM session_activations WHERE id=ANY($1)")
         .bind(&session_ids)
         .execute(&mut *transaction)
@@ -77,15 +71,31 @@ async fn destroy_rows(
     Ok(row_count)
 }
 
+/// The `dependent: :destroy` rows of deleted session activations: their web push subscriptions
+/// and access tokens.
+pub async fn delete_dependents(
+    transaction: &mut sqlx::Transaction<'_, sqlx::Postgres>,
+    web_push_subscription_ids: &[i64],
+    access_token_ids: &[i64],
+) -> AppResult<()> {
+    if !web_push_subscription_ids.is_empty() {
+        sqlx::query("DELETE FROM web_push_subscriptions WHERE id=ANY($1)")
+            .bind(web_push_subscription_ids)
+            .execute(&mut **transaction)
+            .await?;
+    }
+    if !access_token_ids.is_empty() {
+        sqlx::query("DELETE FROM oauth_access_tokens WHERE id=ANY($1)")
+            .bind(access_token_ids)
+            .execute(&mut **transaction)
+            .await?;
+    }
+    Ok(())
+}
+
 impl SessionActivation {
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM session_activations WHERE id=$1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "session_activations", COLUMNS, id).await
     }
 
     pub async fn find_by_session_id(pool: &PgPool, session_id: &str) -> AppResult<Option<Self>> {
@@ -220,18 +230,12 @@ pub async fn activate_row(
     .await?;
     let (old_session_ids, old_access_token_ids, old_web_push_subscription_ids) =
         dependent_id_sets(&old_rows);
-    if !old_web_push_subscription_ids.is_empty() {
-        sqlx::query("DELETE FROM web_push_subscriptions WHERE id=ANY($1)")
-            .bind(&old_web_push_subscription_ids)
-            .execute(&mut *transaction)
-            .await?;
-    }
-    if !old_access_token_ids.is_empty() {
-        sqlx::query("DELETE FROM oauth_access_tokens WHERE id=ANY($1)")
-            .bind(&old_access_token_ids)
-            .execute(&mut *transaction)
-            .await?;
-    }
+    delete_dependents(
+        &mut transaction,
+        &old_web_push_subscription_ids,
+        &old_access_token_ids,
+    )
+    .await?;
     if !old_session_ids.is_empty() {
         sqlx::query("DELETE FROM session_activations WHERE id=ANY($1)")
             .bind(&old_session_ids)

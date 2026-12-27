@@ -141,105 +141,18 @@ pub async fn should_notify_failure(
     Ok(previous.is_none())
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn the_post_sign_in_destination_collapses_the_home_paths() {
-        let routes = Routes::new("example.test", true);
-
-        assert_eq!(after_sign_in_path_for(&routes, None, false, None), "/");
-        assert_eq!(
-            after_sign_in_path_for(&routes, Some("/about"), false, None),
-            "/"
-        );
-        assert_eq!(
-            after_sign_in_path_for(&routes, Some("/explore"), false, None),
-            "/"
-        );
-        assert_eq!(
-            after_sign_in_path_for(&routes, Some("/settings/profile"), false, None),
-            "/settings/profile"
-        );
-        assert_eq!(
-            after_sign_in_path_for(&routes, Some("/@alice"), true, Some("alice")),
-            "/"
-        );
-        assert_eq!(
-            after_sign_in_path_for(&routes, Some("/@alice"), false, Some("alice")),
-            "/@alice"
-        );
-    }
-
-    #[test]
-    fn the_restarted_session_alert_resolves() {
-        assert_eq!(
-            crate::app::views::views_i18n::t("en", SESSION_TIMEOUT_KEY),
-            "Your session expired. Please login again to continue."
-        );
-    }
-
-    #[test]
-    fn signing_out_drops_the_warden_key_and_the_challenge_grace() {
-        let mut session = Session::default();
-        session.set(
-            CHALLENGE_PASSED_AT,
-            serde_json::Value::String("2026-08-05T12:00:00.000Z".to_owned()),
-        );
-        sign_in(&mut session, 7, "$2a$10$abcdefghijklmnopqrstuvwxyz012");
-        assert!(crate::vendor::warden::user(&session).is_some());
-
-        sign_out(&mut session);
-        assert_eq!(crate::vendor::warden::user(&session), None);
-        assert_eq!(session.get(CHALLENGE_PASSED_AT), None);
-        let mut env = crate::support::action_dispatch::request::RequestEnv::default();
-        env.rack_env
-            .insert("HTTP_ACCEPT".to_owned(), "application/jrd+json".to_owned());
-        assert!(wants_json_response(&env));
-    }
-
-    #[test]
-    fn the_stored_location_round_trips_and_clears() {
-        let mut session = Session::default();
-        assert_eq!(stored_location_for(&session), None);
-
-        store_location_for(&mut session, Some("/settings/profile"));
-        assert_eq!(
-            stored_location_for(&session).as_deref(),
-            Some("/settings/profile")
-        );
-        assert_eq!(
-            take_stored_location(&mut session).as_deref(),
-            Some("/settings/profile")
-        );
-        assert_eq!(stored_location_for(&session), None);
-
-        store_location_for(&mut session, None);
-        assert_eq!(stored_location_for(&session), None);
-    }
-
-    #[test]
-    fn local_password_lookup_rejects_external_accounts() {
-        assert!(!local_password_candidate(""));
-        assert!(!local_password_candidate("  \n"));
-        assert!(local_password_candidate("$2b$12$hash"));
-    }
-}
-
-pub const USER_COLUMNS: &str = "id,account_id,role_id,email,encrypted_password,confirmed_at,\
-     current_sign_in_at,last_sign_in_at,sign_in_count,approved,disabled";
-
 pub async fn find_for_authentication(
     pool: &sqlx::PgPool,
     email: &str,
 ) -> crate::error::AppResult<Option<crate::models::user::PersistedUser>> {
-    let user = sqlx::query_as::<_, crate::models::user::PersistedUser>(sqlx::AssertSqlSafe(
-        format!("SELECT {USER_COLUMNS} FROM users WHERE lower(email) = lower($1) LIMIT 1"),
-    ))
-    .bind(email)
-    .fetch_optional(pool)
-    .await?;
+    let user =
+        sqlx::query_as::<_, crate::models::user::PersistedUser>(sqlx::AssertSqlSafe(format!(
+            "SELECT {} FROM users WHERE lower(email) = lower($1) LIMIT 1",
+            crate::models::user::PersistedUser::COLUMNS
+        )))
+        .bind(email)
+        .fetch_optional(pool)
+        .await?;
     Ok(user.filter(|user| local_password_candidate(&user.encrypted_password)))
 }
 
@@ -315,13 +228,11 @@ pub async fn find_user(
     let Some(id) = two_factor::attempt_user_id(session) else {
         return Ok(None);
     };
-    Ok(sqlx::query_as(sqlx::AssertSqlSafe(format!(
-        "SELECT {USER_COLUMNS} FROM users WHERE id = $1"
-    )))
-    .bind(id)
-    .fetch_optional(state.reading())
-    .await?
-    .map(|user| (user, false)))
+    Ok(
+        crate::models::user::PersistedUser::find_by_id(state.reading(), id)
+            .await?
+            .map(|user| (user, false)),
+    )
 }
 
 pub struct RequestDetails<'a> {
@@ -346,13 +257,8 @@ pub async fn on_authentication_success(
     clear_2fa_attempt_from_user(&mut redis, user.id, now).await?;
     two_factor::clear_attempt_from_session(&mut web.rails_session);
 
-    user.update_sign_in(
-        state.writing(),
-        &mut redis,
-        true,
-        crate::models::user::active_duration_days(),
-    )
-    .await?;
+    user.update_sign_in(state.writing(), &mut redis, true)
+        .await?;
 
     sign_in(&mut web.rails_session, user.id, &user.encrypted_password);
     activate_web_session(
@@ -447,28 +353,6 @@ pub fn routes() -> axum::Router<crate::AppState> {
         .route("/auth/sign_out", delete(destroy))
 }
 
-async fn chrome_request<'a>(
-    state: &crate::AppState,
-    web: &'a crate::app::controllers::application_controller::Web,
-    locale: &'a str,
-    token: &'a str,
-    user: Option<&'a crate::app::views::page::UserChrome>,
-    host: &'a str,
-) -> crate::app::views::page::Request<'a> {
-    let _ = (state, web);
-    crate::app::views::page::Request {
-        locale,
-        user,
-        csrf_token: Some(token),
-        skip_csrf_meta_tags: false,
-        force_color_scheme: None,
-        html_classes: None,
-        host,
-        web_app: false,
-        admin: false,
-    }
-}
-
 pub async fn new(
     axum::extract::State(state): axum::extract::State<crate::AppState>,
     peer: Option<axum::Extension<axum::extract::ConnectInfo<std::net::SocketAddr>>>,
@@ -477,32 +361,24 @@ pub async fn new(
 ) -> axum::response::Response {
     use crate::app::controllers::application_controller::{begin_web, Guards};
 
-    let mut web = match begin_web(
-        &state,
-        peer.map(|axum::Extension(axum::extract::ConnectInfo(peer))| peer),
-        &headers,
-        Guards::DEVISE_SKIP_SELF_DESTRUCT_AND_FUNCTIONAL,
-    )
-    .await
-    {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(
+        begin_web(
+            &state,
+            peer.map(|axum::Extension(axum::extract::ConnectInfo(peer))| peer),
+            &headers,
+            Guards::DEVISE_SKIP_SELF_DESTRUCT_AND_FUNCTIONAL,
+        )
+        .await
+    );
 
     if web.current.is_some() {
         let path = web.routes.root_path();
         return web.redirect_to(&path);
     }
 
-    let fullpath = fullpath_of(&uri);
+    let fullpath = crate::vendor::rack::fullpath(&uri);
     let rendered = render_new(&state, &mut web, &fullpath, "").await;
     finish_page(&mut web, rendered)
-}
-
-fn fullpath_of(uri: &axum::http::Uri) -> String {
-    uri.path_and_query()
-        .map(|value| value.as_str().to_owned())
-        .unwrap_or_else(|| uri.path().to_owned())
 }
 
 async fn render_new(
@@ -585,14 +461,9 @@ async fn render_new(
         links: &footer,
     });
 
-    let flashes = crate::app::views::application::flashes::render(
-        &web.flash
-            .iter()
-            .map(|(key, value)| (key.to_owned(), value.clone()))
-            .collect(),
-    );
+    let flashes = crate::app::views::application::flashes::render(&web.flash.to_map());
     let page_title = sign_in_view::page_title(&locale);
-    let request = chrome_request(state, web, &locale, &token, None, &hosts.web_domain).await;
+    let request = crate::app::views::page::Request::new(&locale, None, &token, &hosts.web_domain);
     let url = format!("{}{fullpath}", web.routes.base());
 
     page::render_auth(
@@ -627,17 +498,15 @@ pub async fn destroy(
 ) -> axum::response::Response {
     use crate::app::controllers::application_controller::{begin_web, Guards};
 
-    let mut web = match begin_web(
-        &state,
-        peer.map(|axum::Extension(axum::extract::ConnectInfo(peer))| peer),
-        &headers,
-        Guards::DEVISE_SKIP_SELF_DESTRUCT_AND_FUNCTIONAL,
-    )
-    .await
-    {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(
+        begin_web(
+            &state,
+            peer.map(|axum::Extension(axum::extract::ConnectInfo(peer))| peer),
+            &headers,
+            Guards::DEVISE_SKIP_SELF_DESTRUCT_AND_FUNCTIONAL,
+        )
+        .await
+    );
     let result = async {
         let params =
             crate::vendor::action_controller::Parameters::query_strings(Some(&env.query_string))?;
@@ -759,8 +628,7 @@ pub async fn valid_otp_attempt(
             return Ok(true);
         }
     }
-    user.invalidate_otp_backup_code(state.writing(), None, code)
-        .await
+    user.invalidate_otp_backup_code(state.writing(), code).await
 }
 
 pub async fn create(
@@ -775,23 +643,21 @@ pub async fn create(
     use crate::app::controllers::application_controller::{begin_web, halt, Guards};
     use crate::vendor::action_controller::Parameters;
 
-    let fullpath = fullpath_of(request.uri());
+    let fullpath = crate::vendor::rack::fullpath(request.uri());
     let params = match Parameters::from_request(request).await {
         Ok(params) => params,
         Err(error) => return halt(&state, error, None),
     };
 
-    let mut web = match begin_web(
-        &state,
-        peer.map(|axum::Extension(axum::extract::ConnectInfo(peer))| peer),
-        &headers,
-        Guards::DEVISE_SKIP_SELF_DESTRUCT_AND_FUNCTIONAL,
-    )
-    .await
-    {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(
+        begin_web(
+            &state,
+            peer.map(|axum::Extension(axum::extract::ConnectInfo(peer))| peer),
+            &headers,
+            Guards::DEVISE_SKIP_SELF_DESTRUCT_AND_FUNCTIONAL,
+        )
+        .await
+    );
     let result = async {
         let now = chrono::Utc::now();
         let remote_ip =
@@ -892,7 +758,6 @@ pub async fn create(
                             && crate::vendor::devise::compare_detached(
                                 &user.encrypted_password,
                                 credentials.password.unwrap_or_default(),
-                                None,
                             )
                             .await =>
                     {
@@ -965,12 +830,7 @@ async fn find_attempt_user(
     state: &crate::AppState,
     user_id: i64,
 ) -> crate::error::AppResult<Option<crate::models::user::PersistedUser>> {
-    Ok(sqlx::query_as(sqlx::AssertSqlSafe(format!(
-        "SELECT {USER_COLUMNS} FROM users WHERE id = $1"
-    )))
-    .bind(user_id)
-    .fetch_optional(state.reading())
-    .await?)
+    crate::models::user::PersistedUser::find_by_id(state.reading(), user_id).await
 }
 
 /// `restart_session`: the user changed since the attempt was recorded.
@@ -1090,7 +950,6 @@ async fn authenticate_with_sign_in_token(
         if !crate::vendor::devise::compare_detached(
             &user.encrypted_password,
             credentials.password.unwrap_or_default(),
-            None,
         )
         .await
         {
@@ -1221,14 +1080,9 @@ async fn render_sign_in_token(
         site_contact_email: (!contact_email.is_empty()).then_some(contact_email.as_str()),
     });
 
-    let flashes = crate::app::views::application::flashes::render(
-        &web.flash
-            .iter()
-            .map(|(key, value)| (key.to_owned(), value.clone()))
-            .collect(),
-    );
+    let flashes = crate::app::views::application::flashes::render(&web.flash.to_map());
     let page_title = view::page_title(&locale);
-    let request = chrome_request(state, web, &locale, &token, None, &hosts.web_domain).await;
+    let request = crate::app::views::page::Request::new(&locale, None, &token, &hosts.web_domain);
 
     page::render_auth(
         state,
@@ -1263,7 +1117,6 @@ async fn authenticate_with_two_factor(
             || crate::vendor::devise::compare_detached(
                 &user.encrypted_password,
                 credentials.password.unwrap_or_default(),
-                None,
             )
             .await);
     let user_updated_at = updated_at_string(state, user.id).await?;
@@ -1400,14 +1253,9 @@ pub async fn render_two_factor(
         two_factor_tag: &page::typescript_tag(state, TWO_FACTOR_ENTRYPOINT),
     });
 
-    let flashes = crate::app::views::application::flashes::render(
-        &web.flash
-            .iter()
-            .map(|(key, value)| (key.to_owned(), value.clone()))
-            .collect(),
-    );
+    let flashes = crate::app::views::application::flashes::render(&web.flash.to_map());
     let page_title = view::page_title(&locale);
-    let request = chrome_request(state, web, &locale, &token, None, &hosts.web_domain).await;
+    let request = crate::app::views::page::Request::new(&locale, None, &token, &hosts.web_domain);
 
     page::render_auth(
         state,
@@ -1541,5 +1389,91 @@ pub async fn verify_webauthn_credential(
             verified: false,
             sign_count: None,
         }),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_post_sign_in_destination_collapses_the_home_paths() {
+        let routes = Routes::new("example.test", true);
+
+        assert_eq!(after_sign_in_path_for(&routes, None, false, None), "/");
+        assert_eq!(
+            after_sign_in_path_for(&routes, Some("/about"), false, None),
+            "/"
+        );
+        assert_eq!(
+            after_sign_in_path_for(&routes, Some("/explore"), false, None),
+            "/"
+        );
+        assert_eq!(
+            after_sign_in_path_for(&routes, Some("/settings/profile"), false, None),
+            "/settings/profile"
+        );
+        assert_eq!(
+            after_sign_in_path_for(&routes, Some("/@alice"), true, Some("alice")),
+            "/"
+        );
+        assert_eq!(
+            after_sign_in_path_for(&routes, Some("/@alice"), false, Some("alice")),
+            "/@alice"
+        );
+    }
+
+    #[test]
+    fn the_restarted_session_alert_resolves() {
+        assert_eq!(
+            crate::app::views::views_i18n::t("en", SESSION_TIMEOUT_KEY),
+            "Your session expired. Please login again to continue."
+        );
+    }
+
+    #[test]
+    fn signing_out_drops_the_warden_key_and_the_challenge_grace() {
+        let mut session = Session::default();
+        session.set(
+            CHALLENGE_PASSED_AT,
+            serde_json::Value::String("2026-08-05T12:00:00.000Z".to_owned()),
+        );
+        sign_in(&mut session, 7, "$2a$10$abcdefghijklmnopqrstuvwxyz012");
+        assert!(crate::vendor::warden::user(&session).is_some());
+
+        sign_out(&mut session);
+        assert_eq!(crate::vendor::warden::user(&session), None);
+        assert_eq!(session.get(CHALLENGE_PASSED_AT), None);
+        let mut env = crate::support::action_dispatch::request::RequestEnv::default();
+        env.rack_env
+            .insert("HTTP_ACCEPT".to_owned(), "application/jrd+json".to_owned());
+        assert!(wants_json_response(&env));
+    }
+
+    #[test]
+    fn the_stored_location_round_trips_and_clears() {
+        let mut session = Session::default();
+        assert_eq!(stored_location_for(&session), None);
+
+        store_location_for(&mut session, Some("/settings/profile"));
+        assert_eq!(
+            stored_location_for(&session).as_deref(),
+            Some("/settings/profile")
+        );
+        assert_eq!(
+            take_stored_location(&mut session).as_deref(),
+            Some("/settings/profile")
+        );
+        assert_eq!(stored_location_for(&session), None);
+
+        store_location_for(&mut session, None);
+        assert_eq!(stored_location_for(&session), None);
+    }
+
+    #[test]
+    fn local_password_lookup_rejects_external_accounts() {
+        assert!(!local_password_candidate(""));
+        assert!(!local_password_candidate("  \n"));
+        assert!(local_password_candidate("$2b$12$hash"));
     }
 }

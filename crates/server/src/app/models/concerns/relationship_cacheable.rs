@@ -11,17 +11,14 @@ pub async fn remove_relationship_cache(
     account_id: i64,
     target_account_id: i64,
 ) -> AppResult<()> {
-    crate::config::cache::delete(
+    crate::config::cache::delete_multi(
         redis,
-        &relationship_cache_key(account_id, target_account_id),
+        [
+            relationship_cache_key(account_id, target_account_id),
+            relationship_cache_key(target_account_id, account_id),
+        ],
     )
-    .await?;
-    crate::config::cache::delete(
-        redis,
-        &relationship_cache_key(target_account_id, account_id),
-    )
-    .await?;
-    Ok(())
+    .await
 }
 
 pub async fn invalidate_follow_recommendations_cache(
@@ -35,11 +32,13 @@ pub async fn invalidate_blocking_cache(
     redis: &mut ConnectionManager,
     account_ids: &[i64],
 ) -> AppResult<()> {
-    for account_id in account_ids {
-        crate::config::cache::delete(redis, &format!("exclude_account_ids_for:{account_id}"))
-            .await?;
-    }
-    Ok(())
+    crate::config::cache::delete_multi(
+        redis,
+        account_ids
+            .iter()
+            .map(|account_id| format!("exclude_account_ids_for:{account_id}")),
+    )
+    .await
 }
 
 #[cfg(test)]

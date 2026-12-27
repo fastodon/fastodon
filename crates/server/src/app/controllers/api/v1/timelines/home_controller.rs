@@ -94,7 +94,7 @@ pub async fn show(
 
     let documents = base_controller::render_statuses(&state, &ids, Some(user.account_id)).await?;
     let refresh = feed::regeneration_refresh(&mut redis, user.account_id).await?;
-    let regenerating = feed::is_regenerating(&mut redis, user.account_id).await?;
+    let regenerating = refresh.is_running();
 
     let status = if regenerating {
         StatusCode::PARTIAL_CONTENT

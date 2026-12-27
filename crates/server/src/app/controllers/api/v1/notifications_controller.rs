@@ -4,7 +4,7 @@ use axum::routing::{get, post};
 use axum::{Json, Router};
 use serde_json::{json, Map, Value};
 
-use crate::app::controllers::concerns::api::pagination::{self, query_pairs, Params};
+use crate::app::controllers::concerns::api::pagination::{query_pairs, Params};
 use crate::auth::CurrentUser;
 use crate::error::{AppError, AppResult};
 use crate::models::notification::{Browserable, NotificationRow};
@@ -33,14 +33,8 @@ pub struct Filters {
 
 pub fn filters(raw: Option<&str>) -> Filters {
     let pairs = query_pairs(raw);
-    let list = |name: &str| -> Vec<String> {
-        let bracketed = format!("{name}[]");
-        pairs
-            .iter()
-            .filter(|(key, _)| key == name || *key == bracketed)
-            .map(|(_, value)| value.clone())
-            .collect()
-    };
+    let list =
+        |name: &str| crate::app::controllers::concerns::api::pagination::list_param(&pairs, name);
     let single =
         |name: &str| crate::app::controllers::concerns::api::pagination::param(&pairs, name);
 
@@ -106,7 +100,8 @@ pub async fn index(
     let renderer = crate::app::lib::inline_renderer::Renderer::shared();
     let mut redis = state.redis.clone();
     let now = chrono::Utc::now();
-    let recipient = crate::app::lib::inline_renderer::Viewer::new(user.account_id, now);
+    let recipient =
+        crate::app::lib::inline_renderer::Viewer::new(user.account_id, now, &state.redis);
     let mut documents = Vec::with_capacity(rows.len());
     for row in &rows {
         documents.push(crate::app::serializers::ap_serializer::render_rest(
@@ -127,24 +122,7 @@ pub async fn index(
     let base = renderer.routes().api_v1_notifications_url();
     let carried = carried(raw.as_deref());
 
-    let headers = if ids.is_empty() {
-        axum::http::HeaderMap::new()
-    } else {
-        let mut next = carried.clone();
-        next.push((
-            "max_id".to_owned(),
-            ids.last().expect("non-empty").to_string(),
-        ));
-        let mut prev = carried;
-        prev.push((
-            "min_id".to_owned(),
-            ids.first().expect("non-empty").to_string(),
-        ));
-        pagination::headers(
-            Some(&pagination::url_with(&base, &next)),
-            Some(&pagination::url_with(&base, &prev)),
-        )
-    };
+    let headers = super::timelines::base_controller::pagination_headers(&base, &carried, &ids);
 
     Ok((headers, Json(Value::Array(documents))).into_response())
 }
@@ -180,7 +158,7 @@ pub async fn unread_count(
         .iter()
         .map(String::as_str)
         .collect::<Vec<_>>();
-    let rows = NotificationRow::browserable_for_account(
+    let count = NotificationRow::count_browserable_for_account(
         state.reading(),
         user.account_id,
         Browserable {
@@ -194,7 +172,7 @@ pub async fn unread_count(
     )
     .await?;
 
-    Ok(Json(json!({ "count": rows.len() })))
+    Ok(Json(json!({ "count": count })))
 }
 
 pub async fn show(
@@ -210,7 +188,8 @@ pub async fn show(
     let renderer = crate::app::lib::inline_renderer::Renderer::shared();
     let mut redis = state.redis.clone();
     let now = chrono::Utc::now();
-    let recipient = crate::app::lib::inline_renderer::Viewer::new(user.account_id, now);
+    let recipient =
+        crate::app::lib::inline_renderer::Viewer::new(user.account_id, now, &state.redis);
 
     Ok(Json(crate::app::serializers::ap_serializer::render_rest(
         &crate::app::lib::inline_renderer::notification_doc(

@@ -100,7 +100,7 @@ pub mod note_length {
         }
         result.extend(&chars[last.min(chars.len())..]);
 
-        crate::models::account::mention_re()
+        crate::models::account::ACCOUNT_MENTION_REGEX
             .replace_all(&result, |caps: &Captures<'_, str>| {
                 format!("@{}", caps.get(2).map_or("", |m| m.as_str()))
             })
@@ -585,16 +585,8 @@ pub mod existing_username {
         NotFound,
     }
 
-    fn ruby_split(value: &str, separator: char) -> Vec<&str> {
-        let mut parts: Vec<&str> = value.split(separator).collect();
-        while parts.last().is_some_and(|part| part.is_empty()) {
-            parts.pop();
-        }
-        parts
-    }
-
     pub fn candidates(value: &str, tag_manager: &TagManager) -> Vec<Candidate> {
-        ruby_split(value, ',')
+        crate::vendor::ruby_string::split(value, ',')
             .into_iter()
             .filter_map(|source| {
                 let trimmed = crate::vendor::ruby_string::strip(source);

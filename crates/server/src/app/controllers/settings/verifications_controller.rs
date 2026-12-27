@@ -1,6 +1,6 @@
 use axum::extract::{ConnectInfo, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::get;
 use axum::{Extension, Router};
 
@@ -15,7 +15,7 @@ use crate::app::views::settings::verifications::show::{self as show_view, Show};
 use crate::app::views::shared::error_messages;
 use crate::app::views::views_i18n::t;
 use crate::error::{AppError, AppResult};
-use crate::vendor::action_controller::{self, Parameters};
+use crate::vendor::action_controller::Parameters;
 use chrono::Datelike;
 
 use crate::AppState;
@@ -31,10 +31,7 @@ pub async fn show(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers, Guards::default()).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers, Guards::default()).await);
     let rendered = render_show(&state, &mut web, &[]).await;
     finish_page(&mut web, rendered)
 }
@@ -49,19 +46,13 @@ pub async fn update(
         Ok(params) => params,
         Err(error) => return halt(&state, error, None),
     };
-    let mut web = match begin_page(&state, peer, &headers, Guards::default()).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers, Guards::default()).await);
     let result = async {
         params.require("account")?;
-        let Some(current) = web.current.clone() else {
-            return Err(AppError::Internal("missing user".to_owned()));
-        };
+        let current = web.current_user()?.clone();
 
         let domains: Option<Vec<String>> = params
-            .dig(&["account", "attribution_domains"])
-            .and_then(action_controller::to_param_string)
+            .dig_string(&["account", "attribution_domains"])
             .map(|value| {
                 value
                     .split_whitespace()
@@ -115,10 +106,7 @@ async fn render_show(
     web: &mut Web,
     errors: &[String],
 ) -> AppResult<page::Rendered> {
-    let current = web
-        .current
-        .clone()
-        .ok_or_else(|| AppError::Internal("missing user".to_owned()))?;
+    let current = web.current_user()?.clone();
     let locale = web.locale();
     let account = crate::models::account::find(state.reading(), current.user.account_id).await?;
 

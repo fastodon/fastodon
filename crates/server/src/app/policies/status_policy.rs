@@ -57,20 +57,9 @@ impl StatusPolicyFacts {
         };
 
         let viewer_domain: Option<String> =
-            sqlx::query_scalar("SELECT domain FROM accounts WHERE id = $1")
-                .bind(viewer_id)
-                .fetch_optional(pool)
-                .await?
-                .flatten();
-        let exists = |table: &'static str, left: i64, right: i64| async move {
-            let sql = format!(
-                "SELECT EXISTS(SELECT 1 FROM {table} WHERE account_id = $1 AND target_account_id = $2)"
-            );
-            sqlx::query_scalar::<_, bool>(sqlx::AssertSqlSafe(&*sql))
-                .bind(left)
-                .bind(right)
-                .fetch_one(pool)
-                .await
+            crate::models::account::domain_of(pool, viewer_id).await?;
+        let exists = |table, left, right| {
+            crate::models::account::relationship_exists(pool, table, left, right)
         };
 
         let mentions_current: bool = sqlx::query_scalar(
@@ -83,18 +72,12 @@ impl StatusPolicyFacts {
         let current_follows_author = exists("follows", viewer_id, row.author_id).await?;
         let author_blocks_current = exists("blocks", row.author_id, viewer_id).await?;
         let current_blocks_author = exists("blocks", viewer_id, row.author_id).await?;
-        let author_domain_blocks_current = if let Some(domain) = &viewer_domain {
-            sqlx::query_scalar(
-                "SELECT EXISTS(SELECT 1 FROM account_domain_blocks \
-                 WHERE account_id = $1 AND domain = $2)",
-            )
-            .bind(row.author_id)
-            .bind(domain)
-            .fetch_one(pool)
-            .await?
-        } else {
-            false
-        };
+        let author_domain_blocks_current = crate::models::account::domain_blocking_exists(
+            pool,
+            row.author_id,
+            viewer_domain.as_deref(),
+        )
+        .await?;
 
         Ok(Self {
             author_unavailable: row.suspended_at.is_some()
@@ -203,25 +186,18 @@ impl LoadedStatusFilterFacts {
 
         let (viewer_domain_blocks_author, viewer_mutes_author) =
             if let Some(viewer_id) = current_account_id {
-                let domain_block = if let Some(domain) = author_domain {
-                    sqlx::query_scalar(
-                        "SELECT EXISTS(SELECT 1 FROM account_domain_blocks \
-                         WHERE account_id = $1 AND domain = $2)",
-                    )
-                    .bind(viewer_id)
-                    .bind(domain)
-                    .fetch_one(pool)
-                    .await?
-                } else {
-                    false
-                };
-                let mute = sqlx::query_scalar(
-                    "SELECT EXISTS(SELECT 1 FROM mutes \
-                     WHERE account_id = $1 AND target_account_id = $2)",
+                let domain_block = crate::models::account::domain_blocking_exists(
+                    pool,
+                    viewer_id,
+                    author_domain.as_deref(),
                 )
-                .bind(viewer_id)
-                .bind(policy.author_id)
-                .fetch_one(pool)
+                .await?;
+                let mute = crate::models::account::relationship_exists(
+                    pool,
+                    "mutes",
+                    viewer_id,
+                    policy.author_id,
+                )
                 .await?;
                 (domain_block, mute)
             } else {
@@ -339,19 +315,19 @@ pub async fn poll_vote_db(pool: &PgPool, poll_id: i64, current_account_id: i64) 
             .await?
             .ok_or(AppError::NotFound)?;
     let show = StatusPolicyFacts::load(pool, status_id, Some(current_account_id)).await?;
-    let viewer_blocks: bool = sqlx::query_scalar(
-        "SELECT EXISTS(SELECT 1 FROM blocks WHERE account_id = $1 AND target_account_id = $2)",
+    let viewer_blocks = crate::models::account::relationship_exists(
+        pool,
+        "blocks",
+        current_account_id,
+        poll_account_id,
     )
-    .bind(current_account_id)
-    .bind(poll_account_id)
-    .fetch_one(pool)
     .await?;
-    let author_blocks: bool = sqlx::query_scalar(
-        "SELECT EXISTS(SELECT 1 FROM blocks WHERE account_id = $1 AND target_account_id = $2)",
+    let author_blocks = crate::models::account::relationship_exists(
+        pool,
+        "blocks",
+        poll_account_id,
+        current_account_id,
     )
-    .bind(poll_account_id)
-    .bind(current_account_id)
-    .fetch_one(pool)
     .await?;
     Ok(poll_vote(&show, viewer_blocks, author_blocks))
 }
@@ -433,33 +409,14 @@ impl CollectionPolicy {
         .ok_or(AppError::NotFound)?;
         let owner_blocks_viewer = if let Some(viewer_id) = current_account_id {
             let viewer_domain: Option<String> =
-                sqlx::query_scalar("SELECT domain FROM accounts WHERE id = $1")
-                    .bind(viewer_id)
-                    .fetch_optional(pool)
-                    .await?
-                    .flatten();
-            let blocks: bool = sqlx::query_scalar(
-                "SELECT EXISTS(SELECT 1 FROM blocks \
-                 WHERE account_id = $1 AND target_account_id = $2)",
-            )
-            .bind(owner_id)
-            .bind(viewer_id)
-            .fetch_one(pool)
-            .await?;
-            if blocks {
-                true
-            } else if let Some(domain) = viewer_domain {
-                sqlx::query_scalar(
-                    "SELECT EXISTS(SELECT 1 FROM account_domain_blocks \
-                     WHERE account_id = $1 AND domain = $2)",
+                crate::models::account::domain_of(pool, viewer_id).await?;
+            crate::models::account::relationship_exists(pool, "blocks", owner_id, viewer_id).await?
+                || crate::models::account::domain_blocking_exists(
+                    pool,
+                    owner_id,
+                    viewer_domain.as_deref(),
                 )
-                .bind(owner_id)
-                .bind(domain)
-                .fetch_one(pool)
                 .await?
-            } else {
-                false
-            }
         } else {
             false
         };
@@ -544,35 +501,19 @@ impl AccountRelationshipPolicy {
             });
         };
         let viewer_domain: Option<String> =
-            sqlx::query_scalar("SELECT domain FROM accounts WHERE id = $1")
-                .bind(viewer_id)
-                .fetch_optional(pool)
-                .await?
-                .flatten();
-        let relation = |left: i64, right: i64| async move {
-            sqlx::query_scalar::<_, bool>(
-                "SELECT EXISTS(SELECT 1 FROM blocks \
-                 WHERE account_id = $1 AND target_account_id = $2)",
-            )
-            .bind(left)
-            .bind(right)
-            .fetch_one(pool)
-            .await
-        };
-        let viewer_blocks_record = relation(viewer_id, record_id).await?;
-        let record_blocks_viewer = relation(record_id, viewer_id).await?;
-        let domain_blocks = if let Some(domain) = viewer_domain {
-            sqlx::query_scalar(
-                "SELECT EXISTS(SELECT 1 FROM account_domain_blocks \
-                 WHERE account_id = $1 AND domain = $2)",
-            )
-            .bind(record_id)
-            .bind(domain)
-            .fetch_one(pool)
-            .await?
-        } else {
-            false
-        };
+            crate::models::account::domain_of(pool, viewer_id).await?;
+        let viewer_blocks_record =
+            crate::models::account::relationship_exists(pool, "blocks", viewer_id, record_id)
+                .await?;
+        let record_blocks_viewer =
+            crate::models::account::relationship_exists(pool, "blocks", record_id, viewer_id)
+                .await?;
+        let domain_blocks = crate::models::account::domain_blocking_exists(
+            pool,
+            record_id,
+            viewer_domain.as_deref(),
+        )
+        .await?;
 
         Ok(Self {
             current_account_id: Some(viewer_id),

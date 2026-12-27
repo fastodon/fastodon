@@ -2,7 +2,7 @@ use crate::app::helpers::application_helper::material_symbol;
 use crate::app::views::admin::statuses::FILTER_KEYS;
 use crate::app::views::views_i18n::{t, t_with};
 use crate::config::propshaft::Assets;
-use crate::vendor::action_view::{self, escape_once_html, AttrValue};
+use crate::vendor::action_view::{self, escape_once_html};
 
 pub const TITLE_KEY: &str = "admin.statuses.title";
 
@@ -24,24 +24,12 @@ pub struct Index<'a> {
 }
 
 pub fn page_title(locale: &str, name: &str) -> String {
-    format!(
-        "{}\n",
-        escape_once_html(&t_with(locale, TITLE_KEY, &[("name", name)]))
-    )
+    crate::app::views::views_i18n::name_title(locale, TITLE_KEY, name)
 }
 
 pub fn token_field(authenticity_token: Option<&str>) -> String {
     authenticity_token
-        .map(|token| {
-            action_view::self_closing(
-                "input",
-                &[
-                    ("type".to_owned(), AttrValue::str("hidden")),
-                    ("name".to_owned(), AttrValue::str("authenticity_token")),
-                    ("value".to_owned(), AttrValue::str(token)),
-                ],
-            )
-        })
+        .map(crate::vendor::action_view::authenticity_token_field)
         .unwrap_or_default()
 }
 

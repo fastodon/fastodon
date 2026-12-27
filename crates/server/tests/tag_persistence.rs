@@ -210,15 +210,8 @@ async fn class_methods_scopes_and_associations_are_wired() {
 
 #[tokio::test]
 async fn trends_history_uses_real_redis_commands() {
-    let redis_url =
-        std::env::var("TEST_REDIS_URL").unwrap_or_else(|_| "redis://127.0.0.1:6379".to_owned());
-    let client = redis::Client::open(redis_url).unwrap();
-    let mut redis = match redis::aio::ConnectionManager::new(client).await {
-        Ok(redis) => redis,
-        Err(_) => {
-            eprintln!("skipping: Redis unavailable");
-            return;
-        }
+    let Some(mut redis) = crate::support::db::redis("redis://127.0.0.1:6379").await else {
+        return;
     };
 
     let history = mastodon::models::trends_history::History::new("tag-test", 9_672_999);

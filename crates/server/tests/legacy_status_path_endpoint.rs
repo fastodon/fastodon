@@ -1,7 +1,7 @@
 use axum::body::Body;
 use axum::http::{header, Request, StatusCode};
 use mastodon::config::{Env, RailsEnv};
-use mastodon::{AppState, AppStateData};
+use mastodon::AppState;
 use sqlx::PgPool;
 use tower::ServiceExt;
 
@@ -19,35 +19,7 @@ fn state(pool: PgPool, redis: redis::aio::ConnectionManager) -> AppState {
             "legacy-status-path-secret".to_owned(),
         ),
     ]);
-    let vite_config = mastodon::vendor::vite_ruby::Config::resolve(
-        &Env::new(),
-        RailsEnv::Production,
-        env!("CARGO_MANIFEST_DIR"),
-    );
-    let vite_manifest = mastodon::vendor::vite_ruby::Manifest::load(&vite_config, &["{}"]);
-    let request =
-        mastodon::app::lib::request::Environment::resolve(&env, RailsEnv::Production).unwrap();
-    AppState::new(AppStateData {
-        database: mastodon::app::helpers::database_helper::Database::new(pool, None),
-        worker_redis: redis.clone(),
-        redis,
-        env: env.clone(),
-        request: request.clone(),
-        runtime: std::sync::Arc::new(
-            mastodon::app::services::activitypub_context::Runtime::resolve(
-                &env,
-                RailsEnv::Production,
-                request,
-            ),
-        ),
-        vite: mastodon::ViteRuntime {
-            config: vite_config,
-            manifest: vite_manifest,
-        },
-        web: mastodon::app::views::page::WebRuntime::resolve(std::path::Path::new(env!(
-            "MASTODON_WORKSPACE_ROOT"
-        ))),
-    })
+    crate::support::app::state(pool, redis.clone(), redis, env, RailsEnv::Production, "{}")
 }
 
 async fn cleanup(pool: &PgPool) {

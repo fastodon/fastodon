@@ -104,9 +104,8 @@ async fn per_recipient_state_never_leaks_between_accounts() {
     assert_eq!(payload["reblogged"], json!(false));
     assert_eq!(payload["muted"], json!(false));
     assert_eq!(payload["bookmarked"], json!(false));
-    let redis_url =
-        std::env::var("TEST_REDIS_URL").unwrap_or_else(|_| "redis://localhost:6379/9".to_owned());
-    let client = redis::Client::open(redis_url).unwrap();
+    let client =
+        crate::support::db::redis_client("TEST_REDIS_URL", "redis://localhost:6379/9").unwrap();
     let mut pubsub = client.get_async_pubsub().await.unwrap();
     let channel = format!("timeline:{READER}:worker-test");
     pubsub.subscribe(&channel).await.unwrap();

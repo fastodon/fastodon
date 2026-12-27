@@ -1,10 +1,7 @@
-use std::time::Duration;
-
 use mastodon::policies::status_policy::{
     collection_item_revoke_db, media_attachment_download_db, poll_vote_db,
     AccountRelationshipPolicy, CollectionPolicy,
 };
-use sqlx::postgres::PgPoolOptions;
 
 const OWNER_ID: i64 = 9_643_001;
 const VIEWER_ID: i64 = 9_643_002;
@@ -16,14 +13,7 @@ const COLLECTION_ITEM_ID: i64 = 9_643_007;
 
 #[tokio::test]
 async fn composing_policies_load_live_records_and_relationships() {
-    let url = std::env::var("TEST_DATABASE_URL")
-        .unwrap_or_else(|_| "postgresql://localhost/mastodon_test".to_owned());
-    let Ok(pool) = PgPoolOptions::new()
-        .acquire_timeout(Duration::from_secs(2))
-        .connect(&url)
-        .await
-    else {
-        eprintln!("skipping: PostgreSQL unavailable");
+    let Some(pool) = crate::support::db::pg().await else {
         return;
     };
 

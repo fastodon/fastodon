@@ -1,6 +1,5 @@
 use chrono::{DateTime, Utc};
 use redis::aio::ConnectionManager;
-use serde_json::Value;
 use sqlx::PgPool;
 
 use super::Activity;
@@ -42,12 +41,9 @@ pub async fn perform(
     if !author.is_local() {
         return Ok(Outcome::NonLocalStatus);
     }
-    let activity_uri = match crate::app::helpers::json_ld_helper::value_or_id(
-        activity.json().get("id").unwrap_or(&Value::Null),
-    ) {
-        Some(Value::String(uri)) => uri,
-        _ => String::new(),
-    };
+    let activity_uri =
+        crate::app::helpers::json_ld_helper::value_or_id_string(activity.json().get("id"))
+            .unwrap_or_default();
     if activity.delete_arrived_first(redis, &activity_uri).await? {
         return Ok(Outcome::DeletedFirst);
     }

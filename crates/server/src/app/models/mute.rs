@@ -2,7 +2,7 @@ use chrono::NaiveDateTime;
 use redis::aio::ConnectionManager;
 use sqlx::PgPool;
 
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 use crate::models::concerns::relationship_cacheable;
 
 #[derive(Debug, Clone, PartialEq, Eq, sqlx::FromRow)]
@@ -67,18 +67,12 @@ impl Mute {
                 .bind(expires_in)
                 .fetch_one(pool)
                 .await
-                .map_err(|error| match &error {
-                    error if crate::error::is_unique_violation(error) => {
-                        crate::app::lib::validation_error_formatter::validation(&[
-                            crate::app::lib::validation_error_formatter::Entry::new(
-                                MODEL_NAME,
-                                "account_id",
-                                "taken",
-                            ),
-                        ])
-                    }
-                    _ => AppError::Db(error),
-                })?;
+                .map_err(
+                    crate::app::lib::validation_error_formatter::taken_on_unique(
+                        MODEL_NAME,
+                        "account_id",
+                    ),
+                )?;
                 record.run_commit_callbacks(redis).await?;
                 record
             }

@@ -1,14 +1,12 @@
 use axum::extract::{ConnectInfo, RawQuery, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::get;
 use axum::{Extension, Router};
 
 use crate::app::controllers::application_controller::{begin_web, Guards, Web};
-use crate::app::services::activitypub_process_activity_service::DatabaseActorVerifier;
 use crate::app::services::{activitypub_context, resolve_account_service, resolve_url_service};
 use crate::error::{AppError, AppResult};
-use crate::models::concerns::attachmentable::Storage;
 use crate::AppState;
 
 pub fn routes() -> Router<AppState> {
@@ -44,17 +42,15 @@ pub async fn show(
     headers: HeaderMap,
     RawQuery(raw): RawQuery,
 ) -> Response {
-    let mut web = match begin_web(
-        &state,
-        peer.map(|Extension(ConnectInfo(peer))| peer),
-        &headers,
-        Guards::default(),
-    )
-    .await
-    {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(
+        begin_web(
+            &state,
+            peer.map(|Extension(ConnectInfo(peer))| peer),
+            &headers,
+            Guards::default(),
+        )
+        .await
+    );
     let result = async {
         if web.current.is_none() {
             let path = web.routes.new_user_session_path();
@@ -81,20 +77,10 @@ async fn locate(state: &AppState, web: &mut Web, uri: &str) -> AppResult<Option<
     let mut redis = state.redis.clone();
     let mut context = runtime.context(state.writing(), &mut redis, &loader, &date, now);
     let store = runtime.storage_backend()?;
-    let storage = Storage {
-        options: &runtime.renderer.paperclip,
-        store: &store,
-    };
+    let storage = runtime.storage(&store);
 
     if uri_param_is_url(uri) {
-        let verifier = DatabaseActorVerifier {
-            pool: state.writing(),
-            uris: &runtime.renderer.ctx.uris,
-            tag_manager: &runtime.renderer.tag_manager,
-            ostatus: &runtime.renderer.ctx.ostatus,
-            loader: &loader,
-            now,
-        };
+        let verifier = runtime.verifier(state.writing(), &loader, now);
         let resolved =
             resolve_url_service::call(&verifier, &mut context, &storage, uri, None, None).await?;
         return match resolved {

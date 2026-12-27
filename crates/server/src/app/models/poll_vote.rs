@@ -305,13 +305,7 @@ async fn increment_counter_cache(
 
 impl PollVote {
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM poll_votes WHERE id=$1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "poll_votes", COLUMNS, id).await
     }
 
     pub fn object_type(&self) -> &'static str {
@@ -319,13 +313,7 @@ impl PollVote {
     }
 
     pub async fn local(&self, pool: &PgPool) -> AppResult<bool> {
-        Ok(
-            sqlx::query_scalar::<_, Option<String>>("SELECT domain FROM accounts WHERE id=$1")
-                .bind(self.account_id)
-                .fetch_one(pool)
-                .await?
-                .is_none(),
-        )
+        crate::models::account::is_local_id(pool, self.account_id).await
     }
 
     pub async fn poll(&self, pool: &PgPool) -> AppResult<PollRow> {

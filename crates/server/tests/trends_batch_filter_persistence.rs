@@ -1,6 +1,5 @@
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::time::Duration;
 
 use mastodon::error::AppError;
 use mastodon::models::trends::{status_batch, status_filter, tag_batch, tag_filter};
@@ -13,19 +12,6 @@ const STATUS_BLOCKED: i64 = 9_699_820_003;
 const TAG_APPROVED: i64 = 9_699_820_004;
 const TAG_REJECTED: i64 = 9_699_820_005;
 const TAG_PENDING: i64 = 9_699_820_006;
-
-async fn connect_redis() -> Option<redis::aio::ConnectionManager> {
-    let redis_url =
-        std::env::var("TEST_REDIS_URL").unwrap_or_else(|_| "redis://127.0.0.1:6379".to_owned());
-    let client = redis::Client::open(redis_url).ok()?;
-    tokio::time::timeout(
-        Duration::from_secs(2),
-        redis::aio::ConnectionManager::new(client),
-    )
-    .await
-    .ok()?
-    .ok()
-}
 
 async fn cleanup(pool: &PgPool) {
     let status_ids = [STATUS_ALLOWED, STATUS_BLOCKED];
@@ -57,7 +43,7 @@ async fn trends_batches_and_filters_enforce_review_actions_and_query_semantics()
     let Some(pool) = crate::support::db::pg().await else {
         return;
     };
-    let Some(mut redis) = connect_redis().await else {
+    let Some(mut redis) = crate::support::db::redis("redis://127.0.0.1:6379").await else {
         return;
     };
     let accounts_index = mastodon::app::chewy::Index::Accounts.queue_key();

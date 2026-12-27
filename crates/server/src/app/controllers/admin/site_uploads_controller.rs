@@ -1,14 +1,12 @@
 use axum::extract::{ConnectInfo, Path, State};
 use axum::http::header::REFERER;
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::delete;
 use axum::{Extension, Router};
 use serde_json::Value;
 
-use crate::app::controllers::admin::base_controller::{
-    begin_page, finish_redirect, finish_response, FORBIDDEN,
-};
+use crate::app::controllers::admin::base_controller::{begin_page, finish_response, FORBIDDEN};
 use crate::app::views::views_i18n::t;
 use crate::error::AppError;
 use crate::models::site_upload::SiteUpload;
@@ -26,12 +24,9 @@ pub async fn destroy(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
 
         let record = match sqlx::query_as::<_, SiteUpload>(sqlx::AssertSqlSafe(format!(
             "SELECT {} FROM site_uploads WHERE id = $1",
@@ -67,7 +62,7 @@ pub async fn destroy(
             .filter(|value| value.starts_with('/') || value.starts_with(&web.routes.base()))
             .map(str::to_owned)
             .unwrap_or_else(|| ADMIN_SETTINGS_PATH.to_owned());
-        Ok(finish_redirect(&mut web, &back))
+        Ok(web.redirect_to(&back))
     }
     .await;
     finish_response(&mut web, result)

@@ -1,10 +1,10 @@
-use axum::extract::{Path, State};
+use axum::extract::State;
 use axum::response::Response;
 use axum::routing::get;
 use axum::Router;
 
 use crate::app::controllers::activitypub::base_controller::{self, Options};
-use crate::app::controllers::concerns::account_owned_concern::Param;
+use crate::app::controllers::concerns::account_owned_concern::{AccountPath, Param};
 use crate::app::serializers::ap_serializer as ap;
 use crate::error::{AppError, AppResult};
 use crate::policies::status_policy::StatusPolicyFacts;
@@ -17,28 +17,20 @@ pub fn routes() -> Router<AppState> {
     Router::new()
         .route(
             "/users/{account_username}/quote_authorizations/{id}",
-            get(show_by_username),
+            get(show_account),
         )
         .route(
             "/ap/users/{account_id}/quote_authorizations/{id}",
-            get(show_by_account_id),
+            get(show_account),
         )
 }
 
-async fn show_by_username(
+async fn show_account(
     State(state): State<AppState>,
-    Path((username, id)): Path<(String, String)>,
+    path: AccountPath,
     env: RequestEnv,
 ) -> AppResult<Response> {
-    show(&state, Param::Username(&username), &id, &env).await
-}
-
-async fn show_by_account_id(
-    State(state): State<AppState>,
-    Path((account_id, id)): Path<(String, String)>,
-    env: RequestEnv,
-) -> AppResult<Response> {
-    show(&state, Param::IdString(&account_id), &id, &env).await
+    show(&state, path.account(), path.get("id"), &env).await
 }
 
 async fn show(
@@ -47,11 +39,7 @@ async fn show(
     id: &str,
     env: &RequestEnv,
 ) -> AppResult<Response> {
-    let resolved =
-        match base_controller::resolve(state, env, Some(param), &Options::default()).await? {
-            Ok(resolved) => resolved,
-            Err(response) => return Ok(response),
-        };
+    let resolved = crate::or_respond!(base_controller::resolve(state, env, Some(param), &Options::default()).await? => Ok);
 
     let Ok(quote_id) = id.parse::<i64>() else {
         return Err(AppError::Status(404));

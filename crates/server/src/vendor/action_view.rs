@@ -170,6 +170,18 @@ pub fn self_closing(name: &str, attributes: &[(String, AttrValue)]) -> String {
     format!("<{name}{} />", render_attributes(attributes))
 }
 
+/// The `authenticity_token` hidden input `form_with` adds.
+pub fn authenticity_token_field(token: &str) -> String {
+    self_closing(
+        "input",
+        &[
+            ("type".to_owned(), AttrValue::str("hidden")),
+            ("name".to_owned(), AttrValue::str("authenticity_token")),
+            ("value".to_owned(), AttrValue::str(token)),
+        ],
+    )
+}
+
 pub fn hidden_field_tag(name: &str, value: Option<&str>) -> String {
     let mut attributes = vec![
         ("type".to_owned(), AttrValue::str("hidden")),
@@ -195,17 +207,7 @@ pub fn builder_hidden_field(name: &str, value: Option<&str>) -> String {
     self_closing("input", &attributes)
 }
 
-pub fn url_encode(value: &str) -> String {
-    let mut out = String::with_capacity(value.len());
-    for byte in value.bytes() {
-        if byte.is_ascii_alphanumeric() || b"-._~".contains(&byte) {
-            out.push(byte as char);
-        } else {
-            crate::vendor::hex::push_percent_upper(&mut out, byte);
-        }
-    }
-    out
-}
+pub use crate::vendor::hex::url_encode;
 
 pub fn mail_to(email_address: &str, attributes: &[(String, AttrValue)]) -> String {
     let href = format!("mailto:{}", url_encode(email_address).replace("%40", "@"));
@@ -284,6 +286,18 @@ fn add_method_to_attributes(rendered: &mut Vec<(String, AttrValue)>, method: Str
         }
     }
     rendered.push(("data-method".to_owned(), AttrValue::Str(method)));
+}
+
+impl From<&str> for Content {
+    fn from(value: &str) -> Self {
+        Content::text(value)
+    }
+}
+
+impl From<String> for Content {
+    fn from(value: String) -> Self {
+        Content::text(value)
+    }
 }
 
 pub fn safe_join(parts: &[Content], separator: &str) -> String {

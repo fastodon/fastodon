@@ -86,20 +86,16 @@ pub fn valid_authenticity_token(
         return false;
     };
     if masked.len() == AUTHENTICITY_TOKEN_LENGTH {
-        return secure_compare(&masked, real_token);
+        return crate::vendor::secure_compare(&masked, real_token);
     }
     if masked.len() != AUTHENTICITY_TOKEN_LENGTH * 2 {
         return false;
     }
     let token = unmask_token(&masked);
-    secure_compare(&token, &global_csrf_token(real_token))
-        || secure_compare(&token, real_token)
-        || secure_compare(
+    crate::vendor::secure_compare(&token, global_csrf_token(real_token))
+        || crate::vendor::secure_compare(&token, real_token)
+        || crate::vendor::secure_compare(
             &token,
-            &per_form_csrf_token(real_token, chomp_slash(request_path), request_method),
+            per_form_csrf_token(real_token, chomp_slash(request_path), request_method),
         )
-}
-
-fn secure_compare(left: &[u8], right: &[u8]) -> bool {
-    left.len() == right.len() && openssl::memcmp::eq(left, right)
 }

@@ -20,12 +20,10 @@ pub async fn call(
     }
 
     let follower_id = account::first_local_unsuspended_follower(context.pool, account.id).await?;
-    let draft = match signer {
+    let signing = match signer {
         None => context.signer_for(follower_id).await?,
         Some(_) => None,
     };
-    let signing =
-        draft.map(crate::app::lib::http_signature_draft::HttpSignatureDraft::into_request_signer);
     let signer = signer.or(signing.as_ref());
 
     let json = crate::app::helpers::json_ld_helper::fetch_resource(
@@ -35,7 +33,6 @@ pub async fn call(
         context.date,
         context.environment,
         signer,
-        crate::app::lib::request::DEFAULT_BODY_LIMIT,
     )
     .await?;
 

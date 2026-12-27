@@ -1,6 +1,6 @@
 use axum::extract::{ConnectInfo, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::get;
 use axum::{Extension, Router};
 
@@ -11,7 +11,7 @@ use crate::app::views::admin::software_updates::index::{self as index_view, Inde
 use crate::app::views::admin::software_updates::software_update::{
     self as item_view, SoftwareUpdate as SoftwareUpdateItem,
 };
-use crate::app::views::admin_page::{self, AdminPage};
+use crate::app::views::admin_page;
 use crate::app::views::page;
 use crate::app::views::views_i18n::t;
 use crate::error::{AppError, AppResult};
@@ -29,10 +29,7 @@ pub async fn index(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         if !SoftwareUpdate::check_enabled(&state.runtime.config.software_update_url) {
             return Err(AppError::NotFound);
@@ -95,17 +92,5 @@ async fn render_index(state: &AppState, web: &mut Web) -> AppResult<page::Render
     });
     let title = index_view::page_title(&locale);
 
-    admin_page::render(
-        state,
-        web,
-        &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: SOFTWARE_UPDATES_PATH.to_owned(),
-        },
-    )
-    .await
+    admin_page::render_plain(state, web, &locale, &title, &body, SOFTWARE_UPDATES_PATH).await
 }

@@ -7,7 +7,7 @@ use mastodon::app::views::unsubscriptions::{
 };
 use mastodon::config::{Env, RailsEnv};
 use mastodon::vendor::signed_global_id;
-use mastodon::{AppState, AppStateData};
+use mastodon::AppState;
 use redis::aio::ConnectionManager;
 use sqlx::PgPool;
 use tower::ServiceExt;
@@ -47,42 +47,14 @@ fn state(pool: PgPool, redis: ConnectionManager) -> AppState {
             "sender@example.test".to_owned(),
         ),
     ]);
-    let vite_config = mastodon::vendor::vite_ruby::Config::resolve(
-        &Env::new(),
-        RailsEnv::Test,
-        env!("CARGO_MANIFEST_DIR"),
-    );
-    let vite_manifest = mastodon::vendor::vite_ruby::Manifest::load(
-        &vite_config,
-        &[r#"{
-            "themes/default.css":{"file":"assets/default.css","name":"themes/default","isEntry":true},
-            "entrypoints/common.ts":{"file":"assets/common.js"},
-            "entrypoints/public.tsx":{"file":"assets/public.js"},
-            "styles/entrypoints/inert.scss":{"file":"assets/inert.css"},
-            "locales/en.json":{"file":"assets/en.json"}
-        }"#],
-    );
-    AppState::new(AppStateData {
-        database: mastodon::app::helpers::database_helper::Database::new(pool, None),
-        worker_redis: redis.clone(),
+    crate::support::app::state(
+        pool,
+        redis.clone(),
         redis,
-        env: env.clone(),
-        request: mastodon::app::lib::request::Environment::resolve(&env, RailsEnv::Test).unwrap(),
-        runtime: std::sync::Arc::new(
-            mastodon::app::services::activitypub_context::Runtime::resolve(
-                &env,
-                RailsEnv::Test,
-                mastodon::app::lib::request::Environment::resolve(&env, RailsEnv::Test).unwrap(),
-            ),
-        ),
-        vite: mastodon::ViteRuntime {
-            config: vite_config,
-            manifest: vite_manifest,
-        },
-        web: mastodon::app::views::page::WebRuntime::resolve(std::path::Path::new(env!(
-            "MASTODON_WORKSPACE_ROOT"
-        ))),
-    })
+        env,
+        RailsEnv::Test,
+        crate::support::app::PAGE_MANIFEST,
+    )
 }
 
 async fn request(router: axum::Router, uri: &str) -> axum::response::Response {

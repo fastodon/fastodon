@@ -94,10 +94,11 @@ pub async fn perform(context: &mut Context<'_>, account_id: i64) -> AppResult<()
     Ok(())
 }
 
+static DRAIN: std::sync::LazyLock<redis::Script> = std::sync::LazyLock::new(|| {
+    redis::Script::new("local values = redis.call('SMEMBERS', KEYS[1])\nif #values > 0 then redis.call('DEL', KEYS[1]) end\nreturn values")
+});
+
 async fn drain_status_ids(redis: &mut ConnectionManager, account_id: i64) -> AppResult<Vec<i64>> {
     let key = format!("email_subscriptions:{account_id}:next_batch");
-    let script = redis::Script::new(
-        "local values = redis.call('SMEMBERS', KEYS[1])\nif #values > 0 then redis.call('DEL', KEYS[1]) end\nreturn values",
-    );
-    Ok(script.key(key).invoke_async(redis).await?)
+    Ok(DRAIN.key(key).invoke_async(redis).await?)
 }

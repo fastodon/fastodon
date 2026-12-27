@@ -25,7 +25,7 @@ pub async fn create(
     let (start_at, end_at) = metrics_params::date_bounds(&params)?;
     let retention = Retention::new(start_at, end_at, params.string("frequency").as_deref());
 
-    metrics_params::authorize_dashboard(&state, &user).await?;
+    metrics_params::authorize_dashboard(&user)?;
 
     let mut redis = state.redis.clone();
     let cohorts = retention.cohorts(state.reading(), &mut redis).await?;

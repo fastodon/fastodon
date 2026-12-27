@@ -1,6 +1,6 @@
 use axum::extract::{ConnectInfo, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::get;
 use axum::{Extension, Router};
 
@@ -9,7 +9,7 @@ use crate::app::controllers::settings::base_controller::{
     begin_page, finish_error, finish_page, finish_redirect,
 };
 use crate::app::presenters::export_summary::ExportSummary;
-use crate::app::views::admin_page::{self, AdminPage};
+use crate::app::views::admin_page;
 use crate::app::views::page;
 use crate::app::views::settings::exports::show::{self as show_view, BackupEntry, Row, Show};
 use crate::app::views::views_i18n::t;
@@ -19,12 +19,7 @@ use crate::AppState;
 
 pub const EXPORT_PATH: &str = "/settings/export";
 
-const GUARDS: Guards = Guards {
-    check_self_destruct: false,
-    require_functional: false,
-    update_user_sign_in: true,
-    store_referrer: false,
-};
+const GUARDS: Guards = Guards::SKIP_SELF_DESTRUCT_AND_FUNCTIONAL;
 
 pub fn routes() -> Router<AppState> {
     Router::new().route(EXPORT_PATH, get(show).post(create))
@@ -40,10 +35,7 @@ pub async fn show(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers, GUARDS).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers, GUARDS).await);
     let rendered = render_show(&state, &mut web).await;
     finish_page(&mut web, rendered)
 }
@@ -53,10 +45,7 @@ pub async fn create(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers, GUARDS).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers, GUARDS).await);
     let Some(current) = web.current.clone() else {
         return finish_error(&mut web, AppError::Internal("missing user".to_owned()));
     };
@@ -112,10 +101,7 @@ async fn can_create(state: &AppState, user_id: i64) -> AppResult<bool> {
 }
 
 async fn render_show(state: &AppState, web: &mut Web) -> AppResult<page::Rendered> {
-    let current = web
-        .current
-        .clone()
-        .ok_or_else(|| AppError::Internal("missing user".to_owned()))?;
+    let current = web.current_user()?.clone();
     let locale = web.locale();
 
     let summary = ExportSummary::load(state.reading(), current.user.account_id).await?;
@@ -251,17 +237,5 @@ async fn render_show(state: &AppState, web: &mut Web) -> AppResult<page::Rendere
     });
     let title = show_view::page_title(&locale);
 
-    admin_page::render(
-        state,
-        web,
-        &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: EXPORT_PATH.to_owned(),
-        },
-    )
-    .await
+    admin_page::render_plain(state, web, &locale, &title, &body, EXPORT_PATH).await
 }

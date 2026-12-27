@@ -4,7 +4,6 @@ use axum::routing::get;
 use axum::{Json, Router};
 use serde_json::{json, Value};
 
-use crate::app::controllers::api::v1::admin::trends::base_controller::pundit;
 use crate::app::controllers::concerns::accountable_concern::log_action;
 use crate::app::controllers::concerns::api::pagination::{self, Params};
 use crate::auth::OptionalCurrentUser;
@@ -100,9 +99,7 @@ pub async fn index(
     )
     .await?;
 
-    pundit(&state, &user)
-        .await?
-        .authorize(policies::ip_block::index)?;
+    user.admin()?.authorize(policies::ip_block::index)?;
 
     let ids: Vec<i64> = records.iter().map(|record| record.id).collect();
     let base = state
@@ -114,11 +111,7 @@ pub async fn index(
     let window = pagination::window(&base, &params, &ids, limit, true);
 
     let body: Vec<Value> = records.iter().map(serialize).collect();
-    Ok((
-        pagination::headers(window.next_path.as_deref(), window.prev_path.as_deref()),
-        Json(Value::Array(body)),
-    )
-        .into_response())
+    Ok((window.headers(), Json(Value::Array(body))).into_response())
 }
 
 pub async fn show(
@@ -129,9 +122,7 @@ pub async fn show(
     authorize_read(&user)?;
     let id = crate::auth::parse_id(&id)?;
     let record = IpBlock::find(state.reading(), id).await?;
-    pundit(&state, &user)
-        .await?
-        .authorize(policies::ip_block::show)?;
+    user.admin()?.authorize(policies::ip_block::show)?;
     Ok(Json(serialize(&record)).into_response())
 }
 
@@ -141,14 +132,13 @@ pub async fn create(
     request: axum::extract::Request,
 ) -> AppResult<Response> {
     authorize_write(&user)?;
-    pundit(&state, &user)
-        .await?
-        .authorize(policies::ip_block::create)?;
+    user.admin()?.authorize(policies::ip_block::create)?;
 
     let params = Parameters::from_request(request).await?;
     let attributes = resource_params(&params);
     let record = IpBlock::create(
         state.writing(),
+        &mut state.redis.clone(),
         attributes.ip,
         attributes.severity,
         attributes.comment.as_deref().unwrap_or_default(),
@@ -169,15 +159,14 @@ pub async fn update(
     authorize_write(&user)?;
     let id = crate::auth::parse_id(&id)?;
     let record = IpBlock::find(state.reading(), id).await?;
-    pundit(&state, &user)
-        .await?
-        .authorize(policies::ip_block::update)?;
+    user.admin()?.authorize(policies::ip_block::update)?;
 
     let params = Parameters::from_request(request).await?;
     let attributes = resource_params(&params);
     let record = record
         .update(
             state.writing(),
+            &mut state.redis.clone(),
             attributes.ip,
             attributes.severity,
             attributes.comment.as_deref(),
@@ -197,11 +186,11 @@ pub async fn destroy(
     authorize_write(&user)?;
     let id = crate::auth::parse_id(&id)?;
     let record = IpBlock::find(state.reading(), id).await?;
-    pundit(&state, &user)
-        .await?
-        .authorize(policies::ip_block::destroy)?;
+    user.admin()?.authorize(policies::ip_block::destroy)?;
 
-    record.destroy(state.writing()).await?;
+    record
+        .destroy(state.writing(), &mut state.redis.clone())
+        .await?;
 
     log(&state, &user, "destroy", &record).await?;
     Ok(Json(json!({})).into_response())
@@ -213,19 +202,12 @@ async fn log(
     action: &str,
     record: &IpBlock,
 ) -> AppResult<()> {
-    let Some(current) = user.resource_owner() else {
-        return Ok(());
-    };
+    let account_id = user.admin_account_id()?;
     log_action(
         state.writing(),
-        current.account_id,
+        account_id,
         action,
-        LogTarget {
-            target_type: Some("IpBlock".to_owned()),
-            target_id: Some(record.id),
-            human_identifier: Some(record.to_log_human_identifier()),
-            ..LogTarget::default()
-        },
+        LogTarget::new("IpBlock", record.id, record.to_log_human_identifier()),
     )
     .await?;
     Ok(())

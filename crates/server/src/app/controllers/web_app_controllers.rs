@@ -203,24 +203,16 @@ async fn render_account_shell_inner(
     collection_following: Option<bool>,
     acceptable: bool,
 ) -> Response {
-    let limited = crate::config::MastodonConfig::resolve(&state.env, state.rails_env())
-        .limited_federation_mode;
-    let mut web = match begin_web(
-        state,
-        peer.map(|Extension(ConnectInfo(peer))| peer),
-        headers,
-        Guards {
-            check_self_destruct: true,
-            require_functional: limited,
-            update_user_sign_in: true,
-            store_referrer: false,
-        },
-    )
-    .await
-    {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let limited = state.runtime.config.limited_federation_mode;
+    let mut web = crate::or_respond!(
+        begin_web(
+            state,
+            peer.map(|Extension(ConnectInfo(peer))| peer),
+            headers,
+            Guards::skip_functional_unless(limited),
+        )
+        .await
+    );
     let result = async {
         if limited && web.current.is_none() {
             let path = web.routes.new_user_session_path();
@@ -229,7 +221,7 @@ async fn render_account_shell_inner(
         if let Some(response) = prepare_web_app(state, &mut web, headers, uri, false).await? {
             return Ok(response);
         }
-        let account = match account_owned_concern::require_account(state, param, false).await? {
+        let account = match account_owned_concern::require_account(state, param).await? {
             Ok(account) => account,
             Err(response) => return Ok(web.finish(response)),
         };
@@ -462,6 +454,19 @@ async fn render_account_shell_inner(
     web.respond(result)
 }
 
+/// The `/users/:username...` routes inside `with_options constraints: ->(req) { req.format.nil? ||
+/// req.format.html? }`: a page request is sent to the short path with `redirect_with_vary`.
+pub fn legacy_users_redirect(
+    env: &crate::support::action_dispatch::request::RequestEnv,
+    short_path: impl FnOnce() -> String,
+) -> Option<Response> {
+    let page_request = crate::support::action_dispatch::mime::formats(&env.mime_negotiation())
+        .first()
+        .is_none_or(|format| format.symbol.as_deref() == Some("html"));
+    (env.path.starts_with("/users/") && page_request)
+        .then(|| permanent_redirect_with_vary(&short_path()))
+}
+
 pub fn permanent_redirect_with_vary(path: &str) -> Response {
     let mut response = permanent_redirect(path);
     response.headers_mut().insert(
@@ -488,15 +493,9 @@ pub async fn begin_public_web_app(
     uri: &axum::http::Uri,
     json: bool,
 ) -> Result<Web, crate::app::controllers::application_controller::Halted> {
-    let limited = crate::config::MastodonConfig::resolve(&state.env, state.rails_env())
-        .limited_federation_mode;
+    let limited = state.runtime.config.limited_federation_mode;
     let peer = peer.map(|Extension(ConnectInfo(peer))| peer);
-    let guards = Guards {
-        check_self_destruct: true,
-        require_functional: limited,
-        update_user_sign_in: true,
-        store_referrer: false,
-    };
+    let guards = Guards::skip_functional_unless(limited);
     let mut web = if json {
         crate::app::controllers::application_controller::begin_web_json(
             state, peer, headers, guards,
@@ -651,28 +650,23 @@ async fn show(
     OriginalUri(uri): OriginalUri,
     kind: Kind,
 ) -> Response {
-    let mut web = match begin_web(
-        &state,
-        peer.map(|Extension(ConnectInfo(peer))| peer),
-        &headers,
-        Guards {
-            check_self_destruct: true,
-            require_functional: matches!(kind, Kind::Home | Kind::Directory),
-            update_user_sign_in: true,
-            store_referrer: false,
-        },
-    )
-    .await
-    {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(
+        begin_web(
+            &state,
+            peer.map(|Extension(ConnectInfo(peer))| peer),
+            &headers,
+            Guards {
+                check_self_destruct: true,
+                require_functional: matches!(kind, Kind::Home | Kind::Directory),
+                update_user_sign_in: true,
+                store_referrer: false,
+            },
+        )
+        .await
+    );
     let result = async {
         let path = uri.path().to_owned();
-        let fullpath = uri
-            .path_and_query()
-            .map(|value| value.as_str().to_owned())
-            .unwrap_or_else(|| path.clone());
+        let fullpath = crate::vendor::rack::fullpath(&uri);
 
         if let Some(response) = prepare_web_app(
             &state,
@@ -841,28 +835,13 @@ async fn tos_interstitial(state: &AppState, web: &mut Web) -> AppResult<Option<R
         terms_of_service_path: TERMS_OF_SERVICE_PATH,
     });
 
-    let flashes = crate::app::views::application::flashes::render(
-        &web.flash
-            .iter()
-            .map(|(key, value)| (key.to_owned(), value.clone()))
-            .collect(),
-    );
+    let flashes = crate::app::views::application::flashes::render(&web.flash.to_map());
     let token = web.csrf_token();
     let user = Some(page::UserChrome::load(state.reading(), current.user.id).await?);
 
     let rendered = page::render_auth(
         state,
-        &page::Request {
-            locale: &locale,
-            user: user.as_ref(),
-            csrf_token: Some(&token),
-            skip_csrf_meta_tags: false,
-            force_color_scheme: None,
-            html_classes: None,
-            host: &hosts.web_domain,
-            web_app: false,
-            admin: false,
-        },
+        &page::Request::new(&locale, user.as_ref(), &token, &hosts.web_domain),
         &page::AuthPage {
             page_title: None,
             body: &body,

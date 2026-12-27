@@ -104,6 +104,7 @@ mod ap_serializer_differential;
 mod ap_status_parser_differential;
 mod ap_tag_manager_reverse_persistence;
 mod ap_tag_manager_uris_differential;
+mod api_unauthenticated_access_endpoint;
 mod app_sign_up_service_persistence;
 mod appeal_differential;
 mod appeal_persistence;

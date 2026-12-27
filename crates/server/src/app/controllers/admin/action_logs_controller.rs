@@ -3,7 +3,7 @@ use std::collections::HashMap;
 
 use axum::extract::{ConnectInfo, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::get;
 use axum::{Extension, Router};
 
@@ -13,7 +13,7 @@ use crate::app::controllers::application_controller::Web;
 use crate::app::helpers::admin_helpers::action_logs_helper;
 use crate::app::views::admin::action_logs::action_log::{self as item_view, ActionLog as LogItem};
 use crate::app::views::admin::action_logs::index::{self as index_view, Index};
-use crate::app::views::admin_page::{self, AdminPage};
+use crate::app::views::admin_page;
 use crate::app::views::page;
 use crate::app::views::views_i18n::t;
 use crate::error::{AppError, AppResult};
@@ -35,10 +35,7 @@ pub async fn index(
     headers: HeaderMap,
     axum::extract::RawQuery(raw): axum::extract::RawQuery,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::audit_log::index)?;
         let query = crate::vendor::action_controller::Parameters::query_strings(raw.as_deref())?;
@@ -67,14 +64,8 @@ async fn render_index(
     let routes = web.routes.clone();
 
     let params = filter_params(query);
-    let ids = crate::models::record_filters::admin_action_log::execute(state.reading(), &params)
-        .await
-        .map_err(|error| match error {
-            crate::models::record_filters::FilterExecutionError::Database(error) => {
-                AppError::Db(error)
-            }
-            other => AppError::InvalidParameter(other.to_string()),
-        })?;
+    let ids =
+        crate::models::record_filters::admin_action_log::execute(state.reading(), &params).await?;
 
     let page_number = crate::vendor::kaminari::page_number(query.get("page"));
     let total_pages = crate::vendor::kaminari::total_pages(ids.len() as i64, PER_PAGE);
@@ -93,14 +84,11 @@ async fn render_index(
         action_logs_helper::sorted_action_log_types(|key| t(&locale, key).to_owned());
 
     let pagination = page::paginate(state, &locale, page_number, total_pages, &|page| {
-        let mut pairs: Vec<(&str, Option<String>)> = params
-            .iter()
-            .map(|(key, value)| (key.as_str(), Some(value.clone())))
-            .collect();
-        if page > 1 {
-            pairs.push(("page", Some(page.to_string())));
-        }
-        crate::config::routes::with_query(ACTION_LOGS_PATH, &pairs)
+        crate::app::views::page::page_url(
+            ACTION_LOGS_PATH,
+            crate::app::views::page::carry(&params),
+            page,
+        )
     });
 
     let body = index_view::render(&Index {
@@ -119,19 +107,7 @@ async fn render_index(
     });
     let title = index_view::page_title(&locale);
 
-    admin_page::render(
-        state,
-        web,
-        &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: ACTION_LOGS_PATH.to_owned(),
-        },
-    )
-    .await
+    admin_page::render_plain(state, web, &locale, &title, &body, ACTION_LOGS_PATH).await
 }
 
 pub async fn render_items(

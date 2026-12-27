@@ -1,9 +1,6 @@
-use std::time::Duration;
-
 use mastodon::error::AppError;
 use mastodon::models::custom_filter_status::CustomFilterStatus;
 use mastodon::models::form::status_filter_batch_action::StatusFilterBatchAction;
-use sqlx::postgres::PgPoolOptions;
 
 const OWNER_ID: i64 = 9_647_001;
 const AUTHOR_ID: i64 = 9_647_002;
@@ -15,24 +12,10 @@ const UPDATED_STATUS_ID: i64 = 9_647_007;
 
 #[tokio::test]
 async fn custom_filter_status_persists_associations_policy_and_uniqueness() {
-    let database_url = std::env::var("TEST_DATABASE_URL")
-        .unwrap_or_else(|_| "postgresql://localhost/mastodon_test".to_owned());
-    let Ok(pool) = PgPoolOptions::new()
-        .acquire_timeout(Duration::from_secs(2))
-        .connect(&database_url)
-        .await
-    else {
-        eprintln!("skipping: PostgreSQL unavailable");
+    let Some(pool) = crate::support::db::pg().await else {
         return;
     };
-    let redis_url =
-        std::env::var("TEST_REDIS_URL").unwrap_or_else(|_| "redis://127.0.0.1:6379".to_owned());
-    let Ok(client) = redis::Client::open(redis_url) else {
-        eprintln!("skipping: Redis URL invalid");
-        return;
-    };
-    let Ok(mut redis) = redis::aio::ConnectionManager::new(client).await else {
-        eprintln!("skipping: Redis unavailable");
+    let Some(mut redis) = crate::support::db::redis("redis://127.0.0.1:6379").await else {
         return;
     };
 

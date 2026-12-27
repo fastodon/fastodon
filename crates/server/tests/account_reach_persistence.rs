@@ -1,9 +1,6 @@
-use std::time::Duration;
-
 use chrono::NaiveDateTime;
 use mastodon::app::lib::account_reach_finder::find_inboxes_at;
 use mastodon::support::snowflake::id_at_seconds;
-use sqlx::postgres::PgPoolOptions;
 use sqlx::PgPool;
 
 const SUBJECT: i64 = 9_684_000_001;
@@ -52,13 +49,7 @@ async fn cleanup(pool: &PgPool, statuses: &[i64]) {
 
 #[tokio::test]
 async fn every_reach_source_is_wired_to_activitypub_inboxes() {
-    let url = std::env::var("TEST_DATABASE_URL")
-        .unwrap_or_else(|_| "postgresql://localhost/mastodon_test".to_owned());
-    let Ok(pool) = PgPoolOptions::new()
-        .acquire_timeout(Duration::from_secs(2))
-        .connect(&url)
-        .await
-    else {
+    let Some(pool) = crate::support::db::pg().await else {
         return;
     };
     let now = NaiveDateTime::parse_from_str("2026-07-29 12:00:00", "%F %T").unwrap();

@@ -1,5 +1,4 @@
 use axum::extract::{Path, State};
-use axum::http::HeaderValue;
 use axum::response::{IntoResponse, Response};
 use axum::routing::post;
 use axum::{Json, Router};
@@ -7,7 +6,6 @@ use serde::Deserialize;
 use serde_json::Value;
 
 use crate::app::controllers::api::v1::statuses::base_controller::{self, Overrides};
-use crate::app::lib::rate_limiter::{Family, RateLimiter};
 use crate::auth::CurrentUser;
 use crate::error::{AppError, AppResult};
 use crate::models::status::StatusRow;
@@ -27,6 +25,23 @@ pub struct ReblogParams {
 }
 
 pub async fn create(
+    State(state): State<AppState>,
+    user: CurrentUser,
+    Path(status_id): Path<String>,
+    request: axum::extract::Request,
+) -> Response {
+    let account_id = user.account_id;
+    let result = create_inner(State(state.clone()), user, Path(status_id), request).await;
+    crate::app::controllers::concerns::api::rate_limit_headers::with_rate_limit_headers(
+        &state,
+        account_id,
+        crate::app::lib::rate_limiter::Family::Statuses,
+        result,
+    )
+    .await
+}
+
+async fn create_inner(
     State(state): State<AppState>,
     user: CurrentUser,
     Path(status_id): Path<String>,
@@ -65,20 +80,14 @@ pub async fn create(
             .await
         },
     )
-    .await
-    .map_err(|error| match error {
-        crate::models::concerns::lockable::Error::Redis(error) => AppError::Redis(error),
-        other => AppError::Internal(other.to_string()),
-    })?;
+    .await?;
 
     let status = locked.transpose()?.ok_or(AppError::TemporaryProblem)?;
 
     let document =
         base_controller::render_status(&state, status.id, user.account_id, &Overrides::default())
             .await?;
-    let mut response = Json(document).into_response();
-    apply_rate_limit_headers(&mut response, &state, user.account_id).await?;
-    Ok(response)
+    Ok(Json(document).into_response())
 }
 
 pub async fn destroy(
@@ -104,7 +113,9 @@ pub async fn destroy(
             let mut status = StatusRow::find(state.reading(), id).await?;
             let reblog = StatusRow::find(state.reading(), status_id).await?;
             let count = (reblogs_count(&state, reblog.id).await? - 1).max(0);
-            status.discard_with_reblogs(state.writing()).await?;
+            status
+                .discard_with_reblogs(state.writing(), &mut redis)
+                .await?;
             crate::app::workers::perform_async(
                 &mut redis,
                 crate::app::workers::removal(),
@@ -143,32 +154,4 @@ async fn reblogs_count(state: &AppState, status_id: i64) -> AppResult<i64> {
             .map(|stat| stat.counters().reblogs_count)
             .unwrap_or(0),
     )
-}
-
-async fn apply_rate_limit_headers(
-    response: &mut Response,
-    state: &AppState,
-    account_id: i64,
-) -> AppResult<()> {
-    let now = chrono::Utc::now();
-    let mut redis = state.redis.clone();
-    let limiter = RateLimiter::new(account_id, Family::Statuses, now.timestamp());
-    let headers = limiter
-        .to_headers(&mut redis, now)
-        .await
-        .map_err(|error| match error {
-            crate::app::lib::rate_limiter::Error::RateLimitExceeded => AppError::RateLimitExceeded,
-            crate::app::lib::rate_limiter::Error::Redis(error) => AppError::Redis(error),
-        })?;
-
-    for (name, value) in [
-        ("x-ratelimit-limit", headers.limit),
-        ("x-ratelimit-remaining", headers.remaining),
-        ("x-ratelimit-reset", headers.reset),
-    ] {
-        if let Ok(value) = HeaderValue::from_str(&value) {
-            response.headers_mut().insert(name, value);
-        }
-    }
-    Ok(())
 }

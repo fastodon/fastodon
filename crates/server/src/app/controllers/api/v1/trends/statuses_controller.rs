@@ -73,8 +73,6 @@ pub async fn show(
     response
         .headers_mut()
         .insert(VARY, HeaderValue::from_static(VARY_BY));
-    if viewer_account_id.is_none() {
-        caching_concern::cache_if_unauthenticated(&mut response);
-    }
+    caching_concern::cache_if_unauthenticated(&mut response, viewer_account_id);
     Ok(response)
 }

@@ -1,7 +1,7 @@
 use chrono::NaiveDateTime;
 use sqlx::PgPool;
 
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 
 pub const COLUMNS: &str = "id, account_id, created_at, updated_at";
 
@@ -15,13 +15,13 @@ pub struct FollowRecommendationSuppression {
 
 impl FollowRecommendationSuppression {
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM follow_recommendation_suppressions WHERE id = $1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(
+            pool,
+            "follow_recommendation_suppressions",
+            COLUMNS,
+            id,
+        )
+        .await
     }
 
     pub async fn create(pool: &PgPool, account_id: i64) -> AppResult<Self> {

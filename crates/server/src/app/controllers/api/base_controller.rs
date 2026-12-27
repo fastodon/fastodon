@@ -33,6 +33,8 @@ pub struct CurrentUser {
     require_user_after_scope: bool,
     /// Signed in with the session cookie, not a token: there is no `doorkeeper_token`.
     session: bool,
+    /// The admin API's actor, as its permissions layer loaded it.
+    admin: Option<crate::app::controllers::concerns::authorization::PunditUser>,
 }
 
 #[derive(sqlx::FromRow)]
@@ -183,9 +185,15 @@ impl CurrentUser {
         let expired = row.token_expires_in.is_some_and(|secs| {
             row.token_created_at + chrono::Duration::seconds(secs as i64) < now
         });
+        // `InvalidTokenResponse.from_access_token`: the reason is the description's key.
         if revoked || expired {
             return Err(AppError::Unauthorized(
-                "The access token is invalid".to_owned(),
+                crate::vendor::doorkeeper::error_description(if revoked {
+                    "invalid_token.revoked"
+                } else {
+                    "invalid_token.expired"
+                })
+                .to_owned(),
             ));
         }
 
@@ -212,12 +220,7 @@ impl CurrentUser {
                 crate::models::user::PersistedUser::find(state.writing(), row.user_id).await?;
             let mut redis = state.redis.clone();
             persisted
-                .update_sign_in(
-                    state.writing(),
-                    &mut redis,
-                    false,
-                    crate::models::user::active_duration_days(),
-                )
+                .update_sign_in(state.writing(), &mut redis, false)
                 .await?;
         }
 
@@ -257,6 +260,7 @@ impl CurrentUser {
             locale: row.locale,
             require_user_after_scope: false,
             session: false,
+            admin: None,
         };
 
         crate::app::controllers::concerns::localized::set_current_user_locale(
@@ -357,6 +361,7 @@ impl CurrentUser {
             locale: row.locale,
             require_user_after_scope: false,
             session: true,
+            admin: None,
         };
         current.require_base_callbacks(state.runtime.config.limited_federation_mode)?;
         crate::app::controllers::concerns::localized::set_current_user_locale(
@@ -469,20 +474,6 @@ pub fn disallow_unauthenticated_api_access(
         || limited_federation_mode
 }
 
-pub fn skips_require_authenticated_user(
-    method: &axum::http::Method,
-    path: &str,
-    limited_federation_mode: bool,
-) -> bool {
-    match path {
-        "/api/oembed" | "/api/v1/apps" | "/api/v1/instance" | "/api/v2/instance" => true,
-        "/api/v1/accounts" => method == axum::http::Method::POST,
-        "/api/v1/peers/search" => !limited_federation_mode,
-        _ if path.starts_with("/api/v1/instance/") => !limited_federation_mode,
-        _ => path.starts_with("/invite/"),
-    }
-}
-
 pub async fn require_authenticated_user_layer(
     axum::extract::State(state): axum::extract::State<AppState>,
     request: axum::extract::Request,
@@ -490,14 +481,10 @@ pub async fn require_authenticated_user_layer(
 ) -> axum::response::Response {
     use axum::response::IntoResponse;
 
-    let limited_federation_mode = state.runtime.config.limited_federation_mode;
-    if !disallow_unauthenticated_api_access(&state.env, limited_federation_mode)
-        || skips_require_authenticated_user(
-            request.method(),
-            request.uri().path(),
-            limited_federation_mode,
-        )
-    {
+    if !disallow_unauthenticated_api_access(
+        &state.env,
+        state.runtime.config.limited_federation_mode,
+    ) {
         return next.run(request).await;
     }
 
@@ -516,9 +503,10 @@ pub async fn require_admin_permissions_layer(
 ) -> axum::response::Response {
     use axum::response::IntoResponse;
 
-    let (parts, body) = request.into_parts();
+    let (mut parts, body) = request.into_parts();
     match require_admin_permissions(&state, &parts).await {
-        Ok(()) => {
+        Ok(pundit) => {
+            parts.extensions.insert(pundit);
             next.run(axum::extract::Request::from_parts(parts, body))
                 .await
         }
@@ -526,7 +514,10 @@ pub async fn require_admin_permissions_layer(
     }
 }
 
-async fn require_admin_permissions(state: &AppState, parts: &Parts) -> AppResult<()> {
+async fn require_admin_permissions(
+    state: &AppState,
+    parts: &Parts,
+) -> AppResult<crate::app::controllers::concerns::authorization::PunditUser> {
     let token = bearer_token(&parts.headers);
     let owner: Option<(i64, i64, Option<i64>, bool, bool)> = match token {
         Some(token) => {
@@ -580,7 +571,7 @@ async fn require_admin_permissions(state: &AppState, parts: &Parts) -> AppResult
     // `Admin::PermissionsConcern#require_moderator_or_admin_permissions` calls `forbidden`, not
     // `authorize`: `respond_with_error(403)` renders the status text.
     if crate::policies::admin_base::access(&pundit.actor()) {
-        Ok(())
+        Ok(pundit)
     } else {
         Err(AppError::Forbidden(
             crate::vendor::rack::http_status_message(403).to_owned(),
@@ -611,12 +602,7 @@ pub async fn check_self_destruct_layer(
         .first()
         .and_then(|format| format.symbol.as_deref())
         == Some("json");
-    let guards = crate::app::controllers::application_controller::Guards {
-        check_self_destruct: true,
-        require_functional: false,
-        update_user_sign_in: true,
-        store_referrer: false,
-    };
+    let guards = crate::app::controllers::application_controller::Guards::SKIP_FUNCTIONAL;
     let result = if wants_json {
         crate::app::controllers::application_controller::begin_optional_json(
             &state, peer, headers, guards,
@@ -654,6 +640,36 @@ impl OptionalCurrentUser {
     pub fn into_resource_owner(self) -> Option<CurrentUser> {
         self.0.filter(|current| current.user_id != 0)
     }
+
+    /// The signed-in user's account: the admin API's permissions layer lets only a user through.
+    pub fn admin_account_id(&self) -> Result<i64, AppError> {
+        self.resource_owner()
+            .map(|current| current.account_id)
+            .ok_or(AppError::NotPermitted)
+    }
+
+    /// The admin API's `pundit_user`: the permissions layer has already let only a user through.
+    pub fn admin(
+        &self,
+    ) -> Result<crate::app::controllers::concerns::authorization::PunditUser, AppError> {
+        self.0
+            .as_ref()
+            .and_then(|user| user.admin.clone())
+            .ok_or_else(|| {
+                AppError::Forbidden(crate::vendor::rack::http_status_message(403).to_owned())
+            })
+    }
+
+    /// `doorkeeper_authorize!`: the request carried an access token. The session cookie, which
+    /// signs in `current_user`, does not count.
+    pub fn require_token(self) -> Result<CurrentUser, AppError> {
+        match self.0 {
+            Some(user) if !user.session => Ok(user),
+            _ => Err(AppError::Unauthorized(
+                "The access token is invalid".to_owned(),
+            )),
+        }
+    }
 }
 
 pub struct AccessToken(pub CurrentUser);
@@ -673,17 +689,23 @@ impl FromRequestParts<AppState> for OptionalCurrentUser {
         parts: &mut Parts,
         state: &AppState,
     ) -> Result<Self, Self::Rejection> {
-        if parts
+        let mut user = if parts
             .headers
             .get(axum::http::header::AUTHORIZATION)
             .is_none()
         {
-            return CurrentUser::from_session(parts, state).await.map(Self);
+            CurrentUser::from_session(parts, state).await?
+        } else {
+            let remote_ip = remote_ip_of(parts, &state.env)?;
+            Some(CurrentUser::authenticate_from(&parts.headers, state, Some(&remote_ip)).await?)
+        };
+        if let Some(user) = user.as_mut() {
+            user.admin = parts
+                .extensions
+                .get::<crate::app::controllers::concerns::authorization::PunditUser>()
+                .cloned();
         }
-        let remote_ip = remote_ip_of(parts, &state.env)?;
-        CurrentUser::authenticate_from(&parts.headers, state, Some(&remote_ip))
-            .await
-            .map(|user| Self(Some(user)))
+        Ok(Self(user))
     }
 }
 
@@ -726,6 +748,7 @@ mod tests {
             locale: None,
             require_user_after_scope: false,
             session: false,
+            admin: None,
         }
     }
 
@@ -739,61 +762,6 @@ mod tests {
             "true".to_owned(),
         );
         assert!(disallow_unauthenticated_api_access(&env, false));
-    }
-
-    #[test]
-    fn only_the_controllers_that_skip_upstream_are_exempt() {
-        use axum::http::Method;
-        assert!(skips_require_authenticated_user(
-            &Method::GET,
-            "/api/oembed",
-            false
-        ));
-        assert!(skips_require_authenticated_user(
-            &Method::POST,
-            "/api/v1/apps",
-            false
-        ));
-        assert!(skips_require_authenticated_user(
-            &Method::POST,
-            "/api/v1/accounts",
-            false
-        ));
-        assert!(!skips_require_authenticated_user(
-            &Method::GET,
-            "/api/v1/accounts",
-            false
-        ));
-        assert!(skips_require_authenticated_user(
-            &Method::GET,
-            "/api/v1/instance/rules",
-            false
-        ));
-        assert!(skips_require_authenticated_user(
-            &Method::GET,
-            "/invite/abc.json",
-            false
-        ));
-        assert!(!skips_require_authenticated_user(
-            &Method::GET,
-            "/api/v1/timelines/public",
-            false
-        ));
-        assert!(skips_require_authenticated_user(
-            &Method::GET,
-            "/api/v1/instance",
-            true
-        ));
-        assert!(!skips_require_authenticated_user(
-            &Method::GET,
-            "/api/v1/instance/rules",
-            true
-        ));
-        assert!(!skips_require_authenticated_user(
-            &Method::GET,
-            "/api/v1/peers/search",
-            true
-        ));
     }
 
     #[test]

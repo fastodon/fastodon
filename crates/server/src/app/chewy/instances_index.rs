@@ -8,7 +8,7 @@ use crate::models::instance::Instance;
 pub fn settings(preset: Preset) -> Value {
     json!({
         "settings": {
-            "index": index_settings(preset, "30s", None),
+            "index": index_settings(preset, None),
         },
     })
 }

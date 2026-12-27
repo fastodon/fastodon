@@ -66,15 +66,14 @@ pub fn render(view: &Show<'_>) -> String {
     let body = format!(
         "<p class=\"lead\">{}</p>\n<div class=\"table-wrapper\">\n<table class=\"table\">\n\
          <thead>\n<tr>\n<th>{}</th>\n<th></th>\n</tr>\n</thead>\n<tbody>\n{rows}</tbody>\n</table>\n</div>\n\
-         <div class=\"actions\">\n{}\n</div>\n",
+         {}",
         t_with(
             view.locale,
             "relay_preferences.explanation_html",
             &[("domain", &escape_once_html(view.site_hostname))]
         ),
         escape_once_html(t(view.locale, "relay_preferences.relay")),
-        simple_form::button("button", t(view.locale, "generic.save_changes"), "submit"),
-    );
+        simple_form::actions(view.locale, "generic.save_changes"));
 
     simple_form::form_for(
         &Form {

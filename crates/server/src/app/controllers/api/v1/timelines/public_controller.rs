@@ -21,10 +21,10 @@ pub fn routes() -> Router<AppState> {
 }
 
 pub fn carried(raw: Option<&str>) -> Vec<(String, String)> {
-    query_pairs(raw)
-        .into_iter()
-        .filter(|(key, _)| matches!(key.as_str(), "local" | "remote" | "limit" | "only_media"))
-        .collect()
+    crate::app::controllers::concerns::api::pagination::carried(
+        raw,
+        &["local", "remote", "limit", "only_media"],
+    )
 }
 
 pub async fn show(
@@ -77,8 +77,6 @@ pub async fn show(
     )
         .into_response();
 
-    if gate.account_id().is_none() {
-        caching_concern::cache_if_unauthenticated(&mut response);
-    }
+    caching_concern::cache_if_unauthenticated(&mut response, gate.account_id());
     Ok(response)
 }

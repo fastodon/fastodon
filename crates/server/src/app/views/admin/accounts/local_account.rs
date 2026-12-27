@@ -28,21 +28,22 @@ pub struct LocalAccount<'a> {
     pub invited_by_link: Option<&'a str>,
 }
 
-fn media_row(label: &str, link: &str) -> String {
+/// A `%tr` of a heading, an HTML value and an empty third cell.
+pub fn row(label: &str, html: &str) -> String {
     format!(
         "<tr>\n<th>{}</th>\n<td>{}</td>\n<td></td>\n</tr>\n",
         escape_once_html(label),
-        link,
+        html,
     )
 }
 
 pub fn render(view: &LocalAccount<'_>) -> String {
     let mut out = String::new();
     if let Some(link) = view.avatar_link {
-        out.push_str(&media_row(t(view.locale, "admin.accounts.avatar"), link));
+        out.push_str(&row(t(view.locale, "admin.accounts.avatar"), link));
     }
     if let Some(link) = view.header_link {
-        out.push_str(&media_row(t(view.locale, "admin.accounts.header"), link));
+        out.push_str(&row(t(view.locale, "admin.accounts.header"), link));
     }
     let role_action = if view.change_role_link.is_empty() {
         String::new()
@@ -68,10 +69,9 @@ pub fn render(view: &LocalAccount<'_>) -> String {
         out.push_str(&format!("<tr>\n<td>{link}</td>\n</tr>\n"));
     }
     if let Some(email) = view.unconfirmed_email {
-        out.push_str(&format!(
-            "<tr>\n<th>{}</th>\n<td>{}</td>\n<td></td>\n</tr>\n",
-            escape_once_html(t(view.locale, "admin.accounts.unconfirmed_email")),
-            escape_once_html(email),
+        out.push_str(&row(
+            t(view.locale, "admin.accounts.unconfirmed_email"),
+            &escape_once_html(email),
         ));
     }
     let email_status = if view.confirmed {
@@ -141,11 +141,7 @@ pub fn render(view: &LocalAccount<'_>) -> String {
         activity,
     ));
     if let Some(link) = view.invited_by_link {
-        out.push_str(&format!(
-            "<tr>\n<th>{}</th>\n<td>{}</td>\n<td></td>\n</tr>\n",
-            escape_once_html(t(view.locale, "admin.accounts.invited_by")),
-            link,
-        ));
+        out.push_str(&row(t(view.locale, "admin.accounts.invited_by"), link));
     }
     out
 }

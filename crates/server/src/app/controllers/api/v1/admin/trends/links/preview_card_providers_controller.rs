@@ -56,8 +56,7 @@ pub async fn index(
     let records =
         preview_card_provider::paginated_by_id(state.reading(), limit, params.cursor()).await?;
 
-    admin_base::pundit(&state, &user)
-        .await?
+    user.admin()?
         .authorize(policies::preview_card_provider::index)?;
 
     let ids: Vec<i64> = records.iter().map(|record| record.id).collect();
@@ -74,11 +73,7 @@ pub async fn index(
     let window = pagination::window_with(&base, &carried, &ids, limit, true);
 
     let body: Vec<Value> = records.iter().map(rendered).collect();
-    Ok((
-        pagination::headers(window.next_path.as_deref(), window.prev_path.as_deref()),
-        Json(Value::Array(body)),
-    )
-        .into_response())
+    Ok((window.headers(), Json(Value::Array(body))).into_response())
 }
 
 pub async fn approve(
@@ -104,8 +99,7 @@ async fn review(
     trendable: bool,
 ) -> AppResult<Response> {
     admin_base::authorize_write(&user)?;
-    admin_base::pundit(&state, &user)
-        .await?
+    user.admin()?
         .authorize(policies::preview_card_provider::review)?;
     let id = crate::auth::parse_id(&id)?;
 

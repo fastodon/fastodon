@@ -75,15 +75,6 @@ pub async fn verify(State(state): State<AppState>, request: Request, next: Next)
         return next.run(request).await;
     }
 
-    if matches!(
-        request.uri().path(),
-        "/oauth/token" | "/oauth/revoke" | "/oauth/introspect"
-    ) || request.uri().path().starts_with("/auth/auth/")
-        && request.uri().path().ends_with("/callback")
-    {
-        return next.run(request).await;
-    }
-
     if state.rails_env().is_test() {
         return next.run(request).await;
     }

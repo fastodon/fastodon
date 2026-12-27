@@ -12,7 +12,7 @@ use crate::models::collection_item::CollectionItem;
 use crate::models::follow::Follow;
 use crate::models::follow_request::FollowRequest;
 use crate::models::quote::Quote;
-use crate::models::relay::{self, Relay};
+use crate::models::relay;
 use crate::models::status::StatusRow;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -36,7 +36,7 @@ pub async fn perform(
     ostatus: &OStatusTagManager,
     ap_ctx: &crate::app::serializers::ap_serializer::Ctx,
 ) -> AppResult<Outcome> {
-    if let Some(relay) = relay_follow(activity, pool).await? {
+    if let Some(relay) = super::accept::relay_follow(activity, pool).await? {
         relay.update_state(pool, relay::State::Rejected).await?;
         return Ok(Outcome::RelayRejected(relay.id));
     }
@@ -51,8 +51,11 @@ pub async fn perform(
     if let Some(follow_id) = activity.follow_from_object(pool).await? {
         let follow = Follow::find(pool, follow_id).await?;
         let follower = account::find(pool, follow.account_id).await?;
-        let followee = account::find(pool, activity.account().id).await?;
-        super::block::unfollow(pool, redis, &follower, &followee, ap_ctx).await?;
+        let followee = activity.account();
+        crate::app::services::unfollow_service::call(
+            pool, redis, &follower, followee, false, ap_ctx,
+        )
+        .await?;
         return Ok(Outcome::FollowUndone);
     }
 
@@ -72,13 +75,6 @@ pub async fn perform(
     }
 }
 
-async fn relay_follow(activity: &Activity, pool: &PgPool) -> AppResult<Option<Relay>> {
-    let Some(uri) = activity.object_uri() else {
-        return Ok(None);
-    };
-    Relay::find_by_follow_activity_id(pool, &uri).await
-}
-
 async fn reject_embedded_follow(
     activity: &Activity,
     pool: &PgPool,
@@ -87,12 +83,8 @@ async fn reject_embedded_follow(
     ostatus: &OStatusTagManager,
     ap_ctx: &crate::app::serializers::ap_serializer::Ctx,
 ) -> AppResult<Outcome> {
-    let target_uri = match crate::app::helpers::json_ld_helper::value_or_id(
-        activity.object().get("actor").unwrap_or(&Value::Null),
-    ) {
-        Some(Value::String(uri)) => Some(uri),
-        _ => None,
-    };
+    let target_uri =
+        crate::app::helpers::json_ld_helper::value_or_id_string(activity.object().get("actor"));
 
     let Some(target_id) = activity
         .account_from_uri(pool, target_uri.as_deref(), tag_manager, ostatus)
@@ -104,7 +96,7 @@ async fn reject_embedded_follow(
     if !target.is_local() {
         return Ok(Outcome::MissingTarget);
     }
-    let account = account::find(pool, activity.account().id).await?;
+    let account = activity.account();
 
     let rejected = match FollowRequest::find_by_pair(pool, target.id, account.id).await? {
         Some(request) => {
@@ -115,7 +107,8 @@ async fn reject_embedded_follow(
     };
 
     if target.is_following(pool, None, account.id).await? {
-        super::block::unfollow(pool, redis, &target, &account, ap_ctx).await?;
+        crate::app::services::unfollow_service::call(pool, redis, &target, account, false, ap_ctx)
+            .await?;
         return Ok(Outcome::FollowUndone);
     }
 

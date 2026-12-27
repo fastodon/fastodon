@@ -49,11 +49,11 @@ pub fn render(view: &FormFields<'_>) -> String {
         "{}\n<div class=\"fields-row\">\n\
          <div class=\"fields-row__column fields-row__column-6 fields-group\">\n{}\n</div>\n\
          <div class=\"fields-row__column fields-row__column-6 fields-group\">\n{}\n</div>\n</div>\n\
-         <div class=\"fields-group\">\n{}\n</div>\n<div class=\"actions\">\n{}\n</div>\n",
+         <div class=\"fields-group\">\n{}\n</div>\n{}",
         view.error_messages,
         simple_form::render(&max_uses),
         simple_form::render(&expires_in),
         simple_form::render(&autofollow),
-        simple_form::button("button", t(view.locale, "invites.generate"), "submit")
+        simple_form::actions(view.locale, "invites.generate")
     )
 }

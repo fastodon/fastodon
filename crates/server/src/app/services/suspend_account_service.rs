@@ -16,9 +16,11 @@ const BATCH_SIZE: i64 = 1_000;
 
 const DELIVERY_BULK_LIMIT: usize = 1_000;
 
+/// What the federated activities are built with.
 pub struct Payloads<'a> {
-    pub reject_follow: &'a dyn Fn(&Follow) -> String,
-    pub signed_update_actor: &'a dyn Fn() -> String,
+    pub renderer: &'a crate::app::lib::inline_renderer::Renderer,
+    pub context: &'a crate::app::serializers::ap_hydrate::PayloadContext<'a>,
+    pub local_domain: &'a str,
 }
 
 pub async fn call(
@@ -38,15 +40,7 @@ pub async fn call(
     distribute_update_actor(pool, redis, account, payloads).await?;
     unmerge_from_home_timelines(pool, redis, account, signed_in_since).await?;
     unmerge_from_list_timelines(pool, redis, account, signed_in_since).await?;
-    privatize_media_attachments(
-        pool,
-        redis,
-        storage,
-        account,
-        context.s3_permissions,
-        context.cache_buster_enabled,
-    )
-    .await?;
+    privatize_media_attachments(pool, redis, storage, account, context.s3_permissions).await?;
     remove_from_trends(pool, account).await
 }
 
@@ -66,11 +60,26 @@ async fn reject_remote_follows(
     let follows = Follow::recent_for_account(pool, account.id).await?;
 
     for chunk in follows.chunks(BATCH_SIZE as usize) {
+        let target_ids: Vec<i64> = chunk
+            .iter()
+            .map(|follow| follow.target_account_id)
+            .collect();
+        let targets = crate::models::account::find_many(pool, &target_ids).await?;
         let args: Vec<Vec<serde_json::Value>> = chunk
             .iter()
-            .map(|follow| {
+            .zip(&targets)
+            .map(|(follow, target)| {
+                // `serialize_payload(follow, ActivityPub::RejectFollowSerializer).to_json`.
+                let payload = crate::app::serializers::ap_hydrate::relation_payload(
+                    &payloads.renderer.ctx,
+                    account,
+                    target,
+                    follow.id,
+                    follow.uri.clone(),
+                    crate::app::serializers::ap_serializer::reject_follow,
+                );
                 vec![
-                    serde_json::json!((payloads.reject_follow)(follow)),
+                    serde_json::json!(payload),
                     serde_json::json!(follow.target_account_id),
                     serde_json::json!(account.inbox_url),
                 ]
@@ -97,7 +106,25 @@ pub async fn distribute_update_actor(
     }
 
     let inboxes = crate::app::lib::account_reach_finder::find_inboxes(pool, account.id).await?;
-    let payload = (payloads.signed_update_actor)();
+    // `serialize_payload(@account, ActivityPub::UpdateActorSerializer, signer: @account)`.
+    let update = crate::app::serializers::ap_hydrate::update_actor(
+        pool,
+        redis,
+        payloads.renderer,
+        account,
+        payloads.local_domain,
+    )
+    .await?;
+    let payload = crate::app::serializers::ap_hydrate::sign(
+        pool,
+        payloads.renderer,
+        payloads.context,
+        &update,
+        account,
+        true,
+        None,
+    )
+    .await?;
 
     for chunk in inboxes.chunks(DELIVERY_BULK_LIMIT) {
         let args: Vec<Vec<serde_json::Value>> = chunk
@@ -174,7 +201,6 @@ async fn privatize_media_attachments(
     storage: &Storage<'_>,
     account: &AccountRow,
     s3_permissions: &str,
-    cache_buster_enabled: bool,
 ) -> AppResult<()> {
     let attachments = account_media_attachments(pool, account.id).await?;
     media_permissions::call(
@@ -183,7 +209,6 @@ async fn privatize_media_attachments(
         &attachments,
         media_permissions::Direction::Private,
         s3_permissions,
-        cache_buster_enabled,
     )
     .await
 }

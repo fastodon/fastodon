@@ -1,5 +1,4 @@
 use redis::AsyncCommands;
-use serde_json::Value;
 
 use super::Activity;
 use crate::app::services::activitypub_context::Context;
@@ -22,7 +21,7 @@ pub async fn perform(
     storage: &Storage<'_>,
     activity: &Activity,
 ) -> AppResult<Outcome> {
-    let origin = crate::models::account::find(context.pool, activity.account().id).await?;
+    let origin = activity.account();
     let object_uri = activity.object_uri();
 
     if Some(origin.uri.as_str()) != object_uri.as_deref() {
@@ -43,7 +42,7 @@ pub async fn perform(
         return Ok(Outcome::AlreadyProcessing);
     }
 
-    let outcome = process(context, storage, activity, &origin).await;
+    let outcome = process(context, storage, activity, origin).await;
     match outcome {
         Ok(Outcome::UnusableTarget) | Err(_) => {
             let _: i64 = context.redis.del(&key).await?;
@@ -59,10 +58,10 @@ async fn process(
     activity: &Activity,
     origin: &crate::models::account::AccountRow,
 ) -> AppResult<Outcome> {
-    let target_uri = match crate::app::helpers::json_ld_helper::value_or_id(
-        activity.json().get("target").unwrap_or(&Value::Null),
+    let target_uri = match crate::app::helpers::json_ld_helper::value_or_id_string(
+        activity.json().get("target"),
     ) {
-        Some(Value::String(uri)) => uri,
+        Some(uri) => uri,
         _ => return Ok(Outcome::UnusableTarget),
     };
 

@@ -90,9 +90,15 @@ async fn unblocking_removes_the_row_and_delivers_only_to_remote_targets() {
     let before = deliveries(&mut redis).await.len();
 
     assert!(
-        unblock_service::call(&pool, &mut redis, &blocker, &local, |_| { "{}".to_owned() })
-            .await
-            .unwrap(),
+        unblock_service::call(
+            &pool,
+            &mut redis,
+            &blocker,
+            &local,
+            &mastodon::app::lib::inline_renderer::Renderer::shared().ctx
+        )
+        .await
+        .unwrap(),
         "unblocking a blocked account reports that it happened"
     );
     assert_eq!(
@@ -102,19 +108,27 @@ async fn unblocking_removes_the_row_and_delivers_only_to_remote_targets() {
     );
 
     assert!(
-        !unblock_service::call(&pool, &mut redis, &blocker, &local, |_| { "{}".to_owned() })
-            .await
-            .unwrap(),
+        !unblock_service::call(
+            &pool,
+            &mut redis,
+            &blocker,
+            &local,
+            &mastodon::app::lib::inline_renderer::Renderer::shared().ctx
+        )
+        .await
+        .unwrap(),
         "unblocking an account that is not blocked is a no-op"
     );
 
-    assert!(
-        unblock_service::call(&pool, &mut redis, &blocker, &remote, |_| {
-            r#"{"type":"Undo"}"#.to_owned()
-        })
-        .await
-        .unwrap()
-    );
+    assert!(unblock_service::call(
+        &pool,
+        &mut redis,
+        &blocker,
+        &remote,
+        &mastodon::app::lib::inline_renderer::Renderer::shared().ctx,
+    )
+    .await
+    .unwrap());
 
     let jobs = deliveries(&mut redis).await;
     assert_eq!(
@@ -122,8 +136,11 @@ async fn unblocking_removes_the_row_and_delivers_only_to_remote_targets() {
         before + 1,
         "the remote target gets one delivery"
     );
-    let job = jobs.first().expect("a delivery job");
-    assert_eq!(job["args"][0], r#"{"type":"Undo"}"#);
+    let job = jobs.last().expect("a delivery job");
+    let payload: serde_json::Value =
+        serde_json::from_str(job["args"][0].as_str().expect("a payload")).expect("JSON");
+    assert_eq!(payload["type"], "Undo");
+    assert_eq!(payload["object"]["type"], "Block");
     assert_eq!(job["args"][2], "https://remote.example/inbox");
 
     let remaining: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM blocks WHERE account_id = $1")

@@ -6,7 +6,7 @@ use axum::{Extension, Router};
 
 use crate::app::controllers::application_controller::{begin_web, Guards, Web};
 use crate::app::views::media::player::{self, Kind, Player};
-use crate::app::views::page::{self, Page, Request as PageRequest, UserChrome};
+use crate::app::views::page::{self, Page, Request as PageRequest};
 use crate::error::{AppError, AppResult};
 use crate::models::media_attachment::MediaAttachmentRow;
 use crate::AppState;
@@ -68,20 +68,13 @@ async fn begin(
     headers: &HeaderMap,
     identifier: &str,
 ) -> Result<(Web, MediaAttachmentRow), crate::app::controllers::application_controller::Halted> {
-    let rails_env = state.rails_env();
-    let limited =
-        crate::config::MastodonConfig::resolve(&state.env, rails_env).limited_federation_mode;
+    let limited = state.runtime.config.limited_federation_mode;
 
     let mut web = begin_web(
         state,
         peer.map(|Extension(ConnectInfo(peer))| peer),
         headers,
-        Guards {
-            check_self_destruct: true,
-            require_functional: limited,
-            update_user_sign_in: true,
-            store_referrer: false,
-        },
+        Guards::skip_functional_unless(limited),
     )
     .await?;
 
@@ -110,10 +103,7 @@ pub async fn show(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let (mut web, media) = match begin(&state, peer, &headers, &id).await {
-        Ok(pair) => pair,
-        Err(response) => return response.into_response(),
-    };
+    let (mut web, media) = crate::or_respond!(begin(&state, peer, &headers, &id).await);
     let url = media
         .facts(&state.runtime.renderer.paperclip, false)
         .file_url_original;
@@ -126,10 +116,7 @@ pub async fn player_action(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let (mut web, media) = match begin(&state, peer, &headers, &id).await {
-        Ok(pair) => pair,
-        Err(response) => return response.into_response(),
-    };
+    let (mut web, media) = crate::or_respond!(begin(&state, peer, &headers, &id).await);
 
     if !crate::models::media_attachment::larger_media_format(media.kind) {
         return web.halt(AppError::NotFound);
@@ -138,7 +125,9 @@ pub async fn player_action(
     match render(&state, &mut web, &media).await {
         Ok(rendered) => {
             let mut response = rendered.into_response();
-            response.headers_mut().remove("x-frame-options");
+            response
+                .extensions_mut()
+                .insert(crate::config::production::Frameable);
             web.finish(response)
         }
         Err(error) => web.halt(error),
@@ -151,10 +140,7 @@ async fn render(
     media: &MediaAttachmentRow,
 ) -> AppResult<page::Rendered> {
     let locale = web.locale();
-    let user = match web.current.as_ref() {
-        Some(current) => Some(UserChrome::load(state.reading(), current.user.id).await?),
-        None => None,
-    };
+    let user = crate::app::views::page::UserChrome::for_web(state, web).await?;
     let token = web.csrf_token();
     let hosts = state.hosts();
 
@@ -194,17 +180,7 @@ async fn render(
 
     let mut chrome = page::chrome(
         state,
-        &PageRequest {
-            locale: &locale,
-            user: user.as_ref(),
-            csrf_token: Some(&token),
-            skip_csrf_meta_tags: false,
-            force_color_scheme: None,
-            html_classes: None,
-            host: &hosts.web_domain,
-            web_app: false,
-            admin: false,
-        },
+        &PageRequest::new(&locale, user.as_ref(), &token, &hosts.web_domain),
     )
     .await?;
     chrome.content_security_policy = without_frame_ancestors(&chrome.content_security_policy);

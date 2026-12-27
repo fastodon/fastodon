@@ -63,16 +63,7 @@ impl Batch<'_> {
                 self.redis,
                 current_account,
                 &relay_account,
-                |block| {
-                    crate::app::serializers::ap_hydrate::relation_payload(
-                        &renderer.ctx,
-                        current_account,
-                        &relay_account,
-                        block.id,
-                        block.uri.clone(),
-                        crate::app::serializers::ap_serializer::undo_block,
-                    )
-                },
+                &renderer.ctx,
             )
             .await?;
             relay_preference::set_enabled(self.pool, preference.id, true).await?;

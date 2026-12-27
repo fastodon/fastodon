@@ -27,14 +27,10 @@ pub fn render(view: &New<'_>) -> String {
     domain.errors = view.domain_errors.to_vec();
 
     let body = format!(
-        "{}\n<div class=\"fields-group\">\n{}\n</div>\n<div class=\"actions\">\n{}\n</div>\n",
+        "{}\n<div class=\"fields-group\">\n{}\n</div>\n{}",
         view.error_messages,
         simple_form::render(&domain),
-        simple_form::button(
-            "button",
-            t(view.locale, "admin.domain_allows.add_new"),
-            "submit"
-        )
+        simple_form::actions(view.locale, "admin.domain_allows.add_new")
     );
 
     simple_form::form_for(

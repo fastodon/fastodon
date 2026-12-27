@@ -54,10 +54,10 @@ fn otp_form(view: &TwoFactor<'_>, hidden: bool) -> String {
 
     let mut body = format!(
         "<p class=\"hint authentication-hint\">{}</p>\n<div class=\"fields-group\">\n{}\n</div>\n\
-         <div class=\"actions\">\n{}\n</div>\n",
+         {}",
         escape_once_html(simple_form::translate(view.locale, "hints.sessions.otp").unwrap_or("")),
         simple_form::render(&otp),
-        simple_form::button("button", t(view.locale, "auth.login"), "submit")
+        simple_form::actions(view.locale, "auth.login")
     );
 
     if let Some(email) = view.site_contact_email.filter(|value| !is_blank(value)) {

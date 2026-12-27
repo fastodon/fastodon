@@ -83,12 +83,14 @@ async fn scopes_and_create_validations() {
     assert_eq!(matched, vec!["edbb-parent.com".to_owned()]);
 
     match Edb::create(&pool, "edbb-parent.com", false, None).await {
-        Err(AppError::Validation(m)) => assert!(m.contains("already been taken"), "{m}"),
+        Err(error @ AppError::RecordInvalid(_)) => {
+            assert!(error.to_string().contains("already been taken"), "{error}")
+        }
         other => panic!("expected uniqueness rejection, got {other:?}"),
     }
     assert!(matches!(
         Edb::create(&pool, "", false, None).await,
-        Err(AppError::Validation(_))
+        Err(AppError::RecordInvalid(_))
     ));
 
     wipe(&pool, P).await;
@@ -107,15 +109,8 @@ async fn block_with_history_ticks_matched_blocks() {
     };
     wipe(&pool, P).await;
 
-    let redis_url =
-        std::env::var("TEST_REDIS_URL").unwrap_or_else(|_| "redis://127.0.0.1:6379".to_owned());
-    let client = redis::Client::open(redis_url).unwrap();
-    let mut redis = match redis::aio::ConnectionManager::new(client).await {
-        Ok(redis) => redis,
-        Err(_) => {
-            eprintln!("skipping: Redis unavailable");
-            return;
-        }
+    let Some(mut redis) = crate::support::db::redis("redis://127.0.0.1:6379").await else {
+        return;
     };
 
     let block = Edb::create(&pool, "edbh-blocked.com", false, None)

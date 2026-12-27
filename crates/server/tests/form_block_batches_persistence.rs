@@ -39,6 +39,9 @@ async fn block_batches_authorize_delete_and_log_each_selected_record() {
     let Some(pool) = crate::support::db::pg().await else {
         return;
     };
+    let Some(mut redis) = crate::support::db::redis("redis://127.0.0.1:6379").await else {
+        return;
+    };
     cleanup(&pool).await;
     sqlx::query("INSERT INTO accounts (id,username,created_at,updated_at) VALUES ($1,'block-batch-admin',now(),now())")
         .bind(ACCOUNT_ID)
@@ -69,7 +72,9 @@ async fn block_batches_authorize_delete_and_log_each_selected_record() {
     };
     assert!(matches!(
         ip_batch
-            .save(&pool, |_| Err(AppError::Forbidden("denied".to_owned())))
+            .save(&pool, &mut redis, |_| Err(AppError::Forbidden(
+                "denied".to_owned()
+            )))
             .await,
         Err(AppError::Forbidden(_))
     ));
@@ -80,7 +85,7 @@ async fn block_batches_authorize_delete_and_log_each_selected_record() {
             .await
             .unwrap()
     );
-    ip_batch.save(&pool, |_| Ok(())).await.unwrap();
+    ip_batch.save(&pool, &mut redis, |_| Ok(())).await.unwrap();
     EmailDomainBlockBatch {
         action: Some("delete".to_owned()),
         current_account_id: Some(ACCOUNT_ID),

@@ -1,8 +1,9 @@
+use crate::app::lib::validation_error_formatter::validation_if_any;
 use crate::vendor::ruby_string::is_blank;
 use chrono::NaiveDateTime;
 use sqlx::PgPool;
 
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 use crate::models::concerns::browser_detection::{self, Detection};
 
 pub const AUTHENTICATION_METHODS: [&str; 5] =
@@ -74,19 +75,9 @@ pub fn validation_errors(
     errors
 }
 
-fn validation_error(errors: &[ValidationError]) -> Option<AppError> {
-    crate::app::lib::validation_error_formatter::validation_if_any(errors)
-}
-
 impl LoginActivity {
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM login_activities WHERE id = $1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "login_activities", COLUMNS, id).await
     }
 
     pub fn detection(&self) -> Result<Detection, browser_detection::Error> {
@@ -126,7 +117,7 @@ impl NewLoginActivity {
             self.user_id,
             user_exists,
         );
-        if let Some(error) = validation_error(&errors) {
+        if let Some(error) = validation_if_any(&errors) {
             return Err(error);
         }
         let user_agent = browser_detection::normalize_user_agent(self.user_agent.as_deref());

@@ -120,10 +120,8 @@ fn push_joined_value(output: &mut String, value: Option<&Value>) {
     }
 }
 
-fn br_regex() -> &'static Regex {
-    static RE: std::sync::OnceLock<Regex> = std::sync::OnceLock::new();
-    RE.get_or_init(|| Regex::new(r"<br\s*/?>").expect("br regex is valid"))
-}
+static BR_REGEX: std::sync::LazyLock<Regex> =
+    std::sync::LazyLock::new(|| Regex::new(r"<br\s*/?>").expect("br regex is valid"));
 
 fn searchable_content(status: &Value) -> String {
     let mut joined = String::new();
@@ -153,8 +151,8 @@ fn searchable_content(status: &Value) -> String {
         }
     }
 
-    if br_regex().is_match(&joined) {
-        joined = br_regex().replace_all(&joined, "\n").into_owned();
+    if BR_REGEX.is_match(&joined) {
+        joined = BR_REGEX.replace_all(&joined, "\n").into_owned();
     }
     if joined.contains("</p><p>") {
         joined = joined.replace("</p><p>", "\n\n");

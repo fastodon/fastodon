@@ -1,7 +1,7 @@
 use chrono::{Duration, NaiveDateTime};
 use sqlx::PgPool;
 
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 
 pub const COLUMNS: &str = "id, account_id, created_at, finished_at, imported_items, \
                            likely_mismatched, missing_status, original_filename, overwrite, \
@@ -187,13 +187,7 @@ impl BulkImport {
     }
 
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM bulk_imports WHERE id = $1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "bulk_imports", COLUMNS, id).await
     }
 
     pub async fn set_state(&self, pool: &PgPool, state: State) -> AppResult<Self> {

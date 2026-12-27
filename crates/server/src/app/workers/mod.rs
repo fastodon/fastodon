@@ -322,37 +322,42 @@ pub async fn perform_bulk(
     worker: Worker,
     args: Vec<Vec<Value>>,
 ) -> Result<Vec<Option<String>>, redis::RedisError> {
+    perform_bulk_in_batches(redis, worker, args, 10_000).await
+}
+
+/// `perform_bulk` with `batch_size:` argument lists per batch.
+pub async fn perform_bulk_in_batches(
+    redis: &mut redis::aio::ConnectionManager,
+    worker: Worker,
+    mut args: Vec<Vec<Value>>,
+    batch_size: usize,
+) -> Result<Vec<Option<String>>, redis::RedisError> {
     let mut results = Vec::with_capacity(args.len());
-    for group in args.chunks(10_000) {
-        results.extend(perform_bulk_group(redis, worker, group).await?);
+    while !args.is_empty() {
+        let rest = args.split_off(args.len().min(batch_size));
+        results.extend(perform_bulk_unlimited(redis, worker, args).await?);
+        args = rest;
     }
     Ok(results)
 }
 
+/// `perform_bulk` with every argument list in one batch (`batch_size:` past its length).
 pub async fn perform_bulk_unlimited(
     redis: &mut redis::aio::ConnectionManager,
     worker: Worker,
-    args: &[Vec<Value>],
-) -> Result<Vec<Option<String>>, redis::RedisError> {
-    perform_bulk_group(redis, worker, args).await
-}
-
-async fn perform_bulk_group(
-    redis: &mut redis::aio::ConnectionManager,
-    worker: Worker,
-    args: &[Vec<Value>],
+    args: Vec<Vec<Value>>,
 ) -> Result<Vec<Option<String>>, redis::RedisError> {
     let now = Utc::now();
     if unique_jobs_enabled() && worker.lock().is_some() {
         let mut results = Vec::with_capacity(args.len());
         for args in args {
-            results.push(enqueue_at(redis, worker, args.clone(), now).await?);
+            results.push(enqueue_at(redis, worker, args, now).await?);
         }
         return Ok(results);
     }
     let jobs: Vec<crate::app::jobs::Job> = args
-        .iter()
-        .map(|args| crate::app::jobs::build(worker.class, Value::Array(args.clone()), now, now))
+        .into_iter()
+        .map(|args| crate::app::jobs::build(worker.class, Value::Array(args), now, now))
         .collect();
     let ids: Vec<String> = jobs.iter().map(|job| job.id.clone()).collect();
     crate::support::mastodon::worker_batch_middleware::record_all(redis, &ids).await?;

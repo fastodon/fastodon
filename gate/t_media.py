@@ -22,11 +22,6 @@ def upload(name, ctype, extra=None):
     return A.post("/api/v2/media", extra or {}, files={"file": (name, open(M + "/" + name, "rb").read(), ctype)})
 
 
-def processed(media_id):
-    r = A.get("/api/v1/media/" + media_id)
-    return r.json if r.status == 200 and r.json.get("url") else None
-
-
 def identify(data, suffix):
     with tempfile.NamedTemporaryFile(suffix=suffix) as f:
         f.write(data); f.flush()
@@ -58,7 +53,7 @@ for name, ctype, kind in FILES:
         continue
     if not check("upload %s accepted" % name, r.status in (200, 202), r):
         continue
-    m = r.json if r.status == 200 and r.json.get("url") else wait_for(lambda: processed(r.json["id"]), 180, 3)
+    m = r.json if r.status == 200 and r.json.get("url") else wait_for(lambda: A.media(r.json["id"]), 180, 3)
     if not check("%s processed" % name, m, A.get("/api/v1/media/" + r.json["id"])):
         continue
     ids.append(m["id"])
@@ -100,7 +95,7 @@ for name, ctype in [("noise2400.jpg", "image/jpeg"), ("noise3500.jpg", "image/jp
     size = os.path.getsize(M + "/" + name)
     r = B.post("/api/v2/media", {}, files={"file": (name, open(M + "/" + name, "rb").read(), ctype)}, timeout=300)
     if check("%s (%.1f MB) accepted" % (name, size / 1e6), r.status in (200, 202), r):
-        m = r.json if r.status == 200 and r.json.get("url") else wait_for(lambda: (lambda x: x.json if x.status == 200 and x.json.get("url") else None)(B.get("/api/v1/media/" + r.json["id"])), 300, 5)
+        m = r.json if r.status == 200 and r.json.get("url") else wait_for(lambda: B.media(r.json["id"]), 300, 5)
         check("%s processed" % name, m, r.json["id"])
         if m and ctype.startswith("video"):
             check("big video served as H.264", "h264" in probe(B.get(m["url"], token=False).body, ".mp4"))

@@ -148,6 +148,26 @@ impl Parameters {
         self.get(key).and_then(to_param_string)
     }
 
+    /// `params.dig(*path)` as a string param.
+    pub fn dig_string(&self, path: &[&str]) -> Option<String> {
+        self.dig(path).and_then(to_param_string)
+    }
+
+    /// The non-blank ids of the array at `path`, `to_i`'d; `None` when it is not an array.
+    pub fn dig_ids(&self, path: &[&str]) -> Option<Vec<i64>> {
+        let Value::Array(items) = self.dig(path)? else {
+            return None;
+        };
+        Some(
+            items
+                .iter()
+                .filter_map(to_param_string)
+                .filter(|value| !value.is_empty())
+                .map(|value| crate::vendor::ruby_coerce::to_i(&value))
+                .collect(),
+        )
+    }
+
     pub fn present_string(&self, key: &str) -> Option<String> {
         self.string(key).filter(|value| !is_blank(value))
     }
@@ -158,11 +178,7 @@ impl Parameters {
     }
 
     pub fn array(&self, key: &str) -> Vec<String> {
-        match self.get(key) {
-            Some(Value::Array(items)) => items.iter().filter_map(to_param_string).collect(),
-            Some(value) => to_param_string(value).into_iter().collect(),
-            None => Vec::new(),
-        }
+        param_list(self.get(key))
     }
 
     pub fn require(&self, key: &str) -> Result<&Value, AppError> {
@@ -263,6 +279,15 @@ fn object(value: Value) -> Map<String, Value> {
     match value {
         Value::Object(map) => map,
         _ => Map::new(),
+    }
+}
+
+/// A `key: []` param: the strings of an array, or a lone scalar as one.
+pub fn param_list(value: Option<&Value>) -> Vec<String> {
+    match value {
+        Some(Value::Array(items)) => items.iter().filter_map(to_param_string).collect(),
+        Some(value) => to_param_string(value).into_iter().collect(),
+        None => Vec::new(),
     }
 }
 

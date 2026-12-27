@@ -20,51 +20,10 @@ pub async fn perform(
         Err(error) => return Err(error),
     };
 
-    let follows = crate::models::follow::Follow::recent_for_account(pool, account.id).await?;
-    let target_ids: Vec<i64> = follows
-        .iter()
-        .map(|follow| follow.target_account_id)
-        .collect();
-    let targets = crate::models::account::find_many(pool, &target_ids).await?;
-    let mut reject_payloads = std::collections::HashMap::new();
-    for (follow, target) in follows.into_iter().zip(targets) {
-        reject_payloads.insert(
-            follow.id,
-            crate::app::serializers::ap_hydrate::relation_payload(
-                &renderer.ctx,
-                &account,
-                &target,
-                follow.id,
-                follow.uri.clone(),
-                crate::app::serializers::ap_serializer::reject_follow,
-            ),
-        );
-    }
-    let update = crate::app::serializers::ap_hydrate::update_actor(
-        pool,
-        context.redis,
-        renderer,
-        &account,
-        local_domain,
-    )
-    .await?;
-    let signed_update = crate::app::serializers::ap_hydrate::sign(
-        pool,
-        renderer,
-        payload_context,
-        &update,
-        &account,
-        true,
-        None,
-    )
-    .await?;
-    let reject_follow = |follow: &crate::models::follow::Follow| {
-        reject_payloads.get(&follow.id).cloned().unwrap_or_default()
-    };
-    let signed_update_actor = || signed_update.clone();
     let payloads = Payloads {
-        reject_follow: &reject_follow,
-        signed_update_actor: &signed_update_actor,
+        renderer,
+        context: payload_context,
+        local_domain,
     };
 
     suspend_account_service::call(context, storage, &account, &payloads, signed_in_since).await

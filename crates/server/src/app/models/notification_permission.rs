@@ -1,7 +1,7 @@
 use chrono::NaiveDateTime;
 use sqlx::PgPool;
 
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 
 pub const COLUMNS: &str = "id, account_id, created_at, from_account_id, updated_at";
 
@@ -16,13 +16,7 @@ pub struct NotificationPermission {
 
 impl NotificationPermission {
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM notification_permissions WHERE id = $1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "notification_permissions", COLUMNS, id).await
     }
 
     pub async fn exists(pool: &PgPool, account_id: i64, from_account_id: i64) -> AppResult<bool> {

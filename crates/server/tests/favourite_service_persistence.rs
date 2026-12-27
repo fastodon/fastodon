@@ -116,15 +116,25 @@ async fn favouriting_is_idempotent_registers_a_trend_and_routes_its_notification
         .await
         .len();
 
-    let favourite = favourite_service::call(&pool, &mut redis, &fan, &local_status, now, |_| {
-        "{}".to_owned()
-    })
+    let favourite = favourite_service::call(
+        &pool,
+        &mut redis,
+        &fan,
+        &local_status,
+        now,
+        &mastodon::app::lib::inline_renderer::Renderer::shared().ctx,
+    )
     .await
     .unwrap();
 
-    let again = favourite_service::call(&pool, &mut redis, &fan, &local_status, now, |_| {
-        "{}".to_owned()
-    })
+    let again = favourite_service::call(
+        &pool,
+        &mut redis,
+        &fan,
+        &local_status,
+        now,
+        &mastodon::app::lib::inline_renderer::Renderer::shared().ctx,
+    )
     .await
     .unwrap();
     assert_eq!(
@@ -156,9 +166,14 @@ async fn favouriting_is_idempotent_registers_a_trend_and_routes_its_notification
         "an eligible status is registered with the status trends"
     );
 
-    favourite_service::call(&pool, &mut redis, &fan, &remote_status, now, |favourite| {
-        format!(r#"{{"type":"Like","id":{}}}"#, favourite.id)
-    })
+    favourite_service::call(
+        &pool,
+        &mut redis,
+        &fan,
+        &remote_status,
+        now,
+        &mastodon::app::lib::inline_renderer::Renderer::shared().ctx,
+    )
     .await
     .unwrap();
 

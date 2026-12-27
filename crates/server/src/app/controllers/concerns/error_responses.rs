@@ -60,11 +60,10 @@ pub fn respond_with_error(
 
 pub fn respond_with_error_json(code: u16) -> Response {
     let status = StatusCode::from_u16(code).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR);
-    (
+    crate::app::controllers::concerns::api::error_handling::json_error(
         status,
-        axum::Json(serde_json::json!({ "error": http_status_message(code) })),
+        http_status_message(code),
     )
-        .into_response()
 }
 
 pub fn respond_with_error_html(state: &crate::AppState, locale: &str, code: u16) -> Response {

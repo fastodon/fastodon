@@ -2,7 +2,7 @@
 
 use axum::extract::{ConnectInfo, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::get;
 use axum::{Extension, Router};
 
@@ -53,10 +53,7 @@ impl CheckEnvironment {
             storage: self
                 .backend
                 .as_ref()
-                .map(|store| crate::models::concerns::attachmentable::Storage {
-                    options: &state.runtime.renderer.paperclip,
-                    store,
-                })
+                .map(|store| state.runtime.storage(store))
                 .map_err(Clone::clone),
             binaries: &state.runtime.binaries,
             config: &self.config,
@@ -75,10 +72,7 @@ pub async fn index(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::server_check::index)?;
         render_index(&state, &mut web).await

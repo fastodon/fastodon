@@ -1,6 +1,7 @@
 use std::net::{IpAddr, Ipv6Addr};
 
 use chrono::{DateTime, NaiveDateTime, Utc};
+use redis::aio::ConnectionManager;
 use sqlx::PgPool;
 
 use crate::app::lib::fast_ip_map::FastIpMap;
@@ -182,13 +183,7 @@ impl IpBlock {
     }
 
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<IpBlock> {
-        sqlx::query_as::<_, IpBlock>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM ip_blocks WHERE id = $1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "ip_blocks", COLUMNS, id).await
     }
 
     pub async fn order_by_ip(pool: &PgPool) -> AppResult<Vec<IpBlock>> {
@@ -246,6 +241,7 @@ impl IpBlock {
 
     pub async fn create(
         pool: &PgPool,
+        redis: &mut ConnectionManager,
         ip: Option<Cidr>,
         severity: Option<i32>,
         comment: &str,
@@ -270,12 +266,14 @@ impl IpBlock {
         .bind(expires_at)
         .fetch_one(pool)
         .await?;
+        reset_cache(redis).await?;
         Ok(row)
     }
 
     pub async fn update(
         &self,
         pool: &PgPool,
+        redis: &mut ConnectionManager,
         ip: Option<Cidr>,
         severity: Option<i32>,
         comment: Option<&str>,
@@ -308,15 +306,16 @@ impl IpBlock {
         .bind(new_expires_at)
         .fetch_one(pool)
         .await?;
+        reset_cache(redis).await?;
         Ok(row)
     }
 
-    pub async fn destroy(&self, pool: &PgPool) -> AppResult<()> {
+    pub async fn destroy(&self, pool: &PgPool, redis: &mut ConnectionManager) -> AppResult<()> {
         sqlx::query("DELETE FROM ip_blocks WHERE id = $1")
             .bind(self.id)
             .execute(pool)
             .await?;
-        Ok(())
+        reset_cache(redis).await
     }
 
     async fn ip_taken(pool: &PgPool, ip: Cidr, exclude_id: Option<i64>) -> AppResult<bool> {
@@ -407,13 +406,25 @@ impl IpBlock {
         .await?)
     }
 
-    pub async fn is_blocked(pool: &PgPool, remote_ip: IpAddr) -> AppResult<bool> {
+    /// `IpBlock.blocked?`: the no-access ranges read through `Rails.cache`, matched in a map
+    /// built again only when they change.
+    pub async fn is_blocked(
+        pool: &PgPool,
+        redis: &mut ConnectionManager,
+        remote_ip: IpAddr,
+    ) -> AppResult<bool> {
         static CACHED: std::sync::LazyLock<
             std::sync::Mutex<(Vec<String>, std::sync::Arc<FastIpMap>)>,
         > = std::sync::LazyLock::new(|| {
             std::sync::Mutex::new((Vec::new(), std::sync::Arc::new(blocked_ips_map([]))))
         });
-        let texts = Self::severity_no_access_ip_texts(pool).await?;
+        let texts = crate::config::cache::fetch_with_expiry(redis, CACHE_KEY, 10 * 60, || async {
+            Ok(serde_json::to_value(
+                Self::severity_no_access_ip_texts(pool).await?,
+            )?)
+        })
+        .await?;
+        let texts: Vec<String> = serde_json::from_value(texts).unwrap_or_default();
         let map = {
             let mut cached = CACHED
                 .lock()
@@ -426,6 +437,11 @@ impl IpBlock {
         };
         Ok(blocked(&map, remote_ip))
     }
+}
+
+/// `after_commit :reset_cache`.
+pub async fn reset_cache(redis: &mut ConnectionManager) -> AppResult<()> {
+    crate::config::cache::delete(redis, CACHE_KEY).await
 }
 
 fn parse_ips(texts: &[String]) -> AppResult<Vec<Cidr>> {
@@ -467,7 +483,7 @@ fn validate(ip: Option<Cidr>, severity: Option<i32>, ip_taken: bool) -> AppResul
     if errors.is_empty() {
         Ok(())
     } else {
-        Err(crate::app::lib::validation_error_formatter::validation(
+        Err(crate::app::lib::validation_error_formatter::record_invalid(
             &errors,
         ))
     }

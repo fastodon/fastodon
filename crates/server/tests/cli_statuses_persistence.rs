@@ -198,7 +198,7 @@ async fn statuses_cli_removes_only_candidates_media_and_orphan_conversations() {
     };
     let now = Utc.with_ymd_and_hms(2035, 1, 1, 0, 0, 0).unwrap();
     let options = Options::default();
-    let first = statuses::remove_after(&pool, &mut redis, &storage, false, &options, now, BASE)
+    let first = statuses::remove_after(&pool, &mut redis, &storage, &options, now, BASE)
         .await
         .unwrap();
     assert_eq!((first.statuses_processed, first.statuses_removed), (1, 1));
@@ -228,7 +228,6 @@ async fn statuses_cli_removes_only_candidates_media_and_orphan_conversations() {
         &pool,
         &mut redis,
         &storage,
-        false,
         &Options {
             clean_followed: true,
             ..options
@@ -275,7 +274,6 @@ async fn statuses_cli_removes_only_candidates_media_and_orphan_conversations() {
         &pool,
         &mut redis,
         &storage,
-        false,
         &Options {
             continue_previous: true,
             skip_media_remove: true,

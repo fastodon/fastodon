@@ -73,13 +73,7 @@ pub fn validate(category: Option<&str>, max_count: Option<i32>) -> Vec<Error> {
 
 impl BackfillRequest {
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM fasp_backfill_requests WHERE id = $1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "fasp_backfill_requests", COLUMNS, id).await
     }
 
     pub async fn find_for_provider(

@@ -89,11 +89,41 @@ pub fn query_pairs(raw: Option<&str>) -> Vec<(String, String)> {
         .collect()
 }
 
+/// The pairs of `raw` whose key is one of `keys`, in order.
+pub fn carried(raw: Option<&str>, keys: &[&str]) -> Vec<(String, String)> {
+    query_pairs(raw)
+        .into_iter()
+        .filter(|(key, _)| keys.contains(&key.as_str()))
+        .collect()
+}
+
 pub fn param<'a>(pairs: &'a [(String, String)], name: &str) -> Option<&'a str> {
     pairs
         .iter()
         .find(|(key, _)| key == name)
         .map(|(_, value)| value.as_str())
+}
+
+/// Every `name` or `name[]` value, in order.
+pub fn list_param(pairs: &[(String, String)], name: &str) -> Vec<String> {
+    let bracketed = format!("{name}[]");
+    pairs
+        .iter()
+        .filter(|(key, _)| key == name || *key == bracketed)
+        .map(|(_, value)| value.clone())
+        .collect()
+}
+
+/// `Array(params[:id]).uniq.map(&:to_i)`: the distinct `id`/`id[]` values.
+pub fn ids_param(raw: Option<&str>) -> Vec<i64> {
+    let mut ids = Vec::new();
+    for value in list_param(&query_pairs(raw), "id") {
+        let id = crate::vendor::ruby_coerce::to_i(&value);
+        if !ids.contains(&id) {
+            ids.push(id);
+        }
+    }
+    ids
 }
 
 pub fn query_param(raw: Option<&str>, name: &str) -> Option<String> {
@@ -120,8 +150,8 @@ pub fn url_with(base: &str, params: &[(String, String)]) -> String {
         .map(|(key, value)| {
             format!(
                 "{}={}",
-                crate::app::lib::translation_service::form_component(key),
-                crate::app::lib::translation_service::form_component(value)
+                crate::vendor::hex::www_form_component(key),
+                crate::vendor::hex::www_form_component(value)
             )
         })
         .collect::<Vec<_>>();
@@ -153,6 +183,13 @@ pub fn headers(next_path: Option<&str>, prev_path: Option<&str>) -> HeaderMap {
 pub struct Window {
     pub next_path: Option<String>,
     pub prev_path: Option<String>,
+}
+
+impl Window {
+    /// The `Link` header of this page.
+    pub fn headers(&self) -> HeaderMap {
+        headers(self.next_path.as_deref(), self.prev_path.as_deref())
+    }
 }
 
 pub fn window(

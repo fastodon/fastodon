@@ -48,10 +48,7 @@ def hooks(prefix, since):
 
 
 def web_form(path, action, changes, files=None, index=0):
-    page = WEB.get(path, token=False)
-    fields, form = form_fields(page.text, index, action)
-    fields.update(changes)
-    return WEB.request("POST", form["action"], data=fields, files=files, token=False)
+    return WEB.submit_form(WEB.get(path, token=False), action, changes, files, index)
 
 
 def web_post(path, fields=None):
@@ -66,7 +63,7 @@ for a, b in [(ADM, f1), (F1, me), (FL, me), (F1, fl)]:
 req = FL.get("/api/v1/follow_requests").json or []
 if any(x["id"] == f1["id"] for x in req):
     FL.post("/api/v1/follow_requests/%s/authorize" % f1["id"])
-rel = ADM.get("/api/v1/accounts/relationships?id[]=%s" % f1["id"]).json[0]
+rel = ADM.relationship(f1["id"])
 check("admin follows fed1", rel["following"], rel)
 
 
@@ -91,8 +88,7 @@ def _():
 # streaming collector runs while the next sections make events
 STREAM_OUT = state("stream_%s.json" % RUN)
 TAG = "t" + RUN
-stream_proc = subprocess.Popen(["bun", GATE + "/stream.ts", BASE, ADM.token, "150", STREAM_OUT, "user", "public:local", "hashtag=" + TAG, "list=" + LIST["id"], "direct"], stdout=subprocess.DEVNULL, stderr=open(state("stream_err.log"), "w"))
-time.sleep(4)
+stream_proc = ADM.stream(150, STREAM_OUT, ["user", "public:local", "hashtag=" + TAG, "list=" + LIST["id"], "direct"], stderr=open(state("stream_err.log"), "w"))
 STREAM_SINCE = time.time()
 
 
@@ -150,9 +146,8 @@ def _():
     r = ADM.request("PUT", "/api/v1/lists/%s" % LIST["id"], json_body={"title": "X" + RUN, "exclusive": True})
     check("list made exclusive", r.status == 200 and r.json["exclusive"] and r.json["title"] == "X" + RUN, r)
     s = post(F1, "exclusive " + RUN)
-    time.sleep(3)
+    lst = wait_for(lambda: (lambda x: x if any(y["id"] == s["id"] for y in x) else None)(ADM.get("/api/v1/timelines/list/%s" % LIST["id"]).json), 30) or []
     home = ADM.get("/api/v1/timelines/home").json
-    lst = ADM.get("/api/v1/timelines/list/%s" % LIST["id"]).json
     check("exclusive list keeps posts off home", not any(x["id"] == s["id"] for x in home) and any(x["id"] == s["id"] for x in lst), (len(home), len(lst)))
     ADM.request("PUT", "/api/v1/lists/%s" % LIST["id"], json_body={"exclusive": False})
 
@@ -164,8 +159,7 @@ def _():
     check("create v2 filter", r.status == 200 and r.json["keywords"][0]["keyword"] == word, r)
     flt = r.json
     s = post(F1, "a %s here" % word)
-    time.sleep(3)
-    entry = [x for x in ADM.get("/api/v1/timelines/home").json if x["id"] == s["id"]]
+    entry = wait_for(lambda: [x for x in ADM.get("/api/v1/timelines/home").json if x["id"] == s["id"]], 30)
     check("matching status carries the filter", entry and entry[0].get("filtered") and entry[0]["filtered"][0]["filter"]["id"] == flt["id"] and entry[0]["filtered"][0]["keyword_matches"] == [word], entry)
     r = ADM.get("/api/v1/filters")
     check("v1 filters show the keyword", any(f["phrase"] == word for f in r.json), r)

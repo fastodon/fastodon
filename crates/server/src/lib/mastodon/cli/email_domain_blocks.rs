@@ -43,10 +43,6 @@ pub enum Error {
     Application(#[from] AppError),
 }
 
-fn duplicate(error: &AppError) -> bool {
-    matches!(error, AppError::Validation(message) if message == "Domain has already been taken")
-}
-
 pub async fn list(pool: &PgPool, options: ListOptions) -> Result<Vec<String>, Error> {
     if options.only_blocked && options.only_with_approval {
         return Err(Error::ConflictingFilters);
@@ -109,19 +105,8 @@ where
             Vec::new()
         };
         let parent =
-            match EmailDomainBlockRow::create(pool, &normalized, options.allow_with_approval, None)
-                .await
-            {
-                Ok(parent) => parent,
-                Err(error) if duplicate(&error) => {
-                    summary
-                        .messages
-                        .push(format!("{domain} is already blocked."));
-                    summary.skipped += 1;
-                    continue;
-                }
-                Err(error) => return Err(error.into()),
-            };
+            EmailDomainBlockRow::create(pool, &normalized, options.allow_with_approval, None)
+                .await?;
         summary.processed += 1;
         let mut seen = Vec::new();
         for hostname in other_domains {
@@ -137,23 +122,14 @@ where
                 summary.skipped += 1;
                 continue;
             }
-            match EmailDomainBlockRow::create(
+            EmailDomainBlockRow::create(
                 pool,
                 &normalized,
                 options.allow_with_approval,
                 Some(parent.id),
             )
-            .await
-            {
-                Ok(_) => summary.processed += 1,
-                Err(error) if duplicate(&error) => {
-                    summary
-                        .messages
-                        .push(format!("{hostname} is already blocked."));
-                    summary.skipped += 1;
-                }
-                Err(error) => return Err(error.into()),
-            }
+            .await?;
+            summary.processed += 1;
         }
     }
 

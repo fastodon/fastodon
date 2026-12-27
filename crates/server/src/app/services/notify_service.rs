@@ -190,16 +190,9 @@ pub async fn gather_facts(
         && sender.has_user
         && bypass_block(pool, sender.role_id, recipient.role_id).await?;
 
-    let exists = |sql: &'static str, a: i64, b: i64| async move {
-        sqlx::query_scalar::<_, bool>(sql)
-            .bind(a)
-            .bind(b)
-            .fetch_one(pool)
-            .await
-    };
-
-    let not_following = !exists(
-        "SELECT EXISTS(SELECT 1 FROM follows WHERE account_id=$1 AND target_account_id=$2)",
+    let not_following = !crate::models::account::relationship_exists(
+        pool,
+        "follows",
         subject.recipient_id,
         subject.sender_id,
     )
@@ -216,8 +209,9 @@ pub async fn gather_facts(
         created > now - chrono::Duration::seconds(NEW_FOLLOWER_THRESHOLD_SECONDS)
     });
 
-    let blocking = exists(
-        "SELECT EXISTS(SELECT 1 FROM blocks WHERE account_id=$1 AND target_account_id=$2)",
+    let blocking = crate::models::account::relationship_exists(
+        pool,
+        "blocks",
         subject.recipient_id,
         subject.sender_id,
     )
@@ -232,40 +226,32 @@ pub async fn gather_facts(
     .fetch_one(pool)
     .await?;
 
-    let override_for_sender = exists(
+    let override_for_sender = sqlx::query_scalar::<_, bool>(
         "SELECT EXISTS(SELECT 1 FROM notification_permissions \
          WHERE account_id=$1 AND from_account_id=$2)",
-        subject.recipient_id,
-        subject.sender_id,
     )
+    .bind(subject.recipient_id)
+    .bind(subject.sender_id)
+    .fetch_one(pool)
     .await?;
 
-    let recipient_domain_blocking = match sender.domain.as_deref() {
-        Some(domain) => {
-            sqlx::query_scalar::<_, bool>(
-                "SELECT EXISTS(SELECT 1 FROM account_domain_blocks \
-                 WHERE account_id=$1 AND domain=$2)",
-            )
-            .bind(subject.recipient_id)
-            .bind(domain)
-            .fetch_one(pool)
-            .await?
-        }
-        None => false,
-    };
+    let recipient_domain_blocking = crate::models::account::domain_blocking_exists(
+        pool,
+        subject.recipient_id,
+        sender.domain.as_deref(),
+    )
+    .await?;
 
     let conversation_muted = match subject
         .target_status
         .and_then(|status| status.conversation_id)
     {
         Some(conversation_id) => {
-            sqlx::query_scalar::<_, bool>(
-                "SELECT EXISTS(SELECT 1 FROM conversation_mutes \
-                 WHERE account_id=$1 AND conversation_id=$2)",
+            crate::models::mute::conversation::muting_conversation(
+                pool,
+                subject.recipient_id,
+                conversation_id,
             )
-            .bind(subject.recipient_id)
-            .bind(conversation_id)
-            .fetch_one(pool)
             .await?
         }
         None => false,

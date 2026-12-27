@@ -8,7 +8,7 @@ pub const TITLE_KEY: &str = "admin.settings.branding.title";
 
 pub const DESCRIPTION_LIMIT: usize = 200;
 
-pub const LANDING_PAGE: [&str; 4] = ["trends", "overview", "local_feed", "about"];
+pub use crate::models::form::admin_settings::LANDING_PAGE;
 
 pub const UPLOAD_MIME_TYPES: &str = "image/jpeg,image/png,image/gif,image/webp";
 

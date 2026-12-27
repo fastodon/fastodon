@@ -22,6 +22,15 @@ pub enum Error {
     RaceCondition(#[from] RaceConditionError),
 }
 
+impl From<Error> for crate::error::AppError {
+    fn from(error: Error) -> Self {
+        match error {
+            Error::Redis(error) => Self::Redis(error),
+            Error::RaceCondition(error) => Self::Internal(error.to_string()),
+        }
+    }
+}
+
 pub async fn with_redis_lock<T, F, Fut>(
     redis: &mut ConnectionManager,
     lock_name: &str,

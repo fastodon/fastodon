@@ -127,7 +127,6 @@ async fn publish_media_attachments(
         &attachments,
         media_permissions::Direction::Public,
         context.s3_permissions,
-        context.cache_buster_enabled,
     )
     .await
 }

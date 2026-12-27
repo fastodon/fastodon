@@ -7,7 +7,7 @@ const FIXTURES: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/");
 /// A cell of `addressable_idna.tsv`: hex text, or the error upstream raised.
 fn cell(value: Result<String, &str>) -> String {
     match value {
-        Ok(text) => text.bytes().map(|byte| format!("{byte:02x}")).collect(),
+        Ok(text) => mastodon::vendor::hex::lower(text.as_bytes()),
         Err(error) => error.to_owned(),
     }
 }

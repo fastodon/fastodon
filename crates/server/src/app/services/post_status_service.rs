@@ -149,11 +149,7 @@ pub async fn call<V: ActorVerifier + Sync>(
             Ok::<_, AppError>(outcome)
         },
     )
-    .await
-    .map_err(|error| match error {
-        crate::models::concerns::lockable::Error::Redis(error) => AppError::Redis(error),
-        other => AppError::Internal(other.to_string()),
-    })?;
+    .await?;
 
     outcome.transpose()?.ok_or(AppError::TemporaryProblem)
 }
@@ -328,37 +324,55 @@ async fn validate_media(
     account: &AccountRow,
     options: &Options,
 ) -> AppResult<Vec<MediaAttachmentRow>> {
-    let Some(media_ids) = options.media_ids.as_deref().filter(|ids| !ids.is_empty()) else {
+    checked_media(options.media_ids.as_deref(), |ids| async move {
+        Ok(
+            sqlx::query_as::<_, MediaAttachmentRow>(sqlx::AssertSqlSafe(format!(
+                "SELECT {} FROM media_attachments \
+             WHERE account_id = $1 AND status_id IS NULL AND id = ANY($2) ORDER BY id ASC",
+                crate::models::media_attachment::COLUMNS
+            )))
+            .bind(account.id)
+            .bind(&ids)
+            .fetch_all(context.pool)
+            .await?,
+        )
+    })
+    .await
+}
+
+/// `validate_media!` of `PostStatusService` and `UpdateStatusService`: `fetch` loads the
+/// attachments for the first `MEDIA_ATTACHMENTS_LIMIT` requested ids.
+pub async fn checked_media<Fut>(
+    media_ids: Option<&[String]>,
+    fetch: impl FnOnce(Vec<i64>) -> Fut,
+) -> AppResult<Vec<MediaAttachmentRow>>
+where
+    Fut: std::future::Future<Output = AppResult<Vec<MediaAttachmentRow>>>,
+{
+    let invalid = |key: &str, replacements: &[(&str, String)]| {
+        AppError::RawValidation(crate::app::lib::validation_error_formatter::t(
+            &format!("media_attachments.validations.{key}"),
+            replacements,
+        ))
+    };
+    let Some(media_ids) = media_ids.filter(|ids| !ids.is_empty()) else {
         return Ok(Vec::new());
     };
-
     if media_ids.len() > MEDIA_ATTACHMENTS_LIMIT {
-        return Err(AppError::RawValidation(
-            crate::app::lib::validation_error_formatter::t(
-                "media_attachments.validations.too_many",
-                &[],
-            ),
-        ));
+        return Err(invalid("too_many", &[]));
     }
 
     let requested: Vec<i64> = media_ids
         .iter()
         .map(|id| crate::vendor::ruby_coerce::to_i(id))
         .collect();
-    let taken: Vec<i64> = requested
-        .iter()
-        .copied()
-        .take(MEDIA_ATTACHMENTS_LIMIT)
-        .collect();
-
-    let media = sqlx::query_as::<_, MediaAttachmentRow>(sqlx::AssertSqlSafe(format!(
-        "SELECT {} FROM media_attachments \
-         WHERE account_id = $1 AND status_id IS NULL AND id = ANY($2) ORDER BY id ASC",
-        crate::models::media_attachment::COLUMNS
-    )))
-    .bind(account.id)
-    .bind(&taken)
-    .fetch_all(context.pool)
+    let media = fetch(
+        requested
+            .iter()
+            .copied()
+            .take(MEDIA_ATTACHMENTS_LIMIT)
+            .collect(),
+    )
     .await?;
 
     let not_found: Vec<String> = requested
@@ -367,36 +381,18 @@ async fn validate_media(
         .map(|id| id.to_string())
         .collect();
     if !not_found.is_empty() {
-        return Err(AppError::RawValidation(
-            crate::app::lib::validation_error_formatter::t(
-                "media_attachments.validations.not_found",
-                &[("ids", not_found.join(", "))],
-            ),
-        ));
+        return Err(invalid("not_found", &[("ids", not_found.join(", "))]));
     }
-
     if media.len() > 1
         && media
             .iter()
             .any(|attachment| matches!(attachment.kind_name(), Some("audio" | "video")))
     {
-        return Err(AppError::RawValidation(
-            crate::app::lib::validation_error_formatter::t(
-                "media_attachments.validations.images_and_video",
-                &[],
-            ),
-        ));
+        return Err(invalid("images_and_video", &[]));
     }
-
     if media.iter().any(MediaAttachmentRow::is_not_processed) {
-        return Err(AppError::RawValidation(
-            crate::app::lib::validation_error_formatter::t(
-                "media_attachments.validations.not_ready",
-                &[],
-            ),
-        ));
+        return Err(invalid("not_ready", &[]));
     }
-
     Ok(media)
 }
 
@@ -483,7 +479,6 @@ async fn process_status<V: ActorVerifier + Sync>(
             uri: None,
             url: None,
             application_id: options.application_id,
-            poll_id: None,
             ordered_media_attachment_ids: Some(prepared.ordered_media_attachment_ids.clone()),
             with_quote: options.quoted_status_id.is_some(),
             quote_approval_policy: options.quote_approval_policy.unwrap_or(0),

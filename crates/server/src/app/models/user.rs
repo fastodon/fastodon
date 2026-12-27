@@ -269,8 +269,9 @@ pub async fn aggregates_reblogs_for_account(
     ))
 }
 
-pub fn skip_mx_check(rails_env: crate::config::RailsEnv) -> bool {
-    rails_env.is_local()
+/// `User.skip_mx_check?`.
+pub fn skip_mx_check() -> bool {
+    crate::config::RailsEnv::from_env(crate::config::env::process()).is_local()
 }
 
 pub fn normalize_locale(locale: Option<&str>) -> Option<String> {
@@ -355,6 +356,7 @@ pub struct PersistedUser {
     pub sign_in_count: i32,
     pub approved: bool,
     pub disabled: bool,
+    pub locale: Option<String>,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -387,7 +389,6 @@ pub struct SignUpContext<'a> {
     /// `Setting.postpone_confirmation_emails`.
     pub postpone_confirmation_emails: bool,
     pub rails_env: crate::config::RailsEnv,
-    pub pepper: Option<&'a str>,
 }
 
 pub struct CreatedSignUp {
@@ -675,7 +676,6 @@ pub async fn create_sign_up_in_transaction(
     let encrypted_password = match sign_up.password.as_deref() {
         Some(password) if !sign_up.external => crate::vendor::devise::digest_detached(
             password,
-            context.pepper,
             crate::vendor::devise::stretches(context.rails_env),
         )
         .await
@@ -684,15 +684,15 @@ pub async fn create_sign_up_in_transaction(
     };
 
     let confirmation_token = (!disabled).then(|| crate::vendor::devise::friendly_token(20));
-    let user = sqlx::query_as::<_, PersistedUser>(
+    let user = sqlx::query_as::<_, PersistedUser>(sqlx::AssertSqlSafe(format!(
         "INSERT INTO users \
          (account_id, email, encrypted_password, locale, time_zone, invite_id, \
           sign_up_ip, created_by_application_id, approved, age_verified_at, \
           confirmation_token, confirmation_sent_at, disabled, created_at, updated_at) \
          VALUES ($1, $2, $3, $4, $5, $6, $7::inet, $8, $9, $10, $11, $12, $13, $14, $14) \
-         RETURNING id,account_id,role_id,email,encrypted_password,confirmed_at,\
-                   current_sign_in_at,last_sign_in_at,sign_in_count,approved,disabled",
-    )
+         RETURNING {}",
+        PersistedUser::COLUMNS
+    )))
     .bind(account.id)
     .bind(sign_up.email.as_deref())
     .bind(&encrypted_password)
@@ -778,14 +778,22 @@ async fn registration_approval_for(
 }
 
 impl PersistedUser {
+    pub const COLUMNS: &str = "id,account_id,role_id,email,encrypted_password,confirmed_at,\
+         current_sign_in_at,last_sign_in_at,sign_in_count,approved,disabled,locale";
+
     pub async fn find(pool: &sqlx::PgPool, id: i64) -> crate::error::AppResult<Self> {
-        Ok(sqlx::query_as(
-            "SELECT id,account_id,role_id,email,encrypted_password,confirmed_at,\
-             current_sign_in_at,last_sign_in_at,sign_in_count,approved,disabled \
-             FROM users WHERE id=$1",
-        )
+        Self::find_by_id(pool, id)
+            .await?
+            .ok_or(crate::error::AppError::NotFound)
+    }
+
+    pub async fn find_by_id(pool: &sqlx::PgPool, id: i64) -> crate::error::AppResult<Option<Self>> {
+        Ok(sqlx::query_as(sqlx::AssertSqlSafe(format!(
+            "SELECT {} FROM users WHERE id=$1",
+            Self::COLUMNS
+        )))
         .bind(id)
-        .fetch_one(pool)
+        .fetch_optional(pool)
         .await?)
     }
 
@@ -801,19 +809,15 @@ impl PersistedUser {
         now: chrono::DateTime<chrono::Utc>,
     ) -> crate::error::AppResult<()> {
         if is_blank(new_email) {
-            return Err(crate::app::lib::validation_error_formatter::validation(&[
-                crate::app::lib::validation_error_formatter::Entry::new(
-                    MODEL_NAME, "email", "blank",
-                ),
-            ]));
+            return Err(crate::app::lib::validation_error_formatter::error(
+                MODEL_NAME, "email", "blank",
+            ));
         }
         if new_email.chars().count() > 320 || !crate::validators::email_address::is_valid(new_email)
         {
-            return Err(crate::app::lib::validation_error_formatter::validation(&[
-                crate::app::lib::validation_error_formatter::Entry::new(
-                    MODEL_NAME, "email", "invalid",
-                ),
-            ]));
+            return Err(crate::app::lib::validation_error_formatter::error(
+                MODEL_NAME, "email", "invalid",
+            ));
         }
         let taken: bool = sqlx::query_scalar(
             "SELECT EXISTS(SELECT 1 FROM users WHERE id <> $1 \
@@ -824,11 +828,9 @@ impl PersistedUser {
         .fetch_one(pool)
         .await?;
         if taken {
-            return Err(crate::app::lib::validation_error_formatter::validation(&[
-                crate::app::lib::validation_error_formatter::Entry::new(
-                    MODEL_NAME, "email", "taken",
-                ),
-            ]));
+            return Err(crate::app::lib::validation_error_formatter::error(
+                MODEL_NAME, "email", "taken",
+            ));
         }
 
         let Some(state) = confirmation::load(pool, self.id).await? else {
@@ -879,6 +881,24 @@ impl PersistedUser {
             Some(id) => crate::models::user_role::UserRoleRow::find(pool, id).await,
             None => crate::models::user_role::UserRoleRow::everyone(pool).await,
         }
+    }
+
+    /// `those_who_can(*privileges)` as `(user id, account id)` pairs, in id order.
+    pub async fn those_who_can_with_accounts(
+        pool: &sqlx::PgPool,
+        privileges: &[crate::models::user_role::Privilege],
+    ) -> crate::error::AppResult<Vec<(i64, i64)>> {
+        let roles = crate::models::user_role::UserRoleRow::that_can(pool, privileges).await?;
+        if roles.is_empty() {
+            return Ok(Vec::new());
+        }
+        let role_ids: Vec<i64> = roles.into_iter().map(|role| role.id).collect();
+        Ok(
+            sqlx::query_as("SELECT id, account_id FROM users WHERE role_id=ANY($1) ORDER BY id")
+                .bind(role_ids)
+                .fetch_all(pool)
+                .await?,
+        )
     }
 
     pub async fn those_who_can(
@@ -946,7 +966,6 @@ impl PersistedUser {
         pool: &sqlx::PgPool,
         password: &str,
         confirmation: &str,
-        pepper: Option<&str>,
         stretches: u32,
     ) -> crate::error::AppResult<bool> {
         if self.encrypted_password.trim().is_empty()
@@ -955,7 +974,7 @@ impl PersistedUser {
         {
             return Ok(false);
         }
-        let digest = crate::vendor::devise::digest_detached(password, pepper, stretches)
+        let digest = crate::vendor::devise::digest_detached(password, stretches)
             .await
             .map_err(|_| crate::error::AppError::Validation("Password is invalid".to_owned()))?;
         sqlx::query(
@@ -1022,8 +1041,8 @@ impl PersistedUser {
         pool: &sqlx::PgPool,
         redis: &mut redis::aio::ConnectionManager,
         new_sign_in: bool,
-        active_days: i64,
     ) -> crate::error::AppResult<()> {
+        let active_days = active_duration_days();
         let now = chrono::Utc::now();
         let previous = self.current_sign_in_at;
         self.last_sign_in_at = Some(previous.unwrap_or(now.naive_utc()));
@@ -1276,13 +1295,12 @@ impl PersistedUser {
         pool: &sqlx::PgPool,
         redis: &mut redis::aio::ConnectionManager,
         new_password: &str,
-        pepper: Option<&str>,
         stretches: u32,
         now: chrono::NaiveDateTime,
     ) -> crate::error::AppResult<()> {
         let mut transaction = pool.begin().await?;
         let digest = if crate::vendor::devise::password_length_valid(new_password) {
-            crate::vendor::devise::digest_detached(new_password, pepper, stretches)
+            crate::vendor::devise::digest_detached(new_password, stretches)
                 .await
                 .ok()
         } else {
@@ -1309,18 +1327,12 @@ impl PersistedUser {
         .bind(self.id)
         .fetch_all(&mut *transaction)
         .await?;
-        if !session_push_ids.is_empty() {
-            sqlx::query("DELETE FROM web_push_subscriptions WHERE id=ANY($1)")
-                .bind(&session_push_ids)
-                .execute(&mut *transaction)
-                .await?;
-        }
-        if !session_token_ids.is_empty() {
-            sqlx::query("DELETE FROM oauth_access_tokens WHERE id=ANY($1)")
-                .bind(&session_token_ids)
-                .execute(&mut *transaction)
-                .await?;
-        }
+        crate::models::session_activation::delete_dependents(
+            &mut transaction,
+            &session_push_ids,
+            &session_token_ids,
+        )
+        .await?;
         sqlx::query("DELETE FROM session_activations WHERE user_id=$1")
             .bind(self.id)
             .execute(&mut *transaction)
@@ -1339,7 +1351,6 @@ impl PersistedUser {
         pool: &sqlx::PgPool,
         redis: &mut redis::aio::ConnectionManager,
         secret_key_base: &str,
-        pepper: Option<&str>,
         stretches: u32,
         now: chrono::NaiveDateTime,
     ) -> crate::error::AppResult<Option<String>> {
@@ -1347,7 +1358,6 @@ impl PersistedUser {
             pool,
             redis,
             &crate::vendor::secure_random::hex(16),
-            pepper,
             stretches,
             now,
         )
@@ -1514,7 +1524,6 @@ impl PersistedUser {
         &self,
         pool: &sqlx::PgPool,
         redis: &mut redis::aio::ConnectionManager,
-        skip_mx_check: bool,
         now: chrono::DateTime<chrono::Utc>,
     ) -> crate::error::AppResult<RegistrationApproval> {
         let sign_up_ip: Option<String> =
@@ -1540,7 +1549,7 @@ impl PersistedUser {
 
         let domain = self.email.rsplit_once('@').map(|(_, domain)| domain);
         let email = if let Some(domain) = domain.filter(|value| !value.trim().is_empty()) {
-            let mut domains = if skip_mx_check {
+            let mut domains = if skip_mx_check() {
                 Vec::new()
             } else {
                 crate::app::lib::domain_resource::resolve_mx(domain).await
@@ -1643,13 +1652,10 @@ impl PersistedUser {
         pool: &sqlx::PgPool,
         redis: &mut redis::aio::ConnectionManager,
         registrations_mode: &str,
-        skip_mx_check: bool,
         now: chrono::DateTime<chrono::Utc>,
     ) -> crate::error::AppResult<()> {
         let new_user = self.confirmed_at.is_none();
-        let approval = self
-            .registration_approval(pool, redis, skip_mx_check, now)
-            .await?;
+        let approval = self.registration_approval(pool, redis, now).await?;
         if crate::app::helpers::registrations::open_registrations(registrations_mode)
             && !approval.required()
         {
@@ -1683,7 +1689,6 @@ impl PersistedUser {
         pool: &sqlx::PgPool,
         redis: &mut redis::aio::ConnectionManager,
         registrations_mode: &str,
-        skip_mx_check: bool,
         now: chrono::DateTime<chrono::Utc>,
     ) -> crate::error::AppResult<Result<(), confirmation::Error>> {
         let Some(state) = confirmation::load(pool, self.id).await? else {
@@ -1706,7 +1711,7 @@ impl PersistedUser {
             return Ok(Ok(()));
         }
 
-        self.mark_email_as_confirmed(pool, redis, registrations_mode, skip_mx_check, now)
+        self.mark_email_as_confirmed(pool, redis, registrations_mode, now)
             .await?;
         Ok(Ok(()))
     }
@@ -1717,7 +1722,6 @@ impl PersistedUser {
         secret_key_base: &str,
         token: &str,
         registrations_mode: &str,
-        skip_mx_check: bool,
         now: chrono::DateTime<chrono::Utc>,
     ) -> crate::error::AppResult<Result<Self, confirmation::Error>> {
         if is_blank(token) {
@@ -1730,10 +1734,7 @@ impl PersistedUser {
         };
 
         let mut user = Self::find(pool, state.id).await?;
-        match user
-            .confirm(pool, redis, registrations_mode, skip_mx_check, now)
-            .await?
-        {
+        match user.confirm(pool, redis, registrations_mode, now).await? {
             Ok(()) => Ok(Ok(user)),
             Err(error) => Ok(Err(error)),
         }
@@ -1764,16 +1765,13 @@ impl PersistedUser {
 pub async fn pending_account_mail_recipients(
     pool: &sqlx::PgPool,
 ) -> crate::error::AppResult<Vec<i64>> {
-    let mut user_ids =
-        PersistedUser::those_who_can(pool, &[crate::models::user_role::Privilege::ManageUsers])
-            .await?;
-    user_ids.sort_unstable();
+    let staff = PersistedUser::those_who_can_with_accounts(
+        pool,
+        &[crate::models::user_role::Privilege::ManageUsers],
+    )
+    .await?;
     let mut recipients = Vec::new();
-    for user_id in user_ids {
-        let account_id: i64 = sqlx::query_scalar("SELECT account_id FROM users WHERE id = $1")
-            .bind(user_id)
-            .fetch_one(pool)
-            .await?;
+    for (user_id, account_id) in staff {
         let settings =
             crate::models::user_settings::UserSettings::load_for_user(pool, user_id).await?;
         let allowed = settings
@@ -1921,7 +1919,7 @@ impl PersistedUser {
                 let mut hashed = Vec::with_capacity(codes.len());
                 for recovery_code in codes {
                     hashed.push(
-                        crate::vendor::devise::digest_detached(recovery_code, None, stretches)
+                        crate::vendor::devise::digest_detached(recovery_code, stretches)
                             .await
                             .map_err(|error| {
                                 crate::error::AppError::Internal(format!("{error:?}"))
@@ -1949,7 +1947,6 @@ impl PersistedUser {
     pub async fn generate_otp_backup_codes(
         &self,
         pool: &sqlx::PgPool,
-        pepper: Option<&str>,
         stretches: u32,
     ) -> crate::error::AppResult<Vec<String>> {
         let codes: Vec<String> = (0..crate::vendor::devise::OTP_NUMBER_OF_BACKUP_CODES)
@@ -1960,7 +1957,7 @@ impl PersistedUser {
         let mut hashed = Vec::with_capacity(codes.len());
         for code in &codes {
             hashed.push(
-                crate::vendor::devise::digest_detached(code, pepper, stretches)
+                crate::vendor::devise::digest_detached(code, stretches)
                     .await
                     .map_err(|error| crate::error::AppError::Internal(format!("{error:?}")))?,
             );
@@ -1976,7 +1973,6 @@ impl PersistedUser {
     pub async fn invalidate_otp_backup_code(
         &self,
         pool: &sqlx::PgPool,
-        pepper: Option<&str>,
         code: &str,
     ) -> crate::error::AppResult<bool> {
         let mut transaction = pool.begin().await?;
@@ -1989,7 +1985,7 @@ impl PersistedUser {
 
         let mut matched = None;
         for (index, candidate) in codes.iter().enumerate() {
-            if crate::vendor::devise::compare_detached(candidate, code, pepper).await {
+            if crate::vendor::devise::compare_detached(candidate, code).await {
                 matched = Some(index);
                 break;
             }

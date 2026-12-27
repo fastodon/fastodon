@@ -1,6 +1,5 @@
 use crate::vendor::ruby_string::is_blank;
 use std::collections::HashSet;
-use std::sync::OnceLock;
 
 use chrono::NaiveDateTime;
 use regex::Regex;
@@ -15,26 +14,22 @@ pub const RECENT_STATUS_LIMIT: usize = 1000;
 
 pub use crate::app::lib::hashtag_normalizer::HASHTAG_SEPARATORS;
 
-fn name_regex() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
+static NAME_REGEX: std::sync::LazyLock<Regex> = std::sync::LazyLock::new(|| {
+    let word = posix::word_class();
+    let alpha = posix::alpha_class();
+    let separators: String = HASHTAG_SEPARATORS
+        .chars()
+        .map(|c| format!("\\u{{{:x}}}", c as u32))
+        .collect();
 
-    RE.get_or_init(|| {
-        let word = posix::word_class();
-        let alpha = posix::alpha_class();
-        let separators: String = HASHTAG_SEPARATORS
-            .chars()
-            .map(|c| format!("\\u{{{:x}}}", c as u32))
-            .collect();
-
-        Regex::new(&format!(
+    Regex::new(&format!(
             "\\A(([{word}_][{word}{separators}]*[{alpha}{separators}][{word}{separators}]*[{word}_])|([{word}_]*[{alpha}][{word}_]*))\\z"
         ))
         .expect("hashtag name regex is valid")
-    })
-}
+});
 
 pub fn matches_name_pattern(value: &str) -> bool {
-    name_regex().is_match(value)
+    NAME_REGEX.is_match(value)
 }
 
 pub fn normalize_name(value: &str) -> String {
@@ -305,13 +300,7 @@ impl TagRow {
     }
 
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM tags WHERE id = $1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "tags", COLUMNS, id).await
     }
 
     pub async fn find_many(pool: &PgPool, ids: &[i64]) -> AppResult<Vec<Self>> {
@@ -348,20 +337,16 @@ impl TagRow {
     ) -> AppResult<Vec<Self>> {
         let page = crate::models::paginable::to_a_paginated_by_id(limit, cursor, 1);
         let sql = format!("SELECT {COLUMNS} FROM tags WHERE TRUE{}", page.sql);
-        let mut query = sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(&*sql));
-        for bind in &page.binds {
-            query = query.bind(bind);
-        }
-        let mut rows = query.fetch_all(pool).await?;
-        if page.reverse_after_fetch {
-            rows.reverse();
-        }
+        let rows = page
+            .fetch_all(sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(&*sql)), pool)
+            .await?;
         Ok(rows)
     }
 
     pub async fn update_review(
         &self,
         pool: &PgPool,
+        redis: &mut redis::aio::ConnectionManager,
         display_name: Option<Option<String>>,
         listable: Option<Option<bool>>,
         trendable: Option<Option<bool>>,
@@ -391,7 +376,7 @@ impl TagRow {
             ));
         }
 
-        Ok(sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
+        let row = sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
             "UPDATE tags SET display_name = $2, listable = $3, trendable = $4, usable = $5, \
              reviewed_at = $6, updated_at = (now() AT TIME ZONE 'UTC') \
              WHERE id = $1 RETURNING {COLUMNS}"
@@ -403,7 +388,16 @@ impl TagRow {
         .bind(usable.unwrap_or(self.usable))
         .bind(reviewed_at)
         .fetch_one(pool)
-        .await?)
+        .await?;
+        // `update_index('tags', :self)`
+        crate::support::chewy::strategy::mastodon::update(
+            redis,
+            crate::config::chewy::enabled_from_process(),
+            crate::app::chewy::Index::Tags,
+            &[self.id],
+        )
+        .await?;
+        Ok(row)
     }
 
     pub async fn reviewed(pool: &PgPool) -> AppResult<Vec<Self>> {

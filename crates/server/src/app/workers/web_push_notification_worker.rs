@@ -37,12 +37,29 @@ impl Config {
         let private_key = key("VAPID_PRIVATE_KEY")?;
         Ok(Self {
             request: request.clone(),
-            vapid: VapidKey::from_keys(public_key, private_key)
-                .map_err(|error| crate::error::AppError::Internal(error.to_string()))?,
+            vapid: vapid_key(public_key, private_key)?,
             contact_email,
             secret_key_base: secret_key_base.to_owned(),
         })
     }
+}
+
+/// The parsed key pair, kept while the env's keys stay the same: parsing checks the EC key.
+fn vapid_key(public_key: &str, private_key: &str) -> crate::error::AppResult<VapidKey> {
+    static PARSED: std::sync::Mutex<Option<(String, String, VapidKey)>> =
+        std::sync::Mutex::new(None);
+    let mut parsed = PARSED
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    if let Some((public, private, key)) = parsed.as_ref() {
+        if public == public_key && private == private_key {
+            return Ok(key.clone());
+        }
+    }
+    let key = VapidKey::from_keys(public_key, private_key)
+        .map_err(|error| crate::error::AppError::Internal(error.to_string()))?;
+    *parsed = Some((public_key.to_owned(), private_key.to_owned(), key.clone()));
+    Ok(key)
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

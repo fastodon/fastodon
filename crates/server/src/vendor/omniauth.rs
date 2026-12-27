@@ -190,21 +190,6 @@ pub fn saml_target_params(env: &Env) -> Result<Vec<(String, String)>, String> {
     }
 }
 
-/// `CGI.escape`
-fn cgi_escape(value: &str) -> String {
-    let mut out = String::with_capacity(value.len());
-    for byte in value.bytes() {
-        match byte {
-            b' ' => out.push('+'),
-            b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' | b'_' | b'.' | b'-' | b'~' => {
-                out.push(char::from(byte))
-            }
-            _ => out.push_str(&format!("%{byte:02X}")),
-        }
-    }
-    out
-}
-
 impl SamlConfig {
     pub fn from_env(env: &Env, default_acs_url: &str, default_issuer: &str) -> Option<Self> {
         if !crate::config::env::is_true(env, "SAML_ENABLED") {
@@ -350,7 +335,10 @@ pub fn saml_authorization_url(
     let mut url = request.context;
     for (request_key, mapped_key) in &config.runtime_params {
         if let Some(value) = params.get(request_key).and_then(serde_json::Value::as_str) {
-            url.push_str(&format!("&{mapped_key}={}", cgi_escape(value)));
+            url.push_str(&format!(
+                "&{mapped_key}={}",
+                crate::vendor::hex::cgi_escape(value)
+            ));
         }
     }
     Ok(url)
@@ -813,9 +801,7 @@ pub async fn oidc_auth(
         .delete("omniauth.state")
         .and_then(|value| value.as_str().map(str::to_owned))
         .ok_or_else(|| "missing stored state".to_owned())?;
-    if state.len() != expected_state.len()
-        || !openssl::memcmp::eq(state.as_bytes(), expected_state.as_bytes())
-    {
+    if !crate::vendor::secure_compare(state, &expected_state) {
         return Err("invalid state".to_owned());
     }
     let http = reqwest::Client::builder()

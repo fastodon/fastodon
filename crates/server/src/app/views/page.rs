@@ -88,6 +88,17 @@ pub struct UserChrome {
 }
 
 impl UserChrome {
+    /// The signed-in user's chrome, if anyone is signed in.
+    pub async fn for_web(
+        state: &crate::AppState,
+        web: &crate::app::controllers::application_controller::Web,
+    ) -> AppResult<Option<Self>> {
+        match web.current.as_ref() {
+            Some(current) => Ok(Some(Self::load(state.reading(), current.user.id).await?)),
+            None => Ok(None),
+        }
+    }
+
     pub async fn load(pool: &sqlx::PgPool, user_id: i64) -> AppResult<Self> {
         use crate::models::user_settings::UserSettings;
 
@@ -125,6 +136,28 @@ pub struct Request<'a> {
     pub web_app: bool,
     /// Rendered by an `Admin::BaseController`, whose policy adds `admin_media_hosts`.
     pub admin: bool,
+}
+
+impl<'a> Request<'a> {
+    /// A page outside the web app and admin, with its CSRF meta tags.
+    pub fn new(
+        locale: &'a str,
+        user: Option<&'a UserChrome>,
+        csrf_token: &'a str,
+        host: &'a str,
+    ) -> Self {
+        Self {
+            locale,
+            user,
+            csrf_token: Some(csrf_token),
+            skip_csrf_meta_tags: false,
+            force_color_scheme: None,
+            html_classes: None,
+            host,
+            web_app: false,
+            admin: false,
+        }
+    }
 }
 
 pub struct Page<'a> {
@@ -562,10 +595,7 @@ impl Rendered {
     /// such as Doorkeeper's `form_post` auto-submit. A `script-src` that allows
     /// `'unsafe-inline'` (development) is left alone, because a hash would switch that off.
     pub fn allowing_inline_script(mut self, script: &str) -> Self {
-        let source = format!(
-            "'sha256-{}'",
-            crate::vendor::base64::strict_encode64(&openssl::sha::sha256(script.as_bytes()))
-        );
+        let source = format!("'sha256-{}'", crate::vendor::sha256_base64(script));
         self.content_security_policy = self
             .content_security_policy
             .split("; ")
@@ -653,6 +683,24 @@ pub async fn mascot_url(state: &crate::AppState) -> AppResult<String> {
         &routes,
     )
     .unwrap_or_default())
+}
+
+/// Kaminari's page link, `url_for(params.merge(page:))`: `path` with `params` and, past the
+/// first page, `page`.
+pub fn page_url(path: &str, mut params: Vec<(&str, Option<String>)>, page: i64) -> String {
+    params.retain(|(key, _)| *key != "page");
+    if page > 1 {
+        params.push(("page", Some(page.to_string())));
+    }
+    crate::config::routes::with_query(path, &params)
+}
+
+/// The carried `params` in `page_url`'s form.
+pub fn carry(params: &[(impl AsRef<str>, impl AsRef<str>)]) -> Vec<(&str, Option<String>)> {
+    params
+        .iter()
+        .map(|(key, value)| (key.as_ref(), Some(value.as_ref().to_owned())))
+        .collect()
 }
 
 pub fn paginate(

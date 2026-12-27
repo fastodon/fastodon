@@ -11,15 +11,10 @@ pub async fn call(
     options: SearchOptions,
     elasticsearch_enabled: bool,
 ) -> AppResult<Vec<TagRow>> {
-    let query = query
-        .trim_matches(|c: char| c.is_ascii_whitespace() || c == '\0')
+    let query = crate::vendor::ruby_string::strip(query)
         .strip_prefix('#')
         .map_or_else(
-            || {
-                query
-                    .trim_matches(|c: char| c.is_ascii_whitespace() || c == '\0')
-                    .to_owned()
-            },
+            || crate::vendor::ruby_string::strip(query).to_owned(),
             str::to_owned,
         );
 

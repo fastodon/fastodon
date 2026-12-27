@@ -1,5 +1,4 @@
 use serde_json::Value;
-use sha2::{Digest, Sha256};
 
 use crate::app::lib::request::Signer;
 use crate::app::services::activitypub_context::Context;
@@ -22,7 +21,7 @@ pub async fn call(
     let mut expected_followers_ids: Vec<i64> = Vec::new();
     let mut digest = expected_digest
         .filter(|value| !crate::vendor::ruby_string::is_blank(value))
-        .and_then(decode_hex);
+        .and_then(crate::vendor::hex::decode);
 
     let complete = process_collection(
         context,
@@ -51,23 +50,6 @@ pub async fn call(
     Ok(())
 }
 
-pub fn decode_hex(value: &str) -> Option<Vec<u8>> {
-    if !value.len().is_multiple_of(2) {
-        return None;
-    }
-    (0..value.len())
-        .step_by(2)
-        .map(|index| u8::from_str_radix(&value[index..index + 2], 16).ok())
-        .collect()
-}
-
-pub fn xor_into(digest: &mut [u8], uri: &str) {
-    let hashed = Sha256::digest(uri.as_bytes());
-    for (slot, byte) in digest.iter_mut().zip(hashed.iter()) {
-        *slot ^= byte;
-    }
-}
-
 async fn process_collection(
     context: &mut Context<'_>,
     account: &AccountRow,
@@ -77,12 +59,10 @@ async fn process_collection(
     digest: &mut Option<Vec<u8>>,
     signer: Option<Signer<'_>>,
 ) -> AppResult<bool> {
-    let draft = match signer {
+    let signing = match signer {
         None => context.signer_for(None).await?,
         Some(_) => None,
     };
-    let signing =
-        draft.map(crate::app::lib::http_signature_draft::HttpSignatureDraft::into_request_signer);
     let signer = signer.or(signing.as_ref());
     let (date, environment) = (context.date, context.environment);
     let fetch = |target: Value, reference: Option<String>| async move {
@@ -92,7 +72,6 @@ async fn process_collection(
             date,
             environment,
             signer,
-            crate::app::lib::request::DEFAULT_BODY_LIMIT,
         )
         .await
     };
@@ -165,7 +144,7 @@ async fn process_page(
 
     if let Some(digest) = digest {
         for uri in &uris {
-            xor_into(digest, uri);
+            crate::vendor::xor_sha256(digest, uri);
         }
     }
 
@@ -242,34 +221,13 @@ async fn remove_unexpected_local_followers(
 
     let mut redis = context.redis.clone();
     for follower in account::find_many(context.pool, &unexpected).await? {
-        let undo_follow = |id| {
-            crate::app::serializers::ap_hydrate::relation_payload(
-                context.ap_ctx,
-                &follower,
-                account,
-                id,
-                None,
-                crate::app::serializers::ap_serializer::undo_follow,
-            )
-        };
-        let reject_follow = |id| {
-            crate::app::serializers::ap_hydrate::relation_payload(
-                context.ap_ctx,
-                &follower,
-                account,
-                id,
-                None,
-                crate::app::serializers::ap_serializer::reject_follow,
-            )
-        };
         unfollow_service::call(
             context.pool,
             &mut redis,
             &follower,
             account,
             false,
-            undo_follow,
-            reject_follow,
+            context.ap_ctx,
         )
         .await?;
     }
@@ -279,20 +237,19 @@ async fn remove_unexpected_local_followers(
 
 #[cfg(test)]
 mod tests {
-    use super::*;
 
     #[test]
     fn a_digest_of_one_uri_xored_with_itself_is_zero() {
-        let mut digest = Sha256::digest(b"https://example.com/users/alice").to_vec();
-        xor_into(&mut digest, "https://example.com/users/alice");
+        let mut digest = openssl::sha::sha256(b"https://example.com/users/alice").to_vec();
+        crate::vendor::xor_sha256(&mut digest, "https://example.com/users/alice");
 
         assert_eq!(digest, vec![0_u8; 32]);
     }
 
     #[test]
     fn hex_decoding_rejects_odd_and_non_hex_input() {
-        assert_eq!(decode_hex("00ff"), Some(vec![0, 255]));
-        assert_eq!(decode_hex("0"), None);
-        assert_eq!(decode_hex("zz"), None);
+        assert_eq!(crate::vendor::hex::decode("00ff"), Some(vec![0, 255]));
+        assert_eq!(crate::vendor::hex::decode("0"), None);
+        assert_eq!(crate::vendor::hex::decode("zz"), None);
     }
 }

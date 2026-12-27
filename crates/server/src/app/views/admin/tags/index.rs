@@ -1,4 +1,5 @@
 use crate::app::views::admin::tags::MODERATION_STATUSES;
+use crate::app::views::admin::{option, select};
 use crate::app::views::views_i18n::{t, title};
 use crate::vendor::action_view::{self, escape_once_html, AttrValue, Content};
 
@@ -16,26 +17,6 @@ pub struct Index<'a> {
 
 pub fn page_title(locale: &str) -> String {
     title(locale, "admin.tags.title")
-}
-
-fn option(label: &str, value: &str, selected: bool) -> String {
-    let mut attributes = Vec::new();
-    if selected {
-        attributes.push(("selected".to_owned(), AttrValue::str("selected")));
-    }
-    attributes.push(("value".to_owned(), AttrValue::str(value)));
-    action_view::tag("option", Some(&Content::text(label)), &attributes)
-}
-
-fn select(name: &str, options: Vec<String>) -> String {
-    action_view::tag(
-        "select",
-        Some(&Content::safe(options.join("\n"))),
-        &[
-            ("name".to_owned(), AttrValue::str(name)),
-            ("id".to_owned(), AttrValue::str(name)),
-        ],
-    )
 }
 
 fn subset(label: &str, control: &str, extra_class: &str) -> String {
@@ -109,12 +90,12 @@ pub fn render(view: &Index<'_>) -> String {
         escape_once_html(view.search_url),
         subset(
             t(view.locale, "admin.tags.moderation.title"),
-            &select("status", status_options),
+            &select("status", &status_options),
             " optional"
         ),
         subset(
             t(view.locale, "generic.order_by"),
-            &select("order", order_options),
+            &select("order", &order_options),
             ""
         ),
         escape_once_html(t(view.locale, "admin.tags.search")),

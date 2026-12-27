@@ -1,4 +1,4 @@
-use crate::app::views::views_i18n::{t, title};
+use crate::app::views::views_i18n::title;
 use crate::vendor::simple_form::{self, Form, Record};
 
 pub const OBJECT_NAME: &str = "custom_filter";
@@ -17,9 +17,9 @@ pub fn page_title(locale: &str) -> String {
 
 pub fn render(view: &New<'_>) -> String {
     let body = format!(
-        "{}\n<div class=\"actions\">\n{}\n</div>\n",
+        "{}\n{}",
         view.fields,
-        simple_form::button("button", t(view.locale, "filters.new.save"), "submit")
+        simple_form::actions(view.locale, "filters.new.save")
     );
 
     simple_form::form_for(

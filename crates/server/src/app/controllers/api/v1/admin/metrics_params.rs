@@ -5,7 +5,6 @@ use crate::app::lib::admin::metrics::{ParamValue, Params, Window};
 use crate::error::{AppError, AppResult};
 use crate::vendor::action_controller::{self, Parameters};
 use crate::vendor::ruby_date;
-use crate::AppState;
 
 pub fn metrics_params(params: &Parameters) -> Params {
     let mut converted = Params::new();
@@ -92,12 +91,6 @@ pub fn authorize_scope(user: &crate::auth::OptionalCurrentUser) -> AppResult<()>
     Ok(())
 }
 
-pub async fn authorize_dashboard(
-    state: &AppState,
-    user: &crate::auth::OptionalCurrentUser,
-) -> AppResult<()> {
-    let pundit =
-        crate::app::controllers::api::v1::admin::trends::base_controller::pundit(state, user)
-            .await?;
-    pundit.authorize(crate::policies::dashboard::index)
+pub fn authorize_dashboard(user: &crate::auth::OptionalCurrentUser) -> AppResult<()> {
+    user.admin()?.authorize(crate::policies::dashboard::index)
 }

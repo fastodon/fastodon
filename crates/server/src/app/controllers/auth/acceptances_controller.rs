@@ -1,6 +1,6 @@
 use axum::extract::{ConnectInfo, Request, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::post;
 use axum::{Extension, Router};
 
@@ -24,17 +24,15 @@ pub async fn create(
         Err(error) => return halt(&state, error, None),
     };
 
-    let mut web = match begin_web(
-        &state,
-        peer.map(|Extension(ConnectInfo(peer))| peer),
-        &headers,
-        Guards::default(),
-    )
-    .await
-    {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(
+        begin_web(
+            &state,
+            peer.map(|Extension(ConnectInfo(peer))| peer),
+            &headers,
+            Guards::default(),
+        )
+        .await
+    );
 
     let path = with_query(
         &web.routes.new_user_registration_path(),

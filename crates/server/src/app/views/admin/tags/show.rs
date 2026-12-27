@@ -227,13 +227,13 @@ pub fn render(view: &Show<'_>) -> String {
     let body = format!(
         "{}\n<div class=\"fields-group\">\n{}\n</div>\n\
          <div class=\"fields-group\">\n{}\n{}\n{}\n</div>\n\
-         <div class=\"actions\">\n{}\n</div>\n",
+         {}",
         view.error_messages,
         simple_form::render(&display_name),
         boolean("usable", view.usable),
         boolean("trendable", view.trendable),
         boolean("listable", view.listable),
-        simple_form::button("button", t(view.locale, "generic.save_changes"), "submit")
+        simple_form::actions(view.locale, "generic.save_changes")
     );
 
     let form = simple_form::form_for(

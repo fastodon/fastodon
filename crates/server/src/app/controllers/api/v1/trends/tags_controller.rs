@@ -95,7 +95,7 @@ pub async fn show(
     for tag in &tags {
         let history = tag.history().as_json(&mut redis, now).await?;
         let full = rest_serializer::FullTag {
-            id: tag.id,
+            id: Some(tag.id),
             display_name: Some(tag.display_name().to_owned()),
             name: tag.name.clone(),
             history,
@@ -132,8 +132,6 @@ pub async fn show(
     if deprecated {
         deprecation_concern::deprecate_api(&mut response, deprecated_on(), None);
     }
-    if viewer_account_id.is_none() {
-        caching_concern::cache_if_unauthenticated(&mut response);
-    }
+    caching_concern::cache_if_unauthenticated(&mut response, viewer_account_id);
     Ok(response)
 }

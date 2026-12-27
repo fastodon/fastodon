@@ -3,7 +3,7 @@ use chrono::NaiveDateTime;
 use redis::aio::ConnectionManager;
 use sqlx::PgPool;
 
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 use crate::vendor::addressable_host;
 
 pub const COLUMNS: &str = "id, created_at, domain, updated_at";
@@ -65,13 +65,7 @@ async fn reset_cache(redis: &mut ConnectionManager) -> AppResult<()> {
 
 impl UnavailableDomain {
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM unavailable_domains WHERE id=$1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "unavailable_domains", COLUMNS, id).await
     }
 
     pub async fn find_by_domain(pool: &PgPool, domain: &str) -> AppResult<Option<Self>> {

@@ -9,9 +9,7 @@ fn fixture() -> Value {
     serde_json::from_str(include_str!("fixtures/message_verifier.json")).expect("fixture")
 }
 
-fn hex(bytes: &[u8]) -> String {
-    bytes.iter().map(|byte| format!("{byte:02x}")).collect()
-}
+use mastodon::vendor::hex::lower as hex;
 
 fn wrapped(node: Option<&Node>) -> String {
     let inner = node.cloned().unwrap_or(Node::Null);

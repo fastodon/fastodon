@@ -12,11 +12,6 @@ pub const INDEX_CACHE_KEY: &str = "well_known/node_info/index";
 pub const SHOW_CACHE_KEY: &str = "well_known/node_info/show";
 pub const INDEX_EXPIRES_IN: i64 = 3 * 24 * 60 * 60;
 pub const SHOW_EXPIRES_IN: i64 = 30 * 60;
-pub const CONTENT_TYPE_JSON: &str = "application/json; charset=utf-8";
-
-pub fn cache_control(expires_in: i64) -> String {
-    format!("max-age={expires_in}, public")
-}
 
 pub fn routes() -> Router<AppState> {
     Router::new()
@@ -27,8 +22,14 @@ pub fn routes() -> Router<AppState> {
 fn respond(body: String, expires_in: i64) -> Response {
     (
         [
-            (CONTENT_TYPE, CONTENT_TYPE_JSON.to_owned()),
-            (CACHE_CONTROL, cache_control(expires_in)),
+            (
+                CONTENT_TYPE,
+                crate::support::action_dispatch::mime::JSON_UTF8.to_owned(),
+            ),
+            (
+                CACHE_CONTROL,
+                crate::vendor::action_controller::cache_control(Some(expires_in), true, false),
+            ),
         ],
         body,
     )
@@ -133,8 +134,14 @@ mod tests {
 
     #[test]
     fn the_cache_control_headers_match_the_rails_expires_in() {
-        assert_eq!(cache_control(INDEX_EXPIRES_IN), "max-age=259200, public");
-        assert_eq!(cache_control(SHOW_EXPIRES_IN), "max-age=1800, public");
+        assert_eq!(
+            crate::vendor::action_controller::cache_control(Some(INDEX_EXPIRES_IN), true, false),
+            "max-age=259200, public"
+        );
+        assert_eq!(
+            crate::vendor::action_controller::cache_control(Some(SHOW_EXPIRES_IN), true, false),
+            "max-age=1800, public"
+        );
     }
 
     #[test]

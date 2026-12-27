@@ -153,22 +153,43 @@ pub async fn mention(
     username: &str,
     domain: Option<&str>,
 ) -> AppResult<Option<MentionAccount>> {
-    let key = to_key("mention", &[Some(username), domain]);
-    if let Some(hit) = cache::read(redis, &key).await? {
-        return Ok(MentionAccount::from_json(&hit));
-    }
-
-    let found = account::find_remote(pool, username, domain)
+    Ok(mentions(pool, redis, &[(username, domain)])
         .await?
-        .map(|row| MentionAccount {
-            id: row.id,
-            username: row.username,
-            domain: row.domain,
-            url: row.url,
-        });
+        .pop()
+        .flatten())
+}
 
-    let encoded = found.as_ref().map_or(Value::Null, MentionAccount::to_json);
-    cache::write_with_expiry(redis, &key, &encoded, Some(MAX_EXPIRATION)).await?;
+/// [`mention`] for several accounts: one cache read, then the database for each miss.
+pub async fn mentions(
+    pool: &PgPool,
+    redis: &mut ConnectionManager,
+    accounts: &[(&str, Option<&str>)],
+) -> AppResult<Vec<Option<MentionAccount>>> {
+    let keys: Vec<String> = accounts
+        .iter()
+        .map(|(username, domain)| to_key("mention", &[Some(username), *domain]))
+        .collect();
+    let hits = cache::read_multi(redis, &keys).await?;
+    let mut found = Vec::with_capacity(accounts.len());
+    for ((key, hit), (username, domain)) in keys.iter().zip(hits).zip(accounts) {
+        if let Some(hit) = hit {
+            found.push(MentionAccount::from_json(&hit));
+            continue;
+        }
+        let account = account::find_remote(pool, username, *domain)
+            .await?
+            .map(|row| MentionAccount {
+                id: row.id,
+                username: row.username,
+                domain: row.domain,
+                url: row.url,
+            });
+        let encoded = account
+            .as_ref()
+            .map_or(Value::Null, MentionAccount::to_json);
+        cache::write_with_expiry(redis, key, &encoded, Some(MAX_EXPIRATION)).await?;
+        found.push(account);
+    }
     Ok(found)
 }
 
@@ -187,15 +208,12 @@ pub async fn emoji(
         .map(|shortcode| to_key("emoji", &[Some(shortcode.as_str()), domain]))
         .collect();
 
-    let mut cached: Vec<Option<CustomEmojiRow>> = Vec::with_capacity(keys.len());
-    let mut any_uncached = false;
-    for key in &keys {
-        let hit = cache::read(redis, key)
-            .await?
-            .and_then(|value| serde_json::from_value::<CustomEmojiRow>(value).ok());
-        any_uncached |= hit.is_none();
-        cached.push(hit);
-    }
+    let cached: Vec<Option<CustomEmojiRow>> = cache::read_multi(redis, &keys)
+        .await?
+        .into_iter()
+        .map(|hit| hit.and_then(|value| serde_json::from_value(value).ok()))
+        .collect();
+    let any_uncached = cached.iter().any(Option::is_none);
 
     let mut uncached: Vec<CustomEmojiRow> = Vec::new();
     if any_uncached {

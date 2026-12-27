@@ -6,9 +6,9 @@ use crate::vendor::simple_form::{self, Input, Kind};
 
 pub const TITLE_KEY: &str = "admin.settings.discovery.title";
 
-pub const FEED_ACCESS_MODES: [&str; 3] = ["public", "authenticated", "disabled"];
+pub use crate::models::form::admin_settings::FEED_ACCESS_MODES;
 
-pub const ALTERNATE_FEED_ACCESS_MODES: [&str; 2] = ["public", "authenticated"];
+pub use crate::models::form::admin_settings::ALTERNATE_FEED_ACCESS_MODES;
 
 pub struct Show<'a> {
     pub locale: &'a str,

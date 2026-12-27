@@ -10,7 +10,7 @@ use crate::models::tag::TagRow;
 pub fn settings(preset: Preset) -> Value {
     json!({
         "settings": {
-            "index": index_settings(preset, "30s", None),
+            "index": index_settings(preset, None),
             "analysis": {
                 "tokenizer": {
                     "edge_ngram": { "type": "edge_ngram", "min_gram": 2, "max_gram": 15 },

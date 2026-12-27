@@ -6,7 +6,7 @@ use crate::app::lib::inline_renderer::{account_ref, Renderer};
 use crate::app::lib::request::{Environment, PreparedRequest};
 use crate::error::AppResult;
 use crate::models::account;
-use crate::vendor::stoplight::{Failure, Light, RunOutcome};
+use crate::vendor::stoplight::{Light, RunOutcome, TrackedError};
 
 pub const STOPLIGHT_COOL_OFF_TIME: i64 = 60;
 pub const STOPLIGHT_FAILURE_THRESHOLD: f64 = 10.0;
@@ -128,25 +128,13 @@ pub async fn deliver(
             account_ref(&source),
         ))
         .unwrap_or_else(|| source.uri.clone());
-    let explicit = options.sign_with.as_ref().and_then(|value| match value {
-        serde_json::Value::String(private_key) => {
-            Some((private_key.clone(), format!("{account_uri}#main-key")))
-        }
-        serde_json::Value::Object(keypair) => {
-            let private_key = keypair.get("private_key")?.as_str()?.to_owned();
-            let key_id = keypair
-                .get("local_fragment")
-                .and_then(serde_json::Value::as_str)
-                .map(|fragment| format!("{account_uri}{fragment}"))
-                .or_else(|| {
-                    keypair
-                        .get("uri")
-                        .and_then(serde_json::Value::as_str)
-                        .map(str::to_owned)
-                })?;
-            Some((private_key, key_id))
-        }
-        _ => None,
+    let explicit = options.sign_with.as_ref().and_then(|value| {
+        let creator =
+            crate::app::lib::activitypub::linked_data_signature::SigningCreator::from_sign_with(
+                value,
+                &account_uri,
+            )?;
+        Some((creator.private_key?, creator.key_uri))
     });
     let stored = if explicit.is_none() {
         crate::models::keypair::local_signing_key(pool, source.id, now.naive_utc()).await?
@@ -221,12 +209,24 @@ pub async fn deliver(
     let permanently_unavailable = source.decision(false).is_unavailable()
         && !crate::app::lib::inline_renderer::has_deletion_request(pool, source.id).await?;
     let signer = draft.into_request_signer();
+    // `request_pool.with(@host)`: a kept-alive connection to the inbox's site.
+    let site = crate::vendor::addressable_uri::Uri::parse_str(inbox_url)
+        .ok()
+        .and_then(|uri| uri.normalized_site())
+        .unwrap_or_default();
     let outcome = guarded(redis, inbox_url, now, || async move {
         let code = crate::app::lib::request::detached(move || {
-            request.perform(Some(&signer)).map(|response| response.code)
+            crate::app::lib::request_pool::RequestPool::current().with(&site, |client| {
+                request.perform_with(client, Some(&signer), |response| response.code)
+            })
         })
         .await
-        .map_err(|error| request_failure(error, now))?;
+        .map_err(|error| match error {
+            crate::app::lib::request_pool::RequestPoolError::Request(error) => {
+                DeliveryError::Request(error)
+            }
+            crate::app::lib::request_pool::RequestPoolError::Timeout => DeliveryError::PoolTimeout,
+        })?;
         classify(code, permanently_unavailable)
     })
     .await?;
@@ -240,34 +240,68 @@ pub async fn deliver(
         }
         RunOutcome::Failed(error) => {
             track_outcome(pool, redis, inbox_url, Delivered::Skipped, now).await?;
-            if error.error_class == "Mastodon::HostValidationError" {
-                return Err(crate::error::AppError::HostValidation(error.error_message));
+            if error.host_validation() {
+                return Err(crate::error::AppError::HostValidation(
+                    error.error_message(),
+                ));
             }
             Err(crate::error::AppError::Internal(format!(
                 "{}: {}",
-                error.error_class, error.error_message
+                error.error_class(),
+                error.error_message()
             )))
         }
     }
 }
 
-fn request_failure(
-    error: crate::app::lib::request::Error,
-    now: chrono::DateTime<chrono::Utc>,
-) -> Failure {
-    let class = if matches!(
-        &error,
-        crate::app::lib::request::Error::HiddenServiceBlocked
-            | crate::app::lib::request::Error::PrivateNetworkAddress(_)
-    ) {
-        "Mastodon::HostValidationError"
-    } else {
-        "Mastodon::UnexpectedResponseError"
-    };
-    Failure::from_error(class, &error.message(), now)
+/// Why a delivery failed: the request raised, or the inbox answered with an unexpected code.
+#[derive(Debug)]
+pub enum DeliveryError {
+    Request(crate::app::lib::request::Error),
+    Response(u16),
+    /// `ConnectionPool::TimeoutError`: no pooled connection to the site came free in time.
+    PoolTimeout,
 }
 
-pub fn classify(code: u16, source_permanently_unavailable: bool) -> Result<Delivered, Failure> {
+impl DeliveryError {
+    /// `Mastodon::HostValidationError`: the inbox is a hidden service or a private address.
+    fn host_validation(&self) -> bool {
+        matches!(
+            self,
+            Self::Request(
+                crate::app::lib::request::Error::HiddenServiceBlocked
+                    | crate::app::lib::request::Error::PrivateNetworkAddress(_)
+            )
+        )
+    }
+}
+
+impl TrackedError for DeliveryError {
+    fn error_class(&self) -> &str {
+        if self.host_validation() {
+            "Mastodon::HostValidationError"
+        } else if matches!(self, Self::PoolTimeout) {
+            "ConnectionPool::TimeoutError"
+        } else {
+            "Mastodon::UnexpectedResponseError"
+        }
+    }
+
+    fn error_message(&self) -> String {
+        match self {
+            Self::Request(error) => error.message(),
+            Self::Response(code) => code.to_string(),
+            Self::PoolTimeout => {
+                format!("Waited {} sec", crate::app::lib::request_pool::WAIT_TIMEOUT)
+            }
+        }
+    }
+}
+
+pub fn classify(
+    code: u16,
+    source_permanently_unavailable: bool,
+) -> Result<Delivered, DeliveryError> {
     if crate::app::helpers::json_ld_helper::response_successful(code) {
         return Ok(Delivered::Performed);
     }
@@ -276,11 +310,7 @@ pub fn classify(code: u16, source_permanently_unavailable: bool) -> Result<Deliv
     {
         return Ok(Delivered::Unsalvageable);
     }
-    Err(Failure::from_error(
-        "Mastodon::UnexpectedResponseError",
-        &code.to_string(),
-        chrono::Utc::now(),
-    ))
+    Err(DeliveryError::Response(code))
 }
 
 pub fn tracker_host(url_or_host: &str) -> Option<String> {
@@ -310,7 +340,7 @@ pub async fn is_available(
     };
     crate::app::lib::delivery_failure_tracker::available(pool, &host)
         .await
-        .map_err(|error| crate::error::AppError::Internal(error.to_string()))
+        .map_err(crate::error::AppError::from)
 }
 
 pub async fn track_outcome(
@@ -327,7 +357,7 @@ pub async fn track_outcome(
         Delivered::Performed => {
             crate::app::lib::delivery_failure_tracker::track_success(pool, redis, &host)
                 .await
-                .map_err(|error| crate::error::AppError::Internal(error.to_string()))
+                .map_err(crate::error::AppError::from)
         }
         Delivered::Unsalvageable => Ok(()),
         Delivered::Skipped => crate::app::lib::delivery_failure_tracker::track_failure(
@@ -346,10 +376,10 @@ pub async fn guarded<F, Fut>(
     inbox_url: &str,
     now: chrono::DateTime<chrono::Utc>,
     deliver: F,
-) -> Result<RunOutcome<Delivered>, redis::RedisError>
+) -> Result<RunOutcome<Delivered, DeliveryError>, redis::RedisError>
 where
     F: FnOnce() -> Fut,
-    Fut: std::future::Future<Output = Result<Delivered, Failure>>,
+    Fut: std::future::Future<Output = Result<Delivered, DeliveryError>>,
 {
     let light = light(inbox_url);
     let (outcome, _) = light.run(redis, now, deliver).await?;
@@ -374,23 +404,23 @@ mod tests {
 
     #[test]
     fn a_response_is_performed_unsalvageable_or_a_tracked_failure() {
-        assert_eq!(classify(200, false), Ok(Delivered::Performed));
-        assert_eq!(classify(202, false), Ok(Delivered::Performed));
-        assert_eq!(classify(404, false), Ok(Delivered::Unsalvageable));
-        assert_eq!(classify(410, false), Ok(Delivered::Unsalvageable));
+        assert_eq!(classify(200, false).ok(), Some(Delivered::Performed));
+        assert_eq!(classify(202, false).ok(), Some(Delivered::Performed));
+        assert_eq!(classify(404, false).ok(), Some(Delivered::Unsalvageable));
+        assert_eq!(classify(410, false).ok(), Some(Delivered::Unsalvageable));
 
         assert_eq!(
-            classify(401, false).unwrap_err().error_class,
+            classify(401, false).unwrap_err().error_class(),
             "Mastodon::UnexpectedResponseError",
             "a 401 from a live account is retried"
         );
         assert_eq!(
-            classify(401, true),
-            Ok(Delivered::Unsalvageable),
+            classify(401, true).ok(),
+            Some(Delivered::Unsalvageable),
             "a 401 for a permanently unavailable account is given up on"
         );
         assert_eq!(
-            classify(500, false).unwrap_err().error_class,
+            classify(500, false).unwrap_err().error_class(),
             "Mastodon::UnexpectedResponseError"
         );
     }
@@ -427,19 +457,16 @@ mod tests {
 
     #[test]
     fn host_validation_is_distinct_from_retryable_delivery_failure() {
-        let now = chrono::Utc::now();
         assert_eq!(
-            request_failure(crate::app::lib::request::Error::HiddenServiceBlocked, now).error_class,
+            DeliveryError::Request(crate::app::lib::request::Error::HiddenServiceBlocked)
+                .error_class(),
             "Mastodon::HostValidationError"
         );
         assert_eq!(
-            request_failure(
-                crate::app::lib::request::Error::Transport(
-                    crate::app::lib::request::TransportError::ConnectTimeout
-                ),
-                now
-            )
-            .error_class,
+            DeliveryError::Request(crate::app::lib::request::Error::Transport(
+                crate::app::lib::request::TransportError::ConnectTimeout
+            ))
+            .error_class(),
             "Mastodon::UnexpectedResponseError"
         );
     }

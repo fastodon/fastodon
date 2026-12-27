@@ -26,7 +26,6 @@ pub async fn create(
     user.require_scope(&["write", "write:favourites"])?;
 
     let account = crate::models::account::find(state.reading(), user.account_id).await?;
-    let author = crate::models::account::find(state.reading(), status.account_id).await?;
     let renderer = crate::app::lib::inline_renderer::Renderer::shared();
     let mut redis = state.redis.clone();
 
@@ -36,21 +35,7 @@ pub async fn create(
         &account,
         &status,
         chrono::Utc::now(),
-        |favourite| {
-            crate::app::serializers::ap_serializer::render(
-                &crate::app::serializers::ap_serializer::like(
-                    &renderer.ctx,
-                    &crate::app::serializers::ap_serializer::Like {
-                        id: favourite.id,
-                        account: crate::app::lib::inline_renderer::account_ref(&account),
-                        status: crate::app::lib::inline_renderer::status_ref(
-                            &status, &author, None,
-                        ),
-                    },
-                ),
-            )
-            .to_string()
-        },
+        &renderer.ctx,
     )
     .await?;
 

@@ -8,31 +8,6 @@ use crate::models::feed;
 use crate::models::list::List;
 use crate::models::user::aggregates_reblogs_for_account;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Target {
-    Home,
-    List,
-}
-
-impl Target {
-    pub const DEFAULT: Self = Self::Home;
-
-    pub fn name(self) -> &'static str {
-        match self {
-            Self::Home => "home",
-            Self::List => "list",
-        }
-    }
-
-    pub fn from_name(name: &str) -> Option<Self> {
-        match name {
-            "home" => Some(Self::Home),
-            "list" => Some(Self::List),
-            _ => None,
-        }
-    }
-}
-
 pub async fn perform(
     db: &Database,
     redis: &mut ConnectionManager,
@@ -47,10 +22,10 @@ pub async fn perform(
         return Ok(());
     }
 
-    match Target::from_name(target.unwrap_or(Target::DEFAULT.name())) {
-        Some(Target::Home) => merge_into_home(db, redis, from_account_id, into_id).await,
-        Some(Target::List) => merge_into_list(db, redis, from_account_id, into_id).await,
-        None => Ok(()),
+    match target.unwrap_or("home") {
+        "home" => merge_into_home(db, redis, from_account_id, into_id).await,
+        "list" => merge_into_list(db, redis, from_account_id, into_id).await,
+        _ => Ok(()),
     }
 }
 
@@ -101,17 +76,4 @@ async fn merge_into_list(
         aggregate,
     )
     .await
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn the_target_defaults_to_home_and_only_names_two_timelines() {
-        assert_eq!(Target::from_name("home"), Some(Target::Home));
-        assert_eq!(Target::from_name("list"), Some(Target::List));
-        assert_eq!(Target::from_name("tag"), None);
-        assert_eq!(Target::DEFAULT, Target::Home);
-    }
 }

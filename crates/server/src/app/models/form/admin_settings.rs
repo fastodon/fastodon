@@ -108,20 +108,7 @@ pub const LANDING_PAGE: [&str; 4] = ["trends", "overview", "local_feed", "about"
 pub const AUTHORIZED_FETCH_MODES: [crate::app::helpers::authorized_fetch_helper::Mode; 3] =
     crate::app::helpers::authorized_fetch_helper::Mode::ALL;
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ValidationError {
-    pub attribute: String,
-    pub message: String,
-}
-
-impl ValidationError {
-    fn new(attribute: &str, message: impl Into<String>) -> Self {
-        Self {
-            attribute: attribute.to_owned(),
-            message: message.into(),
-        }
-    }
-}
+pub use crate::app::lib::validation_error_formatter::Entry as ValidationError;
 
 #[derive(Debug, Default)]
 pub struct Submitted {
@@ -139,23 +126,16 @@ impl Submitted {
     }
 }
 
-pub fn sha256_hex(content: &str) -> String {
-    crate::vendor::hex::lower(&openssl::sha::sha256(content.as_bytes()))
-}
-
 pub const MODEL_NAME: &str = "form/admin_settings";
 
-fn attribute_message(key: &str, kind: &str) -> String {
-    crate::app::lib::validation_error_formatter::Entry::new(MODEL_NAME, key, kind)
-        .message(&crate::app::lib::validation_error_formatter::current_locale())
+/// `errors.add(attribute, message)` with a message already in the request's locale.
+fn literal(attribute: &str, message: &str) -> ValidationError {
+    ValidationError::literal(MODEL_NAME, attribute, message, message)
 }
 
 fn inclusion(errors: &mut Vec<ValidationError>, key: &str, value: &str, allowed: &[&str]) {
     if !allowed.contains(&value) {
-        errors.push(ValidationError::new(
-            key,
-            attribute_message(key, "inclusion"),
-        ));
+        errors.push(ValidationError::new(MODEL_NAME, key, "inclusion"));
     }
 }
 
@@ -164,21 +144,13 @@ fn integer(errors: &mut Vec<ValidationError>, key: &str, value: &str) {
         return;
     }
     if value.trim().parse::<i64>().is_err() {
-        errors.push(ValidationError::new(
-            key,
-            attribute_message(key, "not_a_number"),
-        ));
+        errors.push(ValidationError::new(MODEL_NAME, key, "not_a_number"));
     }
 }
 
 fn length(errors: &mut Vec<ValidationError>, key: &str, value: &str, maximum: usize) {
     if value.chars().count() > maximum {
-        errors.push(ValidationError::new(
-            key,
-            crate::app::lib::validation_error_formatter::Entry::new(MODEL_NAME, key, "too_long")
-                .counting(maximum as i64)
-                .message(&crate::app::lib::validation_error_formatter::current_locale()),
-        ));
+        errors.push(ValidationError::new(MODEL_NAME, key, "too_long").counting(maximum as i64));
     }
 }
 
@@ -284,7 +256,7 @@ pub async fn validate(
         for key in ["site_contact_email", "site_contact_username"] {
             let value = effective(context, redis, settings, form, key).await?;
             if is_blank(&value) {
-                errors.push(ValidationError::new(key, attribute_message(key, "blank")));
+                errors.push(ValidationError::new(MODEL_NAME, key, "blank"));
             }
         }
     }
@@ -295,10 +267,7 @@ pub async fn validate(
             let entries = split_usernames(value);
             let missing = missing_usernames(context.pool, context.local_domain, value).await?;
             if !missing.is_empty() || entries.len() > 1 {
-                errors.push(ValidationError::new(
-                    "site_contact_username",
-                    context.not_found,
-                ));
+                errors.push(literal("site_contact_username", context.not_found));
             }
         }
     }
@@ -308,9 +277,9 @@ pub async fn validate(
         if !is_blank(value) {
             let missing = missing_usernames(context.pool, context.local_domain, value).await?;
             if !missing.is_empty() {
-                errors.push(ValidationError::new(
+                errors.push(literal(
                     "bootstrap_timeline_accounts",
-                    context
+                    &context
                         .not_found_multiple
                         .replace("%{usernames}", &missing.join(", ")),
                 ));
@@ -386,7 +355,11 @@ pub async fn validate(
 
     let status_page_url = effective(context, redis, settings, form, "status_page_url").await?;
     if !is_blank(&status_page_url) && !valid_url(&status_page_url) {
-        errors.push(ValidationError::new("status_page_url", "is invalid"));
+        errors.push(ValidationError::new(
+            MODEL_NAME,
+            "status_page_url",
+            "invalid",
+        ));
     }
 
     if form.defines("landing_page") {
@@ -406,7 +379,7 @@ pub async fn validate(
             Some(key),
             false,
         ) {
-            errors.push(ValidationError::new(key, message));
+            errors.push(literal(key, &message));
         }
     }
 
@@ -496,7 +469,7 @@ pub async fn save(
                 crate::config::cache::write(
                     redis,
                     &cache_key,
-                    &serde_json::Value::String(sha256_hex(value)),
+                    &serde_json::Value::String(crate::vendor::sha256_hex(value)),
                 )
                 .await?;
             }

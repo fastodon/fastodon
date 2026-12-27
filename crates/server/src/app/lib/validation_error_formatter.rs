@@ -20,6 +20,37 @@ pub fn validation(entries: &[Entry]) -> crate::error::AppError {
     )
 }
 
+/// `raise ActiveRecord::RecordInvalid` keeping `entries`, for forms that show them by field.
+pub fn record_invalid(entries: &[Entry]) -> crate::error::AppError {
+    let model = entries.first().map_or("", |entry| entry.model.as_str());
+    crate::error::AppError::RecordInvalid(ValidationError::record_invalid(model, entries))
+}
+
+/// The one validation error `kind` on `model`'s `attribute`.
+pub fn error(model: &str, attribute: &str, kind: &str) -> crate::error::AppError {
+    validation(&[Entry::new(model, attribute, kind)])
+}
+
+/// The one validation error `kind` on `model`'s `attribute`, raised as `RecordInvalid`.
+pub fn record_invalid_error(model: &str, attribute: &str, kind: &str) -> crate::error::AppError {
+    record_invalid(&[Entry::new(model, attribute, kind)])
+}
+
+/// A unique-index violation on `model`'s `attribute` as its "taken" validation error,
+/// any other database error as itself.
+pub fn taken_on_unique(
+    model: &'static str,
+    attribute: &'static str,
+) -> impl Fn(sqlx::Error) -> crate::error::AppError {
+    move |db_error| {
+        if crate::error::is_unique_violation(&db_error) {
+            error(model, attribute, "taken")
+        } else {
+            crate::error::AppError::Db(db_error)
+        }
+    }
+}
+
 pub trait ToEntry: Copy {
     fn entry(self) -> Entry;
 
@@ -237,6 +268,23 @@ impl ValidationError {
             rendered_error: Some(error.to_owned()),
             ..Self::record_invalid(model, &entries)
         }
+    }
+
+    /// `errors[attribute]`: the messages on one attribute, in `locale`.
+    pub fn messages_for(&self, attribute: &str, locale: &str) -> Vec<String> {
+        self.entries
+            .iter()
+            .filter(|entry| entry.reported == attribute)
+            .map(|entry| entry.message(locale))
+            .collect()
+    }
+
+    /// `errors.full_messages` in `locale`.
+    pub fn full_messages(&self, locale: &str) -> Vec<String> {
+        self.entries
+            .iter()
+            .map(|entry| entry.full_message(locale))
+            .collect()
     }
 
     pub fn with_aliases(mut self, aliases: Vec<(String, String)>) -> Self {

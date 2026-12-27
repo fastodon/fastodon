@@ -1,12 +1,10 @@
 use axum::extract::{ConnectInfo, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::get;
 use axum::{Extension, Router};
 
-use crate::app::controllers::admin::base_controller::{
-    begin_page, finish_html, finish_page, finish_redirect, finish_response,
-};
+use crate::app::controllers::admin::base_controller::{begin_page, finish_page, finish_response};
 use crate::app::controllers::admin::terms_of_service_controller::{
     authorize, DRAFT_PATH, GENERATE_PATH, INDEX_PATH,
 };
@@ -20,7 +18,7 @@ use crate::app::views::shared::error_messages;
 use crate::error::AppResult;
 use crate::models::terms_of_service::TermsOfService;
 use crate::models::terms_of_service_generator::{Generator, VARIABLES};
-use crate::vendor::action_controller::{self, Parameters};
+use crate::vendor::action_controller::Parameters;
 use crate::AppState;
 
 pub const OBJECT_NAME: &str = "terms_of_service_generator";
@@ -64,10 +62,7 @@ pub async fn show(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::terms_of_service::create)?;
 
@@ -95,10 +90,7 @@ pub async fn create(
     headers: HeaderMap,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::terms_of_service::create)?;
         let params = Parameters::from_request(request).await?;
@@ -107,13 +99,7 @@ pub async fn create(
         let mut generator = Generator::default();
         for variable in VARIABLES {
             let key = variable.key();
-            assign(
-                &mut generator,
-                key,
-                params
-                    .dig(&[OBJECT_NAME, key])
-                    .and_then(action_controller::to_param_string),
-            );
+            assign(&mut generator, key, params.dig_string(&[OBJECT_NAME, key]));
         }
 
         let missing = generator.validate();
@@ -128,12 +114,12 @@ pub async fn create(
                 today,
             )
             .await?;
-            return Ok(finish_redirect(&mut web, DRAFT_PATH));
+            return Ok(web.redirect_to(DRAFT_PATH));
         }
 
         let messages: Vec<String> = missing.iter().map(|variable| variable.message()).collect();
         let rendered = render_show(&state, &mut web, &generator, &messages).await?;
-        Ok(finish_html(&mut web, rendered))
+        Ok(web.finish(rendered))
     }
     .await;
     finish_response(&mut web, result)

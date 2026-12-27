@@ -4,7 +4,7 @@ use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use axum::{Json, Router};
-use serde_json::{json, Value};
+use serde_json::Value;
 
 use crate::auth::CurrentUser;
 use crate::error::AppResult;
@@ -53,11 +53,12 @@ pub async fn create(
 
     match Marker::create_or_update(state.writing(), user.user_id, &requested).await? {
         Ok(markers) => Ok(Json(serialize_map(&markers)).into_response()),
-        Err(StaleError) => Ok((
-            StatusCode::CONFLICT,
-            Json(json!({ "error": "Conflict during update, please try again" })),
-        )
-            .into_response()),
+        Err(StaleError) => Ok(
+            crate::app::controllers::concerns::api::error_handling::json_error(
+                StatusCode::CONFLICT,
+                "Conflict during update, please try again",
+            ),
+        ),
     }
 }
 
@@ -97,13 +98,11 @@ fn timeline_action(body: &Value, key: &str) -> AppResult<Option<TimelineAction>>
         None => Ok(Some(TimelineAction::NoOp)),
         Some(value) => match cast_last_read_id(value) {
             Some(id) => Ok(Some(TimelineAction::Set(id))),
-            None => Err(crate::app::lib::validation_error_formatter::validation(&[
-                crate::app::lib::validation_error_formatter::Entry::new(
-                    "marker",
-                    "last_read_id",
-                    "blank",
-                ),
-            ])),
+            None => Err(crate::app::lib::validation_error_formatter::error(
+                "marker",
+                "last_read_id",
+                "blank",
+            )),
         },
     }
 }
@@ -147,6 +146,7 @@ fn serialize_map(markers: &[(String, Marker)]) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use serde_json::json;
 
     #[test]
     fn parses_bracketed_timeline_array() {

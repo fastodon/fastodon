@@ -2,23 +2,21 @@ use std::collections::HashMap;
 
 use axum::extract::{ConnectInfo, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::{get, post};
 use axum::{Extension, Router};
 use serde_json::Value;
 
 use crate::app::controllers::admin::base_controller::authorize;
-use crate::app::controllers::admin::base_controller::{
-    begin_page, finish_page, finish_redirect, finish_response,
-};
+use crate::app::controllers::admin::base_controller::{begin_page, finish_page, finish_response};
 use crate::app::controllers::admin::trends::tags_controller::{
-    action_from_button, carried, ids_from, ordered, redirect_with, review_links, slice,
+    action_from_button, carried, ordered, redirect_with, review_links, slice,
 };
 use crate::app::controllers::application_controller::Web;
 use crate::app::views::admin::trends::links::preview_card_providers::{
     index as index_view, preview_card_provider as item_view, FILTER_KEYS,
 };
-use crate::app::views::admin_page::{self, AdminPage};
+use crate::app::views::admin_page;
 use crate::app::views::page;
 use crate::app::views::views_i18n::t;
 use crate::error::{AppError, AppResult};
@@ -46,10 +44,7 @@ pub async fn index(
     headers: HeaderMap,
     axum::extract::RawQuery(raw): axum::extract::RawQuery,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::preview_card_provider::review)?;
         let query = crate::vendor::action_controller::Parameters::query_strings(raw.as_deref())?;
@@ -66,10 +61,7 @@ pub async fn batch(
     axum::extract::RawQuery(raw): axum::extract::RawQuery,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         let account_id = authorize(&web, crate::policies::preview_card_provider::review)?;
         let query = crate::vendor::action_controller::Parameters::query_strings(raw.as_deref())?;
@@ -92,21 +84,22 @@ pub async fn batch(
                     .to_owned(),
                 ),
             );
-            return Ok(finish_redirect(&mut web, &redirect));
+            return Ok(web.redirect_to(&redirect));
         }
 
         let form = PreviewCardProviderBatch {
-            preview_card_provider_ids: ids_from(
-                &params,
-                "trends_preview_card_provider_batch",
-                "preview_card_provider_ids",
-            ),
+            preview_card_provider_ids: params
+                .dig_ids(&[
+                    "trends_preview_card_provider_batch",
+                    "preview_card_provider_ids",
+                ])
+                .unwrap_or_default(),
             action: action_from_button(&params, &["approve", "reject"]),
             current_account_id: Some(account_id),
         };
 
         form.save(state.writing(), |_| Ok(())).await?;
-        Ok(finish_redirect(&mut web, &redirect))
+        Ok(web.redirect_to(&redirect))
     }
     .await;
     finish_response(&mut web, result)
@@ -160,15 +153,11 @@ async fn render_index(
     );
     let filters_for_page = filters.clone();
     let pagination = page::paginate(state, &locale, number, total_pages, &|page| {
-        let mut pairs: Vec<(&str, Option<String>)> = filters_for_page
-            .iter()
-            .filter(|(key, _)| key != "page")
-            .map(|(key, value)| (key.as_str(), Some(value.clone())))
-            .collect();
-        if page > 1 {
-            pairs.push(("page", Some(page.to_string())));
-        }
-        crate::config::routes::with_query(PROVIDERS_PATH, &pairs)
+        crate::app::views::page::page_url(
+            PROVIDERS_PATH,
+            crate::app::views::page::carry(&filters_for_page),
+            page,
+        )
     });
 
     let token = web.csrf_token();
@@ -189,17 +178,5 @@ async fn render_index(
     });
     let title = index_view::page_title(&locale);
 
-    admin_page::render(
-        state,
-        web,
-        &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: PROVIDERS_PATH.to_owned(),
-        },
-    )
-    .await
+    admin_page::render_plain(state, web, &locale, &title, &body, PROVIDERS_PATH).await
 }

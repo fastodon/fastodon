@@ -19,7 +19,7 @@ pub fn render(view: &New<'_>) -> String {
     let body = format!(
         "{}\n{}",
         form::render(view.fields),
-        form::actions(view.fields.locale, "admin.roles.add_new")
+        crate::vendor::simple_form::actions(view.fields.locale, "admin.roles.add_new")
     );
 
     simple_form::form_for(

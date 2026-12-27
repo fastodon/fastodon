@@ -44,12 +44,12 @@ pub async fn show(
          FROM account_domain_blocks WHERE account_domain_blocks.account_id = $1{}",
         page.sql
     );
-    let mut query =
-        sqlx::query_as::<_, (i64, String)>(sqlx::AssertSqlSafe(&*sql)).bind(user.account_id);
-    for bind in &page.binds {
-        query = query.bind(*bind);
-    }
-    let rows = query.fetch_all(state.reading()).await?;
+    let rows = page
+        .fetch_all(
+            sqlx::query_as::<_, (i64, String)>(sqlx::AssertSqlSafe(&*sql)).bind(user.account_id),
+            state.reading(),
+        )
+        .await?;
 
     let domains: Vec<Value> = rows
         .iter()
@@ -59,11 +59,7 @@ pub async fn show(
     let base = state.runtime.renderer.ctx.routes.api_v1_domain_blocks_url();
     let window = pagination::window(&base, &params, &ids, limit, false);
 
-    Ok((
-        pagination::headers(window.next_path.as_deref(), window.prev_path.as_deref()),
-        Json(Value::Array(domains)),
-    )
-        .into_response())
+    Ok((window.headers(), Json(Value::Array(domains))).into_response())
 }
 
 pub async fn create(

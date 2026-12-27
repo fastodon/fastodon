@@ -2,7 +2,7 @@ use crate::vendor::ruby_string::is_blank;
 use std::collections::HashSet;
 use std::path::{Component, Path, PathBuf};
 
-use chrono::{DateTime, TimeDelta, Utc};
+use chrono::{DateTime, Utc};
 use futures_util::{stream, StreamExt};
 use redis::aio::ConnectionManager;
 use sqlx::PgPool;
@@ -123,13 +123,7 @@ pub fn validate_remove(options: &RemoveOptions) -> Result<(), Error> {
 }
 
 fn cutoff(days: f64, now: DateTime<Utc>) -> Result<DateTime<Utc>, Error> {
-    let milliseconds = days * 86_400_000.0;
-    if !milliseconds.is_finite() || milliseconds < i64::MIN as f64 || milliseconds > i64::MAX as f64
-    {
-        return Err(Error::InvalidDays);
-    }
-    now.checked_sub_signed(TimeDelta::milliseconds(milliseconds as i64))
-        .ok_or(Error::InvalidDays)
+    super::days_before(days, now).ok_or(Error::InvalidDays)
 }
 
 async fn profile_rows(
@@ -425,7 +419,7 @@ fn human_size(bytes: i64) -> String {
 }
 
 pub fn remove_output(summary: &RemoveSummary, dry_run: bool) -> String {
-    let suffix = if dry_run { " (DRY RUN)" } else { "" };
+    let suffix = super::dry_run_suffix(dry_run);
     if summary.profile_mode {
         format!(
             "Visited {} accounts and removed profile media totaling {}{suffix}\n",
@@ -866,7 +860,7 @@ pub fn orphan_output(summary: &OrphanSummary, dry_run: bool) -> String {
         "Removed {} orphans (approx. {}){}\n",
         summary.removed,
         human_size(summary.bytes),
-        if dry_run { " (DRY RUN)" } else { "" }
+        super::dry_run_suffix(dry_run)
     )
 }
 
@@ -1056,7 +1050,6 @@ pub async fn refresh(
                             crate::models::concerns::remotable::Fetch {
                                 date: &date,
                                 environment: &environment,
-                                signer: None,
                             },
                             &binaries,
                         )
@@ -1076,7 +1069,6 @@ pub async fn refresh(
                         crate::models::concerns::remotable::Fetch {
                             date: &date,
                             environment: &environment,
-                            signer: None,
                         },
                         &binaries,
                     )
@@ -1116,7 +1108,7 @@ pub fn refresh_output(summary: &RefreshSummary, dry_run: bool) -> String {
         "Downloaded {} media attachments (approx. {}){}\n",
         summary.downloaded,
         human_size(summary.bytes),
-        if dry_run { " (DRY RUN)" } else { "" }
+        super::dry_run_suffix(dry_run)
     )
 }
 

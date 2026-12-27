@@ -4,7 +4,6 @@ use sqlx::PgPool;
 use crate::error::AppResult;
 use crate::models::canonical_email::canonicalize_email;
 use crate::models::paginable;
-use sha2::{Digest, Sha256};
 
 #[derive(Debug, Clone, PartialEq, Eq, sqlx::FromRow)]
 pub struct CanonicalEmailBlock {
@@ -21,10 +20,22 @@ pub enum Error {
     HashTaken,
 }
 
+impl crate::app::lib::validation_error_formatter::ToEntry for Error {
+    fn entry(self) -> crate::app::lib::validation_error_formatter::Entry {
+        let kind = match self {
+            Self::HashBlank => "blank",
+            Self::HashTaken => "taken",
+        };
+        crate::app::lib::validation_error_formatter::Entry::new(
+            "canonical_email_block",
+            "canonical_email_hash",
+            kind,
+        )
+    }
+}
+
 pub fn digest(value: &str) -> String {
-    let mut hasher = Sha256::new();
-    hasher.update(value.as_bytes());
-    crate::vendor::hex::lower(&hasher.finalize())
+    crate::vendor::sha256_hex(value)
 }
 
 pub fn digest_for(email: &str) -> String {
@@ -58,13 +69,7 @@ pub async fn is_blocked(pool: &PgPool, email: &str) -> AppResult<bool> {
 }
 
 pub async fn find(pool: &PgPool, id: i64) -> AppResult<CanonicalEmailBlock> {
-    sqlx::query_as::<_, CanonicalEmailBlock>(sqlx::AssertSqlSafe(format!(
-        "SELECT {COLUMNS} FROM canonical_email_blocks WHERE id = $1"
-    )))
-    .bind(id)
-    .fetch_optional(pool)
-    .await?
-    .ok_or(crate::error::AppError::NotFound)
+    crate::models::application_record::find(pool, "canonical_email_blocks", COLUMNS, id).await
 }
 
 pub async fn create(
@@ -134,14 +139,12 @@ pub async fn paginated_by_id(
         "SELECT {COLUMNS} FROM canonical_email_blocks WHERE TRUE{}",
         page.sql
     );
-    let mut query = sqlx::query_as::<_, CanonicalEmailBlock>(sqlx::AssertSqlSafe(&*sql));
-    for bind in &page.binds {
-        query = query.bind(bind);
-    }
-    let mut rows = query.fetch_all(pool).await?;
-    if page.reverse_after_fetch {
-        rows.reverse();
-    }
+    let rows = page
+        .fetch_all(
+            sqlx::query_as::<_, CanonicalEmailBlock>(sqlx::AssertSqlSafe(&*sql)),
+            pool,
+        )
+        .await?;
     Ok(rows)
 }
 
@@ -154,6 +157,17 @@ pub async fn destroy(pool: &PgPool, id: i64) -> AppResult<bool> {
             .rows_affected()
             > 0,
     )
+}
+
+/// `log_action(action, target)`: the target's class, id and `to_log_human_identifier`.
+impl From<&CanonicalEmailBlock> for crate::models::admin_action_log::LogTarget {
+    fn from(record: &CanonicalEmailBlock) -> Self {
+        Self::new(
+            "CanonicalEmailBlock",
+            record.id,
+            record.to_log_human_identifier(),
+        )
+    }
 }
 
 #[cfg(test)]

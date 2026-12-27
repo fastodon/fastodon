@@ -66,7 +66,14 @@ pub async fn show(State(state): State<AppState>) -> AppResult<Response> {
         })
         .await?;
 
-    let mut response = ([(CONTENT_TYPE, "application/json; charset=utf-8")], body).into_response();
+    let mut response = (
+        [(
+            CONTENT_TYPE,
+            crate::support::action_dispatch::mime::JSON_UTF8,
+        )],
+        body,
+    )
+        .into_response();
     base_controller::vary_by_nothing(&mut response);
     caching_concern::cache_even_if_authenticated(&mut response);
     Ok(response)

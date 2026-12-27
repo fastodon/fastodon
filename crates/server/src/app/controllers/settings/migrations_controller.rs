@@ -1,7 +1,7 @@
 use crate::vendor::ruby_string::is_blank;
 use axum::extract::{ConnectInfo, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::get;
 use axum::{Extension, Router};
 
@@ -10,15 +10,14 @@ use crate::app::controllers::settings::base_controller::{
     begin_page, finish_error, finish_page, finish_redirect, require_not_suspended,
 };
 use crate::app::services::activitypub_context;
-use crate::app::views::admin_page::{self, AdminPage};
+use crate::app::views::admin_page;
 use crate::app::views::page;
 use crate::app::views::settings::migrations::show::{self as show_view, PastMigration, Show};
 use crate::app::views::shared::error_messages;
 use crate::app::views::views_i18n::{t, t_with};
 use crate::error::{AppError, AppResult};
 use crate::models::account_migration::{self, AccountMigration};
-use crate::models::concerns::attachmentable::Storage;
-use crate::vendor::action_controller::{self, Parameters};
+use crate::vendor::action_controller::Parameters;
 use crate::AppState;
 
 pub const MIGRATION_PATH: &str = "/settings/migration";
@@ -34,12 +33,7 @@ pub fn acct_message(kind: &str) -> String {
         .message(&crate::app::lib::validation_error_formatter::current_locale())
 }
 
-pub const GUARDS: Guards = Guards {
-    check_self_destruct: true,
-    require_functional: false,
-    update_user_sign_in: true,
-    store_referrer: false,
-};
+pub const GUARDS: Guards = Guards::SKIP_FUNCTIONAL;
 
 pub fn routes() -> Router<AppState> {
     Router::new().route(MIGRATION_PATH, get(show).post(create))
@@ -51,10 +45,7 @@ pub async fn show(
     headers: HeaderMap,
     axum::extract::RawQuery(raw): axum::extract::RawQuery,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers, GUARDS).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers, GUARDS).await);
     let result = async {
         require_not_suspended(&state, &web).await?;
         let query = Parameters::query_strings(raw.as_deref())?;
@@ -84,18 +75,11 @@ pub async fn create(
         Ok(params) => params,
         Err(error) => return halt(&state, error, None),
     };
-    let mut web = match begin_page(&state, peer, &headers, GUARDS).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers, GUARDS).await);
     let result = async {
         require_not_suspended(&state, &web).await?;
         params.require("account_migration")?;
-        let field = |name: &str| {
-            params
-                .dig(&["account_migration", name])
-                .and_then(action_controller::to_param_string)
-        };
+        let field = |name: &str| params.dig_string(&["account_migration", name]);
         let acct = account_migration::normalize_acct(&field("acct").unwrap_or_default());
         let current_password = field("current_password");
         let current_username =
@@ -156,10 +140,7 @@ pub async fn resolve_target(state: &AppState, acct: &str) -> AppResult<Option<i6
     let mut redis = state.redis.clone();
     let mut context = runtime.context(state.writing(), &mut redis, &loader, &date, now);
     let store = runtime.storage_backend()?;
-    let storage = Storage {
-        options: &runtime.renderer.paperclip,
-        store: &store,
-    };
+    let storage = runtime.storage(&store);
 
     let outcome = crate::app::services::resolve_account_service::call(
         &mut context,
@@ -184,16 +165,9 @@ pub async fn challenge_failed(
     password: Option<&str>,
     username: Option<&str>,
 ) -> AppResult<bool> {
-    let current = web
-        .current
-        .as_ref()
-        .ok_or_else(|| AppError::Internal("missing user".to_owned()))?;
-    let encrypted: String =
-        sqlx::query_scalar("SELECT encrypted_password FROM users WHERE id = $1")
-            .bind(current.user.id)
-            .fetch_one(state.reading())
-            .await?;
-    if is_blank(&encrypted) {
+    let current = web.current_user()?;
+    let encrypted = &current.user.encrypted_password;
+    if is_blank(encrypted) {
         let account_username: String =
             sqlx::query_scalar("SELECT username FROM accounts WHERE id = $1")
                 .bind(current.user.account_id)
@@ -201,10 +175,7 @@ pub async fn challenge_failed(
                 .await?;
         return Ok(Some(account_username.as_str()) != username);
     }
-    Ok(
-        !crate::vendor::devise::compare_detached(&encrypted, password.unwrap_or_default(), None)
-            .await,
-    )
+    Ok(!crate::vendor::devise::compare_detached(encrypted, password.unwrap_or_default()).await)
 }
 
 pub async fn account_uri(state: &AppState, account: &crate::models::account::AccountRow) -> String {
@@ -229,19 +200,12 @@ async fn save(
     password: Option<&str>,
     username: Option<&str>,
 ) -> AppResult<Result<String, SaveErrors>> {
-    let current = web
-        .current
-        .clone()
-        .ok_or_else(|| AppError::Internal("missing user".to_owned()))?;
+    let current = web.current_user()?.clone();
     let locale = web.locale();
 
     if challenge_failed(state, web, password, username).await? {
-        let encrypted: String =
-            sqlx::query_scalar("SELECT encrypted_password FROM users WHERE id = $1")
-                .bind(current.user.id)
-                .fetch_one(state.reading())
-                .await?;
-        let error = if is_blank(&encrypted) {
+        let encrypted = &current.user.encrypted_password;
+        let error = if is_blank(encrypted) {
             account_migration::Error::CurrentUsernameInvalid
         } else {
             account_migration::Error::CurrentPasswordInvalid
@@ -365,10 +329,7 @@ async fn render_show(
     challenge_errors: &[String],
     autoplay_param: Option<&str>,
 ) -> AppResult<page::Rendered> {
-    let current = web
-        .current
-        .clone()
-        .ok_or_else(|| AppError::Internal("missing user".to_owned()))?;
+    let current = web.current_user()?.clone();
     let locale = web.locale();
     let account = crate::models::account::find(state.reading(), current.user.account_id).await?;
 
@@ -427,11 +388,7 @@ async fn render_show(
         })
         .collect();
 
-    let encrypted: String =
-        sqlx::query_scalar("SELECT encrypted_password FROM users WHERE id = $1")
-            .bind(current.user.id)
-            .fetch_one(state.reading())
-            .await?;
+    let encrypted = &current.user.encrypted_password;
 
     let token = web.csrf_token();
     let messages = error_messages::render(&locale, error_count, base_errors);
@@ -446,7 +403,7 @@ async fn render_show(
         new_redirect_path: NEW_REDIRECT_PATH,
         aliases_path: ALIASES_PATH,
         cooldown_days,
-        with_password: !is_blank(&encrypted),
+        with_password: !is_blank(encrypted),
         acct,
         acct_errors,
         challenge_errors,
@@ -454,17 +411,5 @@ async fn render_show(
     });
     let title = show_view::page_title(&locale);
 
-    admin_page::render(
-        state,
-        web,
-        &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: MIGRATION_PATH.to_owned(),
-        },
-    )
-    .await
+    admin_page::render_plain(state, web, &locale, &title, &body, MIGRATION_PATH).await
 }

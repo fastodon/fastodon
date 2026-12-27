@@ -35,24 +35,10 @@ pub async fn distribute(
                 ]
             })
             .collect();
-        workers::perform_bulk_unlimited(redis, workers::activitypub_delivery(), &args).await?;
+        workers::perform_bulk_unlimited(redis, workers::activitypub_delivery(), args).await?;
     }
 
     Ok(())
-}
-
-pub async fn follower_inboxes(pool: &PgPool, account_id: i64) -> AppResult<Vec<String>> {
-    let urls = sqlx::query_scalar::<_, String>(
-        "SELECT coalesce(nullif(accounts.shared_inbox_url, ''), accounts.inbox_url) \
-                AS preferred_inbox_url \
-         FROM accounts INNER JOIN follows ON follows.account_id = accounts.id \
-         WHERE follows.target_account_id = $1 AND accounts.protocol = 1 \
-         GROUP BY preferred_inbox_url",
-    )
-    .bind(account_id)
-    .fetch_all(pool)
-    .await?;
-    crate::models::account::keep_available_inboxes(pool, urls).await
 }
 
 pub async fn perform(
@@ -69,7 +55,7 @@ pub async fn perform(
         return Ok(());
     }
 
-    let inboxes = follower_inboxes(pool, source_account_id).await?;
+    let inboxes = crate::models::account::follower_inboxes(pool, source_account_id).await?;
     distribute(
         redis,
         json,

@@ -11,9 +11,7 @@ use crate::app::lib::activitypub::activity::{
     quote_request, r#move, reject, remove, undo, update,
 };
 use crate::app::lib::activitypub::object_integrity_proof::VerificationResult;
-use crate::app::lib::activitypub_activity::{
-    Activity, ActivityAccount, ActivityOptions, ActivityType,
-};
+use crate::app::lib::activitypub_activity::{Activity, ActivityOptions, ActivityType};
 use crate::app::lib::activitypub_tag_manager;
 use crate::app::lib::ostatus::tag_manager::OStatusTagManager;
 use crate::app::lib::tag_manager::TagManager;
@@ -84,7 +82,7 @@ impl ActorVerifier for DatabaseActorVerifier<'_> {
                         key_type: keypair.key_type,
                     },
                 ),
-                FromKeyid::Legacy(keypair) => Some(
+                FromKeyid::Legacy(keypair, _) => Some(
                     crate::app::lib::activitypub::linked_data_signature::KeyMaterial {
                         actor_id: keypair.account_id,
                         public_key: keypair.public_key,
@@ -326,17 +324,9 @@ fn without_signature(json: &Value) -> Value {
     value
 }
 
-fn actor_uri(json: &Value) -> Option<String> {
-    match crate::app::helpers::json_ld_helper::value_or_id(
-        json.get("actor").unwrap_or(&Value::Null),
-    ) {
-        Some(Value::String(uri)) => Some(uri),
-        _ => None,
-    }
-}
-
 fn different_actor(json: &Value, account: &AccountRow) -> bool {
-    actor_uri(json).is_some_and(|uri| uri != account.uri)
+    crate::app::helpers::json_ld_helper::value_or_id_string(json.get("actor"))
+        .is_some_and(|uri| uri != account.uri)
 }
 
 fn truthy(value: Option<&Value>) -> bool {
@@ -351,9 +341,9 @@ async fn actor_from_verified_ld_signature<V: ActorVerifier + Sync>(
     let Some(signature) = json.get("signature").and_then(Value::as_object) else {
         return Ok(None);
     };
-    let Some(Value::String(creator)) = crate::app::helpers::json_ld_helper::value_or_id(
-        signature.get("creator").unwrap_or(&Value::Null),
-    ) else {
+    let Some(creator) =
+        crate::app::helpers::json_ld_helper::value_or_id_string(signature.get("creator"))
+    else {
         return Ok(None);
     };
     if crate::app::helpers::domain_control_helper::domain_not_allowed_db(
@@ -415,14 +405,7 @@ pub async fn perform_activity<V: ActorVerifier + Sync>(
     account: &AccountRow,
     options: ActivityOptions,
 ) -> AppResult<ItemOutcome> {
-    let Some((kind, mut activity)) = Activity::factory(
-        item,
-        ActivityAccount {
-            id: account.id,
-            uri: account.uri.clone(),
-        },
-        options,
-    ) else {
+    let Some((kind, mut activity)) = Activity::factory(item, account.clone(), options) else {
         return Ok(ItemOutcome::UnknownActivity);
     };
 

@@ -1,6 +1,6 @@
 use crate::app::views::admin::domain_blocks::form::{self, Fields};
 use crate::app::views::admin::domain_blocks::DOM_CLASS;
-use crate::app::views::views_i18n::{t, title};
+use crate::app::views::views_i18n::title;
 use crate::vendor::simple_form::{self, Form, Record};
 
 pub const TITLE_KEY: &str = "admin.domain_blocks.edit";
@@ -19,14 +19,10 @@ pub fn page_title(locale: &str) -> String {
 
 pub fn render(view: &Edit<'_>) -> String {
     let body = format!(
-        "{}\n{}\n<div class=\"actions\">\n{}\n</div>\n",
+        "{}\n{}\n{}",
         view.error_messages,
         form::render(view.fields),
-        simple_form::button(
-            "button",
-            t(view.fields.locale, "generic.save_changes"),
-            "submit"
-        )
+        simple_form::actions(view.fields.locale, "generic.save_changes")
     );
 
     simple_form::form_for(

@@ -62,11 +62,7 @@ async fn load_for(
         crate::models::account::find_local(pool, contact_username).await?
     };
     let owner = if single_user_mode {
-        sqlx::query_scalar::<_, i64>(
-            "SELECT id FROM accounts WHERE domain IS NULL AND suspended_at IS NULL AND requested_deletion_at IS NULL AND id >= 1 ORDER BY id ASC LIMIT 1",
-        )
-        .fetch_optional(pool)
-        .await?
+        crate::app::helpers::application_helper::single_user_owner(pool).await?
     } else {
         None
     };
@@ -114,10 +110,10 @@ async fn load_for(
     }
 
     let web_settings = match current {
-        Some(current) => crate::models::web::setting::Setting::find_by_user(pool, current.user.id)
-            .await?
-            .and_then(|record| record.data)
-            .unwrap_or_else(|| serde_json::json!({})),
+        Some(current) => {
+            crate::app::helpers::application_helper::web_settings_data(pool, current.user.id)
+                .await?
+        }
         None => serde_json::json!({}),
     };
     let push_subscription =
@@ -329,7 +325,8 @@ fn setting_string(settings: &HasSettings, key: &str) -> String {
         .unwrap_or_default()
 }
 
-fn push_subscription_doc(state: &AppState, record: &WebPushSubscription) -> ap_serializer::Doc {
+/// `REST::WebPushSubscriptionSerializer` over a subscription.
+pub fn push_subscription_doc(state: &AppState, record: &WebPushSubscription) -> ap_serializer::Doc {
     let data = record.data_value();
     rest_serializer::web_push_subscription(&rest_serializer::WebPushSubscription {
         id: record.id,

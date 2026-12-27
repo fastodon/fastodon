@@ -32,7 +32,7 @@ pub fn translate(locale: &str, key: &str) -> AppResult<String> {
 /// `translate` with interpolation options, which the missing-translation title lists.
 pub fn translate_with(locale: &str, key: &str, options: &[(&str, &str)]) -> AppResult<String> {
     if let Some(translation) = find(locale, key) {
-        return Ok(Content::text(&crate::vendor::i18n::interpolate(translation, options)).render());
+        return Ok(Content::text(crate::vendor::i18n::interpolate(translation, options)).render());
     }
     // `I18n.normalize_keys(locale, key, nil)`
     let segments: Vec<String> = key
@@ -130,6 +130,14 @@ pub fn title(locale: &str, key: &str) -> String {
     format!(
         "{}\n",
         crate::vendor::action_view::escape_once_html(t(locale, key))
+    )
+}
+
+/// `content_for :page_title, t(key, name: name)`: the escaped title line.
+pub fn name_title(locale: &str, key: &str, name: &str) -> String {
+    format!(
+        "{}\n",
+        crate::vendor::action_view::escape_once_html(&t_with(locale, key, &[("name", name)]))
     )
 }
 

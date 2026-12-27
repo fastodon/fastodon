@@ -9,7 +9,7 @@ use crate::auth::CurrentUser;
 use crate::error::{AppError, AppResult};
 use crate::models::async_refresh::AsyncRefresh;
 use crate::models::generated_annual_report::GeneratedAnnualReport;
-use crate::{app::serializers::ap_serializer, app::serializers::rest_serializer, AppState};
+use crate::AppState;
 
 pub fn routes() -> Router<AppState> {
     Router::new()
@@ -24,7 +24,12 @@ pub async fn index(State(state): State<AppState>, user: CurrentUser) -> AppResul
     user.require_scope(&["read", "read:accounts"])?;
     let reports = GeneratedAnnualReport::pending(state.reading(), user.account_id).await?;
     Ok(Json(
-        render_reports(&state, user.account_id, reports).await?,
+        crate::app::presenters::annual_reports_presenter::render(
+            &state,
+            reports,
+            Some(user.account_id),
+        )
+        .await?,
     ))
 }
 
@@ -36,7 +41,12 @@ pub async fn show(
     user.require_scope(&["read", "read:accounts"])?;
     let report = report(&state, user.account_id, year(&id)).await?;
     Ok(Json(
-        render_reports(&state, user.account_id, vec![report]).await?,
+        crate::app::presenters::annual_reports_presenter::render(
+            &state,
+            vec![report],
+            Some(user.account_id),
+        )
+        .await?,
     ))
 }
 
@@ -116,62 +126,6 @@ async fn report(state: &AppState, account_id: i64, year: i32) -> AppResult<Gener
     GeneratedAnnualReport::find_by_account_and_year(state.writing(), account_id, year)
         .await?
         .ok_or(AppError::NotFound)
-}
-
-async fn render_reports(
-    state: &AppState,
-    viewer_account_id: i64,
-    reports: Vec<GeneratedAnnualReport>,
-) -> AppResult<Value> {
-    let presenter = crate::app::presenters::annual_reports_presenter::AnnualReportsPresenter::load(
-        state.reading(),
-        reports,
-    )
-    .await?;
-    let renderer = crate::app::lib::inline_renderer::Renderer::shared();
-    let mut redis = state.redis.clone();
-    let annual_reports = presenter
-        .annual_reports
-        .iter()
-        .map(|report| presenter.report_doc(&renderer.ctx.routes, report))
-        .collect();
-    let mut accounts = Vec::with_capacity(presenter.accounts.len());
-    for account in &presenter.accounts {
-        accounts.push(
-            crate::app::lib::inline_renderer::account_doc(
-                state.reading(),
-                &mut redis,
-                renderer,
-                account,
-                Some(viewer_account_id),
-            )
-            .await?,
-        );
-    }
-    let now = chrono::Utc::now();
-    let viewer = crate::app::lib::inline_renderer::Viewer::new(viewer_account_id, now);
-    let mut statuses = Vec::with_capacity(presenter.statuses.len());
-    for status in &presenter.statuses {
-        statuses.push(
-            crate::app::lib::inline_renderer::status_doc_for(
-                state.reading(),
-                &mut redis,
-                renderer,
-                status,
-                false,
-                Some(&viewer),
-                now,
-            )
-            .await?,
-        );
-    }
-    Ok(ap_serializer::render_rest(
-        &rest_serializer::annual_reports(&rest_serializer::AnnualReports {
-            annual_reports,
-            accounts,
-            statuses,
-        }),
-    ))
 }
 
 fn year(value: &str) -> i32 {

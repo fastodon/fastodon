@@ -96,9 +96,7 @@ pub struct NewRelay<'a> {
 pub const MODEL_NAME: &str = "relay";
 
 fn attribute_error(attribute: &str, kind: &str) -> AppError {
-    crate::app::lib::validation_error_formatter::validation(&[
-        crate::app::lib::validation_error_formatter::Entry::new(MODEL_NAME, attribute, kind),
-    ])
+    crate::app::lib::validation_error_formatter::error(MODEL_NAME, attribute, kind)
 }
 
 fn inbox_url_error(kind: &str) -> AppError {
@@ -106,10 +104,7 @@ fn inbox_url_error(kind: &str) -> AppError {
 }
 
 /// `Relay#acct`'s normalization: surrounding whitespace and a leading `@` go.
-pub fn normalize_acct(acct: &str) -> String {
-    let stripped = crate::vendor::ruby_string::strip(acct);
-    stripped.strip_prefix('@').unwrap_or(stripped).to_owned()
-}
+pub use crate::models::account_alias::normalize_acct;
 
 /// `ActivityPub::Relay::FollowSerializer` over an `ActivityPub::ActivityPresenter`, with the
 /// adapter's `@context`.
@@ -141,14 +136,19 @@ fn unfollow_activity(activity_id: &str, follow_activity_id: Option<&str>, actor:
 }
 
 impl Relay {
-    pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM relays WHERE id=$1"
-        )))
-        .bind(id)
+    /// Whether `account_id` is the actor of an accepted relay.
+    pub async fn accepted_for_account(pool: &PgPool, account_id: i64) -> AppResult<bool> {
+        let state = sqlx::query_scalar::<_, i32>(
+            "SELECT state FROM relays WHERE account_id = $1 AND direction = 0",
+        )
+        .bind(account_id)
         .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        .await?;
+        Ok(state == Some(State::Accepted.value()))
+    }
+
+    pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
+        crate::models::application_record::find(pool, "relays", COLUMNS, id).await
     }
 
     /// `Relay#save` on create: `uri` present and unique, `inbox_url` and `account_id` present.
@@ -319,22 +319,8 @@ impl Relay {
         .bind(activity_id)
         .fetch_one(pool)
         .await?;
-        let host = crate::app::lib::delivery_failure_tracker::host_for(&self.inbox_url)
-            .ok_or_else(|| inbox_url_error("invalid"))?;
-        crate::app::lib::delivery_failure_tracker::track_success(pool, redis, &host)
-            .await
-            .map_err(|error| AppError::Internal(error.to_string()))?;
-        let representative = super::account::representative(pool).await?;
-        crate::app::workers::perform_async(
-            redis,
-            crate::app::workers::activitypub_delivery(),
-            vec![
-                json!(payload),
-                json!(representative.id),
-                json!(self.inbox_url),
-            ],
-        )
-        .await?;
+        self.reset_delivery_tracker(pool, redis).await?;
+        self.deliver(pool, redis, payload).await?;
         Ok(updated)
     }
 
@@ -358,11 +344,31 @@ impl Relay {
         .bind(self.id)
         .fetch_one(pool)
         .await?;
+        self.reset_delivery_tracker(pool, redis).await?;
+        self.deliver(pool, redis, payload).await?;
+        Ok(updated)
+    }
+
+    /// `reset_delivery_tracker`.
+    async fn reset_delivery_tracker(
+        &self,
+        pool: &PgPool,
+        redis: &mut ConnectionManager,
+    ) -> AppResult<()> {
         let host = crate::app::lib::delivery_failure_tracker::host_for(&self.inbox_url)
             .ok_or_else(|| inbox_url_error("invalid"))?;
         crate::app::lib::delivery_failure_tracker::track_success(pool, redis, &host)
             .await
-            .map_err(|error| AppError::Internal(error.to_string()))?;
+            .map_err(AppError::from)
+    }
+
+    /// `ActivityPub::DeliveryWorker.perform_async(payload, representative.id, inbox_url)`.
+    async fn deliver(
+        &self,
+        pool: &PgPool,
+        redis: &mut ConnectionManager,
+        payload: String,
+    ) -> AppResult<()> {
         let representative = super::account::representative(pool).await?;
         crate::app::workers::perform_async(
             redis,
@@ -374,7 +380,7 @@ impl Relay {
             ],
         )
         .await?;
-        Ok(updated)
+        Ok(())
     }
 
     pub async fn destroy(

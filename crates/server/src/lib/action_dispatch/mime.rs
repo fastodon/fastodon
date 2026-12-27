@@ -1,7 +1,9 @@
 use crate::vendor::ruby_string::is_blank;
-use std::sync::OnceLock;
 
 use regex::Regex;
+
+/// The `Content-Type` of a JSON response.
+pub const JSON_UTF8: &str = "application/json; charset=utf-8";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MimeType {
@@ -303,53 +305,50 @@ pub struct Registry {
     extensions: Vec<(String, usize)>,
 }
 
-fn registry() -> &'static Registry {
-    static REGISTRY: OnceLock<Registry> = OnceLock::new();
-    REGISTRY.get_or_init(|| {
-        let mut set = Vec::with_capacity(REGISTRATIONS.len());
-        let mut lookup: Vec<(String, usize)> = Vec::new();
-        let mut extensions: Vec<(String, usize)> = Vec::new();
-        for registration in REGISTRATIONS {
-            let index = set.len();
-            set.push(MimeType {
-                string: registration.string.to_owned(),
-                symbol: Some(registration.symbol.to_owned()),
-                synonyms: registration
-                    .synonyms
-                    .iter()
-                    .map(|value| (*value).to_owned())
-                    .collect(),
-            });
-            let insert = |table: &mut Vec<(String, usize)>, key: &str| match table
-                .iter_mut()
-                .find(|(existing, _)| existing == key)
-            {
-                Some(entry) => entry.1 = index,
-                None => table.push((key.to_owned(), index)),
-            };
-            insert(&mut lookup, registration.string);
-            for synonym in registration.synonyms {
-                insert(&mut lookup, synonym);
-            }
-            insert(&mut extensions, registration.symbol);
-            for extension in registration.extensions {
-                insert(&mut extensions, extension);
-            }
+static MIME_REGISTRY: std::sync::LazyLock<Registry> = std::sync::LazyLock::new(|| {
+    let mut set = Vec::with_capacity(REGISTRATIONS.len());
+    let mut lookup: Vec<(String, usize)> = Vec::new();
+    let mut extensions: Vec<(String, usize)> = Vec::new();
+    for registration in REGISTRATIONS {
+        let index = set.len();
+        set.push(MimeType {
+            string: registration.string.to_owned(),
+            symbol: Some(registration.symbol.to_owned()),
+            synonyms: registration
+                .synonyms
+                .iter()
+                .map(|value| (*value).to_owned())
+                .collect(),
+        });
+        let insert = |table: &mut Vec<(String, usize)>, key: &str| match table
+            .iter_mut()
+            .find(|(existing, _)| existing == key)
+        {
+            Some(entry) => entry.1 = index,
+            None => table.push((key.to_owned(), index)),
+        };
+        insert(&mut lookup, registration.string);
+        for synonym in registration.synonyms {
+            insert(&mut lookup, synonym);
         }
-        Registry {
-            set,
-            lookup,
-            extensions,
+        insert(&mut extensions, registration.symbol);
+        for extension in registration.extensions {
+            insert(&mut extensions, extension);
         }
-    })
-}
+    }
+    Registry {
+        set,
+        lookup,
+        extensions,
+    }
+});
 
 pub fn set() -> &'static [MimeType] {
-    &registry().set
+    &MIME_REGISTRY.set
 }
 
 pub fn registered(string: &str) -> Option<&'static MimeType> {
-    let registry = registry();
+    let registry = &MIME_REGISTRY;
     registry
         .lookup
         .iter()
@@ -369,7 +368,7 @@ pub fn lookup(string: &str) -> MimeType {
 }
 
 pub fn by_extension(extension: &str) -> Option<&'static MimeType> {
-    let registry = registry();
+    let registry = &MIME_REGISTRY;
     registry
         .extensions
         .iter()
@@ -393,15 +392,12 @@ pub fn html() -> MimeType {
     by_extension("html").cloned().expect("html is registered")
 }
 
-fn parameter_separator() -> &'static Regex {
-    static PATTERN: OnceLock<Regex> = OnceLock::new();
-    PATTERN.get_or_init(|| Regex::new(";\\s*q=\"?").expect("valid pattern"))
-}
+static PARAMETER_SEPARATOR: std::sync::LazyLock<Regex> =
+    std::sync::LazyLock::new(|| Regex::new(";\\s*q=\"?").expect("valid pattern"));
 
-fn accept_header_pattern() -> &'static Regex {
-    static PATTERN: OnceLock<Regex> = OnceLock::new();
-    PATTERN.get_or_init(|| Regex::new("[^,\\s\"](?:[^,\"]|\"[^\"]*\")*").expect("valid pattern"))
-}
+static ACCEPT_HEADER_PATTERN: std::sync::LazyLock<Regex> = std::sync::LazyLock::new(|| {
+    Regex::new("[^,\\s\"](?:[^,\"]|\"[^\"]*\")*").expect("valid pattern")
+});
 
 fn trailing_star(accept_header: &str) -> Option<Vec<MimeType>> {
     let media = if accept_header.starts_with("text/*") {
@@ -444,7 +440,7 @@ impl AcceptItem {
 
 pub fn parse(accept_header: &str) -> Vec<MimeType> {
     if !accept_header.contains(',') {
-        let header = match parameter_separator().find(accept_header) {
+        let header = match PARAMETER_SEPARATOR.find(accept_header) {
             Some(found) => accept_header[..found.start()].trim(),
             None => accept_header,
         };
@@ -456,9 +452,9 @@ pub fn parse(accept_header: &str) -> Vec<MimeType> {
 
     let mut list: Vec<AcceptItem> = Vec::new();
     let mut index = 0;
-    for entry in accept_header_pattern().find_iter(accept_header) {
+    for entry in ACCEPT_HEADER_PATTERN.find_iter(accept_header) {
         let entry = entry.as_str();
-        let mut pieces = parameter_separator().splitn(entry, 2);
+        let mut pieces = PARAMETER_SEPARATOR.splitn(entry, 2);
         let Some(params) = pieces.next() else {
             continue;
         };
@@ -565,13 +561,11 @@ pub fn is_xhr(requested_with: Option<&str>) -> bool {
         .is_some_and(|value| crate::vendor::ruby_string::downcase(value).contains("xmlhttprequest"))
 }
 
-fn browser_like_accepts() -> &'static Regex {
-    static PATTERN: OnceLock<Regex> = OnceLock::new();
-    PATTERN.get_or_init(|| Regex::new(",\\s*\\*/\\*|\\*/\\*\\s*,").expect("valid pattern"))
-}
+static BROWSER_LIKE_ACCEPTS: std::sync::LazyLock<Regex> =
+    std::sync::LazyLock::new(|| Regex::new(",\\s*\\*/\\*|\\*/\\*\\s*,").expect("valid pattern"));
 
 fn browser_like(accept: &str) -> bool {
-    browser_like_accepts().is_match(accept)
+    BROWSER_LIKE_ACCEPTS.is_match(accept)
 }
 
 fn content_mime_type(content_type: Option<&str>) -> Option<MimeType> {

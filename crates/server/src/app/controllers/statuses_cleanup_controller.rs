@@ -1,6 +1,6 @@
 use axum::extract::{ConnectInfo, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::get;
 use axum::{Extension, Router};
 
@@ -49,11 +49,8 @@ pub async fn show(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers, Guards::default()).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
-    let rendered = render_show(&state, &mut web, None, &[]).await;
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers, Guards::default()).await);
+    let rendered = render_show(&state, &mut web, None, None).await;
     finish_page(&mut web, rendered)
 }
 
@@ -67,21 +64,12 @@ pub async fn update(
         Ok(params) => params,
         Err(error) => return halt(&state, error, None),
     };
-    let mut web = match begin_page(&state, peer, &headers, Guards::default()).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers, Guards::default()).await);
     let result = async {
-        let Some(current) = web.current.clone() else {
-            return Err(AppError::Internal("missing user".to_owned()));
-        };
+        let current = web.current_user()?.clone();
         let (existing, _) = policy(&state, current.user.account_id).await?;
         params.require("account_statuses_cleanup_policy")?;
-        let value = |name: &str| {
-            params
-                .dig(&["account_statuses_cleanup_policy", name])
-                .and_then(crate::vendor::action_controller::to_param_string)
-        };
+        let value = |name: &str| params.dig_string(&["account_statuses_cleanup_policy", name]);
         let boolean = |name: &str| {
             value(name).map(|raw| crate::vendor::active_model::truthy(Some(raw.as_str())))
         };
@@ -111,7 +99,7 @@ pub async fn update(
                 enabled: false,
                 ..CleanupPolicy::default()
             });
-        apply_changes(&mut submitted, &changes);
+        submitted.apply(&changes);
         let mut redis = state.redis.clone();
         let result = match existing {
             Some(row) => row.update(state.writing(), &mut redis, changes).await,
@@ -126,9 +114,8 @@ pub async fn update(
                 );
                 finish_redirect(&mut web, PATH)
             }
-            Err(AppError::Validation(message)) => {
-                let errors = message.split(", ").map(str::to_owned).collect::<Vec<_>>();
-                let rendered = render_show(&state, &mut web, Some(&submitted), &errors).await;
+            Err(AppError::RecordInvalid(errors)) => {
+                let rendered = render_show(&state, &mut web, Some(&submitted), Some(&errors)).await;
                 finish_page(&mut web, rendered)
             }
             Err(error) => finish_error(&mut web, error),
@@ -142,33 +129,21 @@ async fn render_show(
     state: &AppState,
     web: &mut Web,
     submitted: Option<&CleanupPolicy>,
-    errors: &[String],
+    errors: Option<&crate::app::lib::validation_error_formatter::ValidationError>,
 ) -> AppResult<page::Rendered> {
-    let current = web
-        .current
-        .clone()
-        .ok_or_else(|| AppError::Internal("missing user".to_owned()))?;
+    let current = web.current_user()?.clone();
     let locale = web.locale();
     let policy = match submitted {
         Some(policy) => policy.clone(),
         None => policy(state, current.user.account_id).await?.1,
     };
     let token = web.csrf_token();
-    let min_status_age_errors = errors
-        .iter()
-        .filter(|error| error.starts_with("Min status age "))
-        .map(|error| error.trim_start_matches("Min status age ").to_owned())
-        .collect::<Vec<_>>();
-    let min_favs_errors = errors
-        .iter()
-        .filter(|error| error.starts_with("Min favs "))
-        .map(|error| error.trim_start_matches("Min favs ").to_owned())
-        .collect::<Vec<_>>();
-    let min_reblogs_errors = errors
-        .iter()
-        .filter(|error| error.starts_with("Min reblogs "))
-        .map(|error| error.trim_start_matches("Min reblogs ").to_owned())
-        .collect::<Vec<_>>();
+    let errors_on = |attribute: &str| {
+        errors.map_or_else(Vec::new, |errors| errors.messages_for(attribute, &locale))
+    };
+    let min_status_age_errors = errors_on("min_status_age");
+    let min_favs_errors = errors_on("min_favs");
+    let min_reblogs_errors = errors_on("min_reblogs");
     let body = show_view::render(&show_view::Show {
         locale: &locale,
         token: Some(&token),
@@ -198,37 +173,4 @@ async fn render_show(
         },
     )
     .await
-}
-
-fn apply_changes(policy: &mut CleanupPolicy, changes: &CleanupPolicyChanges) {
-    if let Some(value) = changes.enabled {
-        policy.enabled = value;
-    }
-    if let Some(value) = changes.keep_direct {
-        policy.keep_direct = value;
-    }
-    if let Some(value) = changes.keep_media {
-        policy.keep_media = value;
-    }
-    if let Some(value) = changes.keep_pinned {
-        policy.keep_pinned = value;
-    }
-    if let Some(value) = changes.keep_polls {
-        policy.keep_polls = value;
-    }
-    if let Some(value) = changes.keep_self_bookmark {
-        policy.keep_self_bookmark = value;
-    }
-    if let Some(value) = changes.keep_self_fav {
-        policy.keep_self_fav = value;
-    }
-    if let Some(value) = changes.min_favs {
-        policy.min_favs = value;
-    }
-    if let Some(value) = changes.min_reblogs {
-        policy.min_reblogs = value;
-    }
-    if let Some(value) = changes.min_status_age {
-        policy.min_status_age = i64::from(value);
-    }
 }

@@ -49,6 +49,8 @@ pub async fn update(
         requested.as_deref(),
         &settings.setting_default_quote_policy(),
     )?;
+    let policy =
+        crate::models::status::saved_quote_policy(status.is_local(), status.visibility, policy);
 
     if status.quote_approval_policy != policy {
         sqlx::query(

@@ -4,15 +4,8 @@ use redis::AsyncCommands;
 
 #[tokio::test]
 async fn redis_counter_lifecycle_and_headers_match_upstream() {
-    let redis_url =
-        std::env::var("TEST_REDIS_URL").unwrap_or_else(|_| "redis://127.0.0.1:6379".to_owned());
-    let client = redis::Client::open(redis_url).unwrap();
-    let mut redis = match redis::aio::ConnectionManager::new(client).await {
-        Ok(redis) => redis,
-        Err(_) => {
-            eprintln!("skipping: Redis unavailable");
-            return;
-        }
+    let Some(mut redis) = crate::support::db::redis("redis://127.0.0.1:6379").await else {
+        return;
     };
 
     let now = Utc.with_ymd_and_hms(2026, 7, 22, 12, 34, 56).unwrap();

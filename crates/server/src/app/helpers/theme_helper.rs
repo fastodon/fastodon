@@ -81,9 +81,7 @@ pub fn theme_color_tags(color_scheme: &str) -> Option<String> {
 
 fn digest(content: Option<&str>) -> Value {
     match content {
-        Some(content) => Value::String(crate::vendor::hex::lower(&openssl::sha::sha256(
-            content.as_bytes(),
-        ))),
+        Some(content) => Value::String(crate::vendor::sha256_hex(content)),
         None => Value::Null,
     }
 }

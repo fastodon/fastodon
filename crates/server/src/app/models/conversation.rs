@@ -53,12 +53,7 @@ impl Conversation {
     }
 
     pub async fn find_by_id(pool: &PgPool, id: i64) -> AppResult<Option<Self>> {
-        Ok(sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM conversations WHERE id = $1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?)
+        crate::models::application_record::find_by_id(pool, "conversations", COLUMNS, id).await
     }
 
     pub async fn find_by_uri(pool: &PgPool, uri: &str) -> AppResult<Option<Self>> {
@@ -85,11 +80,9 @@ impl Conversation {
         if is_uri_present(uri) {
             let uri = uri.unwrap_or_default();
             if Self::find_by_uri(pool, uri).await?.is_some() {
-                return Err(crate::app::lib::validation_error_formatter::validation(&[
-                    crate::app::lib::validation_error_formatter::Entry::new(
-                        MODEL_NAME, "uri", "taken",
-                    ),
-                ]));
+                return Err(crate::app::lib::validation_error_formatter::error(
+                    MODEL_NAME, "uri", "taken",
+                ));
             }
         }
 

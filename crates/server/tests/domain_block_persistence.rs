@@ -1,17 +1,9 @@
 use mastodon::models::domain_block::{is_suspended_db, rule_for_db, DomainBlock, Severity};
-use sqlx::postgres::PgPoolOptions;
-use std::time::Duration;
 
 #[tokio::test]
 async fn scopes_and_longest_domain_lookup_use_postgresql() {
     const IDS: [i64; 4] = [9_687_000_001, 9_687_000_002, 9_687_000_003, 9_687_000_004];
-    let database_url = std::env::var("TEST_DATABASE_URL")
-        .unwrap_or_else(|_| "postgresql://localhost/mastodon_test".to_owned());
-    let Ok(pool) = PgPoolOptions::new()
-        .acquire_timeout(Duration::from_secs(2))
-        .connect(&database_url)
-        .await
-    else {
+    let Some(pool) = crate::support::db::pg().await else {
         return;
     };
     let _ = sqlx::query("DELETE FROM domain_blocks WHERE id=ANY($1)")

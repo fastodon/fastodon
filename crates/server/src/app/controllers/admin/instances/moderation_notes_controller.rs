@@ -1,6 +1,6 @@
 use axum::extract::{ConnectInfo, Path, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::post;
 use axum::{Extension, Router};
 use serde_json::Value;
@@ -8,7 +8,7 @@ use serde_json::Value;
 use crate::app::controllers::admin::base_controller::actor;
 use crate::app::controllers::admin::base_controller::current_user;
 use crate::app::controllers::admin::base_controller::{
-    begin_page, finish_error, finish_page, finish_redirect, finish_response, FORBIDDEN,
+    begin_page, finish_page, finish_response, FORBIDDEN,
 };
 use crate::app::controllers::admin::instances_controller::{instance_path, render_show};
 use crate::app::views::admin::report_notes::report_note;
@@ -29,13 +29,6 @@ pub fn routes() -> Router<AppState> {
         )
 }
 
-fn normalized_domain(value: &str) -> String {
-    crate::vendor::addressable_host::normalize_domain(Some(value))
-        .ok()
-        .flatten()
-        .unwrap_or_default()
-}
-
 pub async fn create(
     State(state): State<AppState>,
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
@@ -43,10 +36,7 @@ pub async fn create(
     Path(instance_id): Path<String>,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         let account_id = current_user(&web)?.user.account_id;
         let params = Parameters::from_request(request).await?;
@@ -56,10 +46,10 @@ pub async fn create(
 
         params.require("instance_moderation_note")?;
         let content = params
-            .dig(&["instance_moderation_note", "content"])
-            .and_then(crate::vendor::action_controller::to_param_string)
+            .dig_string(&["instance_moderation_note", "content"])
             .unwrap_or_default();
-        let domain = normalized_domain(&instance_id);
+        let domain =
+            crate::app::controllers::admin::instances_controller::normalized_domain(&instance_id);
         let locale = web.locale();
 
         let mut redis = state.redis.clone();
@@ -84,17 +74,11 @@ pub async fn create(
                             .to_owned(),
                         ),
                     );
-                    finish_redirect(
-                        &mut web,
-                        &format!(
-                            "{}#{}",
-                            instance_path(&domain),
-                            report_note::dom_id(
-                                report_note::Kind::InstanceModerationNote,
-                                record.id
-                            )
-                        ),
-                    )
+                    web.redirect_to(&format!(
+                        "{}#{}",
+                        instance_path(&domain),
+                        report_note::dom_id(report_note::Kind::InstanceModerationNote, record.id)
+                    ))
                 }
                 Err(AppError::Validation(message)) => {
                     let errors = vec![message];
@@ -102,7 +86,7 @@ pub async fn create(
                         render_show(&state, &mut web, &domain, Some(&content), &errors).await;
                     finish_page(&mut web, rendered)
                 }
-                Err(error) => finish_error(&mut web, error),
+                Err(error) => web.halt(error),
             },
         )
     }
@@ -116,12 +100,9 @@ pub async fn destroy(
     headers: HeaderMap,
     Path((_instance_id, id)): Path<(String, String)>,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let record = InstanceModerationNote::find(state.reading(), id).await?;
 
         let role_row =
@@ -154,10 +135,7 @@ pub async fn destroy(
                 .to_owned(),
             ),
         );
-        Ok(finish_redirect(
-            &mut web,
-            &format!("{}#instance-notes", instance_path(&record.domain)),
-        ))
+        Ok(web.redirect_to(&format!("{}#instance-notes", instance_path(&record.domain))))
     }
     .await;
     finish_response(&mut web, result)

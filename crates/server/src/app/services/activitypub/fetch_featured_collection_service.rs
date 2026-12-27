@@ -45,12 +45,10 @@ pub async fn call<V: ActorVerifier + Sync>(
         return Ok(());
     }
 
-    let representative_draft = match signer {
+    let representative_signing = match signer {
         None => context.signer_for(None).await?,
         Some(_) => None,
     };
-    let representative_signing = representative_draft
-        .map(crate::app::lib::http_signature_draft::HttpSignatureDraft::into_request_signer);
     let representative_signer = signer.or(representative_signing.as_ref());
 
     let json = crate::app::helpers::json_ld_helper::fetch_collection_page(
@@ -59,7 +57,6 @@ pub async fn call<V: ActorVerifier + Sync>(
         context.date,
         context.environment,
         representative_signer,
-        crate::app::lib::request::DEFAULT_BODY_LIMIT,
     )
     .await?;
 
@@ -68,12 +65,10 @@ pub async fn call<V: ActorVerifier + Sync>(
     };
 
     let follower_id = account::first_local_unsuspended_follower(context.pool, account.id).await?;
-    let follower_draft = match signer {
+    let follower_signing = match signer {
         None => context.signer_for(follower_id).await?,
         Some(_) => None,
     };
-    let follower_signing = follower_draft
-        .map(crate::app::lib::http_signature_draft::HttpSignatureDraft::into_request_signer);
     let follower_signer = signer.or(follower_signing.as_ref());
 
     let fetched = crate::app::helpers::json_ld_helper::collection_items(
@@ -118,11 +113,7 @@ async fn process_note_items<V: ActorVerifier + Sync>(
             continue;
         }
 
-        let Some(uri) = crate::app::helpers::json_ld_helper::value_or_id(item)
-            .as_ref()
-            .and_then(Value::as_str)
-            .map(str::to_owned)
-        else {
+        let Some(uri) = crate::app::helpers::json_ld_helper::value_or_id_string(Some(item)) else {
             continue;
         };
 

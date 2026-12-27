@@ -23,6 +23,22 @@ fn parse_opts() -> ParseOpts {
     }
 }
 
+/// Nokogiri's `Node#text`: the text of `node` and everything under it.
+pub fn text_content(node: ego_tree::NodeRef<'_, scraper::Node>) -> String {
+    node.descendants()
+        .filter_map(|descendant| descendant.value().as_text().map(|text| &**text))
+        .collect()
+}
+
+/// `strip_tags`: the text nodes of the fragment `html`, in parse order.
+pub fn strip_tags(html: &str) -> String {
+    parse_fragment(html)
+        .tree
+        .nodes()
+        .filter_map(|node| node.value().as_text().map(|text| text.to_string()))
+        .collect()
+}
+
 pub fn parse_document(html: &str) -> Html {
     driver::parse_document(HtmlTreeSink::new(Html::new_document()), parse_opts()).one(html)
 }

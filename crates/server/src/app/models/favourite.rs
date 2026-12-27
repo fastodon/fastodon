@@ -45,11 +45,9 @@ impl Favourite {
         status_id: i64,
     ) -> AppResult<Self> {
         let Some(requested) = StatusRow::find_by_id(pool, status_id).await? else {
-            return Err(crate::app::lib::validation_error_formatter::validation(&[
-                crate::app::lib::validation_error_formatter::Entry::new(
-                    MODEL_NAME, "status", "required",
-                ),
-            ]));
+            return Err(crate::app::lib::validation_error_formatter::error(
+                MODEL_NAME, "status", "required",
+            ));
         };
         let target_id = favourited_status_id(&requested);
         let target = if target_id == requested.id {
@@ -58,11 +56,9 @@ impl Favourite {
             match StatusRow::find_by_id(pool, target_id).await? {
                 Some(target) => target,
                 None => {
-                    return Err(crate::app::lib::validation_error_formatter::validation(&[
-                        crate::app::lib::validation_error_formatter::Entry::new(
-                            MODEL_NAME, "status", "required",
-                        ),
-                    ]));
+                    return Err(crate::app::lib::validation_error_formatter::error(
+                        MODEL_NAME, "status", "required",
+                    ));
                 }
             }
         };
@@ -71,13 +67,11 @@ impl Favourite {
             .await?
             .is_some()
         {
-            return Err(crate::app::lib::validation_error_formatter::validation(&[
-                crate::app::lib::validation_error_formatter::Entry::new(
-                    MODEL_NAME,
-                    "status_id",
-                    "taken",
-                ),
-            ]));
+            return Err(crate::app::lib::validation_error_formatter::error(
+                MODEL_NAME,
+                "status_id",
+                "taken",
+            ));
         }
 
         let record = sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
@@ -144,51 +138,20 @@ impl Favourite {
             }
         }
 
-        self.invalidate_cleanup_info(pool, redis, status.as_ref())
-            .await?;
+        crate::models::account_statuses_cleanup_policy::CleanupPolicyRow::invalidate_cleanup_info(
+            pool,
+            redis,
+            self.account_id,
+            status.as_ref(),
+            crate::models::account_statuses_cleanup_policy::Action::Unfav,
+        )
+        .await?;
         super::concerns::status::search_concern::queue_index(
             redis,
             crate::app::chewy::Index::Statuses,
             self.status_id,
         )
         .await
-    }
-
-    async fn invalidate_cleanup_info(
-        &self,
-        pool: &PgPool,
-        redis: &mut ConnectionManager,
-        status: Option<&StatusRow>,
-    ) -> AppResult<()> {
-        let Some(status) = status else {
-            return Ok(());
-        };
-        if status.account_id != self.account_id {
-            return Ok(());
-        }
-        let account = crate::models::account::find(pool, self.account_id).await?;
-        if !account.is_local() {
-            return Ok(());
-        }
-        let Some(policy) =
-            crate::models::account_statuses_cleanup_policy::CleanupPolicyRow::for_account(
-                pool,
-                self.account_id,
-            )
-            .await?
-            .into_iter()
-            .next()
-        else {
-            return Ok(());
-        };
-        policy
-            .invalidate_last_inspected_runtime(
-                redis,
-                status.id,
-                status.account_id,
-                crate::models::account_statuses_cleanup_policy::Action::Unfav,
-            )
-            .await
     }
 }
 

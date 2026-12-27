@@ -97,10 +97,7 @@ pub struct Response {
 
 impl Response {
     pub fn header(&self, name: &str) -> Option<&str> {
-        self.headers
-            .iter()
-            .find(|(key, _)| key.eq_ignore_ascii_case(name))
-            .map(|(_, value)| value.as_str())
+        crate::vendor::rack::header(&self.headers, name)
     }
 
     pub fn is_success(&self) -> bool {
@@ -245,12 +242,7 @@ fn read_response(stream: Stream) -> Result<Response, Error> {
         headers.push((name.trim().to_owned(), value.trim().to_owned()));
     }
 
-    let header = |name: &str| {
-        headers
-            .iter()
-            .find(|(key, _)| key.eq_ignore_ascii_case(name))
-            .map(|(_, value)| value.as_str())
-    };
+    let header = |name: &str| crate::vendor::rack::header(&headers, name);
     let chunked = header("transfer-encoding")
         .is_some_and(|value| value.to_ascii_lowercase().contains("chunked"));
     let length: Option<usize> =

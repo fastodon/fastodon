@@ -1,11 +1,11 @@
 use axum::extract::{ConnectInfo, Path, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::get;
 use axum::{Extension, Router};
 
 use crate::app::controllers::admin::base_controller::{
-    authorize, begin_page, finish_page, finish_redirect, finish_response,
+    authorize, begin_page, finish_page, finish_response,
 };
 use crate::app::controllers::admin::fasp::providers_controller::links;
 use crate::app::controllers::application_controller::Web;
@@ -16,7 +16,7 @@ use crate::app::views::admin::fasp::shared;
 use crate::app::views::admin_page::{self, AdminPage};
 use crate::app::views::page;
 use crate::app::views::views_i18n::t;
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 use crate::models::fasp::debug_callback::DebugCallback;
 use crate::models::fasp::provider::Provider;
 use crate::AppState;
@@ -39,10 +39,7 @@ pub async fn index(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::fasp_provider::index)?;
         render_index(&state, &mut web).await
@@ -57,16 +54,13 @@ pub async fn destroy(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::fasp_provider::index)?;
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let callback = DebugCallback::find(state.reading(), id).await?;
         callback.destroy(state.writing()).await?;
-        Ok(finish_redirect(&mut web, CALLBACKS_PATH))
+        Ok(web.redirect_to(CALLBACKS_PATH))
     }
     .await;
     finish_response(&mut web, result)

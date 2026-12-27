@@ -221,6 +221,11 @@ pub fn naive_time_iso8601(value: NaiveDateTime) -> String {
     value.format("%Y-%m-%dT%H:%M:%SZ").to_string()
 }
 
+/// `Time#as_json`: `xmlschema(3)` in UTC, as Rails renders times in JSON.
+pub fn json_time(value: chrono::DateTime<chrono::Utc>) -> String {
+    value.to_rfc3339_opts(chrono::SecondsFormat::Millis, true)
+}
+
 pub fn time_iso8601_millis(seconds: i64, nanos: u32) -> Option<String> {
     let stamp = chrono::DateTime::from_timestamp(seconds, 0)?;
     Some(format!(

@@ -119,7 +119,7 @@ async fn rotate_one(
     .execute(&mut *transaction)
     .await?;
     transaction.commit().await?;
-    account.trigger_update_webhooks(redis).await?;
+    account.updated(redis).await?;
     account
         .announce_to_subscribed_fasp(
             redis,
@@ -352,10 +352,7 @@ pub async fn create(
             )
             .await?;
     } else if reattached_update {
-        created
-            .account
-            .trigger_update_webhooks(context.redis)
-            .await?;
+        created.account.updated(context.redis).await?;
         created
             .account
             .announce_to_subscribed_fasp(
@@ -374,7 +371,6 @@ pub async fn create(
                 context.pool,
                 context.redis,
                 sign_up_context.registrations_mode,
-                false,
                 now,
             )
             .await?;
@@ -474,7 +470,7 @@ pub async fn delete(
 }
 
 pub fn delete_output(summary: DeleteSummary) -> String {
-    let suffix = if summary.dry_run { " (DRY RUN)" } else { "" };
+    let suffix = super::dry_run_suffix(summary.dry_run);
     format!(
         "Deleting user with {} statuses, this might take a while...{suffix}\nOK{suffix}\n",
         summary.statuses
@@ -582,16 +578,13 @@ pub async fn modify(
             pool,
             redis,
             password,
-            None,
             crate::vendor::devise::stretches(rails_env),
             now.naive_utc(),
         )
         .await?;
     }
     if options.confirm {
-        let _ = user
-            .confirm(pool, redis, registrations_mode, false, now)
-            .await?;
+        let _ = user.confirm(pool, redis, registrations_mode, now).await?;
     }
     Ok(password)
 }
@@ -785,7 +778,7 @@ pub fn prune_output(summary: &BatchSummary, dry_run: bool) -> String {
     format!(
         "OK, pruned {} accounts{}\n",
         summary.changed,
-        if dry_run { " (DRY RUN)" } else { "" }
+        super::dry_run_suffix(dry_run)
     )
 }
 
@@ -951,7 +944,7 @@ pub fn cull_output(summary: &CullSummary, dry_run: bool) -> String {
         "Visited {} accounts, removed {}{}\n",
         summary.visited,
         summary.removed,
-        if dry_run { " (DRY RUN)" } else { "" }
+        super::dry_run_suffix(dry_run)
     );
     if !summary.unavailable_domains.is_empty() {
         output.push_str("The following domains were not available during the check:\n");
@@ -994,16 +987,7 @@ pub async fn follow(
                     bypass_limit: true,
                     ..crate::app::services::follow_service::Options::default()
                 },
-                &|request| {
-                    crate::app::serializers::ap_hydrate::relation_payload(
-                        &renderer.ctx,
-                        &source,
-                        &target,
-                        request.id,
-                        request.uri.clone(),
-                        crate::app::serializers::ap_serializer::follow,
-                    )
-                },
+                &renderer.ctx,
             )
             .await
             .map(|_| true);
@@ -1051,26 +1035,7 @@ pub async fn unfollow(
                 &source,
                 &target,
                 false,
-                |follow_id| {
-                    crate::app::serializers::ap_hydrate::relation_payload(
-                        &renderer.ctx,
-                        &source,
-                        &target,
-                        follow_id,
-                        None,
-                        crate::app::serializers::ap_serializer::undo_follow,
-                    )
-                },
-                |request_id| {
-                    crate::app::serializers::ap_hydrate::relation_payload(
-                        &renderer.ctx,
-                        &target,
-                        &source,
-                        request_id,
-                        None,
-                        crate::app::serializers::ap_serializer::reject_follow,
-                    )
-                },
+                &renderer.ctx,
             )
             .await
             .map(|_| true);
@@ -1168,26 +1133,7 @@ pub async fn reset_relationships(
             &source,
             &target,
             false,
-            |follow_id| {
-                crate::app::serializers::ap_hydrate::relation_payload(
-                    &renderer.ctx,
-                    &source,
-                    &target,
-                    follow_id,
-                    None,
-                    crate::app::serializers::ap_serializer::undo_follow,
-                )
-            },
-            |request_id| {
-                crate::app::serializers::ap_hydrate::relation_payload(
-                    &renderer.ctx,
-                    &target,
-                    &source,
-                    request_id,
-                    None,
-                    crate::app::serializers::ap_serializer::reject_follow,
-                )
-            },
+            &renderer.ctx,
         )
         .await;
         match result {
@@ -1431,7 +1377,6 @@ async fn refresh_one(
         crate::models::concerns::remotable::Fetch {
             date: &date,
             environment,
-            signer: None,
         },
     )
     .await;
@@ -1447,7 +1392,6 @@ async fn refresh_one(
         crate::models::concerns::remotable::Fetch {
             date: &date,
             environment,
-            signer: None,
         },
     )
     .await;
@@ -1622,10 +1566,10 @@ pub fn refresh_output(summary: &RefreshSummary, dry_run: bool) -> String {
         output.push_str(&format!(
             "Refreshed {} accounts{}\n",
             summary.processed,
-            if dry_run { " (DRY RUN)" } else { "" }
+            super::dry_run_suffix(dry_run)
         ));
     } else {
-        output.push_str(&format!("OK{}\n", if dry_run { " (DRY RUN)" } else { "" }));
+        output.push_str(&format!("OK{}\n", super::dry_run_suffix(dry_run)));
     }
     output
 }

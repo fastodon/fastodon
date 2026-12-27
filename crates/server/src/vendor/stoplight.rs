@@ -85,6 +85,22 @@ impl Failure {
     }
 }
 
+/// An error `Light#run` can count: Ruby's `error.class.name` and `error.message`.
+pub trait TrackedError {
+    fn error_class(&self) -> &str;
+    fn error_message(&self) -> String;
+}
+
+impl TrackedError for Failure {
+    fn error_class(&self) -> &str {
+        &self.error_class
+    }
+
+    fn error_message(&self) -> String {
+        self.error_message.clone()
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StateSnapshot {
     pub breached_at: Option<DateTime<Utc>>,
@@ -324,21 +340,21 @@ impl StateStore<'_> {
 
         let changed: i64 = match color {
             Color::Green => {
-                redis::Script::new(TRANSITION_TO_GREEN)
+                crate::vendor::redis_script!(TRANSITION_TO_GREEN)
                     .key(&state_key)
                     .arg(current)
                     .invoke_async(redis)
                     .await?
             }
             Color::Yellow => {
-                redis::Script::new(TRANSITION_TO_YELLOW)
+                crate::vendor::redis_script!(TRANSITION_TO_YELLOW)
                     .key(&state_key)
                     .arg(current)
                     .invoke_async(redis)
                     .await?
             }
             Color::Red => {
-                redis::Script::new(TRANSITION_TO_RED)
+                crate::vendor::redis_script!(TRANSITION_TO_RED)
                     .key(&state_key)
                     .arg(current)
                     .arg(current + self.cool_off_time as f64)
@@ -421,7 +437,7 @@ impl RecoveryLockStore<'_> {
         redis: &mut redis::aio::ConnectionManager,
         token: &str,
     ) -> Result<(), redis::RedisError> {
-        let _: Option<i64> = redis::Script::new(RELEASE_LOCK)
+        let _: Option<i64> = crate::vendor::redis_script!(RELEASE_LOCK)
             .key(self.lock_key())
             .arg(token)
             .invoke_async(redis)
@@ -470,7 +486,7 @@ impl MetricsStore<'_> {
         redis: &mut redis::aio::ConnectionManager,
         now: DateTime<Utc>,
     ) -> Result<(), redis::RedisError> {
-        let _: Option<i64> = redis::Script::new(RECORD_SUCCESS)
+        let _: Option<i64> = crate::vendor::redis_script!(RECORD_SUCCESS)
             .key(self.metrics_key())
             .arg(time_float(now))
             .arg(METRICS_TTL_SECONDS)
@@ -487,7 +503,7 @@ impl MetricsStore<'_> {
         now: DateTime<Utc>,
     ) -> Result<(), redis::RedisError> {
         let timestamp = time_float(now);
-        let _: Option<i64> = redis::Script::new(RECORD_FAILURE)
+        let _: Option<i64> = crate::vendor::redis_script!(RECORD_FAILURE)
             .key(self.metrics_key())
             .arg(timestamp)
             .arg(serialize_exception(error_class, error_message, timestamp))
@@ -681,10 +697,10 @@ impl Light {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum RunOutcome<T> {
+pub enum RunOutcome<T, E = Failure> {
     Value(T),
     Blocked(RedLight),
-    Failed(Failure),
+    Failed(E),
 }
 
 impl Light {
@@ -695,15 +711,16 @@ impl Light {
         }
     }
 
-    pub async fn run<T, F, Fut>(
+    pub async fn run<T, E, F, Fut>(
         &self,
         redis: &mut redis::aio::ConnectionManager,
         now: DateTime<Utc>,
         code: F,
-    ) -> Result<(RunOutcome<T>, Vec<Notification>), redis::RedisError>
+    ) -> Result<(RunOutcome<T, E>, Vec<Notification>), redis::RedisError>
     where
+        E: TrackedError,
         F: FnOnce() -> Fut,
-        Fut: std::future::Future<Output = Result<T, Failure>>,
+        Fut: std::future::Future<Output = Result<T, E>>,
     {
         let snapshot = self.state_store().state_snapshot(redis, now).await?;
 
@@ -722,43 +739,47 @@ impl Light {
         }
     }
 
-    async fn run_green<T, F, Fut>(
+    async fn run_green<T, E, F, Fut>(
         &self,
         redis: &mut redis::aio::ConnectionManager,
         now: DateTime<Utc>,
         code: F,
-    ) -> Result<(RunOutcome<T>, Vec<Notification>), redis::RedisError>
+    ) -> Result<(RunOutcome<T, E>, Vec<Notification>), redis::RedisError>
     where
+        E: TrackedError,
         F: FnOnce() -> Fut,
-        Fut: std::future::Future<Output = Result<T, Failure>>,
+        Fut: std::future::Future<Output = Result<T, E>>,
     {
         match code().await {
             Ok(value) => {
                 self.record_request_success(redis, now).await?;
                 Ok((RunOutcome::Value(value), vec![]))
             }
-            Err(failure) => {
-                if self.error_tracking_policy.track(&failure.error_class) {
+            Err(error) => {
+                if self.error_tracking_policy.track(error.error_class()) {
+                    let failure =
+                        Failure::from_error(error.error_class(), &error.error_message(), now);
                     let notifications = self.record_request_failure(redis, &failure, now).await?;
-                    Ok((RunOutcome::Failed(failure), notifications))
+                    Ok((RunOutcome::Failed(error), notifications))
                 } else {
                     self.record_request_success(redis, now).await?;
-                    Ok((RunOutcome::Failed(failure), vec![]))
+                    Ok((RunOutcome::Failed(error), vec![]))
                 }
             }
         }
     }
 
-    async fn run_yellow<T, F, Fut>(
+    async fn run_yellow<T, E, F, Fut>(
         &self,
         redis: &mut redis::aio::ConnectionManager,
         now: DateTime<Utc>,
         snapshot: &StateSnapshot,
         code: F,
-    ) -> Result<(RunOutcome<T>, Vec<Notification>), redis::RedisError>
+    ) -> Result<(RunOutcome<T, E>, Vec<Notification>), redis::RedisError>
     where
+        E: TrackedError,
         F: FnOnce() -> Fut,
-        Fut: std::future::Future<Output = Result<T, Failure>>,
+        Fut: std::future::Future<Output = Result<T, E>>,
     {
         let mut notifications = self.enter_recovery(redis, snapshot, now).await?;
         let probes = self.recovery_metrics_store();
@@ -768,15 +789,15 @@ impl Light {
                 probes.record_success(redis, now).await?;
                 RunOutcome::Value(value)
             }
-            Err(failure) => {
-                if self.error_tracking_policy.track(&failure.error_class) {
+            Err(error) => {
+                if self.error_tracking_policy.track(error.error_class()) {
                     probes
-                        .record_failure(redis, &failure.error_class, &failure.error_message, now)
+                        .record_failure(redis, error.error_class(), &error.error_message(), now)
                         .await?;
                 } else {
                     probes.record_success(redis, now).await?;
                 }
-                RunOutcome::Failed(failure)
+                RunOutcome::Failed(error)
             }
         };
 

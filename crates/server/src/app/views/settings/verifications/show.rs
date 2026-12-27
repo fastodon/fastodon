@@ -34,12 +34,7 @@ pub fn page_title(locale: &str) -> String {
     title(locale, "verification.verification")
 }
 
-pub fn heading(locale: &str, navigation: &str) -> String {
-    format!(
-        "<h1>{}</h1>\n{navigation}\n",
-        escape_once_html(t(locale, "settings.profile"))
-    )
-}
+pub use crate::app::views::settings::featured_tags::index::heading;
 
 fn copy_block(value: &str, locale: &str) -> String {
     format!(
@@ -167,7 +162,7 @@ pub fn render(view: &Show<'_>) -> String {
         "{}\n<h2 class=\"heading-medium\">{}</h2>\n<p class=\"lead\">{}</p>\n{preview}\
          <h3 class=\"heading-small\">{}</h3>\n<p class=\"lead\">{}</p>\n{}\
          <p class=\"lead\">{}</p>\n<div class=\"fields-group\">\n{}\n</div>\n\
-         <div class=\"actions\">\n{}\n</div>\n",
+         {}",
         view.error_messages,
         escape_once_html(t(view.locale, "author_attribution.title")),
         t(view.locale, "author_attribution.hint_html"),
@@ -176,7 +171,7 @@ pub fn render(view: &Show<'_>) -> String {
         copy_block(&meta, view.locale),
         escape_once_html(t(view.locale, "author_attribution.then_instructions")),
         simple_form::render(&domains),
-        simple_form::button("button", t(view.locale, "generic.save_changes"), "submit"),
+        simple_form::actions(view.locale, "generic.save_changes")
     );
 
     let form = simple_form::form_for(

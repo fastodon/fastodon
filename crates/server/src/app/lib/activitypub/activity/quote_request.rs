@@ -24,7 +24,7 @@ pub async fn perform<V: ActorVerifier + Sync>(
     storage: &Storage<'_>,
     activity: &Activity,
 ) -> AppResult<Outcome> {
-    let account = crate::models::account::find(context.pool, activity.account().id).await?;
+    let account = activity.account();
     let activity_id = activity.json().get("id").and_then(Value::as_str);
 
     if crate::app::helpers::json_ld_helper::non_matching_uri_hosts(&account.uri, activity_id)
@@ -73,13 +73,13 @@ pub async fn perform<V: ActorVerifier + Sync>(
             context,
             storage,
             activity,
-            &account,
+            account,
             &quoted_status,
             &quoted_author,
         )
         .await
     } else {
-        reject(context, activity, &account, &quoted_status, &quoted_author).await
+        reject(context, activity, account, &quoted_status, &quoted_author).await
     }
 }
 
@@ -366,10 +366,5 @@ fn pending_status_ref(
 }
 
 fn instrument_uri(activity: &Activity) -> Option<String> {
-    match crate::app::helpers::json_ld_helper::value_or_id(
-        activity.json().get("instrument").unwrap_or(&Value::Null),
-    ) {
-        Some(Value::String(uri)) => Some(uri),
-        _ => None,
-    }
+    crate::app::helpers::json_ld_helper::value_or_id_string(activity.json().get("instrument"))
 }

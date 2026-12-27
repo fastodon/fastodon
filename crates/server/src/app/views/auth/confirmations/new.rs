@@ -115,7 +115,7 @@ pub fn render(view: &New<'_>) -> String {
 
             let form_body = format!(
                 "<h1 class=\"title\">{}</h1>\n{}\n<div class=\"fields-group\">\n{}\n</div>\n\
-                 <div class=\"actions\">\n{}\n</div>\n",
+                 {}",
                 escape_once_html(&t_with(
                     view.locale,
                     "auth.resend_confirmation",
@@ -123,11 +123,7 @@ pub fn render(view: &New<'_>) -> String {
                 )),
                 view.error_messages,
                 simple_form::render(&email),
-                simple_form::button(
-                    "button",
-                    t(view.locale, "auth.resend_confirmation"),
-                    "submit"
-                )
+                simple_form::actions(view.locale, "auth.resend_confirmation")
             );
 
             simple_form::form_for(

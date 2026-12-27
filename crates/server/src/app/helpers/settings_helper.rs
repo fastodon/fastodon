@@ -1,7 +1,7 @@
 use chrono::{DateTime, Offset, TimeZone, Utc};
 
 use crate::app::helpers::accounts_helper::{self, HtmlOutput};
-use crate::app::lib::activitypub::tag_manager::{AccountRef, Target, Uris};
+use crate::app::lib::activitypub::tag_manager::{Target, Uris};
 use crate::config::routes::Routes;
 use crate::models::account::AccountRow;
 use crate::models::concerns::browser_detection::Detection;
@@ -186,16 +186,7 @@ pub fn compact_account_link_to(
     tag_manager: &Uris,
 ) -> Option<String> {
     let account = account?;
-    let target = Target::Account(AccountRef {
-        id: account.id,
-        username: account.username.clone(),
-        local: account.is_local(),
-        instance_actor: account.is_instance_actor(),
-        numeric_ap_id: account.is_numeric_ap_id(),
-        uri: Some(account.uri.clone()),
-        url: account.url.clone(),
-        followers_url: Some(account.followers_url.clone()),
-    });
+    let target = Target::Account(crate::app::lib::inline_renderer::account_ref(account));
     let path = tag_manager.url_for(&target)?;
     let avatar = image_tag(
         &account.avatar_original_url(paperclip),
@@ -231,6 +222,11 @@ fn compact_account_html(avatar: &str, username: &str, acct: &str, path: &str) ->
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 #[error("unknown time zone {0}")]
 pub struct TimeZoneError(String);
+
+/// A user's `time_zone` setting, a Rails zone name or an IANA identifier, as a zone.
+pub fn user_time_zone(value: Option<&str>) -> Option<chrono_tz::Tz> {
+    value.and_then(|value| time_zone_identifier(value).unwrap_or(value).parse().ok())
+}
 
 pub fn time_zone_identifier(name: &str) -> Option<&'static str> {
     super::settings_helper_data::TIME_ZONES

@@ -25,7 +25,7 @@ pub async fn perform(
     ostatus: &OStatusTagManager,
     ap_ctx: &crate::app::serializers::ap_serializer::Ctx,
 ) -> AppResult<Outcome> {
-    let account = account::find(pool, activity.account().id).await?;
+    let account = activity.account();
 
     if crate::models::domain_block::rejects_reports_db(pool, account.domain.as_deref()).await? {
         return Ok(Outcome::Skipped);
@@ -123,7 +123,7 @@ pub async fn perform(
             pool,
             redis,
             ap_ctx,
-            &account,
+            account,
             &target,
             &Options {
                 status_ids,

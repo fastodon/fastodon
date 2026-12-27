@@ -55,6 +55,20 @@ pub fn upcase(s: &str) -> String {
 
 const STRIP_CHARS: [char; 7] = ['\0', ' ', '\t', '\n', '\u{b}', '\u{c}', '\r'];
 
+/// `String#split(separator)`: the fields between `separator`s, without the trailing empty ones.
+pub fn split(s: &str, separator: char) -> Vec<&str> {
+    without_trailing_empty(s.split(separator))
+}
+
+/// The fields of a split, without the trailing empty ones, as `String#split` returns them.
+pub fn without_trailing_empty<'a>(fields: impl Iterator<Item = &'a str>) -> Vec<&'a str> {
+    let mut fields: Vec<&str> = fields.collect();
+    while fields.last() == Some(&"") {
+        fields.pop();
+    }
+    fields
+}
+
 pub fn strip(s: &str) -> &str {
     s.trim_matches(STRIP_CHARS)
 }

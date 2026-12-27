@@ -159,7 +159,7 @@ pub async fn call<V: ActorVerifier + Sync>(
                 &mut redis,
                 context.config,
                 account,
-                target_account.as_ref(),
+                Some(target),
                 &follow_service::Options {
                     root_url: Some(context.routes.base()),
                     reblogs: data.get("show_reblogs").and_then(Value::as_bool),
@@ -174,16 +174,7 @@ pub async fn call<V: ActorVerifier + Sync>(
                     }),
                     ..follow_service::Options::default()
                 },
-                &|request| {
-                    crate::app::serializers::ap_hydrate::relation_payload(
-                        &renderer.ctx,
-                        account,
-                        target,
-                        request.id,
-                        request.uri.clone(),
-                        crate::app::serializers::ap_serializer::follow,
-                    )
-                },
+                &renderer.ctx,
             )
             .await?;
         }
@@ -262,13 +253,11 @@ pub async fn call<V: ActorVerifier + Sync>(
 
             let list = match existing {
                 Some(id) => List::find(context.pool, id).await?.ok_or_else(|| {
-                    crate::app::lib::validation_error_formatter::validation(&[
-                        crate::app::lib::validation_error_formatter::Entry::new(
-                            "list_account",
-                            "list",
-                            "required",
-                        ),
-                    ])
+                    crate::app::lib::validation_error_formatter::error(
+                        "list_account",
+                        "list",
+                        "required",
+                    )
                 })?,
                 None => {
                     List::create(
@@ -293,16 +282,7 @@ pub async fn call<V: ActorVerifier + Sync>(
                         root_url: Some(context.routes.base()),
                         ..follow_service::Options::default()
                     },
-                    &|request| {
-                        crate::app::serializers::ap_hydrate::relation_payload(
-                            &renderer.ctx,
-                            account,
-                            target,
-                            request.id,
-                            request.uri.clone(),
-                            crate::app::serializers::ap_serializer::follow,
-                        )
-                    },
+                    &renderer.ctx,
                 )
                 .await?;
             }

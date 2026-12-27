@@ -2,7 +2,7 @@ use crate::vendor::ruby_string::is_blank;
 use chrono::{NaiveDate, NaiveDateTime};
 use sqlx::PgPool;
 
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 use crate::support::version::GemVersion;
 
 pub const COLUMNS: &str =
@@ -79,13 +79,7 @@ impl SoftwareUpdate {
     }
 
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM software_updates WHERE id = $1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "software_updates", COLUMNS, id).await
     }
 
     pub async fn all(pool: &PgPool) -> AppResult<Vec<Self>> {

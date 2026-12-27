@@ -68,25 +68,32 @@ pub async fn perform<V: ActorVerifier + Sync>(
     Ok(())
 }
 
+/// `child_status.thread = parent_status; child_status.save!`, through `before_validation
+/// :set_conversation`: a reblog's original is the thread.
 async fn set_thread(
     pool: &sqlx::PgPool,
     child: &StatusRow,
     parent_status_id: i64,
 ) -> AppResult<()> {
-    let parent_account_id: Option<i64> =
-        sqlx::query_scalar("SELECT account_id FROM statuses WHERE id = $1")
-            .bind(parent_status_id)
-            .fetch_optional(pool)
-            .await?;
+    let Some(mut thread) = StatusRow::find_by_id(pool, parent_status_id).await? else {
+        return Ok(());
+    };
+    if let Some(reblog_of_id) = thread.reblog_of_id {
+        thread = StatusRow::find(pool, reblog_of_id).await?;
+    }
     sqlx::query(
         "UPDATE statuses \
          SET in_reply_to_id = $2, in_reply_to_account_id = $3, reply = TRUE, \
+             conversation_id = COALESCE(conversation_id, $4), \
              updated_at = (now() AT TIME ZONE 'UTC') \
          WHERE id = $1",
     )
     .bind(child.id)
-    .bind(parent_status_id)
-    .bind(parent_account_id)
+    .bind(thread.id)
+    .bind(
+        crate::models::status::carried_over_reply_to_account_id_from_row(&thread, child.account_id),
+    )
+    .bind(thread.conversation_id)
     .execute(pool)
     .await?;
     Ok(())

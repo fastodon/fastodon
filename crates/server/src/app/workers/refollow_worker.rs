@@ -44,16 +44,7 @@ pub async fn perform(
                 bypass_limit: true,
                 ..Options::default()
             },
-            &|request| {
-                crate::app::serializers::ap_hydrate::relation_payload(
-                    ap_ctx,
-                    &follower,
-                    &target,
-                    request.id,
-                    request.uri.clone(),
-                    crate::app::serializers::ap_serializer::follow,
-                )
-            },
+            ap_ctx,
         )
         .await;
 

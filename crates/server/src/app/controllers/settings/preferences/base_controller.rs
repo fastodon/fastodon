@@ -67,10 +67,7 @@ pub async fn update(
     web: &mut Web,
     fields: &UserParams,
 ) -> AppResult<Result<String, Vec<String>>> {
-    let current = web
-        .current
-        .clone()
-        .ok_or_else(|| AppError::Internal("missing user".to_owned()))?;
+    let current = web.current_user()?.clone();
 
     let mut settings = UserSettings::load_for_user(state.reading(), current.user.id)
         .await

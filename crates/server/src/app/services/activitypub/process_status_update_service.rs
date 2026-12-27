@@ -1,6 +1,5 @@
 use crate::app::helpers::json_ld_helper::present;
 use crate::vendor::ruby_string::is_blank;
-use std::collections::HashMap;
 
 use serde_json::Value;
 
@@ -99,8 +98,7 @@ pub async fn call<V: ActorVerifier + Sync>(
             crate::vendor::secure_random::uuid(),
             || explicit_update(verifier, context, storage, status, &update, edited_at),
         )
-        .await
-        .map_err(lock_error)?
+        .await?
         .transpose()?;
 
         let Some(changes) = changes else {
@@ -126,8 +124,7 @@ pub async fn call<V: ActorVerifier + Sync>(
         crate::vendor::secure_random::uuid(),
         || implicit_update(verifier, context, storage, status, &update),
     )
-    .await
-    .map_err(lock_error)?
+    .await?
     .transpose()?;
 
     if updated.is_some() {
@@ -139,13 +136,6 @@ pub async fn call<V: ActorVerifier + Sync>(
     }
 
     Ok(Outcome::Implicit(status.id))
-}
-
-fn lock_error(error: crate::models::concerns::lockable::Error) -> AppError {
-    match error {
-        crate::models::concerns::lockable::Error::Redis(error) => AppError::Redis(error),
-        other => AppError::Internal(other.to_string()),
-    }
 }
 
 fn expected_type(json: &Value) -> bool {
@@ -472,7 +462,6 @@ async fn download_media_files(
             let fetch = crate::models::concerns::remotable::Fetch {
                 date: context.date,
                 environment: context.environment,
-                signer: None,
             };
             if row
                 .download_file(context.pool, storage, fetch, context.binaries)
@@ -493,7 +482,6 @@ async fn download_media_files(
             let fetch = crate::models::concerns::remotable::Fetch {
                 date: context.date,
                 environment: context.environment,
-                signer: None,
             };
             row.download_thumbnail(context.pool, storage, fetch, context.binaries)
                 .await?;
@@ -605,10 +593,7 @@ async fn update_poll(
         if !allow_significant_changes {
             return Ok(previous_expires_at);
         }
-        sqlx::query("DELETE FROM polls WHERE id = $1")
-            .bind(poll.id)
-            .execute(context.pool)
-            .await?;
+        poll.destroy(context.pool, context.redis).await?;
         changes.poll = true;
         sqlx::query("UPDATE statuses SET poll_id = NULL WHERE id = $1")
             .bind(status.id)
@@ -1021,7 +1006,6 @@ async fn update_emojis(
             crate::models::concerns::remotable::Fetch {
                 date: context.date,
                 environment: context.environment,
-                signer: None,
             },
             account.domain.as_deref(),
             tag,
@@ -1082,20 +1066,9 @@ async fn update_quote(
                     .as_deref()
                     .is_some_and(|uri| Some(uri) != approval_uri.as_deref())
                 {
-                    let was = quote.state;
-                    let quote = sqlx::query_as::<_, crate::models::quote::Quote>(
-                        sqlx::AssertSqlSafe(format!(
-                            "UPDATE quotes SET approval_uri = NULL, state = $2, legacy = $3, \
-                             updated_at = (now() AT TIME ZONE 'UTC') WHERE id = $1 RETURNING {}",
-                            crate::models::quote::COLUMNS
-                        )),
-                    )
-                    .bind(quote.id)
-                    .bind(crate::models::quote::State::Pending.value())
-                    .bind(parser.legacy_quote())
-                    .fetch_one(context.pool)
-                    .await?;
-                    quote.apply_counter_change(context.pool, was).await?;
+                    quote
+                        .reset_to_pending(context.pool, parser.legacy_quote())
+                        .await?;
                 }
             }
             None => {
@@ -1138,15 +1111,9 @@ async fn update_quote_approval(
         .as_deref()
         .is_some_and(|uri| Some(uri) != approval.as_deref())
     {
-        sqlx::query(
-            "UPDATE quotes SET approval_uri = NULL, state = $2, legacy = $3, \
-             updated_at = (now() AT TIME ZONE 'UTC') WHERE id = $1",
-        )
-        .bind(quote.id)
-        .bind(crate::models::quote::State::Pending.value())
-        .bind(parser.legacy_quote())
-        .execute(context.pool)
-        .await?;
+        quote
+            .reset_to_pending(context.pool, parser.legacy_quote())
+            .await?;
     }
     Ok(())
 }
@@ -1220,40 +1187,17 @@ async fn snapshot(
     at_time: Option<chrono::NaiveDateTime>,
     account_id: Option<i64>,
 ) -> AppResult<()> {
-    let attachments = MediaAttachmentRow::for_status(context.pool, status.id).await?;
-    let all_ids: Vec<i64> = attachments.iter().map(|row| row.id).collect();
-    let descriptions: HashMap<i64, Option<String>> = attachments
-        .iter()
-        .map(|row| (row.id, row.description.clone()))
-        .collect();
-    let poll_options = match status.poll_id {
-        Some(poll_id) => crate::models::poll::PollRow::find_optional(context.pool, poll_id)
-            .await?
-            .map(|poll| poll.options),
-        None => None,
-    };
-    let quote_id = crate::models::quote::Quote::find_by_status(context.pool, status.id)
-        .await?
-        .map(|quote| quote.id);
-
-    crate::models::status_edit::snapshot(
+    crate::models::status_edit::snapshot_status(
         context.pool,
         context.redis,
         status,
-        &crate::models::status_edit::Snapshot {
-            all_media_attachment_ids: &all_ids,
-            descriptions: &descriptions,
-            poll_options: poll_options.as_deref(),
-            account_id,
-            at_time,
-            quote_id,
-            rate_limit: false,
-        },
+        at_time,
+        account_id,
+        false,
         account.is_local(),
         context.now.timestamp(),
     )
-    .await?;
-    Ok(())
+    .await
 }
 
 async fn queue_poll_notifications(

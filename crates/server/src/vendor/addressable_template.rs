@@ -1,10 +1,7 @@
 //! `Addressable::Template#expand` (addressable 2.10) with a mapping of one `String` variable,
 //! as `FetchOEmbedService` expands a cached endpoint: `.expand(url: @url).to_s`.
 
-use std::sync::OnceLock;
-
 use regex::Regex;
-use unicode_normalization::UnicodeNormalization;
 
 use crate::vendor::addressable_uri::{self, Uri};
 
@@ -38,18 +35,13 @@ const RESERVED_OPERATORS: &str = "=,!@|";
 const VARSPEC: &str = r"((?:(?:[A-Za-z0-9_]|%[a-fA-F0-9]{2})+(?:\.?(?:[A-Za-z0-9_]|%[a-fA-F0-9]{2})+)*))(\*|:[1-9][0-9]{0,3})?";
 
 /// `VALID_EXPRESSION`
-fn valid_expression() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| {
-        Regex::new(&format!(r"\A\{{[+#./;?&]?{VARSPEC}(?:,{VARSPEC})*\}}\z"))
-            .expect("VALID_EXPRESSION is valid")
-    })
-}
+static VALID_EXPRESSION_REGEX: std::sync::LazyLock<Regex> = std::sync::LazyLock::new(|| {
+    Regex::new(&format!(r"\A\{{[+#./;?&]?{VARSPEC}(?:,{VARSPEC})*\}}\z"))
+        .expect("VALID_EXPRESSION is valid")
+});
 
-fn varspec() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| Regex::new(&format!(r"\A{VARSPEC}\z")).expect("VARSPEC is valid"))
-}
+static VARSPEC_REGEX: std::sync::LazyLock<Regex> =
+    std::sync::LazyLock::new(|| Regex::new(&format!(r"\A{VARSPEC}\z")).expect("VARSPEC is valid"));
 
 /// `TEMPLATE_TOKEN` (`/[^{}]+|\{[^}]*\}?|\}/`): literals and expressions in order.
 fn tokens(template: &str) -> Vec<&str> {
@@ -73,12 +65,12 @@ fn check_expressions(tokens: &[&str]) -> Result<(), Error> {
         if token.starts_with('}') {
             return Err(Error::InvalidTemplate);
         }
-        if token.starts_with('{') {
+        if let Some(inner) = token.strip_prefix('{') {
             if !token.ends_with('}') {
                 return Err(Error::InvalidTemplate);
             }
-            if !valid_expression().is_match(token) {
-                if token[1..].starts_with(|c| RESERVED_OPERATORS.contains(c)) {
+            if !VALID_EXPRESSION_REGEX.is_match(token) {
+                if inner.starts_with(|c| RESERVED_OPERATORS.contains(c)) {
                     return Err(Error::InvalidTemplateOperator);
                 }
                 return Err(Error::InvalidTemplate);
@@ -88,17 +80,13 @@ fn check_expressions(tokens: &[&str]) -> Result<(), Error> {
     Ok(())
 }
 
-fn percent_encode(out: &mut String, byte: u8) {
-    crate::vendor::hex::push_percent_upper(out, byte);
-}
-
 /// `encode_component(literal, LITERAL_ENCODE)`: non-ASCII bytes are encoded.
 fn encode_literal(literal: &str, out: &mut String) {
     for byte in literal.bytes() {
         if byte.is_ascii() {
             out.push(char::from(byte));
         } else {
-            percent_encode(out, byte);
+            crate::vendor::hex::push_percent_upper(out, byte);
         }
     }
 }
@@ -130,13 +118,6 @@ fn is_reserved(byte: u8) -> bool {
     )
 }
 
-fn is_triplet(bytes: &[u8], index: usize) -> bool {
-    bytes[index] == b'%'
-        && bytes
-            .get(index + 1..index + 3)
-            .is_some_and(|hex| hex.iter().all(u8::is_ascii_hexdigit))
-}
-
 /// `encode_component(value, RESERVED_ENCODE)` when reserved characters are allowed, else
 /// `encode_component(value, CharacterClasses::UNRESERVED)`.
 fn encode_value(value: &str, allow_reserved: bool) -> String {
@@ -145,14 +126,16 @@ fn encode_value(value: &str, allow_reserved: bool) -> String {
     for (index, &byte) in bytes.iter().enumerate() {
         let kept = if allow_reserved {
             // `RESERVED_ENCODE`: `/%(?![0-9A-Fa-f]{2})|[^%#{anything}]/`
-            is_unreserved(byte) || is_reserved(byte) || (byte == b'%' && is_triplet(bytes, index))
+            is_unreserved(byte)
+                || is_reserved(byte)
+                || (byte == b'%' && crate::vendor::addressable_uri::is_triplet(bytes, index))
         } else {
             is_unreserved(byte)
         };
         if kept {
             out.push(char::from(byte));
         } else {
-            percent_encode(&mut out, byte);
+            crate::vendor::hex::push_percent_upper(&mut out, byte);
         }
     }
     out
@@ -167,7 +150,7 @@ fn prefix(value: &str, length: usize, allow_reserved: bool) -> &str {
         if end >= value.len() {
             break;
         }
-        end += if allow_reserved && is_triplet(bytes, end) {
+        end += if allow_reserved && crate::vendor::addressable_uri::is_triplet(bytes, end) {
             3
         } else {
             value[end..].chars().next().map_or(1, char::len_utf8)
@@ -176,24 +159,11 @@ fn prefix(value: &str, length: usize, allow_reserved: bool) -> &str {
     &value[..end]
 }
 
-fn long_combining_run() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| {
-        Regex::new(r"[\p{M}\x{FF9E}\x{FF9F}]{31,}").expect("LONG_COMBINING_RUN is valid")
-    })
-}
-
 /// `normalize_value`: `UnicodeNormalization.normalize(value, :nfc)`, which keeps a run of more
 /// than 30 combining marks as written.
 fn normalize_value(value: &str) -> String {
     let mut out = String::with_capacity(value.len());
-    let mut last = 0;
-    for run in long_combining_run().find_iter(value) {
-        out.extend(value[last..run.start()].nfc());
-        out.push_str(run.as_str());
-        last = run.end();
-    }
-    out.extend(value[last..].nfc());
+    crate::vendor::addressable_uri::unicode_nfc(value, &mut out);
     out
 }
 
@@ -212,7 +182,7 @@ fn transform_capture(expression: &str, variable: &str, value: &str) -> String {
     let values: Vec<(&str, String)> = varlist
         .split(',')
         .filter_map(|spec| {
-            let captures = varspec().captures(spec)?;
+            let captures = VARSPEC_REGEX.captures(spec)?;
             let name = captures
                 .get(1)
                 .expect("VARSPEC names the variable")

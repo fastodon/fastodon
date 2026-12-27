@@ -208,14 +208,10 @@ pub fn render(view: &Show<'_>) -> String {
         ];
 
         let body = format!(
-            "{}\n<div class=\"field-group\">\n{}\n</div>\n<div class=\"actions\">\n{}\n</div>\n",
+            "{}\n<div class=\"field-group\">\n{}\n</div>\n{}",
             view.note_error_messages,
             simple_form::render(&content),
-            simple_form::button(
-                "button",
-                t(view.locale, "admin.instances.moderation_notes.create"),
-                "submit"
-            ),
+            simple_form::actions(view.locale, "admin.instances.moderation_notes.create")
         );
 
         out.push_str(&simple_form::form_for(

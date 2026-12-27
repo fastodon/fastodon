@@ -21,32 +21,14 @@ fn state(pool: &PgPool, redis: &redis::aio::ConnectionManager) -> mastodon::AppS
     ]
     .into_iter()
     .collect();
-    let request = mastodon::app::lib::request::Environment::resolve(&env, RailsEnv::Test).unwrap();
-    mastodon::AppState::new(mastodon::AppStateData {
-        database: mastodon::app::helpers::database_helper::Database::new(pool.clone(), None),
-        redis: redis.clone(),
-        worker_redis: redis.clone(),
-        env: env.clone(),
-        request: request.clone(),
-        runtime: std::sync::Arc::new(
-            mastodon::app::services::activitypub_context::Runtime::resolve(
-                &env,
-                RailsEnv::Test,
-                request,
-            ),
-        ),
-        vite: mastodon::ViteRuntime {
-            config: mastodon::vendor::vite_ruby::Config::resolve(
-                &env,
-                RailsEnv::Test,
-                env!("CARGO_MANIFEST_DIR"),
-            ),
-            manifest: Default::default(),
-        },
-        web: mastodon::app::views::page::WebRuntime::resolve(std::path::Path::new(env!(
-            "MASTODON_WORKSPACE_ROOT"
-        ))),
-    })
+    crate::support::app::state(
+        pool.clone(),
+        redis.clone(),
+        redis.clone(),
+        env,
+        RailsEnv::Test,
+        "{}",
+    )
 }
 
 async fn cleanup(pool: &PgPool, redis: &mut redis::aio::ConnectionManager) {

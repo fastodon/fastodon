@@ -1,7 +1,7 @@
 use chrono::NaiveDateTime;
 use sqlx::PgPool;
 
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 
 pub const COLUMNS: &str = "id, account_id, action, created_at, human_identifier, permalink, \
                            recorded_changes, recorded_changes_format, route_param, target_id, \
@@ -34,6 +34,26 @@ pub struct LogTarget {
     pub permalink: Option<String>,
 }
 
+impl LogTarget {
+    /// A target that has no route parameter or permalink.
+    pub fn new(target_type: &str, target_id: i64, human_identifier: impl Into<String>) -> Self {
+        Self {
+            target_type: Some(target_type.to_owned()),
+            target_id: Some(target_id),
+            human_identifier: Some(human_identifier.into()),
+            ..Self::default()
+        }
+    }
+
+    /// A `User` target, routed by its account.
+    pub fn user(user_id: i64, human_identifier: impl Into<String>, account_id: i64) -> Self {
+        Self {
+            route_param: Some(account_id.to_string()),
+            ..Self::new("User", user_id, human_identifier)
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NewActionLog {
     pub account_id: i64,
@@ -43,13 +63,7 @@ pub struct NewActionLog {
 
 impl ActionLog {
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM admin_action_logs WHERE id = $1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "admin_action_logs", COLUMNS, id).await
     }
 
     pub async fn latest(pool: &PgPool) -> AppResult<Vec<Self>> {

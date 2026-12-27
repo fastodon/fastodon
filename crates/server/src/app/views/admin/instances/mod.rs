@@ -3,7 +3,7 @@ pub mod index;
 pub mod instance;
 pub mod show;
 
-pub const FILTER_KEYS: [&str; 3] = ["limited", "by_domain", "availability"];
+pub use crate::models::record_filters::instance::KEYS as FILTER_KEYS;
 
 pub const FAILURE_THRESHOLD_DAYS: i64 = 7;
 

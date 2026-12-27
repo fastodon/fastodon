@@ -6,7 +6,7 @@ use axum::{Extension, Router};
 
 use crate::app::controllers::application_controller::{begin_web, Guards, Web};
 use crate::app::controllers::auth::challenges_controller::{account_header, OwnedAccountHeader};
-use crate::app::views::page::{self, ModalPage, Request as PageRequest, UserChrome};
+use crate::app::views::page::{self, ModalPage, Request as PageRequest};
 use crate::app::views::shares::show;
 use crate::error::AppResult;
 use crate::AppState;
@@ -22,17 +22,15 @@ pub async fn show_action(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin_web(
-        &state,
-        peer.map(|Extension(ConnectInfo(peer))| peer),
-        &headers,
-        Guards::default(),
-    )
-    .await
-    {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(
+        begin_web(
+            &state,
+            peer.map(|Extension(ConnectInfo(peer))| peer),
+            &headers,
+            Guards::default(),
+        )
+        .await
+    );
 
     if web.current.is_none() {
         let path = web.routes.new_user_session_path();
@@ -47,10 +45,7 @@ pub async fn show_action(
 
 async fn render(state: &AppState, web: &mut Web) -> AppResult<page::Rendered> {
     let locale = web.locale();
-    let user = match web.current.as_ref() {
-        Some(current) => Some(UserChrome::load(state.reading(), current.user.id).await?),
-        None => None,
-    };
+    let user = crate::app::views::page::UserChrome::for_web(state, web).await?;
     let token = web.csrf_token();
     let hosts = state.hosts();
 
@@ -64,17 +59,7 @@ async fn render(state: &AppState, web: &mut Web) -> AppResult<page::Rendered> {
 
     page::render_modal(
         state,
-        &PageRequest {
-            locale: &locale,
-            user: user.as_ref(),
-            csrf_token: Some(&token),
-            skip_csrf_meta_tags: false,
-            force_color_scheme: None,
-            html_classes: None,
-            host: &hosts.web_domain,
-            web_app: false,
-            admin: false,
-        },
+        &PageRequest::new(&locale, user.as_ref(), &token, &hosts.web_domain),
         &ModalPage {
             page_title: None,
             body: &body,

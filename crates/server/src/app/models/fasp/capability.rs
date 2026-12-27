@@ -73,13 +73,7 @@ impl Capability {
     }
 
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM fasp_capabilities WHERE id = $1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "fasp_capabilities", COLUMNS, id).await
     }
 
     /// `provider.fasp_capabilities`, unordered as the association is.

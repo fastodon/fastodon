@@ -1,7 +1,7 @@
 use chrono::NaiveDateTime;
 use sqlx::PgPool;
 
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 use crate::models::account::{AccountRow, COLUMNS as ACCOUNT_COLUMNS};
 use crate::models::follow::Follow;
 use crate::models::severed_relationship::{Direction, SeveredRelationship};
@@ -54,13 +54,8 @@ pub struct RelationshipSeveranceEventChanges {
 
 impl RelationshipSeveranceEvent {
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM relationship_severance_events WHERE id=$1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "relationship_severance_events", COLUMNS, id)
+            .await
     }
 
     pub async fn create(pool: &PgPool, kind: EventType, target_name: &str) -> AppResult<Self> {

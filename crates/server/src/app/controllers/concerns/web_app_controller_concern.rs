@@ -11,9 +11,7 @@ pub const SIGNED_VARY: &str = "Accept, Accept-Language, Cookie, Signature";
 pub const STRICT_ORIGIN: &str = "strict-origin-when-cross-origin";
 pub const SAME_ORIGIN: &str = "same-origin";
 
-pub const PERMALINK_MAX_AGE: i64 = 15;
-pub const PERMALINK_STALE_WHILE_REVALIDATE: i64 = 30;
-pub const PERMALINK_STALE_IF_ERROR: i64 = 86_400;
+pub const PERMALINK_MAX_AGE: u64 = 15;
 
 pub fn vary_by(response: &mut Response) {
     response
@@ -122,13 +120,13 @@ pub fn permalink_cache_control(signed_in: bool, no_store: bool) -> Option<String
         return None;
     }
     if no_store {
-        return Some("private, no-store".to_owned());
+        return Some(crate::app::controllers::application_controller::CACHE_CONTROL.to_owned());
     }
-    Some(format!(
-        "max-age={PERMALINK_MAX_AGE}, public, \
-         stale-while-revalidate={PERMALINK_STALE_WHILE_REVALIDATE}, \
-         stale-if-error={PERMALINK_STALE_IF_ERROR}"
-    ))
+    Some(
+        crate::app::controllers::concerns::api::caching_concern::public_cache_control(
+            PERMALINK_MAX_AGE,
+        ),
+    )
 }
 
 #[cfg(test)]

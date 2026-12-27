@@ -119,11 +119,8 @@ impl Index {
     }
 }
 
-pub(crate) fn index_settings(
-    preset: Preset,
-    refresh_interval: &str,
-    base_shards: Option<i64>,
-) -> Value {
+/// `index_preset(refresh_interval: '30s', ...)`: every index refreshes every 30 seconds.
+pub(crate) fn index_settings(preset: Preset, base_shards: Option<i64>) -> Value {
     let mut index = serde_json::Map::new();
     index.insert(
         "number_of_replicas".to_owned(),
@@ -131,7 +128,7 @@ pub(crate) fn index_settings(
     );
     index.insert(
         "refresh_interval".to_owned(),
-        Value::String(refresh_interval.to_owned()),
+        Value::String("30s".to_owned()),
     );
     if let Some(shards) = base_shards {
         index.insert(

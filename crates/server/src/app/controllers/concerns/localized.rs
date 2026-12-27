@@ -26,53 +26,6 @@ fn ruby_split(value: &str, separator: &str) -> Vec<String> {
     parts
 }
 
-fn to_f(value: &str) -> f64 {
-    let bytes = value.as_bytes();
-    let mut end = 0;
-    let mut index = 0;
-    if index < bytes.len() && (bytes[index] == b'+' || bytes[index] == b'-') {
-        index += 1;
-    }
-    let mut digits = 0;
-    while index < bytes.len() && bytes[index].is_ascii_digit() {
-        index += 1;
-        digits += 1;
-    }
-    if digits > 0 {
-        end = index;
-    }
-    if index < bytes.len() && bytes[index] == b'.' {
-        let mut fraction = index + 1;
-        let mut fraction_digits = 0;
-        while fraction < bytes.len() && bytes[fraction].is_ascii_digit() {
-            fraction += 1;
-            fraction_digits += 1;
-        }
-        if fraction_digits > 0 && digits > 0 {
-            index = fraction;
-            end = index;
-        }
-    }
-    if end == 0 {
-        return 0.0;
-    }
-    if index < bytes.len() && (bytes[index] == b'e' || bytes[index] == b'E') {
-        let mut exponent = index + 1;
-        if exponent < bytes.len() && (bytes[exponent] == b'+' || bytes[exponent] == b'-') {
-            exponent += 1;
-        }
-        let mut exponent_digits = 0;
-        while exponent < bytes.len() && bytes[exponent].is_ascii_digit() {
-            exponent += 1;
-            exponent_digits += 1;
-        }
-        if exponent_digits > 0 {
-            end = exponent;
-        }
-    }
-    value[..end].parse::<f64>().unwrap_or(0.0)
-}
-
 fn well_formed(locale: &str) -> bool {
     let leading = locale
         .chars()
@@ -119,7 +72,7 @@ pub fn user_preferred_languages(header: &str) -> Vec<String> {
         }
         let locale = uppercase_territory(locale);
         let quality = match pieces.get(1) {
-            Some(quality) => to_f(quality),
+            Some(quality) => crate::vendor::ruby_coerce::to_f(quality),
             None => 1.0,
         };
         entries.push((if locale == "*" { None } else { Some(locale) }, quality));

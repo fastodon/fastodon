@@ -4,9 +4,8 @@ use axum::routing::post;
 use axum::{Json, Router};
 use serde_json::json;
 
-use crate::app::controllers::api::v1::admin::trends::base_controller as admin_base;
 use crate::auth::OptionalCurrentUser;
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 use crate::models::admin_account_action::{self, Attributes, Context};
 use crate::policies;
 use crate::vendor::action_controller::Parameters;
@@ -26,7 +25,7 @@ pub async fn create(
     let account_id = crate::auth::parse_id(&account_id)?;
 
     let mut target = crate::models::account::find(state.reading(), account_id).await?;
-    let pundit = admin_base::pundit(&state, &user).await?;
+    let pundit = user.admin()?;
     pundit.authorize(policies::account::show)?;
 
     let params = Parameters::from_request(request).await?;
@@ -49,10 +48,7 @@ pub async fn create(
         include_rule_violations: true,
     };
 
-    let current_account_id = user
-        .resource_owner()
-        .map(|current| current.account_id)
-        .ok_or(AppError::NotPermitted)?;
+    let current_account_id = user.admin_account_id()?;
 
     let mut redis = state.redis.clone();
     let locale = crate::app::controllers::concerns::localized::current_locale(&state.env);

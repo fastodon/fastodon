@@ -2,7 +2,7 @@ use chrono::NaiveDateTime;
 use sqlx::PgPool;
 
 use crate::app::lib::validation_error_formatter::ToEntry;
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 
 pub const COLUMNS: &str = "id, created_at, provider, uid, updated_at, user_id";
 
@@ -57,13 +57,7 @@ pub fn validate(uid: Option<&str>, provider: Option<&str>, uid_taken: bool) -> V
 
 impl Identity {
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM identities WHERE id = $1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "identities", COLUMNS, id).await
     }
 
     pub async fn find_for_omniauth(pool: &PgPool, uid: &str, provider: &str) -> AppResult<Self> {

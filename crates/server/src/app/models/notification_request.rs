@@ -3,7 +3,7 @@ use std::collections::HashMap;
 use chrono::NaiveDateTime;
 use sqlx::PgPool;
 
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 
 pub const MAX_MEANINGFUL_COUNT: i64 = 100;
 pub const COLUMNS: &str = "id, account_id, created_at, from_account_id, last_status_id, \
@@ -22,13 +22,7 @@ pub struct NotificationRequest {
 
 impl NotificationRequest {
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM notification_requests WHERE id=$1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "notification_requests", COLUMNS, id).await
     }
 
     pub async fn find_by_accounts(

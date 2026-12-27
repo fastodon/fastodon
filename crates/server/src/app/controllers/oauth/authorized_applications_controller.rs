@@ -10,7 +10,7 @@ use serde_json::json;
 use crate::app::controllers::application_controller::{begin_web, Guards, Web};
 use crate::app::controllers::auth::sessions_controller::store_location_for;
 use crate::app::controllers::settings::base_controller::{finish_html, finish_redirect};
-use crate::app::views::admin_page::{self, AdminPage};
+use crate::app::views::admin_page;
 use crate::app::views::oauth::authorized_applications::{self as view, Application, Scope};
 use crate::app::views::views_i18n::t;
 use crate::error::{AppError, AppResult};
@@ -40,10 +40,7 @@ async fn begin(
         state,
         peer.map(|Extension(ConnectInfo(peer))| peer),
         headers,
-        Guards {
-            require_functional: false,
-            ..Guards::default()
-        },
+        Guards::SKIP_FUNCTIONAL,
     )
     .await?;
     store_location_for(&mut web.rails_session, Some(location));
@@ -55,10 +52,7 @@ async fn begin(
 }
 
 async fn current_user(state: &AppState, web: &Web) -> AppResult<PersistedUser> {
-    let current = web
-        .current
-        .as_ref()
-        .ok_or_else(|| AppError::Internal("missing user".to_owned()))?;
+    let current = web.current_user()?;
     PersistedUser::find(state.reading(), current.user.id).await
 }
 
@@ -72,10 +66,7 @@ async fn index(
         .path_and_query()
         .map(|value| value.as_str())
         .unwrap_or(PATH);
-    let mut web = match begin(&state, peer, &headers, location).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin(&state, peer, &headers, location).await);
     let result = async {
         let user = current_user(&state, &web).await?;
         let applications = authorized(&state, user.id).await?;
@@ -105,16 +96,9 @@ async fn destroy(
         .path_and_query()
         .map(|value| value.as_str())
         .unwrap_or(PATH);
-    let mut web = match begin(&state, peer, &headers, location).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin(&state, peer, &headers, location).await);
     let result = async {
-        let id = id
-            .strip_suffix(".json")
-            .unwrap_or(&id)
-            .parse::<i64>()
-            .map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let user = current_user(&state, &web).await?;
         let unavailable: bool =
             sqlx::query_scalar("SELECT suspended_at IS NOT NULL FROM accounts WHERE id=$1")
@@ -315,17 +299,5 @@ async fn render(
         assets: &state.web.assets,
     });
     let title = view::page_title(&locale);
-    admin_page::render(
-        state,
-        web,
-        &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: PATH.to_owned(),
-        },
-    )
-    .await
+    admin_page::render_plain(state, web, &locale, &title, &body, PATH).await
 }

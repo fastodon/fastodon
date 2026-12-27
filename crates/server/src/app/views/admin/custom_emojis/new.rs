@@ -47,15 +47,11 @@ pub fn render(view: &New<'_>) -> String {
 
     let body = format!(
         "{}\n<div class=\"fields-group\">\n{}\n</div>\n<div class=\"fields-group\">\n{}\n</div>\n\
-         <div class=\"actions\">\n{}\n</div>\n",
+         {}",
         view.error_messages,
         simple_form::render(&shortcode),
         simple_form::render(&image),
-        simple_form::button(
-            "button",
-            t(view.locale, "admin.custom_emojis.upload"),
-            "submit"
-        )
+        simple_form::actions(view.locale, "admin.custom_emojis.upload")
     );
 
     simple_form::form_for(

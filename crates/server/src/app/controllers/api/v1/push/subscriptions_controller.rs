@@ -3,7 +3,6 @@ use axum::routing::get;
 use axum::{Json, Router};
 use serde_json::{json, Map, Value};
 
-use crate::app::serializers::rest_serializer as rest;
 use crate::auth::CurrentUser;
 use crate::error::{AppError, AppResult};
 use crate::models::web::push_subscription::{NewWebPushSubscription, WebPushSubscription};
@@ -84,11 +83,7 @@ pub async fn create(
             WebPushSubscription::create(pool, new).await
         },
     )
-    .await
-    .map_err(|error| match error {
-        crate::models::concerns::lockable::Error::Redis(error) => AppError::Redis(error),
-        other => AppError::Internal(other.to_string()),
-    })?
+    .await?
     .ok_or_else(|| AppError::Internal("push subscription lock was not held".to_owned()))??;
 
     Ok(Json(serialize(&state, &created)))
@@ -168,21 +163,7 @@ fn data_params(params: &Parameters) -> Value {
 }
 
 fn serialize(state: &AppState, record: &WebPushSubscription) -> Value {
-    let data = record.data_value();
-    crate::app::serializers::ap_serializer::render_rest(&rest::web_push_subscription(
-        &rest::WebPushSubscription {
-            id: record.id,
-            endpoint: Some(record.endpoint.clone()),
-            standard: record.standard,
-            alerts: data
-                .and_then(|data| data.get("alerts").cloned())
-                .unwrap_or(Value::Null),
-            server_key: crate::config::env::get(&state.env, "VAPID_PUBLIC_KEY")
-                .unwrap_or_default()
-                .to_owned(),
-            policy: data
-                .and_then(|data| data.get("policy"))
-                .and_then(crate::vendor::action_controller::to_param_string),
-        },
-    ))
+    crate::app::serializers::ap_serializer::render_rest(
+        &crate::app::views::initial_state::push_subscription_doc(state, record),
+    )
 }

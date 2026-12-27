@@ -1,5 +1,6 @@
 use serde_json::Value;
 
+use crate::app::helpers::json_ld_helper::present;
 use crate::app::lib::activitypub::underscore;
 use crate::app::views::views_i18n::{self, t, t_with};
 use crate::config::routes::Routes;
@@ -8,7 +9,7 @@ use crate::models::account::INSTANCE_ACTOR_ID;
 use crate::models::admin_action_log::ActionLog;
 use crate::models::record_filters::admin_action_log::ACTION_TYPE_MAP;
 use crate::vendor::action_view::{self, AttrValue, Content};
-use crate::vendor::ruby_string::{is_blank, presence};
+use crate::vendor::ruby_string::presence;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
 pub enum Error {
@@ -104,17 +105,6 @@ pub fn recorded_changes(locale: &str, log: &ActionLog) -> AppResult<Option<Strin
         labels.push(t(locale, &format!("admin.trends.tags.{label}")));
     }
     views_i18n::translate(locale, &labels.join("; ")).map(Some)
-}
-
-/// `present?` of a jsonb value.
-fn present(value: &Value) -> bool {
-    match value {
-        Value::Null | Value::Bool(false) => false,
-        Value::String(text) => !is_blank(text),
-        Value::Array(items) => !items.is_empty(),
-        Value::Object(entries) => !entries.is_empty(),
-        Value::Bool(true) | Value::Number(_) => true,
-    }
 }
 
 /// The `store_accessor` read of `recorded_changes[key]`, as its truthiness; `None` for nil.

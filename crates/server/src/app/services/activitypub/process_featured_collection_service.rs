@@ -3,7 +3,7 @@ use serde_json::Value;
 
 use crate::app::services::activitypub_context::Context;
 use crate::app::workers;
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 use crate::models::account::AccountRow;
 use crate::models::collection::{Collection, RemoteCollectionAttributes};
 
@@ -36,11 +36,7 @@ pub async fn call(
         crate::vendor::secure_random::uuid(),
         || locked(context, account, json, uri, request_id),
     )
-    .await
-    .map_err(|error| match error {
-        crate::models::concerns::lockable::Error::Redis(error) => AppError::Redis(error),
-        other => AppError::Internal(other.to_string()),
-    })?;
+    .await?;
 
     outcome.transpose().map(Option::flatten)
 }
@@ -68,12 +64,7 @@ async fn locked(
 
     let item_uris: Vec<String> = items
         .iter()
-        .filter_map(
-            |item| match crate::app::helpers::json_ld_helper::value_or_id(item) {
-                Some(Value::String(uri)) => Some(uri),
-                _ => None,
-            },
-        )
+        .filter_map(|item| crate::app::helpers::json_ld_helper::value_or_id_string(Some(item)))
         .collect();
 
     sqlx::query("DELETE FROM collection_items WHERE collection_id = $1 AND NOT (uri = ANY($2))")
@@ -144,14 +135,16 @@ async fn attributes(context: &Context<'_>, json: &Value) -> AppResult<RemoteColl
     };
 
     Ok(RemoteCollectionAttributes {
-        name: truncate(
+        name: crate::app::services::activitypub_process_account_service::truncate(
             json.get("name").and_then(Value::as_str).unwrap_or_default(),
             crate::models::collection::NAME_LENGTH_HARD_LIMIT,
         ),
-        description_html: Some(truncate(
-            summary,
-            crate::models::collection::DESCRIPTION_LENGTH_HARD_LIMIT,
-        )),
+        description_html: Some(
+            crate::app::services::activitypub_process_account_service::truncate(
+                summary,
+                crate::models::collection::DESCRIPTION_LENGTH_HARD_LIMIT,
+            ),
+        ),
         language,
         sensitive: json
             .get("sensitive")
@@ -187,8 +180,4 @@ fn url(json: &Value) -> String {
         return fallback;
     }
     candidate
-}
-
-fn truncate(value: &str, limit: usize) -> String {
-    value.chars().take(limit).collect()
 }

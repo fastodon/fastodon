@@ -43,7 +43,7 @@ pub fn passed_recently(session: &Session, now: DateTime<Utc>) -> bool {
 pub fn record_pass(session: &mut Session, now: DateTime<Utc>) {
     session.set(
         SESSION_KEY,
-        serde_json::Value::String(now.format("%Y-%m-%dT%H:%M:%S%.3fZ").to_string()),
+        serde_json::Value::String(crate::vendor::ruby_datetime::json_time(now)),
     );
 }
 

@@ -45,14 +45,14 @@ pub fn render(view: &Edit<'_>) -> String {
          <div class=\"table-wrapper\">\n<table class=\"table keywords-table\">\n\
          <thead>\n<tr>\n<th>{}</th>\n<th></th>\n</tr>\n</thead>\n\
          <tbody>\n{rows}</tbody>\n<tfoot>\n<tr>\n<td colspan=\"3\">\n{}</td>\n</tr>\n</tfoot>\n\
-         </table>\n</div>\n<div class=\"actions\">\n{}\n</div>\n",
+         </table>\n</div>\n{}",
         view.error_messages,
         view.fields,
         escape_once_html(t(view.locale, "admin.rules.translations")),
         escape_once_html(t(view.locale, "admin.rules.translations_explanation")),
         escape_once_html(t(view.locale, "admin.rules.translation")),
         view.add_translation_link,
-        simple_form::button("button", t(view.locale, "generic.save_changes"), "submit")
+        simple_form::actions(view.locale, "generic.save_changes")
     );
 
     simple_form::form_for(

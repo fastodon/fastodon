@@ -28,18 +28,10 @@ async fn compose_loaded(
     searchable_by: Option<Vec<i64>>,
 ) -> AppResult<Value> {
     let attachments = MediaAttachmentRow::for_status(pool, status.id).await?;
-    let attachment_ids = attachments
-        .iter()
-        .map(|attachment| attachment.id)
-        .collect::<Vec<_>>();
-    let ordered_ids = crate::models::status::ordered_media_attachments(
-        &attachment_ids,
+    let ordered = crate::models::media_attachment::ordered(
+        &attachments,
         status.ordered_media_attachment_ids.as_deref(),
     );
-    let ordered = ordered_ids
-        .iter()
-        .filter_map(|id| attachments.iter().find(|attachment| attachment.id == *id))
-        .collect::<Vec<_>>();
     let poll_options: Option<Vec<String>> =
         sqlx::query_scalar("SELECT options FROM polls WHERE status_id=$1")
             .bind(status.id)

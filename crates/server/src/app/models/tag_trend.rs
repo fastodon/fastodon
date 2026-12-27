@@ -1,6 +1,6 @@
 use sqlx::PgPool;
 
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 
 pub const COLUMNS: &str = "id, allowed, language, rank, score, tag_id";
 
@@ -16,13 +16,7 @@ pub struct TagTrend {
 
 impl TagTrend {
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM tag_trends WHERE id=$1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "tag_trends", COLUMNS, id).await
     }
 
     pub async fn find_by_tag(pool: &PgPool, tag_id: i64) -> AppResult<Option<Self>> {
@@ -73,20 +67,11 @@ impl TagTrend {
     }
 
     pub async fn by_rank(pool: &PgPool) -> AppResult<Vec<Self>> {
-        Ok(sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM tag_trends ORDER BY rank DESC"
-        )))
-        .fetch_all(pool)
-        .await?)
+        super::concerns::ranked_trend::by_rank(pool, "tag_trends", COLUMNS).await
     }
 
     pub async fn ranked_below(pool: &PgPool, value: i32) -> AppResult<Vec<Self>> {
-        Ok(sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM tag_trends WHERE rank <= $1"
-        )))
-        .bind(value)
-        .fetch_all(pool)
-        .await?)
+        super::concerns::ranked_trend::ranked_below(pool, "tag_trends", COLUMNS, value).await
     }
 
     pub async fn locales(pool: &PgPool) -> AppResult<Vec<String>> {

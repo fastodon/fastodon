@@ -17,7 +17,7 @@ pub enum Outcome {
 }
 
 pub async fn perform(context: &mut Context<'_>, activity: &Activity) -> AppResult<Outcome> {
-    let account = crate::models::account::find(context.pool, activity.account().id).await?;
+    let account = activity.account();
     let activity_id = activity.json().get("id").and_then(Value::as_str);
 
     if crate::app::helpers::json_ld_helper::non_matching_uri_hosts(&account.uri, activity_id)
@@ -26,14 +26,14 @@ pub async fn perform(context: &mut Context<'_>, activity: &Activity) -> AppResul
         return Ok(Outcome::MismatchedHost);
     }
 
-    let Some(collection) = find_or_fetch_collection(context, activity, &account).await? else {
+    let Some(collection) = find_or_fetch_collection(context, activity, account).await? else {
         return Ok(Outcome::Noop);
     };
 
-    let object_uri = match crate::app::helpers::json_ld_helper::value_or_id(
-        activity.json().get("object").unwrap_or(&Value::Null),
+    let object_uri = match crate::app::helpers::json_ld_helper::value_or_id_string(
+        activity.json().get("object"),
     ) {
-        Some(Value::String(uri)) => uri,
+        Some(uri) => uri,
         _ => return Ok(Outcome::Noop),
     };
     let featured_ids = crate::app::lib::activitypub_tag_manager::uris_to_local_accounts(
@@ -56,9 +56,9 @@ pub async fn perform(context: &mut Context<'_>, activity: &Activity) -> AppResul
     .feature();
 
     if allowed {
-        accept(context, activity, &account, &collection, &featured).await
+        accept(context, activity, account, &collection, &featured).await
     } else {
-        reject(context, activity, &account, &collection, &featured).await
+        reject(context, activity, account, &collection, &featured).await
     }
 }
 
@@ -205,10 +205,10 @@ async fn find_or_fetch_collection(
     activity: &Activity,
     account: &AccountRow,
 ) -> AppResult<Option<Collection>> {
-    let uri = match crate::app::helpers::json_ld_helper::value_or_id(
-        activity.json().get("instrument").unwrap_or(&Value::Null),
+    let uri = match crate::app::helpers::json_ld_helper::value_or_id_string(
+        activity.json().get("instrument"),
     ) {
-        Some(Value::String(uri)) => uri,
+        Some(uri) => uri,
         _ => return Ok(None),
     };
 

@@ -1,9 +1,6 @@
-use std::time::Duration;
-
 use mastodon::app::lib::status_reach_finder::{
     find_inboxes, followers_scope, load_status, FollowersScope,
 };
-use sqlx::postgres::PgPoolOptions;
 use sqlx::PgPool;
 
 const AUTHOR: i64 = 9_683_000_001;
@@ -17,13 +14,7 @@ const RELAY_ACTOR: i64 = 9_683_000_005;
 
 #[tokio::test]
 async fn reach_queries_and_inbox_composition_are_wired() {
-    let url = std::env::var("TEST_DATABASE_URL")
-        .unwrap_or_else(|_| "postgresql://localhost/mastodon_test".to_owned());
-    let Ok(pool) = PgPoolOptions::new()
-        .acquire_timeout(Duration::from_secs(2))
-        .connect(&url)
-        .await
-    else {
+    let Some(pool) = crate::support::db::pg().await else {
         return;
     };
     let ids = [AUTHOR, MENTIONED, FAVOURITER, FOLLOWER, RELAY_ACTOR];
@@ -205,13 +196,7 @@ async fn discard_cleanup(pool: &PgPool) {
 
 #[tokio::test]
 async fn discarded_replies_and_a_discarded_thread_parent_are_invisible() {
-    let url = std::env::var("TEST_DATABASE_URL")
-        .unwrap_or_else(|_| "postgresql://localhost/mastodon_test".to_owned());
-    let Ok(pool) = PgPoolOptions::new()
-        .acquire_timeout(Duration::from_secs(2))
-        .connect(&url)
-        .await
-    else {
+    let Some(pool) = crate::support::db::pg().await else {
         return;
     };
     discard_cleanup(&pool).await;

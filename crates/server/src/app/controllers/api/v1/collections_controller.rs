@@ -62,11 +62,10 @@ pub fn offset_headers(
 }
 
 pub fn validation_body(error: &ValidationError) -> Response {
-    (
+    crate::app::controllers::concerns::api::error_handling::json_error(
         StatusCode::UNPROCESSABLE_ENTITY,
-        Json(json!({ "error": error.as_json(&crate::app::controllers::concerns::localized::current_locale_from_process()) })),
+        error.as_json(&crate::app::controllers::concerns::localized::current_locale_from_process()),
     )
-        .into_response()
 }
 
 async fn account_collections(
@@ -166,9 +165,7 @@ pub async fn index(
     );
 
     let mut response = (headers, Json(json!({ "collections": documents }))).into_response();
-    if user.resource_owner().is_none() {
-        caching_concern::cache_if_unauthenticated(&mut response);
-    }
+    caching_concern::cache_if_unauthenticated(&mut response, user.resource_owner());
     Ok(response)
 }
 
@@ -241,9 +238,7 @@ pub async fn show(
         &document,
     ))
     .into_response();
-    if user.resource_owner().is_none() {
-        caching_concern::cache_if_unauthenticated(&mut response);
-    }
+    caching_concern::cache_if_unauthenticated(&mut response, user.resource_owner());
     Ok(response)
 }
 

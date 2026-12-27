@@ -129,6 +129,24 @@ impl AppError {
     }
 }
 
+impl From<crate::app::lib::delivery_failure_tracker::Error> for AppError {
+    fn from(error: crate::app::lib::delivery_failure_tracker::Error) -> Self {
+        use crate::app::lib::delivery_failure_tracker::Error;
+        match error {
+            Error::Database(error) => AppError::Db(error),
+            Error::Redis(error) => AppError::Redis(error),
+            Error::Application(error) => error,
+            other => AppError::Internal(other.to_string()),
+        }
+    }
+}
+
+impl From<crate::app::lib::attachment_batch::Error> for AppError {
+    fn from(error: crate::app::lib::attachment_batch::Error) -> Self {
+        AppError::Internal(error.to_string())
+    }
+}
+
 impl From<crate::app::lib::translation_service::Error> for AppError {
     fn from(error: crate::app::lib::translation_service::Error) -> Self {
         use crate::app::lib::translation_service::Error;
@@ -314,7 +332,7 @@ impl IntoResponse for AppError {
             ),
         };
 
-        (status, Json(json!({ "error": message }))).into_response()
+        crate::app::controllers::concerns::api::error_handling::json_error(status, message)
     }
 }
 
@@ -325,6 +343,11 @@ impl From<ValidationError> for AppError {
 }
 
 pub const UNIQUE_VIOLATION: &str = "23505";
+
+/// `render json: { error: message }, status:`.
+pub fn json_error(status: StatusCode, message: impl serde::Serialize) -> Response {
+    (status, Json(json!({ "error": message }))).into_response()
+}
 
 pub fn is_unique_violation(error: &sqlx::Error) -> bool {
     match error {

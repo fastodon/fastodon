@@ -22,13 +22,12 @@ pub fn is_valid(value: &str) -> bool {
     }
 }
 
-fn encoded_value() -> &'static regex::Regex {
-    static RE: std::sync::OnceLock<regex::Regex> = std::sync::OnceLock::new();
-    RE.get_or_init(|| regex::Regex::new(r"(?is)=\?[^?]+\?[QB]\?.*?\?=").expect("valid pattern"))
-}
+static ENCODED_VALUE: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+    regex::Regex::new(r"(?is)=\?[^?]+\?[QB]\?.*?\?=").expect("valid pattern")
+});
 
 fn has_encoded_word(value: &str) -> bool {
-    encoded_value().is_match(value)
+    ENCODED_VALUE.is_match(value)
 }
 
 fn is_atext(c: char) -> bool {

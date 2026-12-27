@@ -3,8 +3,6 @@ use std::io::Write;
 use redis::aio::ConnectionManager;
 use serde_json::Value;
 use sqlx::PgPool;
-use tokio::sync::mpsc;
-use tokio::task::JoinHandle;
 
 use crate::app::presenters::activitypub_presenter::collection_presenter::Collection;
 use crate::app::serializers::ap_serializer;
@@ -86,33 +84,32 @@ enum Entry {
 }
 
 struct Archive {
-    sender: mpsc::Sender<Entry>,
-    writer: Option<JoinHandle<AppResult<()>>>,
+    writer: crate::app::lib::request::BlockingWriter<Entry, AppError>,
 }
 
 impl Archive {
     fn create(path: &std::path::Path) -> Self {
         let path = path.to_path_buf();
-        let (sender, mut receiver) = mpsc::channel(16);
-        let writer = tokio::task::spawn_blocking(move || {
-            let file = std::fs::File::create(&path).map_err(io_error)?;
-            let mut zip = zip::ZipWriter::new(file);
-            let options: zip::write::SimpleFileOptions = zip::write::FileOptions::default()
-                .compression_method(zip::CompressionMethod::Deflated);
-            while let Some(entry) = receiver.blocking_recv() {
-                match entry {
-                    Entry::Start(name) => zip.start_file(name, options).map_err(zip_error)?,
-                    Entry::Write(bytes) => zip.write_all(&bytes).map_err(io_error)?,
-                    Entry::File { name, bytes } => write_file(&mut zip, options, &name, &bytes),
+        let writer = crate::app::lib::request::BlockingWriter::spawn(
+            16,
+            writer_stopped,
+            move |mut receiver| {
+                let file = std::fs::File::create(&path).map_err(io_error)?;
+                let mut zip = zip::ZipWriter::new(file);
+                let options: zip::write::SimpleFileOptions = zip::write::FileOptions::default()
+                    .compression_method(zip::CompressionMethod::Deflated);
+                while let Some(entry) = receiver.blocking_recv() {
+                    match entry {
+                        Entry::Start(name) => zip.start_file(name, options).map_err(zip_error)?,
+                        Entry::Write(bytes) => zip.write_all(&bytes).map_err(io_error)?,
+                        Entry::File { name, bytes } => write_file(&mut zip, options, &name, &bytes),
+                    }
                 }
-            }
-            zip.finish().map_err(zip_error)?;
-            Ok(())
-        });
-        Self {
-            sender,
-            writer: Some(writer),
-        }
+                zip.finish().map_err(zip_error)?;
+                Ok(())
+            },
+        );
+        Self { writer }
     }
 
     async fn start_file(&mut self, name: &str) -> AppResult<()> {
@@ -132,28 +129,11 @@ impl Archive {
     }
 
     async fn send(&mut self, entry: Entry) -> AppResult<()> {
-        if self.sender.send(entry).await.is_ok() {
-            return Ok(());
-        }
-        match self.writer.take() {
-            Some(writer) => join(writer).await.and(Err(writer_stopped())),
-            None => Err(writer_stopped()),
-        }
+        self.writer.send(entry).await
     }
 
     async fn finish(self) -> AppResult<()> {
-        drop(self.sender);
-        match self.writer {
-            Some(writer) => join(writer).await,
-            None => Err(writer_stopped()),
-        }
-    }
-}
-
-async fn join(writer: JoinHandle<AppResult<()>>) -> AppResult<()> {
-    match writer.await {
-        Ok(result) => result,
-        Err(error) => std::panic::resume_unwind(error.into_panic()),
+        self.writer.finish().await
     }
 }
 
@@ -542,7 +522,6 @@ async fn attach_dump(
         archive_path,
         &filename,
         &detected,
-        false,
     )
     .await
     .map_err(|error| AppError::Validation(format!("{error:?}")))?;

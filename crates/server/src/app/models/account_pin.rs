@@ -6,6 +6,14 @@ use crate::error::{AppError, AppResult};
 
 pub const COLUMNS: &str = "id, account_id, created_at, target_account_id, updated_at";
 
+/// `account.endorsed_accounts.without_suspended.without_deleted`: `(account_pins.id,
+/// target_account_id)` of account `$1`.
+pub const ENDORSED_SCOPE: &str =
+    "SELECT account_pins.id, account_pins.target_account_id FROM account_pins \
+     JOIN accounts ON accounts.id = account_pins.target_account_id \
+     WHERE account_pins.account_id = $1 AND accounts.suspended_at IS NULL \
+     AND accounts.requested_deletion_at IS NULL";
+
 #[derive(Debug, Clone, PartialEq, Eq, sqlx::FromRow)]
 pub struct AccountPin {
     pub id: i64,
@@ -36,13 +44,7 @@ pub fn validate(following: bool) -> Vec<Error> {
 
 impl AccountPin {
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM account_pins WHERE id = $1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "account_pins", COLUMNS, id).await
     }
 
     pub async fn find_by_pair(
@@ -88,13 +90,12 @@ impl AccountPin {
         account_id: i64,
         target_account_id: i64,
     ) -> AppResult<Self> {
-        let following: bool = sqlx::query_scalar(
-            "SELECT EXISTS(SELECT 1 FROM follows \
-             WHERE account_id = $1 AND target_account_id = $2)",
+        let following = crate::models::account::relationship_exists(
+            pool,
+            "follows",
+            account_id,
+            target_account_id,
         )
-        .bind(account_id)
-        .bind(target_account_id)
-        .fetch_one(pool)
         .await?;
         if let Some(error) = validate(following).first() {
             return Err(AppError::Validation(error.message().to_owned()));

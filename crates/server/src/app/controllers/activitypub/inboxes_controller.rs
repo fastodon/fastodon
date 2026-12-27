@@ -1,14 +1,14 @@
 use crate::vendor::ruby_string::is_blank;
-use axum::extract::{Path, State};
+use axum::extract::State;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use axum::routing::post;
 use axum::Router;
 use serde_json::Value;
 
-use crate::app::controllers::concerns::account_owned_concern::Param;
+use crate::app::controllers::concerns::account_owned_concern::{AccountPath, Param};
 use crate::app::lib::activitypub::activity::MAX_JSON_SIZE;
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 use crate::support::action_dispatch::request::RequestEnv;
 use crate::AppState;
 
@@ -16,28 +16,20 @@ pub fn routes() -> Router<AppState> {
     Router::new()
         .route("/inbox", post(shared))
         .route("/actor/inbox", post(shared))
-        .route("/users/{account_username}/inbox", post(by_username))
-        .route("/ap/users/{account_id}/inbox", post(by_account_id))
+        .route("/users/{account_username}/inbox", post(by_account))
+        .route("/ap/users/{account_id}/inbox", post(by_account))
 }
 
 async fn shared(State(state): State<AppState>, env: RequestEnv) -> AppResult<Response> {
     create(&state, None, &env).await
 }
 
-async fn by_username(
+async fn by_account(
     State(state): State<AppState>,
-    Path(username): Path<String>,
+    path: AccountPath,
     env: RequestEnv,
 ) -> AppResult<Response> {
-    create(&state, Some(Param::Username(&username)), &env).await
-}
-
-async fn by_account_id(
-    State(state): State<AppState>,
-    Path(account_id): Path<String>,
-    env: RequestEnv,
-) -> AppResult<Response> {
-    create(&state, Some(Param::IdString(&account_id)), &env).await
+    create(&state, Some(path.account()), &env).await
 }
 
 async fn create(
@@ -63,9 +55,13 @@ async fn create(
         return Ok(StatusCode::PAYLOAD_TOO_LARGE.into_response());
     }
 
-    decorate_trace(&env.body);
+    // The body, parsed once for the trace and for `skip_unknown_actor_activity`.
+    let json = serde_json::from_slice::<Value>(&env.body).ok();
+    if let Some(json) = &json {
+        crate::app::lib::activitypub::opentelemetry::decorate_current_span(json);
+    }
 
-    if unknown_affected_account(state, &env.body).await? {
+    if unknown_affected_account(state, json.as_ref()).await? {
         return Ok(StatusCode::ACCEPTED.into_response());
     }
 
@@ -97,18 +93,8 @@ async fn create(
     Ok(StatusCode::ACCEPTED.into_response())
 }
 
-fn decorate_trace(body: &[u8]) {
-    let Ok(payload) = serde_json::from_slice::<Value>(body) else {
-        return;
-    };
-    crate::app::lib::activitypub::opentelemetry::decorate_current_span(&payload);
-}
-
-async fn unknown_affected_account(state: &AppState, body: &[u8]) -> AppResult<bool> {
-    let Ok(json) = serde_json::from_slice::<Value>(body) else {
-        return Ok(false);
-    };
-    let Some(object) = json.as_object() else {
+async fn unknown_affected_account(state: &AppState, json: Option<&Value>) -> AppResult<bool> {
+    let Some(object) = json.and_then(Value::as_object) else {
         return Ok(false);
     };
 
@@ -128,10 +114,9 @@ async fn unknown_affected_account(state: &AppState, body: &[u8]) -> AppResult<bo
         return Ok(false);
     }
 
-    let target = crate::app::helpers::json_ld_helper::value_or_id(
-        object.get("object").unwrap_or(&Value::Null),
-    );
-    if target.as_ref().and_then(Value::as_str) != Some(actor) {
+    if crate::app::helpers::json_ld_helper::value_or_id_string(object.get("object")).as_deref()
+        != Some(actor)
+    {
         return Ok(false);
     }
 
@@ -171,8 +156,7 @@ async fn upgrade_account(
             &mut redis,
             &host,
         )
-        .await
-        .map_err(|error| AppError::Internal(error.to_string()))?;
+        .await?;
     }
 
     Ok(())

@@ -1,7 +1,7 @@
 use chrono::NaiveDateTime;
 use sqlx::PgPool;
 
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 use crate::models::collection::{Collection, COLUMNS as COLLECTION_COLUMNS};
 
 pub const COLUMNS: &str =
@@ -45,25 +45,17 @@ async fn validate_status(pool: &PgPool, status_id: i64) -> AppResult<()> {
     if exists {
         Ok(())
     } else {
-        Err(crate::app::lib::validation_error_formatter::validation(&[
-            crate::app::lib::validation_error_formatter::Entry::new(
-                "status_tag",
-                "status",
-                "required",
-            ),
-        ]))
+        Err(crate::app::lib::validation_error_formatter::error(
+            "status_tag",
+            "status",
+            "required",
+        ))
     }
 }
 
 impl TaggedObject {
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM tagged_objects WHERE id=$1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "tagged_objects", COLUMNS, id).await
     }
 
     pub async fn for_status(pool: &PgPool, status_id: i64) -> AppResult<Vec<Self>> {

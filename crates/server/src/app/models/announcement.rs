@@ -1,3 +1,4 @@
+use crate::app::lib::validation_error_formatter::validation_if_any;
 use crate::vendor::ruby_string::is_blank;
 use chrono::NaiveDateTime;
 use redis::aio::ConnectionManager;
@@ -101,10 +102,6 @@ pub fn validate(
     errors
 }
 
-pub fn validation_error(errors: &[Error]) -> Option<AppError> {
-    crate::app::lib::validation_error_formatter::validation_if_any(errors)
-}
-
 /// `Announcement#reactions_allowed`: `DISABLE_ANNOUNCEMENT_REACTIONS=true` turns reactions off.
 pub fn reactions_allowed(env: &crate::config::env::Env) -> bool {
     crate::config::env::get(env, "DISABLE_ANNOUNCEMENT_REACTIONS") != Some("true")
@@ -112,13 +109,7 @@ pub fn reactions_allowed(env: &crate::config::env::Env) -> bool {
 
 impl Announcement {
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM announcements WHERE id = $1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "announcements", COLUMNS, id).await
     }
 
     pub async fn find_published(pool: &PgPool, id: i64) -> AppResult<Self> {
@@ -157,7 +148,7 @@ impl Announcement {
         let published_at = if published { Some(now) } else { None };
 
         let errors = validate(&attributes.text, attributes.starts_at, attributes.ends_at);
-        if let Some(error) = validation_error(&errors) {
+        if let Some(error) = validation_if_any(&errors) {
             return Err(error);
         }
 
@@ -182,7 +173,7 @@ impl Announcement {
 
     pub async fn update(&self, pool: &PgPool, attributes: &Attributes) -> AppResult<Self> {
         let errors = validate(&attributes.text, attributes.starts_at, attributes.ends_at);
-        if let Some(error) = validation_error(&errors) {
+        if let Some(error) = validation_if_any(&errors) {
             return Err(error);
         }
 
@@ -208,7 +199,7 @@ impl Announcement {
 
     pub async fn publish(&self, pool: &PgPool, now: NaiveDateTime) -> AppResult<Self> {
         let errors = validate(&self.text, self.starts_at, self.ends_at);
-        if let Some(error) = validation_error(&errors) {
+        if let Some(error) = validation_if_any(&errors) {
             return Err(error);
         }
 
@@ -226,7 +217,7 @@ impl Announcement {
 
     pub async fn unpublish(&self, pool: &PgPool) -> AppResult<Self> {
         let errors = validate(&self.text, self.starts_at, self.ends_at);
-        if let Some(error) = validation_error(&errors) {
+        if let Some(error) = validation_if_any(&errors) {
             return Err(error);
         }
 
@@ -262,7 +253,7 @@ impl Announcement {
 
     pub async fn write_status_ids(&self, pool: &PgPool, status_ids: &[i64]) -> AppResult<Self> {
         let errors = validate(&self.text, self.starts_at, self.ends_at);
-        if let Some(error) = validation_error(&errors) {
+        if let Some(error) = validation_if_any(&errors) {
             return Err(error);
         }
 

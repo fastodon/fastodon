@@ -187,11 +187,31 @@ impl History {
         redis: &mut ConnectionManager,
         now: DateTime<Utc>,
     ) -> AppResult<serde_json::Value> {
-        let mut rows = Vec::with_capacity(7);
-        for day in self.days(now) {
-            rows.push(day.as_json(redis).await?);
+        // Each day's `accounts` and `uses`, read in one round trip.
+        let days = self.days(now);
+        let mut pipeline = redis::pipe();
+        for day in &days {
+            pipeline
+                .cmd("PFCOUNT")
+                .arg(day.accounts_key())
+                .get(day.uses_key());
         }
-        Ok(serde_json::Value::Array(rows))
+        let values: Vec<(i64, Option<String>)> = pipeline.query_async(redis).await?;
+        Ok(serde_json::Value::Array(
+            days.iter()
+                .zip(values)
+                .map(|(day, (accounts, uses))| {
+                    let uses = uses
+                        .and_then(|value| value.parse::<i64>().ok())
+                        .unwrap_or(0);
+                    serde_json::json!({
+                        "day": day.day.timestamp().to_string(),
+                        "accounts": accounts.to_string(),
+                        "uses": uses.to_string(),
+                    })
+                })
+                .collect(),
+        ))
     }
 }
 

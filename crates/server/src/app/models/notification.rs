@@ -492,6 +492,15 @@ pub struct NewNotification {
     pub group_key: Option<String>,
 }
 
+/// `by_group_key`, binding the key as `$2` and [`ungrouped_id`] as `$3`: an
+/// `ungrouped-<id>` key names that one notification.
+pub const BY_GROUP_KEY: &str =
+    "(notifications.id = $3 OR ($3 IS NULL AND notifications.group_key = $2))";
+
+pub fn ungrouped_id(group_key: &str) -> Option<i64> {
+    group_key.strip_prefix("ungrouped-")?.parse().ok()
+}
+
 pub const ROW_COLUMNS: &str = "id, account_id, activity_id, activity_type, created_at, \
     filtered, from_account_id, group_key, type, updated_at";
 /// The same columns named by table, for a query that joins `accounts`: both tables have `id`,
@@ -603,6 +612,46 @@ impl NotificationRow {
         limit: i64,
         cursor: crate::models::concerns::paginable::Cursor,
     ) -> AppResult<Vec<Self>> {
+        let mut query = Self::browserable_query(
+            &format!("SELECT {QUALIFIED_ROW_COLUMNS}"),
+            account_id,
+            browserable,
+            from_account_id,
+            limit,
+            cursor,
+        );
+        Ok(cursor.read_back(query.build_query_as::<Self>().fetch_all(pool).await?))
+    }
+
+    /// The size of that page, counted in the database (`.count` on the relation).
+    pub async fn count_browserable_for_account(
+        pool: &PgPool,
+        account_id: i64,
+        browserable: Browserable<'_>,
+        from_account_id: Option<i64>,
+        limit: i64,
+        cursor: crate::models::concerns::paginable::Cursor,
+    ) -> AppResult<i64> {
+        let mut query = Self::browserable_query(
+            "SELECT COUNT(*) FROM (SELECT notifications.id",
+            account_id,
+            browserable,
+            from_account_id,
+            limit,
+            cursor,
+        );
+        query.push(") page");
+        Ok(query.build_query_scalar::<i64>().fetch_one(pool).await?)
+    }
+
+    fn browserable_query(
+        select: &str,
+        account_id: i64,
+        browserable: Browserable<'_>,
+        from_account_id: Option<i64>,
+        limit: i64,
+        cursor: crate::models::concerns::paginable::Cursor,
+    ) -> QueryBuilder<Postgres> {
         let decision = browsable(
             browserable.types,
             browserable.exclude_types,
@@ -610,7 +659,7 @@ impl NotificationRow {
             browserable.include_filtered,
         );
         let mut query = QueryBuilder::<Postgres>::new(format!(
-            "SELECT {QUALIFIED_ROW_COLUMNS} FROM notifications \
+            "{select} FROM notifications \
              JOIN accounts ON accounts.id = notifications.from_account_id \
              WHERE notifications.account_id = "
         ));
@@ -637,31 +686,9 @@ impl NotificationRow {
                 .push(")");
         }
 
-        let ascending = cursor.is_min_id_paged();
-        if ascending {
-            if let Some(min_id) = cursor.min_id {
-                query.push(" AND notifications.id > ").push_bind(min_id);
-            }
-            if let Some(max_id) = cursor.max_id {
-                query.push(" AND notifications.id < ").push_bind(max_id);
-            }
-            query.push(" ORDER BY notifications.id ASC");
-        } else {
-            if let Some(max_id) = cursor.max_id {
-                query.push(" AND notifications.id < ").push_bind(max_id);
-            }
-            if let Some(since_id) = cursor.since_id {
-                query.push(" AND notifications.id > ").push_bind(since_id);
-            }
-            query.push(" ORDER BY notifications.id DESC");
-        }
-        query.push(" LIMIT ").push_bind(limit);
-
-        let mut rows = query.build_query_as::<Self>().fetch_all(pool).await?;
-        if ascending {
-            rows.reverse();
-        }
-        Ok(rows)
+        cursor.push_bounds(&mut query, "notifications.id");
+        cursor.push_order(&mut query, "notifications.id", limit);
+        query
     }
 
     pub async fn target_status_id(&self, pool: &PgPool) -> AppResult<Option<i64>> {
@@ -831,13 +858,11 @@ impl NotificationRow {
 
     pub async fn create(pool: &PgPool, new: NewNotification) -> AppResult<Self> {
         let Some(kind) = KnownType::from_name(&new.notification_type) else {
-            return Err(crate::app::lib::validation_error_formatter::validation(&[
-                crate::app::lib::validation_error_formatter::Entry::new(
-                    MODEL_NAME,
-                    "type",
-                    "inclusion",
-                ),
-            ]));
+            return Err(crate::app::lib::validation_error_formatter::error(
+                MODEL_NAME,
+                "type",
+                "inclusion",
+            ));
         };
         let from_account_id = derive_from_account_id(
             pool,
@@ -848,13 +873,11 @@ impl NotificationRow {
         )
         .await?
         .ok_or_else(|| {
-            crate::app::lib::validation_error_formatter::validation(&[
-                crate::app::lib::validation_error_formatter::Entry::new(
-                    MODEL_NAME,
-                    "from_account",
-                    "required",
-                ),
-            ])
+            crate::app::lib::validation_error_formatter::error(
+                MODEL_NAME,
+                "from_account",
+                "required",
+            )
         })?;
         Ok(sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
             "INSERT INTO notifications \
@@ -950,6 +973,37 @@ pub async fn paginate_groups_browserable(
     grouped_types: Option<&[&str]>,
     browserable: Browserable<'_>,
 ) -> AppResult<Vec<NotificationRow>> {
+    let select = format!("SELECT {ROW_COLUMNS}");
+    let mut query = groups_browserable_query(&select, account_id, page, grouped_types, browserable);
+    Ok(query.build_query_as().fetch_all(pool).await?)
+}
+
+/// The size of that page, counted in the database (`.count` on the relation).
+pub async fn count_groups_browserable(
+    pool: &PgPool,
+    account_id: i64,
+    page: GroupPage,
+    grouped_types: Option<&[&str]>,
+    browserable: Browserable<'_>,
+) -> AppResult<i64> {
+    let mut query = groups_browserable_query(
+        "SELECT COUNT(*) FROM (SELECT id",
+        account_id,
+        page,
+        grouped_types,
+        browserable,
+    );
+    query.push(") page");
+    Ok(query.build_query_scalar().fetch_one(pool).await?)
+}
+
+fn groups_browserable_query(
+    select: &str,
+    account_id: i64,
+    page: GroupPage,
+    grouped_types: Option<&[&str]>,
+    browserable: Browserable<'_>,
+) -> QueryBuilder<Postgres> {
     let GroupPage {
         limit,
         ascending,
@@ -969,8 +1023,7 @@ pub async fn paginate_groups_browserable(
             values
         });
     let mut query = QueryBuilder::<Postgres>::new(format!(
-        "SELECT {ROW_COLUMNS} FROM (SELECT DISTINCT ON (effective_group) \
-         notifications.*, "
+        "{select} FROM (SELECT DISTINCT ON (effective_group) notifications.*, "
     ));
     match grouped.as_ref() {
         Some(types) => {
@@ -1029,7 +1082,7 @@ pub async fn paginate_groups_browserable(
         ))
         .push(" LIMIT ")
         .push_bind(limit);
-    Ok(query.build_query_as().fetch_all(pool).await?)
+    query
 }
 
 async fn derive_from_account_id(

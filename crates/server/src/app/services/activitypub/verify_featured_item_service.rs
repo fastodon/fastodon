@@ -20,9 +20,7 @@ pub async fn call(
     approval_uri: Option<&str>,
     request_id: Option<&str>,
 ) -> AppResult<Result<Outcome, crate::app::helpers::json_ld_helper::FetchError>> {
-    let draft = context.signer_for(None).await?;
-    let signing =
-        draft.map(crate::app::lib::http_signature_draft::HttpSignatureDraft::into_request_signer);
+    let signing = context.signer_for(None).await?;
     let signer = signing.as_ref();
     let authorization = match crate::app::helpers::json_ld_helper::fetch_resource(
         approval_uri.unwrap_or_default(),
@@ -31,7 +29,6 @@ pub async fn call(
         context.date,
         context.environment,
         signer,
-        crate::app::lib::request::DEFAULT_BODY_LIMIT,
     )
     .await
     {
@@ -44,8 +41,12 @@ pub async fn call(
         return Ok(Ok(Outcome::Rejected));
     };
 
-    let collection_uri = uri_of(authorization.get("interactingObject"));
-    let actor_uri = uri_of(authorization.get("interactionTarget"));
+    let collection_uri = crate::app::helpers::json_ld_helper::value_or_id_string(
+        authorization.get("interactingObject"),
+    );
+    let actor_uri = crate::app::helpers::json_ld_helper::value_or_id_string(
+        authorization.get("interactionTarget"),
+    );
 
     if crate::app::helpers::json_ld_helper::non_matching_uri_hosts(
         approval_uri.unwrap_or_default(),
@@ -122,11 +123,4 @@ pub async fn call(
     *item = updated;
 
     Ok(Ok(Outcome::Accepted(item.id)))
-}
-
-fn uri_of(value: Option<&Value>) -> Option<String> {
-    match crate::app::helpers::json_ld_helper::value_or_id(value.unwrap_or(&Value::Null)) {
-        Some(Value::String(uri)) => Some(uri),
-        _ => None,
-    }
 }

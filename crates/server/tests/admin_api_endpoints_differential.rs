@@ -335,11 +335,13 @@ fn the_admin_tag_payloads_match_rails() {
                 &renderer_ctx(),
                 &rest_serializer::AdminTag {
                     tag: rest_serializer::FullTag {
-                        id: entry["id"]
-                            .as_str()
-                            .expect("id")
-                            .parse()
-                            .expect("numeric id"),
+                        id: Some(
+                            entry["id"]
+                                .as_str()
+                                .expect("id")
+                                .parse()
+                                .expect("numeric id"),
+                        ),
                         display_name: entry["name"].as_str().map(str::to_owned),
                         name: tag_name_from_url(entry["url"].as_str().expect("url")),
                         history: entry["history"].clone(),
@@ -522,11 +524,13 @@ fn the_admin_trends_payloads_match_rails() {
                 &renderer_ctx(),
                 &rest_serializer::AdminTag {
                     tag: rest_serializer::FullTag {
-                        id: entry["id"]
-                            .as_str()
-                            .expect("id")
-                            .parse()
-                            .expect("numeric id"),
+                        id: Some(
+                            entry["id"]
+                                .as_str()
+                                .expect("id")
+                                .parse()
+                                .expect("numeric id"),
+                        ),
                         display_name: entry["name"].as_str().map(str::to_owned),
                         name: tag_name_from_url(entry["url"].as_str().expect("url")),
                         history: entry["history"].clone(),

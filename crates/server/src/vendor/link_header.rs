@@ -1,31 +1,20 @@
-use std::sync::OnceLock;
-
 use regex::Regex;
 
 const TOKEN: &str = r#"([^()<>@,;:"\[\]?={} \t\r\n\x0c\x0b]+)"#;
 const QUOTED: &str = r#""((?:[^"\\]|\\.)*)""#;
 
-fn href_regex() -> &'static Regex {
-    static REGEX: OnceLock<Regex> = OnceLock::new();
-    REGEX.get_or_init(|| Regex::new(r"^ *< *([^>]*) *> *;? *").expect("valid href pattern"))
-}
+static HREF_REGEX: std::sync::LazyLock<Regex> =
+    std::sync::LazyLock::new(|| Regex::new(r"^ *< *([^>]*) *> *;? *").expect("valid href pattern"));
 
-fn attr_regex() -> &'static Regex {
-    static REGEX: OnceLock<Regex> = OnceLock::new();
-    REGEX.get_or_init(|| {
-        Regex::new(&format!("^{TOKEN} *= *(?:{TOKEN}|{QUOTED}) *")).expect("valid attr pattern")
-    })
-}
+static ATTR_REGEX: std::sync::LazyLock<Regex> = std::sync::LazyLock::new(|| {
+    Regex::new(&format!("^{TOKEN} *= *(?:{TOKEN}|{QUOTED}) *")).expect("valid attr pattern")
+});
 
-fn semi_regex() -> &'static Regex {
-    static REGEX: OnceLock<Regex> = OnceLock::new();
-    REGEX.get_or_init(|| Regex::new(r"^; *").expect("valid semi pattern"))
-}
+static SEMI_REGEX: std::sync::LazyLock<Regex> =
+    std::sync::LazyLock::new(|| Regex::new(r"^; *").expect("valid semi pattern"));
 
-fn comma_regex() -> &'static Regex {
-    static REGEX: OnceLock<Regex> = OnceLock::new();
-    REGEX.get_or_init(|| Regex::new(r"^, *").expect("valid comma pattern"))
-}
+static COMMA_REGEX: std::sync::LazyLock<Regex> =
+    std::sync::LazyLock::new(|| Regex::new(r"^, *").expect("valid comma pattern"));
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Link {
@@ -81,7 +70,7 @@ pub fn parse(link_header: &str) -> LinkHeader {
     let mut rest = link_header;
     let mut links = Vec::new();
 
-    while let Some(captures) = href_regex().captures(rest) {
+    while let Some(captures) = HREF_REGEX.captures(rest) {
         let href = captures
             .get(1)
             .map(|group| group.as_str().to_owned())
@@ -89,7 +78,7 @@ pub fn parse(link_header: &str) -> LinkHeader {
         rest = &rest[captures.get(0).expect("whole match").end()..];
 
         let mut attr_pairs = Vec::new();
-        while let Some(captures) = attr_regex().captures(rest) {
+        while let Some(captures) = ATTR_REGEX.captures(rest) {
             let name = captures
                 .get(1)
                 .map(|group| group.as_str().to_owned())
@@ -102,7 +91,7 @@ pub fn parse(link_header: &str) -> LinkHeader {
             attr_pairs.push((name, value));
             rest = &rest[captures.get(0).expect("whole match").end()..];
 
-            match semi_regex().find(rest) {
+            match SEMI_REGEX.find(rest) {
                 Some(matched) => rest = &rest[matched.end()..],
                 None => break,
             }
@@ -110,7 +99,7 @@ pub fn parse(link_header: &str) -> LinkHeader {
 
         links.push(Link { href, attr_pairs });
 
-        match comma_regex().find(rest) {
+        match COMMA_REGEX.find(rest) {
             Some(matched) => rest = &rest[matched.end()..],
             None => break,
         }

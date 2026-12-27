@@ -76,12 +76,10 @@ pub async fn call_with(
         Filter::All => MAX_ALL_REPLIES,
     };
 
-    let draft = match signer {
+    let signing = match signer {
         None => context.signer_for(None).await?,
         Some(_) => None,
     };
-    let signing =
-        draft.map(crate::app::lib::http_signature_draft::HttpSignatureDraft::into_request_signer);
     let signer = signer.or(signing.as_ref());
 
     let fetched = crate::app::helpers::json_ld_helper::collection_items(
@@ -133,12 +131,7 @@ async fn filter_all_replies(
 ) -> AppResult<Vec<String>> {
     let mut uris: Vec<String> = items
         .iter()
-        .filter_map(|item| {
-            crate::app::helpers::json_ld_helper::value_or_id(item)
-                .as_ref()
-                .and_then(Value::as_str)
-                .map(str::to_owned)
-        })
+        .filter_map(|item| crate::app::helpers::json_ld_helper::value_or_id_string(Some(item)))
         .collect();
 
     let parent_id: Option<i64> = sqlx::query_scalar(
@@ -214,12 +207,7 @@ async fn filter_all_replies(
 fn filter_replies(reference_uri: &str, items: &[Value]) -> Vec<String> {
     items
         .iter()
-        .filter_map(|item| {
-            crate::app::helpers::json_ld_helper::value_or_id(item)
-                .as_ref()
-                .and_then(Value::as_str)
-                .map(str::to_owned)
-        })
+        .filter_map(|item| crate::app::helpers::json_ld_helper::value_or_id_string(Some(item)))
         .filter(|uri| {
             crate::app::helpers::json_ld_helper::non_matching_uri_hosts(reference_uri, Some(uri))
                 != Some(true)

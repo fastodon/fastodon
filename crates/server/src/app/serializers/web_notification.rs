@@ -23,19 +23,19 @@ pub struct Notification<'a> {
 
 pub fn serialize(notification: &Notification<'_>) -> Value {
     let locale = notification.preferred_locale.unwrap_or("en");
-    let name = if is_blank(notification.from_display_name) {
-        notification.from_username
-    } else {
-        notification.from_display_name
-    };
+    let name = crate::app::helpers::accounts_helper::name_or_username(
+        notification.from_display_name,
+        notification.from_username,
+    );
     let source = notification
         .target_spoiler_text
         .filter(|value| !is_blank(value))
         .or(notification.target_text)
         .unwrap_or(notification.from_note);
-    let body = truncate(
+    let body = crate::vendor::action_view::truncate_text(
         &crate::vendor::html_entities::decode(&strip_tags(source)),
         140,
+        "...",
     );
 
     let mut output = Map::new();
@@ -132,14 +132,4 @@ fn strip_tags(html: &str) -> String {
         .map(crate::vendor::html5_serialize::Dom::text_content)
         .collect();
     crate::vendor::html5_serialize::serialize(&[crate::vendor::html5_serialize::Dom::Text(text)])
-}
-
-fn truncate(value: &str, length: usize) -> String {
-    let count = value.chars().count();
-    if count <= length {
-        return value.to_owned();
-    }
-    let omission = "...";
-    let keep = length.saturating_sub(omission.chars().count());
-    value.chars().take(keep).chain(omission.chars()).collect()
 }

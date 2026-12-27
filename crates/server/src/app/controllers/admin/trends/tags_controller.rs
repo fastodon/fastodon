@@ -3,18 +3,16 @@ use std::collections::HashMap;
 
 use axum::extract::{ConnectInfo, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::{get, post};
 use axum::{Extension, Router};
 use serde_json::Value;
 
 use crate::app::controllers::admin::base_controller::authorize;
-use crate::app::controllers::admin::base_controller::{
-    begin_page, finish_page, finish_redirect, finish_response,
-};
+use crate::app::controllers::admin::base_controller::{begin_page, finish_page, finish_response};
 use crate::app::controllers::application_controller::Web;
 use crate::app::views::admin::trends::tags::{index as index_view, tag as item_view, FILTER_KEYS};
-use crate::app::views::admin_page::{self, AdminPage};
+use crate::app::views::admin_page;
 use crate::app::views::page;
 use crate::app::views::views_i18n::t;
 use crate::error::{AppError, AppResult};
@@ -36,13 +34,22 @@ pub fn routes() -> Router<AppState> {
         .route("/admin/trends/tags/batch", post(batch))
 }
 
-pub(super) fn ordered(query: &HashMap<String, String>) -> Vec<(String, String)> {
+pub(crate) fn ordered(query: &HashMap<String, String>) -> Vec<(String, String)> {
     let mut pairs: Vec<(String, String)> = query
         .iter()
         .map(|(key, value)| (key.clone(), value.clone()))
         .collect();
     pairs.sort_by(|left, right| left.0.cmp(&right.0));
     pairs
+}
+
+/// The links and statuses filters, `trending` defaulting to `all`.
+pub(super) fn with_trending_default(filters: &[(String, String)]) -> HashMap<String, String> {
+    let mut lookup: HashMap<String, String> = filters.iter().cloned().collect();
+    lookup
+        .entry("trending".to_owned())
+        .or_insert_with(|| "all".to_owned());
+    lookup
 }
 
 pub(super) fn slice(params: &[(String, String)], keys: &[&str]) -> Vec<(String, String)> {
@@ -59,18 +66,6 @@ pub(super) fn carried(params: &[(String, String)], keys: &[&str]) -> Vec<(String
         .filter(|(key, value)| keys.contains(&key.as_str()) && !is_blank(value))
         .cloned()
         .collect()
-}
-
-pub(super) fn ids_from(params: &Parameters, object: &str, field: &str) -> Vec<i64> {
-    match params.dig(&[object, field]) {
-        Some(Value::Array(items)) => items
-            .iter()
-            .filter_map(crate::vendor::action_controller::to_param_string)
-            .filter(|value| !value.is_empty())
-            .map(|value| crate::vendor::ruby_coerce::to_i(&value))
-            .collect(),
-        _ => Vec::new(),
-    }
 }
 
 pub(super) fn action_from_button(params: &Parameters, names: &[&str]) -> Option<String> {
@@ -149,10 +144,7 @@ pub async fn index(
     headers: HeaderMap,
     axum::extract::RawQuery(raw): axum::extract::RawQuery,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::tag::review)?;
         let query = crate::vendor::action_controller::Parameters::query_strings(raw.as_deref())?;
@@ -169,10 +161,7 @@ pub async fn batch(
     axum::extract::RawQuery(raw): axum::extract::RawQuery,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         let account_id = authorize(&web, crate::policies::tag::review)?;
         let query = crate::vendor::action_controller::Parameters::query_strings(raw.as_deref())?;
@@ -186,17 +175,19 @@ pub async fn batch(
                 "alert",
                 Value::String(t(&locale, "admin.trends.tags.no_tag_selected").to_owned()),
             );
-            return Ok(finish_redirect(&mut web, &redirect));
+            return Ok(web.redirect_to(&redirect));
         }
 
         let form = TagBatch {
-            tag_ids: ids_from(&params, "trends_tag_batch", "tag_ids"),
+            tag_ids: params
+                .dig_ids(&["trends_tag_batch", "tag_ids"])
+                .unwrap_or_default(),
             action: action_from_button(&params, &["approve", "reject"]),
             current_account_id: Some(account_id),
         };
 
         form.save(state.writing(), |_| Ok(())).await?;
-        Ok(finish_redirect(&mut web, &redirect))
+        Ok(web.redirect_to(&redirect))
     }
     .await;
     finish_response(&mut web, result)
@@ -279,15 +270,11 @@ async fn render_index(
     );
     let filters_for_page = filters.clone();
     let pagination = page::paginate(state, &locale, number, total_pages, &|page| {
-        let mut pairs: Vec<(&str, Option<String>)> = filters_for_page
-            .iter()
-            .filter(|(key, _)| key != "page")
-            .map(|(key, value)| (key.as_str(), Some(value.clone())))
-            .collect();
-        if page > 1 {
-            pairs.push(("page", Some(page.to_string())));
-        }
-        crate::config::routes::with_query(TAGS_PATH, &pairs)
+        crate::app::views::page::page_url(
+            TAGS_PATH,
+            crate::app::views::page::carry(&filters_for_page),
+            page,
+        )
     });
 
     let token = web.csrf_token();
@@ -307,17 +294,5 @@ async fn render_index(
     });
     let title = index_view::page_title(&locale);
 
-    admin_page::render(
-        state,
-        web,
-        &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: TAGS_PATH.to_owned(),
-        },
-    )
-    .await
+    admin_page::render_plain(state, web, &locale, &title, &body, TAGS_PATH).await
 }

@@ -39,9 +39,7 @@ pub async fn perform(
             custom_emoji: None,
         });
 
-    let mut payload = crate::app::serializers::ap_serializer::render_rest(
-        &inline_renderer::reaction_doc(renderer, &reaction, None),
-    );
+    let mut payload = inline_renderer::render_reaction(renderer, &reaction, None);
     if let Some(map) = payload.as_object_mut() {
         map.insert(
             "announcement_id".to_owned(),

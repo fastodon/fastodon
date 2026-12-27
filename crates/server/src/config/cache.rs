@@ -141,6 +141,24 @@ pub async fn delete(redis: &mut ConnectionManager, key: &str) -> AppResult<()> {
     Ok(())
 }
 
+/// `delete_multi`: one DEL for all the keys.
+pub async fn delete_multi(
+    redis: &mut ConnectionManager,
+    keys: impl IntoIterator<Item = impl AsRef<str>>,
+) -> AppResult<()> {
+    let keys: Vec<String> = keys
+        .into_iter()
+        .map(|key| normalize_key(key.as_ref()))
+        .collect();
+    if keys.is_empty() {
+        return Ok(());
+    }
+    if let Err(error) = redis.del::<_, i64>(keys).await {
+        cache_error("delete_multi_entries", "false", &error);
+    }
+    Ok(())
+}
+
 fn cache_error(method: &str, returning: &str, error: &redis::RedisError) {
     tracing::error!("RedisCacheStore: {method} failed, returned {returning}: RedisError: {error}");
 }

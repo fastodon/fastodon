@@ -72,12 +72,11 @@ pub async fn call<V: ActorVerifier + Sync>(
         return quote.reject(context.pool).await;
     };
 
-    let attributed_to = crate::app::helpers::json_ld_helper::value_or_id(
-        json.get("attributedTo").unwrap_or(&Value::Null),
-    );
+    let attributed_to =
+        crate::app::helpers::json_ld_helper::value_or_id_string(json.get("attributedTo"));
     if crate::app::helpers::json_ld_helper::non_matching_uri_hosts(
         &approval_uri,
-        attributed_to.as_ref().and_then(Value::as_str),
+        attributed_to.as_deref(),
     )
     .unwrap_or(true)
     {
@@ -124,11 +123,8 @@ async fn quoted_account_is_local(context: &Context<'_>, quote: &Quote) -> AppRes
     let Some(quoted_account_id) = quote.quoted_account_id else {
         return Ok(false);
     };
-    let domain: Option<String> = sqlx::query_scalar("SELECT domain FROM accounts WHERE id = $1")
-        .bind(quoted_account_id)
-        .fetch_optional(context.pool)
-        .await?
-        .flatten();
+    let domain: Option<String> =
+        crate::models::account::domain_of(context.pool, quoted_account_id).await?;
     Ok(domain.is_none())
 }
 
@@ -161,12 +157,10 @@ async fn fetch_approval_object(
 
     let follower_id =
         crate::models::account::first_local_follower_id(context.pool, quote.account_id).await?;
-    let draft = match signer {
+    let signing = match signer {
         None => context.signer_for(follower_id).await?,
         Some(_) => None,
     };
-    let signing =
-        draft.map(crate::app::lib::http_signature_draft::HttpSignatureDraft::into_request_signer);
     let signer = signer.or(signing.as_ref());
 
     match crate::app::helpers::json_ld_helper::fetch_resource(
@@ -176,7 +170,6 @@ async fn fetch_approval_object(
         context.date,
         context.environment,
         signer,
-        crate::app::lib::request::DEFAULT_BODY_LIMIT,
     )
     .await
     {
@@ -213,10 +206,9 @@ async fn status_uri(context: &Context<'_>, status_id: i64) -> AppResult<Option<S
 
 async fn matching_quote_uri(context: &Context<'_>, quote: &Quote, json: &Value) -> AppResult<bool> {
     let expected = status_uri(context, quote.status_id).await?;
-    let found = crate::app::helpers::json_ld_helper::value_or_id(
-        json.get("interactingObject").unwrap_or(&Value::Null),
-    );
-    Ok(expected.as_deref() == found.as_ref().and_then(Value::as_str))
+    Ok(expected.as_deref()
+        == crate::app::helpers::json_ld_helper::value_or_id_string(json.get("interactingObject"))
+            .as_deref())
 }
 
 async fn matching_quoted_post(
@@ -228,10 +220,9 @@ async fn matching_quoted_post(
         return Ok(false);
     };
     let expected = status_uri(context, quoted_status_id).await?;
-    let found = crate::app::helpers::json_ld_helper::value_or_id(
-        json.get("interactionTarget").unwrap_or(&Value::Null),
-    );
-    Ok(expected.as_deref() == found.as_ref().and_then(Value::as_str))
+    Ok(expected.as_deref()
+        == crate::app::helpers::json_ld_helper::value_or_id_string(json.get("interactionTarget"))
+            .as_deref())
 }
 
 async fn matching_quoted_author(
@@ -249,10 +240,9 @@ async fn matching_quoted_author(
             .uri_for(&crate::app::lib::activitypub_tag_manager::Target::Account(
                 crate::app::lib::inline_renderer::account_ref(&account),
             ));
-    let found = crate::app::helpers::json_ld_helper::value_or_id(
-        json.get("attributedTo").unwrap_or(&Value::Null),
-    );
-    Ok(expected.as_deref() == found.as_ref().and_then(Value::as_str))
+    Ok(expected.as_deref()
+        == crate::app::helpers::json_ld_helper::value_or_id_string(json.get("attributedTo"))
+            .as_deref())
 }
 
 async fn fetch_quoted_post_if_needed<V: ActorVerifier + Sync>(
@@ -380,7 +370,26 @@ async fn assign_quoted_status(
     let Some(status) = StatusRow::find_by_id(context.pool, status_id).await? else {
         return Ok(());
     };
-    if status.reblog_of_id.is_some() {
+    // `@quote.update(quoted_status:)` is refused by the quote's validations.
+    let account_local = crate::models::account::find(context.pool, quote.account_id)
+        .await?
+        .is_local();
+    let errors = crate::models::quote::validate(
+        quote.activity_uri.as_deref(),
+        quote.approval_uri.as_deref(),
+        quote.account_id,
+        Some(status.account_id),
+        &crate::models::quote::Facts {
+            account_local,
+            quoted_account_local: Some(status.is_local()),
+            quoted_status_distributable: Some(
+                crate::models::status::Visibility::from_i32(status.visibility)
+                    .is_some_and(crate::models::status::Visibility::is_distributable),
+            ),
+            quoted_status_is_reblog: Some(status.reblog_of_id.is_some()),
+        },
+    );
+    if !errors.is_empty() {
         return Ok(());
     }
 

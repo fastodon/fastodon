@@ -5,7 +5,7 @@ use crate::vendor::simple_form::{self, Input, Kind};
 
 pub const TITLE_KEY: &str = "admin.settings.registrations.title";
 
-pub const REGISTRATION_MODES: [&str; 3] = ["open", "approved", "none"];
+pub use crate::models::form::admin_settings::REGISTRATION_MODES;
 
 pub struct Show<'a> {
     pub locale: &'a str,

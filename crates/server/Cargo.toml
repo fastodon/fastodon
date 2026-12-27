@@ -37,7 +37,6 @@ futures-util = { version = "0.3", default-features = false, features = ["std"] }
 serde_json = { version = "1", features = ["preserve_order", "raw_value"] }
 serde_json_canonicalizer = "0.4.1"
 multibase = "0.9.3"
-sha2 = "0.11"
 openssl = "0.10"
 rustls-native-certs = "0.8"
 qrcode = { version = "0.15.0", default-features = false }

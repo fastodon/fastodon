@@ -9,7 +9,7 @@ use crate::app::controllers::concerns::api::pagination::{self, Params, DEFAULT_A
 use crate::auth::{CurrentUser, OptionalCurrentUser};
 use crate::error::{AppError, AppResult};
 use crate::models::account::AccountRow;
-use crate::{app::serializers::ap_serializer, app::serializers::rest_serializer, AppState};
+use crate::{app::serializers::ap_serializer, AppState};
 
 pub fn routes() -> Router<AppState> {
     Router::new()
@@ -76,14 +76,8 @@ pub async fn index(
         .api_v1_account_endorsements_url(account.id);
     let window = pagination::window(&base, &params, &ids, limit, false);
 
-    let mut response = (
-        pagination::headers(window.next_path.as_deref(), window.prev_path.as_deref()),
-        Json(Value::Array(documents)),
-    )
-        .into_response();
-    if user.resource_owner().is_none() {
-        caching_concern::cache_if_unauthenticated(&mut response);
-    }
+    let mut response = (window.headers(), Json(Value::Array(documents))).into_response();
+    caching_concern::cache_if_unauthenticated(&mut response, user.resource_owner());
     Ok(response)
 }
 
@@ -94,14 +88,12 @@ async fn endorsed(
     max_id: Option<i64>,
     since_id: Option<i64>,
 ) -> AppResult<Vec<(i64, i64)>> {
-    Ok(sqlx::query_as::<_, (i64, i64)>(
-        "SELECT account_pins.id, account_pins.target_account_id FROM account_pins \
-         JOIN accounts ON accounts.id = account_pins.target_account_id \
-         WHERE account_pins.account_id = $1 AND accounts.suspended_at IS NULL AND accounts.requested_deletion_at IS NULL \
-           AND ($2::bigint IS NULL OR account_pins.id < $2) \
-           AND ($3::bigint IS NULL OR account_pins.id > $3) \
+    Ok(sqlx::query_as::<_, (i64, i64)>(sqlx::AssertSqlSafe(format!(
+        "{} AND ($2::bigint IS NULL OR account_pins.id < $2) \
+         AND ($3::bigint IS NULL OR account_pins.id > $3) \
          ORDER BY account_pins.id DESC LIMIT $4",
-    )
+        crate::models::account_pin::ENDORSED_SCOPE
+    )))
     .bind(account_id)
     .bind(max_id)
     .bind(since_id)
@@ -167,26 +159,17 @@ async fn render_relationship(
     user: &CurrentUser,
     account: &AccountRow,
 ) -> AppResult<Response> {
-    let mut redis = state.redis.clone();
-    let accounts = vec![
-        crate::app::presenters::account_relationships_presenter::AccountReference {
-            id: account.id,
-            domain: account.domain.clone(),
-        },
-    ];
-    let relationships = crate::app::presenters::account_relationships_presenter::AccountRelationships::load(
+    let reference = crate::app::presenters::account_relationships_presenter::AccountReference {
+        id: account.id,
+        domain: account.domain.clone(),
+    };
+    let document = crate::app::presenters::account_relationships_presenter::relationship_json(
         state.reading(),
-        &mut redis,
-        &accounts,
+        &mut state.redis.clone(),
         user.account_id,
-        crate::app::presenters::account_relationships_presenter::AccountRelationshipOverrides::default(),
+        account.id,
+        Some(reference),
     )
     .await?;
-
-    Ok(
-        Json(ap_serializer::render_rest(&rest_serializer::relationship(
-            &relationships.relationship(account.id),
-        )))
-        .into_response(),
-    )
+    Ok(Json(document).into_response())
 }

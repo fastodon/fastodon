@@ -1,14 +1,10 @@
-use crate::vendor::ruby_string::is_blank;
 use axum::extract::{ConnectInfo, Path, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::get;
 use axum::{Extension, Router};
 
-use crate::app::controllers::admin::base_controller::current_user;
-use crate::app::controllers::admin::base_controller::{
-    begin_page, finish_page, finish_redirect, finish_response, FORBIDDEN,
-};
+use crate::app::controllers::admin::base_controller::{begin_page, finish_page, finish_response};
 use crate::app::controllers::application_controller::Web;
 use crate::app::views::admin::email_subscriptions::index::{
     self as index_view, AccountRow, Index, Role,
@@ -17,7 +13,7 @@ use crate::app::views::admin::email_subscriptions::{self as shared, status};
 use crate::app::views::admin_page::{self, AdminPage};
 use crate::app::views::page;
 use crate::app::views::views_i18n::t;
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 use crate::models::email_subscription::EmailSubscription;
 use crate::vendor::action_view::{self, AttrValue, Content};
 use crate::AppState;
@@ -51,17 +47,7 @@ pub fn routes() -> Router<AppState> {
         )
 }
 
-pub fn authorize(
-    web: &Web,
-    allowed: impl Fn(&crate::policies::Actor<'_>) -> bool,
-) -> AppResult<()> {
-    let current = current_user(web)?;
-    if allowed(&current.actor()) {
-        Ok(())
-    } else {
-        Err(AppError::Forbidden(FORBIDDEN.to_owned()))
-    }
-}
+pub use crate::app::controllers::admin::base_controller::authorize;
 
 pub async fn feature_enabled(state: &AppState) -> AppResult<bool> {
     let mut redis = state.redis.clone();
@@ -90,10 +76,7 @@ pub async fn index(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::email_subscription::index)?;
         render_index(&state, &mut web).await
@@ -108,17 +91,14 @@ pub async fn destroy(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::email_subscription::destroy)?;
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let record = EmailSubscription::find(state.reading(), id).await?;
         let account_id = record.account_id;
         record.destroy(state.writing()).await?;
-        Ok(finish_redirect(&mut web, &account_path(account_id)))
+        Ok(web.redirect_to(&account_path(account_id)))
     }
     .await;
     finish_response(&mut web, result)
@@ -129,10 +109,7 @@ pub async fn disable(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::email_subscription::disable)?;
         set_feature(&state, false).await?;
@@ -143,7 +120,7 @@ pub async fn disable(
                 t(&locale, "admin.email_subscriptions.disabled_msg").to_owned(),
             ),
         );
-        Ok(finish_redirect(&mut web, EMAIL_SUBSCRIPTIONS_PATH))
+        Ok(web.redirect_to(EMAIL_SUBSCRIPTIONS_PATH))
     }
     .await;
     finish_response(&mut web, result)
@@ -154,10 +131,7 @@ pub async fn purge(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::email_subscription::purge)?;
         let mut redis = state.redis.clone();
@@ -174,7 +148,7 @@ pub async fn purge(
                 t(&locale, "admin.email_subscriptions.purged_msg").to_owned(),
             ),
         );
-        Ok(finish_redirect(&mut web, EMAIL_SUBSCRIPTIONS_PATH))
+        Ok(web.redirect_to(EMAIL_SUBSCRIPTIONS_PATH))
     }
     .await;
     finish_response(&mut web, result)
@@ -271,11 +245,9 @@ async fn render_index(state: &AppState, web: &mut Web) -> AppResult<page::Render
                 .bind(*account_id)
                 .fetch_one(state.reading())
                 .await?;
-        let display = if is_blank(display_name) {
-            username.clone()
-        } else {
-            display_name.clone()
-        };
+        let display =
+            crate::app::helpers::accounts_helper::name_or_username(display_name, username)
+                .to_owned();
         let avatar_tag = crate::vendor::action_view::self_closing(
             "img",
             &[

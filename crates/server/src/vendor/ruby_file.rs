@@ -10,6 +10,25 @@ pub fn basename(path: &str) -> &str {
     trimmed.rsplit('/').next().unwrap_or(trimmed)
 }
 
+/// `File.extname`: the last extension of a base name, with its dot; none for a dotfile.
+pub fn extname(base: &str) -> String {
+    let Some(index) = base.rfind('.') else {
+        return String::new();
+    };
+    let stem = &base[..index];
+    if stem.is_empty() || stem.chars().all(|c| c == '.') {
+        return String::new();
+    }
+    base[index..].to_owned()
+}
+
+/// `File.basename(path, '.*')`.
+pub fn basename_without_extension(path: &str) -> String {
+    let base = basename(path);
+    let extension = extname(base);
+    base[..base.len() - extension.len()].to_owned()
+}
+
 #[cfg(test)]
 mod tests {
     use super::basename;

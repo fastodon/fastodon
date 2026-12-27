@@ -105,7 +105,7 @@ pub struct AppStateData {
     pool: Database,
     metrics: StreamingMetrics,
     redis: crate::redis_runtime::RedisSubscriber,
-    redis_client: crate::redis::RedisConnector,
+    redis_commands: Arc<crate::redis_runtime::RedisCommands>,
     trusted_proxies: Vec<crate::proxy::TrustedProxy>,
     next_listener_id: std::sync::atomic::AtomicU64,
     redis_metrics_position: std::sync::atomic::AtomicU64,
@@ -133,7 +133,7 @@ impl AppState {
             pool,
             metrics,
             redis,
-            redis_client: redis_client.into(),
+            redis_commands: crate::redis_runtime::RedisCommands::new(redis_client),
             trusted_proxies,
             next_listener_id: std::sync::atomic::AtomicU64::new(1),
             redis_metrics_position: std::sync::atomic::AtomicU64::new(redis_metrics_position),
@@ -154,7 +154,8 @@ impl AppState {
     }
 
     fn start_heartbeat(&self, channel_ids: Vec<String>) -> Option<tokio::task::JoinHandle<()>> {
-        crate::redis_runtime::subscription_heartbeat(&self.redis_client, channel_ids, None).ok()
+        crate::redis_runtime::subscription_heartbeat(self.redis_commands.clone(), channel_ids, None)
+            .ok()
     }
 
     fn next_listener_id(&self) -> ListenerId {

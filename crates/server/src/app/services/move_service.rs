@@ -24,13 +24,7 @@ pub async fn call(
     .execute(pool)
     .await?;
 
-    crate::support::chewy::strategy::mastodon::update(
-        redis,
-        crate::config::chewy::enabled_from_process(),
-        crate::app::chewy::Index::Accounts,
-        &[migration.account_id],
-    )
-    .await?;
+    crate::models::account::updated(redis, migration.account_id, true).await?;
 
     workers::perform_async(
         redis,

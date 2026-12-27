@@ -1159,7 +1159,7 @@ fn the_admin_and_misc_serializers_match_ruby() {
         &rest::full_tag(
             &ctx(),
             &rest::FullTag {
-                id: 4,
+                id: Some(4),
                 display_name: some("Rust"),
                 name: "rust".into(),
                 history: json!([{"day": "1700000000", "uses": "5", "accounts": "3"}]),
@@ -1771,7 +1771,7 @@ fn the_scheduled_status_and_translation_serializers_match_ruby() {
         &corpus,
         "scheduled_status/basic",
         &rest::scheduled_status(&rest::ScheduledStatus {
-            id: 12,
+            id: Some(12),
             scheduled_at: Some(parsed("2024-08-01T09:00:00.000Z")),
             params: json!({
                 "text": "hi",
@@ -1785,7 +1785,7 @@ fn the_scheduled_status_and_translation_serializers_match_ruby() {
         &corpus,
         "scheduled_status/no_quote",
         &rest::scheduled_status(&rest::ScheduledStatus {
-            id: 13,
+            id: Some(13),
             scheduled_at: Some(parsed("2024-08-02T09:00:00.000Z")),
             params: json!({ "text": "yo" }),
             media_attachments: vec![],
@@ -1795,7 +1795,7 @@ fn the_scheduled_status_and_translation_serializers_match_ruby() {
         &corpus,
         "scheduled_status/first_wins",
         &rest::scheduled_status(&rest::ScheduledStatus {
-            id: 14,
+            id: Some(14),
             scheduled_at: Some(parsed("2024-08-03T09:00:00.000Z")),
             params: json!({
                 "quote_approval_policy": public_auto | followers_auto,
@@ -1809,7 +1809,7 @@ fn the_scheduled_status_and_translation_serializers_match_ruby() {
         &corpus,
         "scheduled_status/followers_only",
         &rest::scheduled_status(&rest::ScheduledStatus {
-            id: 15,
+            id: Some(15),
             scheduled_at: Some(parsed("2024-08-04T09:00:00.000Z")),
             params: json!({ "quote_approval_policy": followers_auto }),
             media_attachments: vec![],
@@ -2642,7 +2642,7 @@ fn the_admin_serializers_match_ruby() {
             &ctx(),
             &rest::AdminTag {
                 tag: rest::FullTag {
-                    id: 4,
+                    id: Some(4),
                     display_name: some("Rust"),
                     name: "rust".into(),
                     history: json!([{ "day": "1700000000", "uses": "5", "accounts": "3" }]),
@@ -2970,7 +2970,7 @@ fn the_collection_search_and_dedup_serializers_match_ruby() {
             hashtags: vec![rest::full_tag(
                 &ctx(),
                 &rest::FullTag {
-                    id: 7,
+                    id: Some(7),
                     display_name: some("Art"),
                     name: "art".into(),
                     history: json!([]),

@@ -66,18 +66,10 @@ fn split_alternate_domains(raw: &str) -> Vec<String> {
         Regex::new(r"[\t\n\x0B\x0C\r ]*,[\t\n\x0B\x0C\r ]*").expect("separator regex is valid")
     });
 
-    let mut fields = Vec::new();
-    let mut last = 0;
-    for m in re.find_iter(raw) {
-        fields.push(raw[last..m.start()].to_owned());
-        last = m.end();
-    }
-    fields.push(raw[last..].to_owned());
-
-    while fields.last().is_some_and(String::is_empty) {
-        fields.pop();
-    }
-    fields
+    crate::vendor::ruby_string::without_trailing_empty(re.split(raw))
+        .into_iter()
+        .map(str::to_owned)
+        .collect()
 }
 
 #[cfg(test)]

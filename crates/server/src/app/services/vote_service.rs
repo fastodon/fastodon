@@ -22,7 +22,7 @@ pub async fn call(
     account: &AccountRow,
     poll: &PollRow,
     choices: &[String],
-    payload: &(dyn Fn(&PollVote) -> String + Send + Sync),
+    ctx: &crate::app::serializers::ap_serializer::Ctx,
 ) -> AppResult<Vec<PollVote>> {
     if choices.is_empty() {
         return Ok(Vec::new());
@@ -70,11 +70,7 @@ pub async fn call(
             Ok::<_, AppError>((already_voted, votes))
         },
     )
-    .await
-    .map_err(|error| match error {
-        crate::models::concerns::lockable::Error::Redis(error) => AppError::Redis(error),
-        other => AppError::Internal(other.to_string()),
-    })?;
+    .await?;
 
     let (already_voted, votes) = locked.transpose()?.unwrap_or((true, Vec::new()));
 
@@ -99,12 +95,28 @@ pub async fn call(
         return Ok(votes);
     }
 
+    let status = crate::models::status::StatusRow::find(pool, poll.status_id).await?;
     for vote in &votes {
+        // `serialize_payload(vote, ActivityPub::VoteSerializer).to_json`.
+        let record = crate::app::serializers::ap_serializer::Vote {
+            uri: vote.uri.clone(),
+            id: vote.id,
+            account: crate::app::lib::inline_renderer::account_ref(account),
+            choice: vote.choice.to_string(),
+            poll_options: poll.options.clone(),
+            poll_status: crate::app::lib::inline_renderer::status_ref(&status, &author, None),
+            poll_account: crate::app::lib::inline_renderer::account_ref(&author),
+        };
+        let payload = crate::vendor::active_support_json::encode(
+            &crate::app::serializers::ap_serializer::render(
+                &crate::app::serializers::ap_serializer::vote(ctx, &record),
+            ),
+        );
         workers::perform_async(
             redis,
             workers::activitypub_delivery(),
             vec![
-                serde_json::json!(payload(vote)),
+                serde_json::json!(payload),
                 serde_json::json!(account.id),
                 serde_json::json!(author.inbox_url),
             ],
@@ -147,10 +159,9 @@ async fn increment_voters_count(
             )
             .await;
 
-        match outcome {
-            Ok(_) => return Ok(()),
-            Err(AppError::Validation(message)) if message == "Stale poll" => continue,
-            Err(error) => return Err(error),
+        // `rescue ActiveRecord::StaleObjectError`: another vote moved the counter; retry.
+        if outcome?.is_ok() {
+            return Ok(());
         }
     }
 }

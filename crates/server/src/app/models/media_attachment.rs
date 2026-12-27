@@ -258,16 +258,14 @@ fn attachment_error(error: crate::models::concerns::attachmentable::Error) -> Ap
     use crate::models::concerns::attachmentable::Error;
     match error {
         Error::Dimensions(message) => AppError::RawValidation(message),
-        Error::SpoofedMediaType => crate::app::lib::validation_error_formatter::validation(&[
-            crate::app::lib::validation_error_formatter::Entry::new(
-                MODEL_NAME,
-                "file",
-                "spoofed_media_type",
-            ),
-        ]),
-        Error::NoFileName => crate::app::lib::validation_error_formatter::validation(&[
-            crate::app::lib::validation_error_formatter::Entry::new(MODEL_NAME, "file", "blank"),
-        ]),
+        Error::SpoofedMediaType => crate::app::lib::validation_error_formatter::error(
+            MODEL_NAME,
+            "file",
+            "spoofed_media_type",
+        ),
+        Error::NoFileName => {
+            crate::app::lib::validation_error_formatter::error(MODEL_NAME, "file", "blank")
+        }
     }
 }
 
@@ -494,9 +492,8 @@ impl MediaAttachmentRow {
         pool: &PgPool,
         redis: &mut redis::aio::ConnectionManager,
         storage: &crate::models::concerns::attachmentable::Storage<'_>,
-        cache_buster_enabled: bool,
     ) -> AppResult<()> {
-        let paths = if cache_buster_enabled {
+        let paths = if crate::config::cache_buster::CacheBusterConfig::enabled_from_process() {
             self.paths_to_cache_bust(storage.options)
         } else {
             Vec::new()
@@ -534,12 +531,21 @@ impl MediaAttachmentRow {
     }
 
     pub async fn find_by_id(pool: &PgPool, id: i64) -> AppResult<Option<Self>> {
-        Ok(sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM media_attachments WHERE id = $1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?)
+        crate::models::application_record::find_by_id(pool, "media_attachments", COLUMNS, id).await
+    }
+
+    /// `Status#ordered_media_attachments`: the status's attachments in its order, at most 4.
+    pub async fn ordered_for_status(
+        pool: &PgPool,
+        status: &crate::models::status::StatusRow,
+    ) -> AppResult<Vec<Self>> {
+        let rows = Self::for_status(pool, status.id).await?;
+        Ok(
+            ordered(&rows, status.ordered_media_attachment_ids.as_deref())
+                .into_iter()
+                .cloned()
+                .collect(),
+        )
     }
 
     pub async fn for_status(pool: &PgPool, status_id: i64) -> AppResult<Vec<Self>> {
@@ -979,11 +985,9 @@ impl MediaAttachmentRow {
             .map_err(|error| AppError::Internal(format!("upload staging: {error}")))?;
 
         let Some((source, original_filename)) = new.file else {
-            return Err(crate::app::lib::validation_error_formatter::validation(&[
-                crate::app::lib::validation_error_formatter::Entry::new(
-                    MODEL_NAME, "file", "blank",
-                ),
-            ]));
+            return Err(crate::app::lib::validation_error_formatter::error(
+                MODEL_NAME, "file", "blank",
+            ));
         };
 
         let path = staging.path().join(original_filename);
@@ -997,7 +1001,6 @@ impl MediaAttachmentRow {
             &path,
             original_filename,
             &detected,
-            false,
         )
         .await
         .map_err(attachment_error)?;
@@ -1177,13 +1180,11 @@ impl MediaAttachmentRow {
             }
         }
         if changes.thumbnail.is_some() && self.kind != KIND_AUDIO && self.kind != KIND_VIDEO {
-            return Err(crate::app::lib::validation_error_formatter::validation(&[
-                crate::app::lib::validation_error_formatter::Entry::new(
-                    MODEL_NAME,
-                    "thumbnail",
-                    "present",
-                ),
-            ]));
+            return Err(crate::app::lib::validation_error_formatter::error(
+                MODEL_NAME,
+                "thumbnail",
+                "present",
+            ));
         }
 
         if changes.description.is_some() || changes.focus.is_some() {
@@ -1245,20 +1246,13 @@ impl MediaAttachmentRow {
             remotable::Outcome::Rescued(_) => return Ok(Ok(())),
         };
 
-        let Ok(staging) = tempfile::tempdir() else {
+        let Ok((staging, path, detected)) = staged.write_to_tempdir().await else {
             return Ok(Ok(()));
         };
-        let path = staging.path().join(&staged.original_filename);
-        if tokio::fs::write(&path, &staged.bytes).await.is_err() {
-            return Ok(Ok(()));
-        }
-        let detected =
-            crate::support::paperclip::content_type_detector::detect_detached(&path).await;
         let Ok(prepared) = crate::models::concerns::attachmentable::prepare_attachment_detached(
             &path,
             &staged.original_filename,
             &detected,
-            false,
         )
         .await
         else {
@@ -1494,7 +1488,6 @@ impl MediaAttachmentRow {
             &path,
             original_filename,
             &detected,
-            false,
         )
         .await
         .map_err(|error| AppError::Validation(format!("{error:?}")))?;
@@ -1605,7 +1598,6 @@ impl MediaAttachmentRow {
             &path,
             &staged.original_filename,
             &detected,
-            false,
         )
         .await
         else {
@@ -1681,4 +1673,16 @@ impl MediaAttachmentRow {
 
         Ok(())
     }
+}
+
+/// `Status#ordered_media_attachments` over a status's loaded `media_attachments`.
+pub fn ordered<'a>(
+    rows: &'a [MediaAttachmentRow],
+    ordered_ids: Option<&[i64]>,
+) -> Vec<&'a MediaAttachmentRow> {
+    let ids: Vec<i64> = rows.iter().map(|row| row.id).collect();
+    crate::models::status::ordered_media_attachments(&ids, ordered_ids)
+        .into_iter()
+        .filter_map(|id| rows.iter().find(|row| row.id == id))
+        .collect()
 }

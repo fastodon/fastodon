@@ -3,7 +3,7 @@
 use chrono::NaiveDateTime;
 use sqlx::PgPool;
 
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 use crate::models::moderation_subscription_advisory::target_type_value;
 
 /// `enum :state, { new: 0, mailed: 1, applied: 2, dismissed: 3 }, prefix: :state`.
@@ -55,13 +55,7 @@ impl Suggestion {
     }
 
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Self> {
-        sqlx::query_as::<_, Self>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM moderation_suggestions WHERE id = $1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "moderation_suggestions", COLUMNS, id).await
     }
 
     /// `find_by(target_type:, target_key:, action:)`.

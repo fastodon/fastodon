@@ -229,7 +229,6 @@ async fn accounts_create_reattaches_then_rotate_modify_approve_backup_and_delete
                 min_age: None,
                 postpone_confirmation_emails: false,
                 rails_env: RailsEnv::Test,
-                pepper: None,
             },
             now,
         )

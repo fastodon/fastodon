@@ -82,13 +82,6 @@ fn serializer_error(error: SerializerError) -> AppError {
     AppError::Internal(format!("account reach filter: {error}"))
 }
 
-fn lock_error(error: lockable::Error) -> AppError {
-    match error {
-        lockable::Error::Redis(error) => AppError::Redis(error),
-        lockable::Error::RaceCondition(error) => AppError::Internal(error.to_string()),
-    }
-}
-
 /// `Addressable::URI.parse(url).normalized_host`.
 fn normalized_host(url: &str) -> AppResult<Option<String>> {
     Ok(crate::vendor::addressable_uri::Uri::parse_str(url)
@@ -387,8 +380,7 @@ impl AccountReachFilter {
             crate::vendor::secure_random::uuid(),
             || self.process_queued_additions(pool, redis),
         )
-        .await
-        .map_err(lock_error)?;
+        .await?;
         outcome.unwrap_or(Ok(()))
     }
 }
@@ -413,8 +405,7 @@ pub async fn update_account_reach(
             }
         },
     )
-    .await
-    .map_err(lock_error)?;
+    .await?;
     outcome.unwrap_or(Ok(()))
 }
 

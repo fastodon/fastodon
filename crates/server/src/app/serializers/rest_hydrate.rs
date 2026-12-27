@@ -154,7 +154,7 @@ pub async fn admin_report(
 
     let mut statuses = Vec::new();
     for row in StatusRow::find_by_ids(pool, &report.status_ids).await? {
-        statuses.push(inline_renderer::status_doc(pool, redis, renderer, &row, false, now).await?);
+        statuses.push(inline_renderer::status_doc(pool, redis, renderer, &row, now).await?);
     }
 
     let mut rules = Vec::new();

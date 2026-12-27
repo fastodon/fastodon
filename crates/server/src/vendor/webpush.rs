@@ -80,8 +80,7 @@ impl VapidKey {
         .map_err(|_| Error::Encryption)?;
         let payload = urlsafe_encode64(&payload, false);
         let signing_input = format!("{header}.{payload}");
-        use sha2::Digest;
-        let digest = sha2::Sha256::digest(signing_input.as_bytes());
+        let digest = openssl::sha::sha256(signing_input.as_bytes());
         let signature = EcdsaSig::sign(&digest, &self.key).map_err(|_| Error::Encryption)?;
         let mut raw = vec![0_u8; 64];
         let r = signature.r().to_vec();
@@ -545,8 +544,7 @@ mod tests {
         let r = openssl::bn::BigNum::from_slice(&signature[..32]).unwrap();
         let s = openssl::bn::BigNum::from_slice(&signature[32..]).unwrap();
         let signature = EcdsaSig::from_private_components(r, s).unwrap();
-        use sha2::Digest;
-        let digest = sha2::Sha256::digest(format!("{}.{}", segments[0], segments[1]));
+        let digest = openssl::sha::sha256(format!("{}.{}", segments[0], segments[1]).as_bytes());
         assert!(signature.verify(&digest, &client).unwrap());
 
         assert!(vapid

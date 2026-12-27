@@ -2,11 +2,29 @@ use chrono::NaiveDateTime;
 use sqlx::PgPool;
 
 use crate::app::lib::validation_error_formatter::ToEntry;
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 
 pub const COMMENT_SIZE_LIMIT: usize = 1_000;
 
 pub const OBJECT_TYPE: &str = "flag";
+
+async fn trigger_webhooks(
+    redis: &mut redis::aio::ConnectionManager,
+    id: i64,
+    event: &str,
+) -> AppResult<()> {
+    crate::app::workers::perform_async(
+        redis,
+        crate::app::workers::trigger_webhook(),
+        vec![
+            serde_json::Value::String(event.to_owned()),
+            serde_json::Value::String(OBJECT_TYPE_CLASS.to_owned()),
+            serde_json::Value::from(id),
+        ],
+    )
+    .await?;
+    Ok(())
+}
 
 pub const OBJECT_TYPE_CLASS: &str = "Report";
 
@@ -230,13 +248,7 @@ impl Report {
     }
 
     pub async fn find(pool: &PgPool, id: i64) -> AppResult<Report> {
-        sqlx::query_as::<_, Report>(sqlx::AssertSqlSafe(format!(
-            "SELECT {COLUMNS} FROM reports WHERE id = $1"
-        )))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(AppError::NotFound)
+        crate::models::application_record::find(pool, "reports", COLUMNS, id).await
     }
 
     async fn matching_rules_count(pool: &PgPool, rule_ids: &[i64]) -> AppResult<i64> {
@@ -300,42 +312,44 @@ impl Report {
         .bind(&new_report.uri)
         .fetch_one(pool)
         .await?;
-        row.trigger_create_webhooks(redis).await?;
+        row.trigger_webhooks(redis, "report.created").await?;
         Ok(row)
     }
 
-    async fn trigger_create_webhooks(
+    async fn trigger_webhooks(
         &self,
         redis: &mut redis::aio::ConnectionManager,
+        event: &str,
     ) -> AppResult<()> {
-        crate::app::workers::perform_async(
-            redis,
-            crate::app::workers::trigger_webhook(),
-            vec![
-                serde_json::Value::String("report.created".to_owned()),
-                serde_json::Value::String(OBJECT_TYPE_CLASS.to_owned()),
-                serde_json::Value::from(self.id),
-            ],
-        )
-        .await?;
+        trigger_webhooks(redis, self.id, event).await
+    }
+
+    /// `after_update_commit :trigger_update_webhooks`, for reports saved or touched (a note's
+    /// `belongs_to :report, touch: true`) outside the methods above.
+    pub async fn updated(
+        redis: &mut redis::aio::ConnectionManager,
+        report_ids: &[i64],
+    ) -> AppResult<()> {
+        for &id in report_ids {
+            trigger_webhooks(redis, id, "report.updated").await?;
+        }
         Ok(())
     }
 
     pub async fn update_category(
         &self,
         pool: &PgPool,
+        redis: &mut redis::aio::ConnectionManager,
         category: Option<&str>,
         rule_ids: Option<Vec<i64>>,
     ) -> AppResult<Report> {
         let next_category = match category {
             Some(name) => Category::from_name(name).ok_or_else(|| {
-                crate::app::lib::validation_error_formatter::validation(&[
-                    crate::app::lib::validation_error_formatter::Entry::new(
-                        MODEL_NAME,
-                        "category",
-                        "inclusion",
-                    ),
-                ])
+                crate::app::lib::validation_error_formatter::error(
+                    MODEL_NAME,
+                    "category",
+                    "inclusion",
+                )
             })?,
             None => Category::from_value(i64::from(self.category)).unwrap_or(Category::Other),
         };
@@ -371,7 +385,7 @@ impl Report {
             _ => None,
         };
 
-        Ok(sqlx::query_as::<_, Report>(sqlx::AssertSqlSafe(format!(
+        let report = sqlx::query_as::<_, Report>(sqlx::AssertSqlSafe(format!(
             "UPDATE reports SET category = $2, rule_ids = $3, updated_at = now() \
              WHERE id = $1 RETURNING {COLUMNS}"
         )))
@@ -379,38 +393,52 @@ impl Report {
         .bind(next_category.value() as i32)
         .bind(stored_rule_ids)
         .fetch_one(pool)
-        .await?)
+        .await?;
+        report.trigger_webhooks(redis, "report.updated").await?;
+        Ok(report)
     }
 
     pub async fn assign_to_self(
         &self,
         pool: &PgPool,
+        redis: &mut redis::aio::ConnectionManager,
         current_account_id: i64,
     ) -> AppResult<Report> {
-        sqlx::query_as::<_, Report>(sqlx::AssertSqlSafe(format!(
+        let report = sqlx::query_as::<_, Report>(sqlx::AssertSqlSafe(format!(
             "UPDATE reports SET assigned_account_id = $2, updated_at = now() \
              WHERE id = $1 RETURNING {COLUMNS}"
         )))
         .bind(self.id)
         .bind(current_account_id)
         .fetch_one(pool)
-        .await
-        .map_err(AppError::from)
+        .await?;
+        report.trigger_webhooks(redis, "report.updated").await?;
+        Ok(report)
     }
 
-    pub async fn unassign(&self, pool: &PgPool) -> AppResult<Report> {
-        sqlx::query_as::<_, Report>(sqlx::AssertSqlSafe(format!(
+    pub async fn unassign(
+        &self,
+        pool: &PgPool,
+        redis: &mut redis::aio::ConnectionManager,
+    ) -> AppResult<Report> {
+        let report = sqlx::query_as::<_, Report>(sqlx::AssertSqlSafe(format!(
             "UPDATE reports SET assigned_account_id = NULL, updated_at = now() \
              WHERE id = $1 RETURNING {COLUMNS}"
         )))
         .bind(self.id)
         .fetch_one(pool)
-        .await
-        .map_err(AppError::from)
+        .await?;
+        report.trigger_webhooks(redis, "report.updated").await?;
+        Ok(report)
     }
 
-    pub async fn resolve(&self, pool: &PgPool, acting_account_id: i64) -> AppResult<Report> {
-        sqlx::query_as::<_, Report>(sqlx::AssertSqlSafe(format!(
+    pub async fn resolve(
+        &self,
+        pool: &PgPool,
+        redis: &mut redis::aio::ConnectionManager,
+        acting_account_id: i64,
+    ) -> AppResult<Report> {
+        let report = sqlx::query_as::<_, Report>(sqlx::AssertSqlSafe(format!(
             "UPDATE reports SET action_taken_at = now(), action_taken_by_account_id = $2, \
                  updated_at = now() \
              WHERE id = $1 RETURNING {COLUMNS}"
@@ -418,20 +446,26 @@ impl Report {
         .bind(self.id)
         .bind(acting_account_id)
         .fetch_one(pool)
-        .await
-        .map_err(AppError::from)
+        .await?;
+        report.trigger_webhooks(redis, "report.updated").await?;
+        Ok(report)
     }
 
-    pub async fn unresolve(&self, pool: &PgPool) -> AppResult<Report> {
-        sqlx::query_as::<_, Report>(sqlx::AssertSqlSafe(format!(
+    pub async fn unresolve(
+        &self,
+        pool: &PgPool,
+        redis: &mut redis::aio::ConnectionManager,
+    ) -> AppResult<Report> {
+        let report = sqlx::query_as::<_, Report>(sqlx::AssertSqlSafe(format!(
             "UPDATE reports SET action_taken_at = NULL, action_taken_by_account_id = NULL, \
                  updated_at = now() \
              WHERE id = $1 RETURNING {COLUMNS}"
         )))
         .bind(self.id)
         .fetch_one(pool)
-        .await
-        .map_err(AppError::from)
+        .await?;
+        report.trigger_webhooks(redis, "report.updated").await?;
+        Ok(report)
     }
 
     pub async fn unresolved_siblings(&self, pool: &PgPool) -> AppResult<bool> {
@@ -488,6 +522,17 @@ impl Report {
         let fallback = Self::media_attachment_fallback_count(pool, &statuses_to_query).await?;
 
         Ok(media_attachments_count(&plucked, fallback))
+    }
+}
+
+/// `log_action(action, target)`: the target's class, id and `to_log_human_identifier`.
+impl From<&Report> for crate::models::admin_action_log::LogTarget {
+    fn from(record: &Report) -> Self {
+        Self::new(
+            OBJECT_TYPE_CLASS,
+            record.id,
+            record.to_log_human_identifier().to_string(),
+        )
     }
 }
 

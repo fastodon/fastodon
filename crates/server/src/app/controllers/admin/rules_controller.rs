@@ -1,15 +1,13 @@
 use axum::extract::{ConnectInfo, Path, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::{get, post};
 use axum::{Extension, Router};
 use serde_json::Value;
 
 use crate::app::controllers::admin::base_controller::authorize;
 use crate::app::controllers::admin::base_controller::current_user;
-use crate::app::controllers::admin::base_controller::{
-    begin_page, finish_error, finish_page, finish_redirect, finish_response,
-};
+use crate::app::controllers::admin::base_controller::{begin_page, finish_page, finish_response};
 use crate::app::controllers::application_controller::Web;
 use crate::app::lib::validation_error_formatter::ToEntry;
 use crate::app::views::admin::rules::edit::{self as edit_view, Edit};
@@ -62,16 +60,13 @@ pub fn routes() -> Router<AppState> {
 
 fn resource_params(params: &Parameters) -> Result<RuleInput, AppError> {
     params.require("rule")?;
-    let field = |name: &str| {
-        params
-            .dig(&["rule", name])
-            .and_then(crate::vendor::action_controller::to_param_string)
-    };
+    let field = |name: &str| params.dig_string(&["rule", name]);
 
     let mut translations = Vec::new();
     if let Some(Value::Object(map)) = params.dig(&["rule", "translations_attributes"]) {
         let mut entries: Vec<(&String, &Value)> = map.iter().collect();
-        entries.sort_by_key(|left| natural_index(left.0));
+        entries
+            .sort_by_key(|left| crate::app::controllers::filters_controller::natural_index(left.0));
         for (_, entry) in entries {
             let Some(entry) = entry.as_object() else {
                 continue;
@@ -99,22 +94,12 @@ fn resource_params(params: &Parameters) -> Result<RuleInput, AppError> {
     })
 }
 
-fn natural_index(key: &str) -> (u8, i64, String) {
-    match key.parse::<i64>() {
-        Ok(index) => (0, index, String::new()),
-        Err(_) => (1, 0, key.to_owned()),
-    }
-}
-
 pub async fn index(
     State(state): State<AppState>,
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::rule::index)?;
         render_index(&state, &mut web).await
@@ -128,10 +113,7 @@ pub async fn new(
     peer: Option<Extension<ConnectInfo<std::net::SocketAddr>>>,
     headers: HeaderMap,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::rule::create)?;
         render_new(&state, &mut web, &RuleInput::default(), &Invalid::default()).await
@@ -146,12 +128,9 @@ pub async fn edit(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let record = Rule::find(state.reading(), id).await?;
         authorize(&web, crate::policies::rule::update)?;
 
@@ -207,16 +186,13 @@ pub async fn create(
     headers: HeaderMap,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
         authorize(&web, crate::policies::rule::create)?;
         let params = Parameters::from_request(request).await?;
         let input = resource_params(&params)?;
         Ok(match Rule::create(state.writing(), &input).await? {
-            Saved::Ok(_) => finish_redirect(&mut web, RULES_PATH),
+            Saved::Ok(_) => web.redirect_to(RULES_PATH),
             Saved::Invalid(invalid) => {
                 let rendered = render_new(&state, &mut web, &input, &invalid).await;
                 finish_page(&mut web, rendered)
@@ -234,23 +210,20 @@ pub async fn update(
     Path(id): Path<String>,
     request: axum::extract::Request,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let params = Parameters::from_request(request).await?;
         let record = Rule::find(state.writing(), id).await?;
         authorize(&web, crate::policies::rule::update)?;
         let input = resource_params(&params)?;
         Ok(match record.update(state.writing(), &input).await {
-            Ok(Saved::Ok(_)) => finish_redirect(&mut web, RULES_PATH),
+            Ok(Saved::Ok(_)) => web.redirect_to(RULES_PATH),
             Ok(Saved::Invalid(invalid)) => {
                 let rendered = render_edit(&state, &mut web, id, &input, &invalid).await;
                 finish_page(&mut web, rendered)
             }
-            Err(error) => finish_error(&mut web, error),
+            Err(error) => web.halt(error),
         })
     }
     .await;
@@ -263,16 +236,13 @@ pub async fn destroy(
     headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let record = Rule::find(state.writing(), id).await?;
         authorize(&web, crate::policies::rule::destroy)?;
         record.discard(state.writing()).await?;
-        Ok(finish_redirect(&mut web, RULES_PATH))
+        Ok(web.redirect_to(RULES_PATH))
     }
     .await;
     finish_response(&mut web, result)
@@ -303,16 +273,13 @@ async fn move_rule(
     id: String,
     offset: i64,
 ) -> Response {
-    let mut web = match begin_page(&state, peer, &headers).await {
-        Ok(web) => web,
-        Err(response) => return response.into_response(),
-    };
+    let mut web = crate::or_respond!(begin_page(&state, peer, &headers).await);
     let result = async {
-        let id = id.parse::<i64>().map_err(|_| AppError::NotFound)?;
+        let id = crate::auth::parse_id(&id)?;
         let record = Rule::find(state.writing(), id).await?;
         authorize(&web, crate::policies::rule::update)?;
         record.move_by(state.writing(), offset).await?;
-        Ok(finish_redirect(&mut web, RULES_PATH))
+        Ok(web.redirect_to(RULES_PATH))
     }
     .await;
     finish_response(&mut web, result)
@@ -475,19 +442,7 @@ async fn render_new(
     });
     let title = new_view::page_title(&locale);
 
-    admin_page::render(
-        state,
-        web,
-        &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: RULES_PATH.to_owned(),
-        },
-    )
-    .await
+    admin_page::render_plain(state, web, &locale, &title, &body, RULES_PATH).await
 }
 
 async fn render_edit(
@@ -553,17 +508,5 @@ async fn render_edit(
     });
     let title = edit_view::page_title(&locale);
 
-    admin_page::render(
-        state,
-        web,
-        &locale,
-        &AdminPage {
-            page_title: &title,
-            heading: None,
-            heading_actions: None,
-            body: &body,
-            current_path: RULES_PATH.to_owned(),
-        },
-    )
-    .await
+    admin_page::render_plain(state, web, &locale, &title, &body, RULES_PATH).await
 }

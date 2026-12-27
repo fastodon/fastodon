@@ -26,32 +26,14 @@ pub async fn perform(
     }
 
     let downloaded = media_attachment
-        .download_file(
-            pool,
-            storage,
-            Fetch {
-                date,
-                environment,
-                signer: None,
-            },
-            binaries,
-        )
+        .download_file(pool, storage, Fetch { date, environment }, binaries)
         .await?;
     if let Err(error) = downloaded {
         return Ok(Err(error));
     }
 
     media_attachment
-        .download_thumbnail(
-            pool,
-            storage,
-            Fetch {
-                date,
-                environment,
-                signer: None,
-            },
-            binaries,
-        )
+        .download_thumbnail(pool, storage, Fetch { date, environment }, binaries)
         .await?;
 
     Ok(Ok(()))

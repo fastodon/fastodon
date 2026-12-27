@@ -45,7 +45,6 @@ pub async fn perform(
         let moved = rewrite_follows(context, &source, &target).await?;
         account::update_count(
             context.pool,
-            context.redis,
             source.id,
             CounterKey::FollowersCount,
             -moved,
@@ -54,7 +53,6 @@ pub async fn perform(
         .await?;
         account::update_count(
             context.pool,
-            context.redis,
             target.id,
             CounterKey::FollowersCount,
             moved,

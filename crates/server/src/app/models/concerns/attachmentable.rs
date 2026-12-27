@@ -1,5 +1,5 @@
 use crate::vendor::mime_types;
-use crate::vendor::ruby_file::basename;
+use crate::vendor::ruby_file::{basename, basename_without_extension, extname};
 use crate::vendor::ruby_string::is_blank;
 
 pub const INCORRECT_CONTENT_TYPES: [&str; 4] =
@@ -89,7 +89,6 @@ pub fn prepare_attachment(
     path: &std::path::Path,
     original_file_name: &str,
     claimed_content_type: &str,
-    preserve_files: bool,
 ) -> Result<PreparedAttachment, Error> {
     let dimensions = claimed_content_type
         .starts_with("image")
@@ -110,14 +109,11 @@ pub fn prepare_attachment(
     } else {
         claimed_content_type.to_owned()
     };
-    let mut file_name = original_file_name.to_owned();
-    if !preserve_files {
-        let mut random = [0u8; 8];
-        openssl::rand::rand_bytes(&mut random)
-            .map_err(|_| Error::Dimensions("secure random source unavailable".into()))?;
-        let stem = crate::vendor::hex::lower(&random);
-        file_name = obfuscated_file_name(&stem, &file_name);
-    }
+    let mut random = [0u8; 8];
+    openssl::rand::rand_bytes(&mut random)
+        .map_err(|_| Error::Dimensions("secure random source unavailable".into()))?;
+    let stem = crate::vendor::hex::lower(&random);
+    let mut file_name = obfuscated_file_name(&stem, original_file_name);
     file_name = set_file_extension(Some(&content_type), Some(&file_name))?.unwrap_or(file_name);
     let length = std::fs::metadata(path)
         .map(|metadata| metadata.len())
@@ -134,18 +130,12 @@ pub async fn prepare_attachment_detached(
     path: &std::path::Path,
     original_file_name: &str,
     claimed_content_type: &str,
-    preserve_files: bool,
 ) -> Result<PreparedAttachment, Error> {
     let path = path.to_path_buf();
     let original_file_name = original_file_name.to_owned();
     let claimed_content_type = claimed_content_type.to_owned();
     crate::app::lib::request::detached(move || {
-        prepare_attachment(
-            &path,
-            &original_file_name,
-            &claimed_content_type,
-            preserve_files,
-        )
+        prepare_attachment(&path, &original_file_name, &claimed_content_type)
     })
     .await
 }
@@ -193,23 +183,6 @@ pub fn set_file_extension(
 
 pub fn obfuscated_file_name(hex_stem: &str, original_filename: &str) -> String {
     format!("{hex_stem}{}", extname(basename(original_filename)))
-}
-
-fn extname(base: &str) -> String {
-    let Some(index) = base.rfind('.') else {
-        return String::new();
-    };
-    let stem = &base[..index];
-    if stem.is_empty() || stem.chars().all(|c| c == '.') {
-        return String::new();
-    }
-    base[index..].to_owned()
-}
-
-fn basename_without_extension(path: &str) -> String {
-    let base = basename(path);
-    let extension = extname(base);
-    base[..base.len() - extension.len()].to_owned()
 }
 
 fn original_extension(original_filename: &str) -> String {

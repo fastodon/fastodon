@@ -12,13 +12,6 @@ pub fn page_title(locale: &str) -> String {
     title(locale, "admin.disputes.appeals.title")
 }
 
-pub fn pending_label(locale: &str, count: &str) -> String {
-    format!(
-        "{} ({count})",
-        escape_once_html(t(locale, "admin.accounts.moderation.pending"))
-    )
-}
-
 pub fn render(view: &Index<'_>) -> String {
     let filters: String = view
         .filter_links

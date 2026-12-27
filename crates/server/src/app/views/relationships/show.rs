@@ -35,10 +35,7 @@ fn subset(label: &str, links: &[String]) -> String {
 
 pub fn render(view: &Show<'_>) -> String {
     let token = view.token.map_or_else(String::new, |token| {
-        format!(
-            "<input type=\"hidden\" name=\"authenticity_token\" value=\"{}\" />",
-            escape_once_html(token)
-        )
+        crate::vendor::action_view::authenticity_token_field(token)
     });
     let carried = view
         .carried

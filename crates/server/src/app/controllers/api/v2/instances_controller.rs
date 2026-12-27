@@ -45,7 +45,7 @@ pub fn respond(body: String) -> Response {
     let mut response = (
         [(
             axum::http::header::CONTENT_TYPE,
-            "application/json; charset=utf-8",
+            crate::support::action_dispatch::mime::JSON_UTF8,
         )],
         body,
     )

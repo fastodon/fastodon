@@ -1,7 +1,7 @@
 # Reads the emails instance A sent to the SMTP sink on the server.
 import email, email.policy, re, time
 
-from fx import ssh
+from fx import ssh, wait_for
 
 
 def messages_to(address, since_ms=0):
@@ -20,13 +20,7 @@ def messages_to(address, since_ms=0):
 
 
 def wait_mail(address, subject_re, since_ms, timeout=60):
-    end = time.time() + timeout
-    while time.time() < end:
-        for m in messages_to(address, since_ms):
-            if re.search(subject_re, m["subject"], re.I):
-                return m
-        time.sleep(2)
-    return None
+    return wait_for(lambda: next((m for m in messages_to(address, since_ms) if re.search(subject_re, m["subject"], re.I)), None), timeout)
 
 
 def now_ms():

@@ -1,5 +1,3 @@
-use std::time::Duration;
-
 use chrono::{NaiveDate, Utc};
 use mastodon::app::chewy::{
     accounts_index, importer, instances_index, public_statuses_index, statuses_index, tags_index,
@@ -11,7 +9,6 @@ use mastodon::models::trends_history::History;
 use mastodon::support::mastodon::cli::search as search_cli;
 use redis::AsyncCommands;
 use serde_json::Value;
-use sqlx::postgres::PgPoolOptions;
 use sqlx::PgPool;
 
 fn document() -> Value {
@@ -28,17 +25,8 @@ fn ids(value: &Value) -> Vec<i64> {
 }
 
 async fn persistence() -> Option<(PgPool, redis::aio::ConnectionManager)> {
-    let database_url = std::env::var("TEST_DATABASE_URL")
-        .unwrap_or_else(|_| "postgresql://localhost/mastodon_test".to_owned());
-    let pool = PgPoolOptions::new()
-        .acquire_timeout(Duration::from_secs(2))
-        .connect(&database_url)
-        .await
-        .ok()?;
-    let redis_url =
-        std::env::var("TEST_REDIS_URL").unwrap_or_else(|_| "redis://127.0.0.1:6379".to_owned());
-    let client = redis::Client::open(redis_url).ok()?;
-    let redis = redis::aio::ConnectionManager::new(client).await.ok()?;
+    let pool = crate::support::db::pg().await?;
+    let redis = crate::support::db::redis("redis://127.0.0.1:6379").await?;
     Some((pool, redis))
 }
 

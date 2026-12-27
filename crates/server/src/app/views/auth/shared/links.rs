@@ -15,7 +15,7 @@ pub struct Links<'a> {
     pub destroy_user_session_path: &'a str,
 }
 
-fn item(href: &str, text: &str, delete: bool) -> String {
+pub fn item(href: &str, text: &str, delete: bool) -> String {
     let method = if delete {
         " data-method=\"delete\""
     } else {
